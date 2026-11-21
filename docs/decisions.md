@@ -49,3 +49,7 @@
 - `NetArchTest.Rules` (1.3.2) - MIT: Architecture test runner enforcing layer isolation.
 - `NUnit` (4.3.2) & `NUnit3TestAdapter` (5.0.0) - MIT: Standard unit testing framework.
 - `Microsoft.NET.Test.Sdk` (17.13.0) - Microsoft Software License (Standard test harness dependency).
+- `Microsoft.Msagl` (1.1.6) - MIT: Core MSAGL graph layout and Sugiyama layered geometry engine.
+- `Microsoft.Msagl.Drawing` (1.1.6) - MIT: MSAGL drawing data structures (no UI/GDI dependencies).
+- `SkiaSharp` (2.88.9) - MIT: High-performance 2D vector drawing, text measurement, and PNG rasterizer.
+- `SkiaSharp.NativeAssets.Win32` (2.88.9) - MIT: Native Windows x64 binary for Skia engine.

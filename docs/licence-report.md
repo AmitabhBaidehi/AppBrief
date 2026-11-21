@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-21 21:20:35 +05:30
+Generated on: 2026-11-21 21:29:04 +05:30
 
 ## Package Licences
 
@@ -11,6 +11,8 @@ Generated on: 2026-11-21 21:20:35 +05:30
 | Microsoft.CodeCoverage | 17.13.0 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection | 10.0.0 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0 | MIT | OK |
+| Microsoft.Msagl | 1.1.6 | MIT | OK |
+| Microsoft.Msagl.Drawing | 1.1.6 | MIT | OK |
 | Microsoft.NET.Test.Sdk | 17.13.0 | MIT | OK |
 | Microsoft.Testing.Extensions.Telemetry | 1.5.3 | MIT | OK |
 | Microsoft.Testing.Extensions.TrxReport.Abstractions | 1.5.3 | MIT | OK |
@@ -25,6 +27,9 @@ Generated on: 2026-11-21 21:20:35 +05:30
 | NUnit | 4.3.2 | MIT | OK |
 | NUnit.Analyzers | 4.6.0 | MIT | OK |
 | NUnit3TestAdapter | 5.0.0 | MIT | OK |
+| SkiaSharp | 2.88.9 | MIT | OK |
+| SkiaSharp.NativeAssets.macOS | 2.88.9 | MIT | OK |
+| SkiaSharp.NativeAssets.Win32 | 2.88.9 | MIT | OK |
 
 ## Vulnerability Check Results
 

@@ -16,5 +16,13 @@
     <PackageVersion Include="NUnit3TestAdapter" Version="5.0.0" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.6.0" />
     <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+
+    <!-- MSAGL Diagram Layout -->
+    <PackageVersion Include="Microsoft.Msagl" Version="1.1.6" />
+    <PackageVersion Include="Microsoft.Msagl.Drawing" Version="1.1.6" />
+
+    <!-- SkiaSharp 2D Graphics & Rasterization -->
+    <PackageVersion Include="SkiaSharp" Version="2.88.9" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Win32" Version="2.88.9" />
   </ItemGroup>
 </Project>

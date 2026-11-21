@@ -1,5 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.Msagl" />
+    <PackageReference Include="Microsoft.Msagl.Drawing" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AppBrief.Contracts\AppBrief.Contracts.csproj" />
     <ProjectReference Include="..\AppBrief.Core\AppBrief.Core.csproj" />
   </ItemGroup>
