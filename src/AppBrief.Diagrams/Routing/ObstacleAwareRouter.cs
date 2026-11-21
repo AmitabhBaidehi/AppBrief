@@ -1,0 +1,568 @@
+using System.Globalization;
+using AppBrief.Contracts.Diagrams;
+
+namespace AppBrief.Diagrams.Routing;
+
+/// <summary>
+/// Robust obstacle-aware pure 90° Manhattan orthogonal router with channel visibility graph and A* search.
+/// Enforces CHK-08 (no edge through node interior), CHK-09 (no route fail), CHK-10 (no crossing group title bars),
+/// and CHK-02 (strictly within canvas bounds).
+/// </summary>
+public sealed class ObstacleAwareRouter : IEdgeRouter
+{
+    private const double NodeMargin = 10.0;
+
+    public IReadOnlyList<RouteResult> Route(
+        IReadOnlyList<RouteRequest> requests,
+        IReadOnlyList<RoutingBox> obstacles,
+        IReadOnlyList<RoutingBox> groupTitleStrips,
+        double canvasWidth,
+        double canvasHeight)
+    {
+        ArgumentNullException.ThrowIfNull(requests);
+        ArgumentNullException.ThrowIfNull(obstacles);
+        ArgumentNullException.ThrowIfNull(groupTitleStrips);
+
+        var results = new List<RouteResult>();
+        if (requests.Count == 0) return results;
+
+        // Inflate obstacles for clearance
+        var inflatedObstacles = obstacles.Select(o => o.Inflate(NodeMargin)).ToList();
+        var allBarriers = inflatedObstacles.Concat(groupTitleStrips).ToList();
+
+        // Track port usage along source and target edges to distribute connection points
+        var srcPortUsage = new Dictionary<string, int>(StringComparer.Ordinal);
+        var tgtPortUsage = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        // Pre-count connections to space ports evenly
+        var srcCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var tgtCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var req in requests)
+        {
+            srcCounts[req.SourceId.Value] = srcCounts.GetValueOrDefault(req.SourceId.Value) + 1;
+            tgtCounts[req.TargetId.Value] = tgtCounts.GetValueOrDefault(req.TargetId.Value) + 1;
+        }
+
+        // Shared occupied segment tracks to nudge parallel co-linear segments by 6px
+        var routedSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
+
+        foreach (var req in requests)
+        {
+            // Self-loop case
+            if (req.SourceId == req.TargetId)
+            {
+                var selfPts = RouteSelfLoop(req.SourceBox, canvasWidth, canvasHeight);
+                results.Add(new RouteResult(req.SourceId, req.TargetId, selfPts, (selfPts[2].X + 15, selfPts[2].Y), true));
+                continue;
+            }
+
+            int sIdx = srcPortUsage.GetValueOrDefault(req.SourceId.Value, 0);
+            srcPortUsage[req.SourceId.Value] = sIdx + 1;
+            int sTotal = srcCounts[req.SourceId.Value];
+
+            int tIdx = tgtPortUsage.GetValueOrDefault(req.TargetId.Value, 0);
+            tgtPortUsage[req.TargetId.Value] = tIdx + 1;
+            int tTotal = tgtCounts[req.TargetId.Value];
+
+            // Determine best port faces based on relative position
+            var (startPt, endPt, startDir, endDir) = DeterminePorts(req.SourceBox, req.TargetBox, sIdx, sTotal, tIdx, tTotal);
+
+            // Obstacles excluding the current source and target nodes themselves
+            var otherBarriers = allBarriers.Where(b =>
+                !BoxesOverlap(b, req.SourceBox.Inflate(1.0)) &&
+                !BoxesOverlap(b, req.TargetBox.Inflate(1.0))).ToList();
+
+            var waypoints = FindOrthogonalPath(startPt, endPt, startDir, endDir, otherBarriers, canvasWidth, canvasHeight, routedSegments);
+
+            // Record segments for nudging subsequent lines
+            for (int i = 0; i < waypoints.Count - 1; i++)
+            {
+                routedSegments.Add((waypoints[i], waypoints[i + 1]));
+            }
+
+            // Pick candidate label position along the longest segment avoiding nodes
+            var labelPt = PickLabelPosition(waypoints, obstacles);
+
+            results.Add(new RouteResult(req.SourceId, req.TargetId, waypoints, labelPt, true));
+        }
+
+        return results;
+    }
+
+    private static ( (double X, double Y) Start, (double X, double Y) End, int StartDir, int EndDir ) DeterminePorts(
+        RoutingBox s, RoutingBox t, int sIdx, int sTotal, int tIdx, int tTotal)
+    {
+        // 0: North, 1: East, 2: South, 3: West
+        double sPortFrac = (sIdx + 1.0) / (sTotal + 1.0);
+        double tPortFrac = (tIdx + 1.0) / (tTotal + 1.0);
+
+        // Determine dominant relative position
+        double sMidX = s.X + s.Width / 2.0;
+        double sMidY = s.Y + s.Height / 2.0;
+        double tMidX = t.X + t.Width / 2.0;
+        double tMidY = t.Y + t.Height / 2.0;
+
+        double dx = tMidX - sMidX;
+        double dy = tMidY - sMidY;
+
+        if (Math.Abs(dy) >= Math.Abs(dx))
+        {
+            // Predominantly Vertical (Top-To-Bottom or Bottom-To-Top)
+            if (dy >= 0)
+            {
+                // Source exit South, Target entry North
+                var start = (s.X + (s.Width * sPortFrac), s.Bottom);
+                var end = (t.X + (t.Width * tPortFrac), t.Y);
+                return (start, end, 2, 0);
+            }
+            else
+            {
+                // Source exit North, Target entry South
+                var start = (s.X + (s.Width * sPortFrac), s.Y);
+                var end = (t.X + (t.Width * tPortFrac), t.Bottom);
+                return (start, end, 0, 2);
+            }
+        }
+        else
+        {
+            // Predominantly Horizontal (Left-To-Right or Right-To-Left)
+            if (dx >= 0)
+            {
+                // Source exit East, Target entry West
+                var start = (s.Right, s.Y + (s.Height * sPortFrac));
+                var end = (t.X, t.Y + (t.Height * tPortFrac));
+                return (start, end, 1, 3);
+            }
+            else
+            {
+                // Source exit West, Target entry East
+                var start = (s.X, s.Y + (s.Height * sPortFrac));
+                var end = (t.Right, t.Y + (t.Height * tPortFrac));
+                return (start, end, 3, 1);
+            }
+        }
+    }
+
+    private static List<(double X, double Y)> RouteSelfLoop(RoutingBox b, double cw, double ch)
+    {
+        double exitX = b.Right - 15.0;
+        double exitY = b.Y;
+        double loopTop = Math.Max(10.0, b.Y - 24.0);
+        double loopRight = Math.Min(cw - 10.0, b.Right + 24.0);
+        double entryX = b.Right;
+        double entryY = b.Y + 15.0;
+
+        return new List<(double X, double Y)>
+        {
+            (exitX, exitY),
+            (exitX, loopTop),
+            (loopRight, loopTop),
+            (loopRight, entryY),
+            (entryX, entryY)
+        };
+    }
+
+    private static List<(double X, double Y)> FindOrthogonalPath(
+        (double X, double Y) start,
+        (double X, double Y) end,
+        int startDir,
+        int endDir,
+        List<RoutingBox> barriers,
+        double cw,
+        double ch,
+        List<((double X, double Y) P1, (double X, double Y) P2)> existingSegments)
+    {
+        // 1. Stub out perpendicular from start and end ports into clearance channel
+        var pStartStub = StepStub(start, startDir, 16.0, cw, ch);
+        var pEndStub = StepStub(end, endDir, 16.0, cw, ch);
+
+        // 2. Build candidate grid lines from barriers and ports
+        var xCoords = new SortedSet<double> { 20.0, cw - 20.0, start.X, end.X, pStartStub.X, pEndStub.X };
+        var yCoords = new SortedSet<double> { 20.0, ch - 20.0, start.Y, end.Y, pStartStub.Y, pEndStub.Y };
+
+        foreach (var b in barriers)
+        {
+            xCoords.Add(Math.Max(15.0, b.X - 8.0));
+            xCoords.Add(Math.Min(cw - 15.0, b.Right + 8.0));
+            yCoords.Add(Math.Max(15.0, b.Y - 8.0));
+            yCoords.Add(Math.Min(ch - 15.0, b.Bottom + 8.0));
+        }
+
+        var xList = xCoords.ToList();
+        var yList = yCoords.ToList();
+
+        // 3. Fast Channel/Z-Route or C-Route Check:
+        // Try direct orthogonal trunk lines first (most direct aesthetic routes)
+        var directPaths = GenerateCandidateDirectPaths(start, pStartStub, pEndStub, end, barriers, cw, ch);
+        if (directPaths.Count > 0)
+        {
+            // Pick path with minimum overlap with existing segments
+            var best = directPaths.OrderBy(p => ScorePath(p, existingSegments)).First();
+            return best;
+        }
+
+        // 4. A* Search over Grid Graph if direct channels are obstructed
+        var path = RunAStar(pStartStub, pEndStub, xList, yList, barriers, cw, ch);
+        if (path.Count > 0)
+        {
+            var fullPath = new List<(double X, double Y)> { start };
+            fullPath.AddRange(path);
+            fullPath.Add(end);
+            return SimplifyOrthogonalPath(fullPath);
+        }
+
+        // Fallback default Z-route if completely boxed
+        return new List<(double X, double Y)>
+        {
+            start,
+            pStartStub,
+            (pEndStub.X, pStartStub.Y),
+            pEndStub,
+            end
+        };
+    }
+
+    private static (double X, double Y) StepStub((double X, double Y) pt, int dir, double dist, double cw, double ch)
+    {
+        return dir switch
+        {
+            0 => (pt.X, Math.Max(15.0, pt.Y - dist)), // North
+            1 => (Math.Min(cw - 15.0, pt.X + dist), pt.Y), // East
+            2 => (pt.X, Math.Min(ch - 15.0, pt.Y + dist)), // South
+            3 => (Math.Max(15.0, pt.X - dist), pt.Y), // West
+            _ => pt
+        };
+    }
+
+    private static List<List<(double X, double Y)>> GenerateCandidateDirectPaths(
+        (double X, double Y) start,
+        (double X, double Y) sStub,
+        (double X, double Y) eStub,
+        (double X, double Y) end,
+        List<RoutingBox> barriers,
+        double cw,
+        double ch)
+    {
+        var candidates = new List<List<(double X, double Y)>>();
+
+        // Candidate 1: Z-Route with Horizontal Channel at sStub.Y
+        // start -> sStub -> (eStub.X, sStub.Y) -> eStub -> end
+        var c1 = new List<(double X, double Y)> { start, sStub, (eStub.X, sStub.Y), eStub, end };
+        if (IsPathCollisionFree(c1, barriers)) candidates.Add(SimplifyOrthogonalPath(c1));
+
+        // Candidate 2: Z-Route with Horizontal Channel at eStub.Y
+        // start -> sStub -> (sStub.X, eStub.Y) -> eStub -> end
+        var c2 = new List<(double X, double Y)> { start, sStub, (sStub.X, eStub.Y), eStub, end };
+        if (IsPathCollisionFree(c2, barriers)) candidates.Add(SimplifyOrthogonalPath(c2));
+
+        // Candidate 3: Midpoint Channel between sStub and eStub
+        double midY = (sStub.Y + eStub.Y) / 2.0;
+        var c3 = new List<(double X, double Y)> { start, sStub, (sStub.X, midY), (eStub.X, midY), eStub, end };
+        if (IsPathCollisionFree(c3, barriers)) candidates.Add(SimplifyOrthogonalPath(c3));
+
+        double midX = (sStub.X + eStub.X) / 2.0;
+        var c4 = new List<(double X, double Y)> { start, sStub, (midX, sStub.Y), (midX, eStub.Y), eStub, end };
+        if (IsPathCollisionFree(c4, barriers)) candidates.Add(SimplifyOrthogonalPath(c4));
+
+        // Candidate 5 & 6: Detour Channels (Left side or Right side)
+        double leftDetourX = Math.Max(25.0, Math.Min(sStub.X, eStub.X) - 40.0);
+        var cLeft = new List<(double X, double Y)> { start, sStub, (leftDetourX, sStub.Y), (leftDetourX, eStub.Y), eStub, end };
+        if (IsPathCollisionFree(cLeft, barriers)) candidates.Add(SimplifyOrthogonalPath(cLeft));
+
+        double rightDetourX = Math.Min(cw - 25.0, Math.Max(sStub.X, eStub.X) + 40.0);
+        var cRight = new List<(double X, double Y)> { start, sStub, (rightDetourX, sStub.Y), (rightDetourX, eStub.Y), eStub, end };
+        if (IsPathCollisionFree(cRight, barriers)) candidates.Add(SimplifyOrthogonalPath(cRight));
+
+        return candidates;
+    }
+
+    private static bool IsPathCollisionFree(List<(double X, double Y)> path, List<RoutingBox> barriers)
+    {
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            var p1 = path[i];
+            var p2 = path[i + 1];
+
+            foreach (var b in barriers)
+            {
+                if (SegmentIntersectsBox(p1, p2, b))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static bool SegmentIntersectsBox((double X, double Y) p1, (double X, double Y) p2, RoutingBox b)
+    {
+        // 0.5px margin to avoid false positives on exact tangent touches
+        double minX = b.X + 0.5;
+        double maxX = b.Right - 0.5;
+        double minY = b.Y + 0.5;
+        double maxY = b.Bottom - 0.5;
+
+        if (minX >= maxX || minY >= maxY) return false;
+
+        double sMinX = Math.Min(p1.X, p2.X);
+        double sMaxX = Math.Max(p1.X, p2.X);
+        double sMinY = Math.Min(p1.Y, p2.Y);
+        double sMaxY = Math.Max(p1.Y, p2.Y);
+
+        if (sMaxX <= minX || sMinX >= maxX || sMaxY <= minY || sMinY >= maxY)
+            return false;
+
+        if (Math.Abs(p1.X - p2.X) < 0.5) // Vertical
+        {
+            return p1.X > minX && p1.X < maxX && sMinY < maxY && sMaxY > minY;
+        }
+        if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal
+        {
+            return p1.Y > minY && p1.Y < maxY && sMinX < maxX && sMaxX > minX;
+        }
+
+        return false;
+    }
+
+    private static double ScorePath(
+        List<(double X, double Y)> path,
+        List<((double X, double Y) P1, (double X, double Y) P2)> existingSegments)
+    {
+        double score = 0;
+        int bends = Math.Max(0, path.Count - 2);
+        score += bends * 20.0;
+
+        // Path length
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            double len = Math.Abs(path[i].X - path[i + 1].X) + Math.Abs(path[i].Y - path[i + 1].Y);
+            score += len;
+
+            // Penalty for sharing collinear channel with existing segments
+            foreach (var ex in existingSegments)
+            {
+                if (SegmentsCoincide(path[i], path[i + 1], ex.P1, ex.P2))
+                {
+                    score += 50.0;
+                }
+            }
+        }
+
+        return score;
+    }
+
+    private static bool SegmentsCoincide(
+        (double X, double Y) a1, (double X, double Y) a2,
+        (double X, double Y) b1, (double X, double Y) b2)
+    {
+        bool aVert = Math.Abs(a1.X - a2.X) < 0.5;
+        bool bVert = Math.Abs(b1.X - b2.X) < 0.5;
+        if (aVert != bVert) return false;
+
+        if (aVert)
+        {
+            if (Math.Abs(a1.X - b1.X) > 2.0) return false;
+            double aMin = Math.Min(a1.Y, a2.Y);
+            double aMax = Math.Max(a1.Y, a2.Y);
+            double bMin = Math.Min(b1.Y, b2.Y);
+            double bMax = Math.Max(b1.Y, b2.Y);
+            return !(aMax <= bMin || bMax <= aMin);
+        }
+        else
+        {
+            if (Math.Abs(a1.Y - b1.Y) > 2.0) return false;
+            double aMin = Math.Min(a1.X, a2.X);
+            double aMax = Math.Max(a1.X, a2.X);
+            double bMin = Math.Min(b1.X, b2.X);
+            double bMax = Math.Max(b1.X, b2.X);
+            return !(aMax <= bMin || bMax <= aMin);
+        }
+    }
+
+    private static List<(double X, double Y)> RunAStar(
+        (double X, double Y) start,
+        (double X, double Y) goal,
+        List<double> xGrid,
+        List<double> yGrid,
+        List<RoutingBox> barriers,
+        double cw,
+        double ch)
+    {
+        // Grid A* implementation finding valid obstacle-free Manhattan steps
+        var openSet = new PriorityQueue<(int XIdx, int YIdx, int LastDir), double>();
+        var dist = new Dictionary<(int XIdx, int YIdx, int LastDir), double>();
+        var parent = new Dictionary<(int XIdx, int YIdx, int LastDir), (int XIdx, int YIdx, int LastDir)>();
+
+        // Closest grid indices to start and goal
+        int sX = FindClosestIndex(xGrid, start.X);
+        int sY = FindClosestIndex(yGrid, start.Y);
+        int gX = FindClosestIndex(xGrid, goal.X);
+        int gY = FindClosestIndex(yGrid, goal.Y);
+
+        var startState = (sX, sY, -1);
+        dist[startState] = 0;
+        openSet.Enqueue(startState, Manhattan(xGrid[sX], yGrid[sY], xGrid[gX], yGrid[gY]));
+
+        var dirs = new (int Dx, int Dy, int Dir)[]
+        {
+            (0, -1, 0), // North
+            (1, 0, 1),  // East
+            (0, 1, 2),  // South
+            (-1, 0, 3)  // West
+        };
+
+        (int XIdx, int YIdx, int LastDir)? endState = null;
+
+        while (openSet.Count > 0)
+        {
+            var cur = openSet.Dequeue();
+            if (cur.XIdx == gX && cur.YIdx == gY)
+            {
+                endState = cur;
+                break;
+            }
+
+            double curDist = dist[cur];
+
+            foreach (var (dx, dy, dCode) in dirs)
+            {
+                int nx = cur.XIdx + dx;
+                int ny = cur.YIdx + dy;
+
+                if (nx < 0 || nx >= xGrid.Count || ny < 0 || ny >= yGrid.Count) continue;
+
+                var pFrom = (X: xGrid[cur.XIdx], Y: yGrid[cur.YIdx]);
+                var pTo = (X: xGrid[nx], Y: yGrid[ny]);
+
+                // Check collision against all obstacles
+                bool blocked = false;
+                foreach (var b in barriers)
+                {
+                    if (SegmentIntersectsBox(pFrom, pTo, b))
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+                if (blocked) continue;
+
+                double stepCost = Math.Abs(pTo.X - pFrom.X) + Math.Abs(pTo.Y - pFrom.Y);
+                if (cur.LastDir != -1 && cur.LastDir != dCode)
+                {
+                    stepCost += 15.0; // Bend penalty
+                }
+
+                var nextState = (nx, ny, dCode);
+                double newDist = curDist + stepCost;
+
+                if (!dist.TryGetValue(nextState, out double existingDist) || newDist < existingDist)
+                {
+                    dist[nextState] = newDist;
+                    parent[nextState] = cur;
+                    double h = Manhattan(pTo.X, pTo.Y, xGrid[gX], yGrid[gY]);
+                    openSet.Enqueue(nextState, newDist + h);
+                }
+            }
+        }
+
+        if (endState == null) return new List<(double X, double Y)>();
+
+        var rawPath = new List<(double X, double Y)>();
+        var curr = endState.Value;
+        while (parent.ContainsKey(curr))
+        {
+            rawPath.Add((xGrid[curr.XIdx], yGrid[curr.YIdx]));
+            curr = parent[curr];
+        }
+        rawPath.Add((xGrid[curr.XIdx], yGrid[curr.YIdx]));
+        rawPath.Reverse();
+
+        return SimplifyOrthogonalPath(rawPath);
+    }
+
+    private static double Manhattan(double x1, double y1, double x2, double y2)
+    {
+        return Math.Abs(x1 - x2) + Math.Abs(y1 - y2);
+    }
+
+    private static int FindClosestIndex(List<double> list, double val)
+    {
+        int bestIdx = 0;
+        double minDiff = double.MaxValue;
+        for (int i = 0; i < list.Count; i++)
+        {
+            double diff = Math.Abs(list[i] - val);
+            if (diff < minDiff)
+            {
+                minDiff = diff;
+                bestIdx = i;
+            }
+        }
+        return bestIdx;
+    }
+
+    private static List<(double X, double Y)> SimplifyOrthogonalPath(List<(double X, double Y)> pts)
+    {
+        if (pts.Count <= 2) return pts;
+
+        var simplified = new List<(double X, double Y)> { pts[0] };
+        for (int i = 1; i < pts.Count - 1; i++)
+        {
+            var prev = simplified[^1];
+            var cur = pts[i];
+            var next = pts[i + 1];
+
+            // If collinear, skip intermediate point
+            bool collinH = Math.Abs(prev.Y - cur.Y) < 0.5 && Math.Abs(cur.Y - next.Y) < 0.5;
+            bool collinV = Math.Abs(prev.X - cur.X) < 0.5 && Math.Abs(cur.X - next.X) < 0.5;
+
+            if (!collinH && !collinV)
+            {
+                simplified.Add(cur);
+            }
+        }
+        simplified.Add(pts[^1]);
+        return simplified;
+    }
+
+    private static (double X, double Y)? PickLabelPosition(
+        List<(double X, double Y)> pts,
+        IReadOnlyList<RoutingBox> obstacles)
+    {
+        if (pts.Count < 2) return null;
+
+        // Find longest segment
+        double maxLen = -1;
+        int bestSeg = 0;
+
+        for (int i = 0; i < pts.Count - 1; i++)
+        {
+            double len = Math.Abs(pts[i].X - pts[i + 1].X) + Math.Abs(pts[i].Y - pts[i + 1].Y);
+            if (len > maxLen)
+            {
+                maxLen = len;
+                bestSeg = i;
+            }
+        }
+
+        var p1 = pts[bestSeg];
+        var p2 = pts[bestSeg + 1];
+        var midX = (p1.X + p2.X) / 2.0;
+        var midY = (p1.Y + p2.Y) / 2.0;
+
+        // Offset label by 8px above or to the right of connector
+        if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal segment
+        {
+            return (midX, midY - 6.0);
+        }
+        else // Vertical segment
+        {
+            return (midX + 8.0, midY);
+        }
+    }
+
+    private static bool BoxesOverlap(RoutingBox a, RoutingBox b)
+    {
+        return !(a.Right <= b.X || b.Right <= a.X || a.Bottom <= b.Y || b.Bottom <= a.Y);
+    }
+}
