@@ -27,6 +27,10 @@ $nugetPackagesDir = Join-Path $userProfile ".nuget\packages"
 
 $packageResults = @{}
 
+# Run font verification gate
+Write-Host "Running font licence verification..."
+& (Join-Path $PSScriptRoot "check-no-proprietary-fonts.ps1")
+
 # Traverse projects and packages
 foreach ($project in $parsedJson.projects) {
     foreach ($framework in $project.frameworks) {
