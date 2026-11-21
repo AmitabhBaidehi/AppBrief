@@ -188,4 +188,43 @@ public class DependencyRulesTests
                 $"{assembly.GetName().Name} must not reference NUnit.");
         }
     }
+
+    [Test]
+    public void Rule7_SvgAudit_DoesNotReferenceLayoutOrDiagramCheckerTypes()
+    {
+        // Locate AppBrief.Tests.Golden.dll from output directory or adjacent test directories
+        var testDir = TestContext.CurrentContext.TestDirectory;
+        var goldenPath = Path.Combine(testDir, "AppBrief.Tests.Golden.dll");
+        if (!File.Exists(goldenPath))
+        {
+            var altPath = Path.Combine(testDir, "..", "..", "..", "..", "AppBrief.Tests.Golden", "bin", "Release", "net10.0", "AppBrief.Tests.Golden.dll");
+            if (File.Exists(altPath)) goldenPath = altPath;
+        }
+
+        if (!File.Exists(goldenPath))
+        {
+            Assert.Inconclusive($"Could not locate AppBrief.Tests.Golden.dll at {goldenPath}");
+            return;
+        }
+
+        var goldenAssembly = Assembly.LoadFrom(goldenPath);
+        var auditTypes = goldenAssembly.GetTypes()
+            .Where(t => t.Namespace != null && t.Namespace.Contains("SvgAudit", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.That(auditTypes, Is.Not.Empty, "SvgAudit types must exist in AppBrief.Tests.Golden.");
+
+        foreach (var type in auditTypes)
+        {
+            var fields = type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+            foreach (var f in fields)
+            {
+                var fTypeName = f.FieldType.FullName ?? "";
+                Assert.That(fTypeName, Does.Not.Contain("DiagramChecker"));
+                Assert.That(fTypeName, Does.Not.Contain("DiagramScene"));
+                Assert.That(fTypeName, Does.Not.Contain("ObstacleAwareRouter"));
+                Assert.That(fTypeName, Does.Not.Contain("MsaglPlacementEngine"));
+            }
+        }
+    }
 }
