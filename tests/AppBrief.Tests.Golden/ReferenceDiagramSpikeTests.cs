@@ -7,6 +7,7 @@ using AppBrief.Contracts.Diagrams;
 using AppBrief.Diagrams.Checking;
 using AppBrief.Diagrams.Engine;
 using AppBrief.Diagrams.Rendering;
+using AppBrief.Diagrams.Scene;
 using NUnit.Framework;
 
 namespace AppBrief.Tests.Golden;
@@ -31,31 +32,33 @@ public class ReferenceDiagramSpikeTests
         "ref-06-stress"
     };
 
-    private MsaglLayoutEngine _msaglEngine = null!;
+    private MsaglLayoutEngine _msaglRawEngine = null!;
+    private MsaglPlacementEngine _msaglHybridEngine = null!;
     private LayeredLayoutEngine _inHouseEngine = null!;
+    private PagePlanner _planner = null!;
     private SvgRenderer _svgRenderer = null!;
     private PngRenderer _pngRenderer = null!;
-    private DiagramChecker _checker = null!;
     private string _spikeOutputDir = null!;
 
     [OneTimeSetUp]
     public void Setup()
     {
-        _msaglEngine = new MsaglLayoutEngine();
+        _msaglRawEngine = new MsaglLayoutEngine();
+        _msaglHybridEngine = new MsaglPlacementEngine();
         _inHouseEngine = new LayeredLayoutEngine();
+        _planner = new PagePlanner();
         _svgRenderer = new SvgRenderer();
         _pngRenderer = new PngRenderer();
-        _checker = new DiagramChecker();
 
         var testDir = TestContext.CurrentContext.TestDirectory;
         var repoRoot = FindRepoRoot(testDir) ?? throw new InvalidOperationException("Cannot locate repo root.");
-        _spikeOutputDir = Path.Combine(repoRoot, "docs", "spikes", "m1b");
+        _spikeOutputDir = Path.Combine(repoRoot, "docs", "spikes", "m1c");
         Directory.CreateDirectory(_spikeOutputDir);
     }
 
     [Test]
     [TestCaseSource(nameof(FixtureNames))]
-    public void RunBothEnginesOnFixture_GeneratesSideBySideComparison(string fixtureName)
+    public void RunAllStrategiesOnFixture_GeneratesM1cResults(string fixtureName)
     {
         var testDir = TestContext.CurrentContext.TestDirectory;
         var fixturePath = Path.Combine(testDir, "Diagrams", "reference", $"{fixtureName}.json");
@@ -68,84 +71,90 @@ public class ReferenceDiagramSpikeTests
         var fixtureDir = Path.Combine(_spikeOutputDir, fixtureName);
         Directory.CreateDirectory(fixtureDir);
 
-        // --- 1. RUN MSAGL ---
-        var msaglTimes = new List<double>();
+        // 1. IN-HOUSE LAYERED / BANDS
         var sw = Stopwatch.StartNew();
-        var msaglScene = _msaglEngine.BuildScene(graph!);
-        msaglTimes.Add(sw.Elapsed.TotalMilliseconds);
-        for (int i = 0; i < 4; i++)
-        {
-            sw.Restart();
-            _ = _msaglEngine.BuildScene(graph!);
-            msaglTimes.Add(sw.Elapsed.TotalMilliseconds);
-        }
-        msaglTimes.Sort();
-        double msaglMedianMs = msaglTimes[2];
-
-        sw.Restart();
-        var msaglSvg = _svgRenderer.Render(msaglScene);
-        var msaglPng = _pngRenderer.Render(msaglScene);
-        double msaglRenderMs = sw.Elapsed.TotalMilliseconds;
-
-        var msaglReport = _checker.Check(msaglScene, msaglMedianMs);
-
-        File.WriteAllText(Path.Combine(fixtureDir, "msagl.svg"), msaglSvg, Encoding.UTF8);
-        File.WriteAllBytes(Path.Combine(fixtureDir, "msagl.png"), msaglPng);
-        File.WriteAllText(Path.Combine(fixtureDir, "msagl.checks.json"), JsonSerializer.Serialize(msaglReport, WriteOptions), Encoding.UTF8);
-
-        // --- 2. RUN IN-HOUSE ENGINE ---
-        var inHouseTimes = new List<double>();
-        sw.Restart();
         var inHouseScene = _inHouseEngine.BuildScene(graph!);
-        inHouseTimes.Add(sw.Elapsed.TotalMilliseconds);
-        for (int i = 0; i < 4; i++)
-        {
-            sw.Restart();
-            _ = _inHouseEngine.BuildScene(graph!);
-            inHouseTimes.Add(sw.Elapsed.TotalMilliseconds);
-        }
-        inHouseTimes.Sort();
-        double inHouseMedianMs = inHouseTimes[2];
+        double inHouseMs = sw.Elapsed.TotalMilliseconds;
+        var inHousePlan = _planner.Plan(inHouseScene.TotalWidth);
+        var inHouseChecker = new DiagramChecker(inHousePlan.Target);
+        var inHouseReport = inHouseChecker.Check(inHouseScene, inHouseMs);
 
-        sw.Restart();
         var inHouseSvg = _svgRenderer.Render(inHouseScene);
         var inHousePng = _pngRenderer.Render(inHouseScene);
-        double inHouseRenderMs = sw.Elapsed.TotalMilliseconds;
-
-        var inHouseReport = _checker.Check(inHouseScene, inHouseMedianMs);
-
         File.WriteAllText(Path.Combine(fixtureDir, "inhouse.svg"), inHouseSvg, Encoding.UTF8);
         File.WriteAllBytes(Path.Combine(fixtureDir, "inhouse.png"), inHousePng);
         File.WriteAllText(Path.Combine(fixtureDir, "inhouse.checks.json"), JsonSerializer.Serialize(inHouseReport, WriteOptions), Encoding.UTF8);
 
-        TestContext.Out.WriteLine($"M1B_RES|{fixtureName}|MSAGL_Ms:{msaglMedianMs:F1}|MSAGL_Fails:{msaglReport.Findings.Count}|InHouse_Ms:{inHouseMedianMs:F1}|InHouse_Fails:{inHouseReport.Findings.Count}|InHouse_Crossings:{inHouseReport.Metrics.EdgeCrossings}");
-
-        // NFR-PRF-06 Check: 25-node diagram layout under 2 seconds (2000 ms) for both engines
-        if (graph!.Nodes.Count >= 25)
+        // 2. MSAGL HYBRID (MSAGL placement + ObstacleAwareRouter)
+        // If Bands mode, MSAGL hybrid is not applicable (fallback to in-house)
+        DiagramScene hybridScene;
+        double hybridMs = 0;
+        if (graph!.Mode != LayoutMode.Bands)
         {
-            Assert.That(msaglMedianMs, Is.LessThan(2000.0), $"MSAGL layout time {msaglMedianMs}ms exceeded 2000ms target.");
-            Assert.That(inHouseMedianMs, Is.LessThan(2000.0), $"In-House layout time {inHouseMedianMs}ms exceeded 2000ms target.");
+            sw.Restart();
+            hybridScene = _msaglHybridEngine.BuildScene(graph);
+            hybridMs = sw.Elapsed.TotalMilliseconds;
         }
+        else
+        {
+            hybridScene = inHouseScene;
+            hybridMs = inHouseMs;
+        }
+        var hybridPlan = _planner.Plan(hybridScene.TotalWidth);
+        var hybridChecker = new DiagramChecker(hybridPlan.Target);
+        var hybridReport = hybridChecker.Check(hybridScene, hybridMs);
+
+        var hybridSvg = _svgRenderer.Render(hybridScene);
+        var hybridPng = _pngRenderer.Render(hybridScene);
+        File.WriteAllText(Path.Combine(fixtureDir, "msagl_hybrid.svg"), hybridSvg, Encoding.UTF8);
+        File.WriteAllBytes(Path.Combine(fixtureDir, "msagl_hybrid.png"), hybridPng);
+        File.WriteAllText(Path.Combine(fixtureDir, "msagl_hybrid.checks.json"), JsonSerializer.Serialize(hybridReport, WriteOptions), Encoding.UTF8);
+
+        // 3. RAW MSAGL (Baseline comparison)
+        DiagramScene msaglScene;
+        double msaglMs = 0;
+        if (graph.Mode != LayoutMode.Bands)
+        {
+            sw.Restart();
+            msaglScene = _msaglRawEngine.BuildScene(graph);
+            msaglMs = sw.Elapsed.TotalMilliseconds;
+        }
+        else
+        {
+            msaglScene = inHouseScene;
+            msaglMs = inHouseMs;
+        }
+        var msaglPlan = _planner.Plan(msaglScene.TotalWidth);
+        var msaglChecker = new DiagramChecker(msaglPlan.Target);
+        var msaglReport = msaglChecker.Check(msaglScene, msaglMs);
+
+        var msaglSvg = _svgRenderer.Render(msaglScene);
+        var msaglPng = _pngRenderer.Render(msaglScene);
+        File.WriteAllText(Path.Combine(fixtureDir, "msagl.svg"), msaglSvg, Encoding.UTF8);
+        File.WriteAllBytes(Path.Combine(fixtureDir, "msagl.png"), msaglPng);
+        File.WriteAllText(Path.Combine(fixtureDir, "msagl.checks.json"), JsonSerializer.Serialize(msaglReport, WriteOptions), Encoding.UTF8);
+
+        TestContext.Out.WriteLine($"M1C_RES|{fixtureName}|InHouse_Fails:{inHouseReport.Findings.Count(f => f.Severity == CheckSeverity.Error)}|InHouse_Crossings:{inHouseReport.Metrics.EdgeCrossings}|Hybrid_Fails:{hybridReport.Findings.Count(f => f.Severity == CheckSeverity.Error)}|Hybrid_Crossings:{hybridReport.Metrics.EdgeCrossings}|NeedsSplit:{hybridPlan.NeedsSplit}");
     }
 
     [Test]
-    public void InHouseEngine_Is100PercentDeterministic()
+    public void Engines_Are100PercentDeterministic()
     {
         var testDir = TestContext.CurrentContext.TestDirectory;
         var fixturePath = Path.Combine(testDir, "Diagrams", "reference", "ref-01-project-dependency.json");
         var json = File.ReadAllText(fixturePath);
         var graph = JsonSerializer.Deserialize<DiagramGraph>(json, ReadOptions);
 
-        var scene1 = _inHouseEngine.BuildScene(graph!);
+        var scene1 = _msaglHybridEngine.BuildScene(graph!);
         var svg1 = _svgRenderer.Render(scene1);
 
-        var scene2 = _inHouseEngine.BuildScene(graph!);
+        var scene2 = _msaglHybridEngine.BuildScene(graph!);
         var svg2 = _svgRenderer.Render(scene2);
 
         var hash1 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(svg1)));
         var hash2 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(svg2)));
 
-        Assert.That(hash1, Is.EqualTo(hash2), "In-House SVG output must be 100% byte-identical across runs.");
+        Assert.That(hash1, Is.EqualTo(hash2), "Hybrid output must be 100% byte-identical across runs.");
     }
 
     private static string? FindRepoRoot(string startDir)

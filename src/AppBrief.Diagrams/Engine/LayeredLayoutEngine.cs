@@ -1,6 +1,7 @@
 using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Facts;
 using AppBrief.Diagrams.Measurement;
+using AppBrief.Diagrams.Routing;
 using AppBrief.Diagrams.Scene;
 using AppBrief.Diagrams.Styling;
 
@@ -14,11 +15,13 @@ public sealed class LayeredLayoutEngine : ILayoutEngine
 {
     private readonly ITextMeasurer _measurer;
     private readonly DiagramTheme _theme;
+    private readonly IEdgeRouter _router;
 
-    public LayeredLayoutEngine(ITextMeasurer? measurer = null, DiagramTheme? theme = null)
+    public LayeredLayoutEngine(ITextMeasurer? measurer = null, DiagramTheme? theme = null, IEdgeRouter? router = null)
     {
         _measurer = measurer ?? new SkiaTextMeasurer();
         _theme = theme ?? DiagramTheme.Default;
+        _router = router ?? new ObstacleAwareRouter();
     }
 
     /// <inheritdoc />
@@ -108,11 +111,10 @@ public sealed class LayeredLayoutEngine : ILayoutEngine
             budgetReason = coordRes.Reason;
         }
 
-        // Phase 9 & 10: Pure 90° Manhattan Orthogonal Routing
-        Layout.OrthogonalRoutingPhase.Execute(layoutEdges, layoutNodes, graph.Direction);
-
-        // Build SceneShapes
+        // 5. Build SceneShapes and RoutingBoxes
         var shapes = new List<SceneShape>();
+        var shapeBoxes = new Dictionary<EntityId, RoutingBox>();
+
         foreach (var node in graph.Nodes)
         {
             var lNode = nodeMap[node.Id.Value];
@@ -160,35 +162,51 @@ public sealed class LayeredLayoutEngine : ILayoutEngine
                 style.BorderHex,
                 _theme.NodeCornerRadius,
                 textRuns));
+
+            shapeBoxes[node.Id] = new RoutingBox(lNode.X, lNode.Y, lNode.Width, lNode.Height);
         }
 
-        // Build SceneConnectors
-        var connectors = new List<SceneConnector>();
-        foreach (var edge in layoutEdges)
+        // 6. Route connectors via ObstacleAwareRouter
+        var routeRequests = new List<RouteRequest>();
+        foreach (var edge in graph.Edges)
         {
-            SceneText? labelText = null;
-            if (!string.IsNullOrWhiteSpace(edge.Label) && edge.Waypoints.Count >= 2)
+            if (shapeBoxes.TryGetValue(edge.SourceId, out var sBox) && shapeBoxes.TryGetValue(edge.TargetId, out var tBox))
             {
-                int midIdx = edge.Waypoints.Count / 2;
-                var pMid = edge.Waypoints[midIdx];
-                var (lw, _) = _measurer.MeasureText(edge.Label, _theme.EdgeLabelFontSizePt, isBold: false);
+                routeRequests.Add(new RouteRequest(edge.SourceId, edge.TargetId, sBox, tBox, edge.Label, edge.IsDashed));
+            }
+        }
 
+        var obstacles = shapeBoxes.Values.ToList();
+        var titleStrips = groupShapes?.Select(g => new RoutingBox(g.X, g.Y, g.Width, 32.0)).ToList() ?? new List<RoutingBox>();
+
+        var routeResults = _router.Route(routeRequests, obstacles, titleStrips, totalW, totalH);
+
+        // 7. Build SceneConnectors
+        var connectors = new List<SceneConnector>();
+        foreach (var rr in routeResults)
+        {
+            var origEdge = graph.Edges.FirstOrDefault(e => e.SourceId == rr.SourceId && e.TargetId == rr.TargetId);
+            SceneText? labelText = null;
+
+            if (rr.LabelPosition != null && !string.IsNullOrWhiteSpace(origEdge?.Label))
+            {
+                var (lw, _) = _measurer.MeasureText(origEdge.Label, _theme.EdgeLabelFontSizePt, isBold: false);
                 labelText = new SceneText(
-                    edge.Label,
-                    pMid.X,
-                    pMid.Y - 6.0,
+                    origEdge.Label,
+                    rr.LabelPosition.Value.X,
+                    rr.LabelPosition.Value.Y,
                     _theme.EdgeLabelFontSizePt,
                     _theme.InkPrimary,
-                    IsBold: false,
-                    MeasuredWidth: lw);
+                    false,
+                    lw);
             }
 
             connectors.Add(new SceneConnector(
-                new EntityId(edge.Source.Id),
-                new EntityId(edge.Target.Id),
-                edge.Waypoints,
+                rr.SourceId,
+                rr.TargetId,
+                rr.Points,
                 _theme.InkPrimary,
-                edge.IsDashed,
+                origEdge?.IsDashed ?? false,
                 labelText));
         }
 

@@ -1,8 +1,19 @@
 using AppBrief.Contracts.Diagrams;
 using AppBrief.Diagrams.Checking;
+using AppBrief.Diagrams.Rendering;
 using AppBrief.Diagrams.Scene;
 
 namespace AppBrief.Diagrams.Engine;
+
+/// <summary>
+/// Selected candidate and aggregated evaluation of diagram layout options.
+/// </summary>
+public sealed record OrchestrationResult(
+    string SelectedStrategy,
+    DiagramScene Scene,
+    DiagramCheckReport Report,
+    PagePlanResult PagePlan,
+    IReadOnlyList<(string Strategy, DiagramScene Scene, DiagramCheckReport Report, PagePlanResult PagePlan)> Candidates);
 
 /// <summary>
 /// Orchestrates multiple diagram layout engines according to the fallback strategy (SRS Section 9).
@@ -10,35 +21,50 @@ namespace AppBrief.Diagrams.Engine;
 /// </summary>
 public sealed class LayoutOrchestrator
 {
-    private readonly IReadOnlyList<ILayoutEngine> _engines;
-    private readonly DiagramChecker _checker;
+    private readonly MsaglPlacementEngine _msaglHybrid;
+    private readonly LayeredLayoutEngine _inHouseLayered;
+    private readonly PagePlanner _pagePlanner;
 
-    public LayoutOrchestrator(IEnumerable<ILayoutEngine> engines, DiagramChecker? checker = null)
+    public LayoutOrchestrator(
+        MsaglPlacementEngine? msaglHybrid = null,
+        LayeredLayoutEngine? inHouseLayered = null,
+        PagePlanner? pagePlanner = null)
     {
-        _engines = engines?.ToList() ?? throw new ArgumentNullException(nameof(engines));
-        _checker = checker ?? new DiagramChecker();
+        _msaglHybrid = msaglHybrid ?? new MsaglPlacementEngine();
+        _inHouseLayered = inHouseLayered ?? new LayeredLayoutEngine();
+        _pagePlanner = pagePlanner ?? new PagePlanner();
     }
 
-    public async ValueTask<(PositionedDiagram BestDiagram, DiagramCheckReport BestReport, IReadOnlyList<(string EngineName, DiagramCheckReport Report)> AllReports)> OrchestrateAsync(
-        DiagramGraph graph,
-        CancellationToken cancellationToken = default)
+    public OrchestrationResult Orchestrate(DiagramGraph graph)
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var allReports = new List<(string EngineName, DiagramCheckReport Report)>();
-        PositionedDiagram? bestDiagram = null;
-        DiagramCheckReport? bestReport = null;
+        var candidates = new List<(string Strategy, DiagramScene Scene, DiagramCheckReport Report, PagePlanResult PagePlan)>();
 
-        foreach (var engine in _engines)
+        // 1. In-house engine (supports Bands mode naturally, and layered layout)
+        var inHouseScene = _inHouseLayered.BuildScene(graph);
+        var inHousePlan = _pagePlanner.Plan(inHouseScene.TotalWidth);
+        var inHouseChecker = new DiagramChecker(inHousePlan.Target);
+        var inHouseReport = inHouseChecker.Check(inHouseScene);
+        candidates.Add(("InHouseLayered", inHouseScene, inHouseReport, inHousePlan));
+
+        // 2. MSAGL Hybrid (only for non-Band graphs)
+        if (graph.Mode != LayoutMode.Bands)
         {
-            var posDiagram = await engine.ComputeLayoutAsync(graph, cancellationToken);
-            // Construct temporary scene to run checker
-            // Note: In engine implementations, scene is checked directly
-            allReports.Add((engine.GetType().Name, bestReport ?? new DiagramCheckReport(true, Array.Empty<CheckFinding>(), new DiagramMetrics(0, 0, 1.0, 0))));
-
-            bestDiagram ??= posDiagram;
+            var msaglScene = _msaglHybrid.BuildScene(graph);
+            var msaglPlan = _pagePlanner.Plan(msaglScene.TotalWidth);
+            var msaglChecker = new DiagramChecker(msaglPlan.Target);
+            var msaglReport = msaglChecker.Check(msaglScene);
+            candidates.Add(("MsaglHybrid", msaglScene, msaglReport, msaglPlan));
         }
 
-        return (bestDiagram!, bestReport ?? new DiagramCheckReport(true, Array.Empty<CheckFinding>(), new DiagramMetrics(0, 0, 1.0, 0)), allReports);
+        // Selection: fewest check errors, then lowest crossing count
+        var sorted = candidates.OrderBy(c => c.Report.Findings.Count(f => f.Severity == CheckSeverity.Error))
+                               .ThenBy(c => c.Report.Metrics.EdgeCrossings)
+                               .ThenBy(c => c.Report.Metrics.TotalBends)
+                               .ToList();
+
+        var best = sorted[0];
+        return new OrchestrationResult(best.Strategy, best.Scene, best.Report, best.PagePlan, candidates);
     }
 }

@@ -1,0 +1,10 @@
+﻿{
+  "IsSuccess": true,
+  "Findings": [],
+  "Metrics": {
+    "EdgeCrossings": 17,
+    "TotalBends": 29,
+    "AspectRatio": 1.5,
+    "LayoutTimeMs": 35.6825
+  }
+}

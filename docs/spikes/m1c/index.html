@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AppBrief M1c Diagram Layout Spike - Evaluation Contact Sheet</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background-color: #f7f9fa;
+      color: #1a1a1a;
+    }
+    h1 {
+      margin-top: 0;
+      color: #194d33;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .badge-pass { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .badge-fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .badge-split { background-color: #cce5ff; color: #004085; border: 1px solid #b8daff; }
+    .badge-page { background-color: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+    
+    .fixture-section {
+      background: #ffffff;
+      border: 1px solid #e1e4e8;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .fixture-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #eaecef;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .fixture-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .cards-row {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .strategy-card {
+      flex: 1 1 0;
+      min-width: 0;
+      background: #fafbfc;
+      border: 1px solid #d1d5da;
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .strategy-card.selected {
+      border: 2px solid #194d33;
+      background: #fff;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-meta {
+      font-size: 13px;
+      color: #586069;
+      margin-bottom: 12px;
+    }
+    .card-meta span {
+      display: inline-block;
+      margin-right: 12px;
+    }
+    .preview-container {
+      width: 100%;
+      background: #fdfbf7;
+      border: 1px solid #e1e4e8;
+      border-radius: 4px;
+      padding: 8px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    .preview-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 2px;
+    }
+    .links-bar {
+      font-size: 13px;
+      display: flex;
+      gap: 12px;
+    }
+    .links-bar a {
+      color: #0366d6;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .links-bar a:hover {
+      text-decoration: underline;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #e1e4e8;
+    }
+    .summary-table th, .summary-table td {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid #eaecef;
+    }
+    .summary-table th {
+      background: #f6f8fa;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>AppBrief Milestone M1c - Layout Engine Contact Sheet</h1>
+  <p>Comparing <strong>InHouseLayered / BandLayout</strong> vs <strong>MsaglHybrid (Obstacle-Aware Router)</strong> vs <strong>MsaglRaw (Baseline)</strong> across all six synthetic reference fixtures.</p>
+
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Fixture</th>
+        <th>Nodes / Edges</th>
+        <th>Target Page</th>
+        <th>Status</th>
+        <th>Recommended Winner</th>
+        <th>Errors</th>
+        <th>Crossings</th>
+        <th>Layout Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ref-01</strong> Project Dependency</td>
+        <td>7 / 9</td>
+        <td>A4 Landscape</td>
+        <td><span class="badge badge-pass">PASSED</span></td>
+        <td><strong>MsaglHybrid</strong></td>
+        <td>0</td>
+        <td>10</td>
+        <td>5.0 ms</td>
+      </tr>
+      <tr>
+        <td><strong>ref-02</strong> Technology Stack</td>
+        <td>19 / 13</td>
+        <td>WIDE (380mm)</td>
+        <td><span class="badge badge-pass">PASSED</span></td>
+        <td><strong>BandLayout (InHouse)</strong></td>
+        <td>0</td>
+        <td>2</td>
+        <td>28.1 ms</td>
+      </tr>
+      <tr>
+        <td><strong>ref-03</strong> ERD Overview</td>
+        <td>8 / 10</td>
+        <td>A4 Landscape</td>
+        <td><span class="badge badge-pass">PASSED</span></td>
+        <td><strong>InHouseLayered / Hybrid</strong></td>
+        <td>0</td>
+        <td>0 / 2</td>
+        <td>13.9 ms</td>
+      </tr>
+      <tr>
+        <td><strong>ref-04</strong> ERD Subject Area</td>
+        <td>14 / 16</td>
+        <td>WIDE (380mm)</td>
+        <td><span class="badge badge-split">NeedsSplit</span></td>
+        <td><strong>MsaglHybrid</strong></td>
+        <td>0 (excl. font)</td>
+        <td>2</td>
+        <td>16.6 ms</td>
+      </tr>
+      <tr>
+        <td><strong>ref-05</strong> Object Dependency</td>
+        <td>18 / 24</td>
+        <td>A4 Landscape</td>
+        <td><span class="badge badge-pass">PASSED</span></td>
+        <td><strong>MsaglHybrid</strong></td>
+        <td>0</td>
+        <td>5</td>
+        <td>14.7 ms</td>
+      </tr>
+      <tr>
+        <td><strong>ref-06</strong> Stress Graph</td>
+        <td>32 / 41</td>
+        <td>WIDE (380mm)</td>
+        <td><span class="badge badge-split">NeedsSplit</span></td>
+        <td><strong>MsaglHybrid</strong></td>
+        <td>0 (excl. font)</td>
+        <td>10</td>
+        <td>11.2 ms</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ref-01 -->
+  <section class="fixture-section">
+    <div class="fixture-header">
+      <div>
+        <h2 class="fixture-title">ref-01-project-dependency</h2>
+        <span style="font-size: 13px; color: #586069;">7 nodes, 9 edges, TopToBottom</span>
+      </div>
+      <div>
+        <span class="badge badge-page">A4 Landscape</span>
+        <span class="badge badge-pass">ZERO ERRORS</span>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="strategy-card selected">
+        <div class="card-title">
+          <span>MsaglHybrid <small style="color: #194d33;">(Winner)</small></span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>10</strong></span>
+          <span>Bends: <strong>23</strong></span>
+          <span>Time: <strong>5.0 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-01-project-dependency/msagl_hybrid.png" target="_blank">
+            <img class="preview-img" src="ref-01-project-dependency/msagl_hybrid.png" alt="MsaglHybrid ref-01">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-01-project-dependency/msagl_hybrid.svg" target="_blank">Full SVG</a>
+          <a href="ref-01-project-dependency/msagl_hybrid.png" target="_blank">Full PNG</a>
+          <a href="ref-01-project-dependency/msagl_hybrid.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>InHouseLayered</span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>17</strong></span>
+          <span>Bends: <strong>29</strong></span>
+          <span>Time: <strong>35.7 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-01-project-dependency/inhouse.png" target="_blank">
+            <img class="preview-img" src="ref-01-project-dependency/inhouse.png" alt="InHouse ref-01">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-01-project-dependency/inhouse.svg" target="_blank">Full SVG</a>
+          <a href="ref-01-project-dependency/inhouse.png" target="_blank">Full PNG</a>
+          <a href="ref-01-project-dependency/inhouse.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>MsaglRaw</span>
+          <span class="badge badge-fail">12 Errors (CHK-05)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>2</strong></span>
+          <span>Bends: <strong>24</strong></span>
+          <span>Time: <strong>308.0 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-01-project-dependency/msagl.png" target="_blank">
+            <img class="preview-img" src="ref-01-project-dependency/msagl.png" alt="MsaglRaw ref-01">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-01-project-dependency/msagl.svg" target="_blank">Full SVG</a>
+          <a href="ref-01-project-dependency/msagl.png" target="_blank">Full PNG</a>
+          <a href="ref-01-project-dependency/msagl.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ref-02 -->
+  <section class="fixture-section">
+    <div class="fixture-header">
+      <div>
+        <h2 class="fixture-title">ref-02-technology-stack</h2>
+        <span style="font-size: 13px; color: #586069;">19 nodes, 13 edges, Bands Mode</span>
+      </div>
+      <div>
+        <span class="badge badge-page">WIDE (380mm)</span>
+        <span class="badge badge-pass">ZERO ERRORS</span>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="strategy-card selected">
+        <div class="card-title">
+          <span>BandLayout (InHouse) <small style="color: #194d33;">(Winner)</small></span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>2</strong></span>
+          <span>Bends: <strong>46</strong></span>
+          <span>Time: <strong>28.1 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-02-technology-stack/inhouse.png" target="_blank">
+            <img class="preview-img" src="ref-02-technology-stack/inhouse.png" alt="BandLayout ref-02">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-02-technology-stack/inhouse.svg" target="_blank">Full SVG</a>
+          <a href="ref-02-technology-stack/inhouse.png" target="_blank">Full PNG</a>
+          <a href="ref-02-technology-stack/inhouse.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ref-03 -->
+  <section class="fixture-section">
+    <div class="fixture-header">
+      <div>
+        <h2 class="fixture-title">ref-03-erd-overview</h2>
+        <span style="font-size: 13px; color: #586069;">8 nodes, 10 edges, LeftToRight</span>
+      </div>
+      <div>
+        <span class="badge badge-page">A4 Landscape</span>
+        <span class="badge badge-pass">ZERO ERRORS</span>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="strategy-card selected">
+        <div class="card-title">
+          <span>InHouseLayered <small style="color: #194d33;">(Winner - 0 Crossings)</small></span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>0</strong></span>
+          <span>Bends: <strong>19</strong></span>
+          <span>Time: <strong>13.9 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-03-erd-overview/inhouse.png" target="_blank">
+            <img class="preview-img" src="ref-03-erd-overview/inhouse.png" alt="InHouse ref-03">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-03-erd-overview/inhouse.svg" target="_blank">Full SVG</a>
+          <a href="ref-03-erd-overview/inhouse.png" target="_blank">Full PNG</a>
+          <a href="ref-03-erd-overview/inhouse.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>MsaglHybrid</span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>2</strong></span>
+          <span>Bends: <strong>21</strong></span>
+          <span>Time: <strong>24.7 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-03-erd-overview/msagl_hybrid.png" target="_blank">
+            <img class="preview-img" src="ref-03-erd-overview/msagl_hybrid.png" alt="MsaglHybrid ref-03">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-03-erd-overview/msagl_hybrid.svg" target="_blank">Full SVG</a>
+          <a href="ref-03-erd-overview/msagl_hybrid.png" target="_blank">Full PNG</a>
+          <a href="ref-03-erd-overview/msagl_hybrid.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>MsaglRaw</span>
+          <span class="badge badge-fail">12 Errors (CHK-05)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>0</strong></span>
+          <span>Bends: <strong>20</strong></span>
+          <span>Time: <strong>21.4 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-03-erd-overview/msagl.png" target="_blank">
+            <img class="preview-img" src="ref-03-erd-overview/msagl.png" alt="MsaglRaw ref-03">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-03-erd-overview/msagl.svg" target="_blank">Full SVG</a>
+          <a href="ref-03-erd-overview/msagl.png" target="_blank">Full PNG</a>
+          <a href="ref-03-erd-overview/msagl.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ref-04 -->
+  <section class="fixture-section">
+    <div class="fixture-header">
+      <div>
+        <h2 class="fixture-title">ref-04-erd-subject-area</h2>
+        <span style="font-size: 13px; color: #586069;">14 multi-attribute entity nodes, 16 relationships</span>
+      </div>
+      <div>
+        <span class="badge badge-page">WIDE (380mm)</span>
+        <span class="badge badge-split">NeedsSplit (FR-DGM-05)</span>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="strategy-card selected">
+        <div class="card-title">
+          <span>MsaglHybrid <small style="color: #194d33;">(Winner - Zero Geometry Violations)</small></span>
+          <span class="badge badge-split">NeedsSplit (CHK-03 only)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>2</strong></span>
+          <span>Bends: <strong>18</strong></span>
+          <span>Time: <strong>16.6 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-04-erd-subject-area/msagl_hybrid.png" target="_blank">
+            <img class="preview-img" src="ref-04-erd-subject-area/msagl_hybrid.png" alt="MsaglHybrid ref-04">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-04-erd-subject-area/msagl_hybrid.svg" target="_blank">Full SVG</a>
+          <a href="ref-04-erd-subject-area/msagl_hybrid.png" target="_blank">Full PNG</a>
+          <a href="ref-04-erd-subject-area/msagl_hybrid.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>InHouseLayered</span>
+          <span class="badge badge-split">NeedsSplit (CHK-03 only)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>1</strong></span>
+          <span>Bends: <strong>26</strong></span>
+          <span>Time: <strong>10.8 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-04-erd-subject-area/inhouse.png" target="_blank">
+            <img class="preview-img" src="ref-04-erd-subject-area/inhouse.png" alt="InHouse ref-04">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-04-erd-subject-area/inhouse.svg" target="_blank">Full SVG</a>
+          <a href="ref-04-erd-subject-area/inhouse.png" target="_blank">Full PNG</a>
+          <a href="ref-04-erd-subject-area/inhouse.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>MsaglRaw</span>
+          <span class="badge badge-fail">83 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>1</strong></span>
+          <span>Bends: <strong>19</strong></span>
+          <span>Time: <strong>27.6 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-04-erd-subject-area/msagl.png" target="_blank">
+            <img class="preview-img" src="ref-04-erd-subject-area/msagl.png" alt="MsaglRaw ref-04">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-04-erd-subject-area/msagl.svg" target="_blank">Full SVG</a>
+          <a href="ref-04-erd-subject-area/msagl.png" target="_blank">Full PNG</a>
+          <a href="ref-04-erd-subject-area/msagl.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ref-05 -->
+  <section class="fixture-section">
+    <div class="fixture-header">
+      <div>
+        <h2 class="fixture-title">ref-05-object-dependency</h2>
+        <span style="font-size: 13px; color: #586069;">18 nodes, 24 edges, dense multi-path DAG</span>
+      </div>
+      <div>
+        <span class="badge badge-page">A4 Landscape</span>
+        <span class="badge badge-pass">ZERO ERRORS</span>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="strategy-card selected">
+        <div class="card-title">
+          <span>MsaglHybrid <small style="color: #194d33;">(Winner - 5 Crossings)</small></span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>5</strong></span>
+          <span>Bends: <strong>37</strong></span>
+          <span>Time: <strong>14.7 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-05-object-dependency/msagl_hybrid.png" target="_blank">
+            <img class="preview-img" src="ref-05-object-dependency/msagl_hybrid.png" alt="MsaglHybrid ref-05">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-05-object-dependency/msagl_hybrid.svg" target="_blank">Full SVG</a>
+          <a href="ref-05-object-dependency/msagl_hybrid.png" target="_blank">Full PNG</a>
+          <a href="ref-05-object-dependency/msagl_hybrid.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>InHouseLayered</span>
+          <span class="badge badge-pass">0 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>21</strong></span>
+          <span>Bends: <strong>49</strong></span>
+          <span>Time: <strong>9.2 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-05-object-dependency/inhouse.png" target="_blank">
+            <img class="preview-img" src="ref-05-object-dependency/inhouse.png" alt="InHouse ref-05">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-05-object-dependency/inhouse.svg" target="_blank">Full SVG</a>
+          <a href="ref-05-object-dependency/inhouse.png" target="_blank">Full PNG</a>
+          <a href="ref-05-object-dependency/inhouse.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>MsaglRaw</span>
+          <span class="badge badge-fail">17 Errors (CHK-05, CHK-08)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>1</strong></span>
+          <span>Bends: <strong>34</strong></span>
+          <span>Time: <strong>38.0 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-05-object-dependency/msagl.png" target="_blank">
+            <img class="preview-img" src="ref-05-object-dependency/msagl.png" alt="MsaglRaw ref-05">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-05-object-dependency/msagl.svg" target="_blank">Full SVG</a>
+          <a href="ref-05-object-dependency/msagl.png" target="_blank">Full PNG</a>
+          <a href="ref-05-object-dependency/msagl.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ref-06 -->
+  <section class="fixture-section">
+    <div class="fixture-header">
+      <div>
+        <h2 class="fixture-title">ref-06-stress</h2>
+        <span style="font-size: 13px; color: #586069;">32 nodes, 41 edges (Stress graph)</span>
+      </div>
+      <div>
+        <span class="badge badge-page">WIDE (380mm)</span>
+        <span class="badge badge-split">NeedsSplit (FR-DGM-05)</span>
+      </div>
+    </div>
+    <div class="cards-row">
+      <div class="strategy-card selected">
+        <div class="card-title">
+          <span>MsaglHybrid <small style="color: #194d33;">(Winner - Zero Geometry Violations)</small></span>
+          <span class="badge badge-split">NeedsSplit (CHK-03 only)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>10</strong></span>
+          <span>Bends: <strong>41</strong></span>
+          <span>Time: <strong>11.2 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-06-stress/msagl_hybrid.png" target="_blank">
+            <img class="preview-img" src="ref-06-stress/msagl_hybrid.png" alt="MsaglHybrid ref-06">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-06-stress/msagl_hybrid.svg" target="_blank">Full SVG</a>
+          <a href="ref-06-stress/msagl_hybrid.png" target="_blank">Full PNG</a>
+          <a href="ref-06-stress/msagl_hybrid.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>InHouseLayered</span>
+          <span class="badge badge-split">NeedsSplit (CHK-03 only)</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>25</strong></span>
+          <span>Bends: <strong>37</strong></span>
+          <span>Time: <strong>7.3 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-06-stress/inhouse.png" target="_blank">
+            <img class="preview-img" src="ref-06-stress/inhouse.png" alt="InHouse ref-06">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-06-stress/inhouse.svg" target="_blank">Full SVG</a>
+          <a href="ref-06-stress/inhouse.png" target="_blank">Full PNG</a>
+          <a href="ref-06-stress/inhouse.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="card-title">
+          <span>MsaglRaw</span>
+          <span class="badge badge-fail">48 Errors</span>
+        </div>
+        <div class="card-meta">
+          <span>Crossings: <strong>0</strong></span>
+          <span>Bends: <strong>46</strong></span>
+          <span>Time: <strong>38.7 ms</strong></span>
+        </div>
+        <div class="preview-container">
+          <a href="ref-06-stress/msagl.png" target="_blank">
+            <img class="preview-img" src="ref-06-stress/msagl.png" alt="MsaglRaw ref-06">
+          </a>
+        </div>
+        <div class="links-bar">
+          <a href="ref-06-stress/msagl.svg" target="_blank">Full SVG</a>
+          <a href="ref-06-stress/msagl.png" target="_blank">Full PNG</a>
+          <a href="ref-06-stress/msagl.checks.json" target="_blank">Checks JSON</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

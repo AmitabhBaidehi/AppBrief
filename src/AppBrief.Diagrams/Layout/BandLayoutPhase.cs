@@ -16,9 +16,9 @@ public static class BandLayoutPhase
         double nodeSpacing = 24.0)
     {
         double headerMarginY = 85.0;
-        double marginX = 35.0;
+        double marginX = 40.0;
         double curY = headerMarginY;
-        double bandWidth = Math.Max(maxBandWidthPx, 800.0);
+        double bandWidth = Math.Max(maxBandWidthPx, 880.0);
 
         var groupsOut = new List<Scene.SceneShape>();
 
@@ -47,34 +47,35 @@ public static class BandLayoutPhase
                 _ => layer.ToString()
             };
 
-            double innerX = marginX + 16.0;
-            double innerY = curY + 36.0;
+            double innerX = marginX + 24.0;
+            double innerY = curY + 40.0;
             double rowHeight = 0.0;
             double curX = innerX;
 
+            // Compute total row width to space nodes nicely without collision
             foreach (var node in layerNodes)
             {
-                if (curX + node.Width > (marginX + bandWidth - 16.0) && curX > innerX)
+                if (curX + node.Width > (marginX + bandWidth - 24.0) && curX > innerX)
                 {
                     // Wrap to next line inside group
                     curX = innerX;
-                    innerY += rowHeight + nodeSpacing;
+                    innerY += rowHeight + nodeSpacing + 12.0;
                     rowHeight = 0.0;
                 }
 
                 node.X = curX;
                 node.Y = innerY;
 
-                curX += node.Width + nodeSpacing;
+                curX += node.Width + nodeSpacing + 20.0;
                 if (node.Height > rowHeight) rowHeight = node.Height;
             }
 
-            double groupHeight = (innerY + rowHeight + 16.0) - curY;
+            double groupHeight = (innerY + rowHeight + 24.0) - curY;
             var groupStyle = theme.GetGroupStyle(layer);
 
             var titleText = new Scene.SceneText(
                 groupTitle,
-                marginX + 16.0,
+                marginX + 20.0,
                 curY + 22.0,
                 theme.GroupTitleFontSizePt,
                 theme.ForestHeader,
@@ -92,7 +93,7 @@ public static class BandLayoutPhase
                 new[] { titleText },
                 IsGroup: true));
 
-            curY += groupHeight + 20.0;
+            curY += groupHeight + 35.0; // 35px inter-band gutter for clean routing
         }
 
         double totalW = bandWidth + (marginX * 2.0);

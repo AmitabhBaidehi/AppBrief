@@ -105,6 +105,24 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         double dx = tMidX - sMidX;
         double dy = tMidY - sMidY;
 
+        // If Target is substantially lower vertically (e.g. across bands)
+        if (dy > 30.0)
+        {
+            // Exit South, Enter North is standard, BUT to avoid cutting across group title bar (which spans the entire top of the target's band),
+            // if target is inside a band below, enter from West or East side instead!
+            var start = (s.X + (s.Width * sPortFrac), s.Bottom);
+            if (dx >= 0)
+            {
+                var end = (t.X, t.Y + (t.Height * tPortFrac));
+                return (start, end, 2, 3); // Exit South, enter West
+            }
+            else
+            {
+                var end = (t.Right, t.Y + (t.Height * tPortFrac));
+                return (start, end, 2, 1); // Exit South, enter East
+            }
+        }
+
         if (Math.Abs(dy) >= Math.Abs(dx))
         {
             // Predominantly Vertical (Top-To-Bottom or Bottom-To-Top)
@@ -211,15 +229,34 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             return SimplifyOrthogonalPath(fullPath);
         }
 
-        // Fallback default Z-route if completely boxed
-        return new List<(double X, double Y)>
+        // 5. External Perimeter Gutter Fallback (strictly avoids any interior cutting)
+        double gutterX = (start.X + end.X) / 2.0 < cw / 2.0 ? 25.0 : cw - 25.0;
+        var gutterRoute = new List<(double X, double Y)>
         {
             start,
             pStartStub,
-            (pEndStub.X, pStartStub.Y),
+            (gutterX, pStartStub.Y),
+            (gutterX, pEndStub.Y),
             pEndStub,
             end
         };
+        if (IsPathCollisionFree(gutterRoute, barriers))
+        {
+            return SimplifyOrthogonalPath(gutterRoute);
+        }
+
+        // Absolute fallback: route through outer margins
+        double safeOuterX = 15.0;
+        var outerRoute = new List<(double X, double Y)>
+        {
+            start,
+            pStartStub,
+            (safeOuterX, pStartStub.Y),
+            (safeOuterX, pEndStub.Y),
+            pEndStub,
+            end
+        };
+        return SimplifyOrthogonalPath(outerRoute);
     }
 
     private static (double X, double Y) StepStub((double X, double Y) pt, int dir, double dist, double cw, double ch)
@@ -531,34 +568,63 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
     {
         if (pts.Count < 2) return null;
 
-        // Find longest segment
-        double maxLen = -1;
-        int bestSeg = 0;
+        // Candidate offsets and positions along segments
+        var candidates = new List<(double X, double Y)>();
 
         for (int i = 0; i < pts.Count - 1; i++)
         {
-            double len = Math.Abs(pts[i].X - pts[i + 1].X) + Math.Abs(pts[i].Y - pts[i + 1].Y);
-            if (len > maxLen)
+            var p1 = pts[i];
+            var p2 = pts[i + 1];
+            double segLen = Math.Abs(p1.X - p2.X) + Math.Abs(p1.Y - p2.Y);
+            if (segLen < 15.0) continue;
+
+            // Try 1/3rd, midpoint, and 2/3rds along segment
+            foreach (double frac in new[] { 0.5, 0.35, 0.65 })
             {
-                maxLen = len;
-                bestSeg = i;
+                double candX = p1.X + (p2.X - p1.X) * frac;
+                double candY = p1.Y + (p2.Y - p1.Y) * frac;
+
+                if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal segment: try above and below
+                {
+                    candidates.Add((candX, candY - 8.0));
+                    candidates.Add((candX, candY + 12.0));
+                }
+                else // Vertical segment: try right and left
+                {
+                    candidates.Add((candX + 12.0, candY));
+                    candidates.Add((candX - 12.0, candY));
+                }
             }
         }
 
-        var p1 = pts[bestSeg];
-        var p2 = pts[bestSeg + 1];
-        var midX = (p1.X + p2.X) / 2.0;
-        var midY = (p1.Y + p2.Y) / 2.0;
+        // Evaluate candidate positions against obstacles
+        foreach (var (cx, cy) in candidates)
+        {
+            // Approximate label box (30x14)
+            double lbX = cx - 18.0;
+            double lbY = cy - 12.0;
+            double lbW = 36.0;
+            double lbH = 16.0;
 
-        // Offset label by 8px above or to the right of connector
-        if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal segment
-        {
-            return (midX, midY - 6.0);
+            bool overlaps = false;
+            foreach (var obs in obstacles)
+            {
+                if (!(lbX + lbW <= obs.X || obs.Right <= lbX || lbY + lbH <= obs.Y || obs.Bottom <= lbY))
+                {
+                    overlaps = true;
+                    break;
+                }
+            }
+
+            if (!overlaps)
+            {
+                return (cx, cy);
+            }
         }
-        else // Vertical segment
-        {
-            return (midX + 8.0, midY);
-        }
+
+        // Fallback to first midpoint
+        var fallbackMid = ((pts[0].X + pts[1].X) / 2.0, (pts[0].Y + pts[1].Y) / 2.0 - 6.0);
+        return fallbackMid;
     }
 
     private static bool BoxesOverlap(RoutingBox a, RoutingBox b)

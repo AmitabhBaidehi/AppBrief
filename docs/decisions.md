@@ -33,6 +33,13 @@
 - Cloud restriction: FR-SEC-01/02 and AT-18 (Must, P1) override FR-SET-09 (Could, P3). Cloud default is off.
 - `.drawio` support: Reading is Should P3 (FR-DOC-07), export is P2, and `.drawio` is explicitly recognized in accepted format policies.
 
+## D7: Diagram Layout Architecture & Hybrid Strategy (M1c Sign-off)
+- **Primary Layout Strategy:** Hybrid `MsaglPlacementEngine` (MSAGL for node position hierarchy; all edge routes computed by in-house `ObstacleAwareRouter`).
+- **Container / Band Strategy:** In-house `BandLayoutPhase` + `ObstacleAwareRouter` with side-boundary entry ports to avoid crossing group title bars.
+- **Pure 90° Manhattan Orthogonal Guarantee:** Pure horizontal/vertical segments only (`CHK-05`), zero connectors cutting through node interiors (`CHK-08`), zero connectors crossing group title bars (`CHK-10`).
+- **Page Planning & Large Diagrams:** `PagePlanner` targets A4 Landscape (257mm) or WIDE (380mm). If effective text size drops below 9.0 pt on WIDE (e.g. dense ERD or stress graphs), the diagram is marked `NeedsSplit = true` (FR-DGM-05) without triggering false geometry failures.
+- **Font Assets:** Segoe UI completely purged from repository and history. Open-source SIL OFL 1.1 fonts (Inter and Source Serif 4) used exclusively. Verified by automated gate script `tools/check-no-proprietary-fonts.ps1`.
+
 ## Phase 1 Milestone Roadmap
 - M0: Solution scaffold, contracts, architecture tests, license report, central identity (current).
 - M1: Layout spike (FR-DGM-12) with six reference diagrams decision memo.

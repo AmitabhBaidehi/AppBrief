@@ -1,0 +1,411 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_in"
+      ],
+      "Message": "Text \u0027CentralizedEventDistributionHub\u0027 on shape \u0027n_hub_in\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_in"
+      ],
+      "Message": "Text \u0027ReceivingUpstreamNotifications\u0027 on shape \u0027n_hub_in\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out"
+      ],
+      "Message": "Text \u0027UnifiedDownstreamDispatchBroker\u0027 on shape \u0027n_hub_out\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out"
+      ],
+      "Message": "Text \u0027DistributingProcessedMessages\u0027 on shape \u0027n_hub_out\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestionChannel\u0027 on shape \u0027n_src_1\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1"
+      ],
+      "Message": "Text \u0027Alpha\u0027 on shape \u0027n_src_1\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestionChannel\u0027 on shape \u0027n_src_2\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2"
+      ],
+      "Message": "Text \u0027Beta\u0027 on shape \u0027n_src_2\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestionChannel\u0027 on shape \u0027n_src_3\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3"
+      ],
+      "Message": "Text \u0027Gamma\u0027 on shape \u0027n_src_3\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4"
+      ],
+      "Message": "Text \u0027InternalDatabaseChangeData\u0027 on shape \u0027n_src_4\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4"
+      ],
+      "Message": "Text \u0027CaptureListenerService\u0027 on shape \u0027n_src_4\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_5"
+      ],
+      "Message": "Text \u0027ScheduledBatchReconciliationJob\u0027 on shape \u0027n_src_5\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_5"
+      ],
+      "Message": "Text \u0027TriggerUnit\u0027 on shape \u0027n_src_5\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6"
+      ],
+      "Message": "Text \u0027UserInterfaceEventStreamProducer\u0027 on shape \u0027n_src_6\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6"
+      ],
+      "Message": "Text \u0027GatewayEndpoint\u0027 on shape \u0027n_src_6\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7"
+      ],
+      "Message": "Text \u0027ThirdPartyWebhookCallback\u0027 on shape \u0027n_src_7\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7"
+      ],
+      "Message": "Text \u0027VerificationHandler\u0027 on shape \u0027n_src_7\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8"
+      ],
+      "Message": "Text \u0027EmergencySystemAlertAnd\u0027 on shape \u0027n_src_8\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8"
+      ],
+      "Message": "Text \u0027DiagnosticsMonitorDaemon\u0027 on shape \u0027n_src_8\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_1"
+      ],
+      "Message": "Text \u0027PersistentAuditArchiveStorage\u0027 on shape \u0027n_dst_1\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_1"
+      ],
+      "Message": "Text \u0027ContainerTable\u0027 on shape \u0027n_dst_1\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_2"
+      ],
+      "Message": "Text \u0027RealTimeNotificationWebsocket\u0027 on shape \u0027n_dst_2\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_2"
+      ],
+      "Message": "Text \u0027PushBroadcaster\u0027 on shape \u0027n_dst_2\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_3"
+      ],
+      "Message": "Text \u0027PaymentSettlementClearingHouse\u0027 on shape \u0027n_dst_3\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_3"
+      ],
+      "Message": "Text \u0027IntegrationEndpoint\u0027 on shape \u0027n_dst_3\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_4"
+      ],
+      "Message": "Text \u0027WarehouseRoboticFulfillment\u0027 on shape \u0027n_dst_4\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_4"
+      ],
+      "Message": "Text \u0027InstructionDispatcher\u0027 on shape \u0027n_dst_4\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_5"
+      ],
+      "Message": "Text \u0027CustomerRelationshipManagement\u0027 on shape \u0027n_dst_5\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_5"
+      ],
+      "Message": "Text \u0027SyncTaskWorker\u0027 on shape \u0027n_dst_5\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_6"
+      ],
+      "Message": "Text \u0027MachineLearningFraudDetection\u0027 on shape \u0027n_dst_6\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_6"
+      ],
+      "Message": "Text \u0027ScoringServicePipe\u0027 on shape \u0027n_dst_6\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_7"
+      ],
+      "Message": "Text \u0027OperationalMetricsDashboard\u0027 on shape \u0027n_dst_7\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_7"
+      ],
+      "Message": "Text \u0027AggregationCache\u0027 on shape \u0027n_dst_7\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_8"
+      ],
+      "Message": "Text \u0027DisasterRecoverySecondaryCluster\u0027 on shape \u0027n_dst_8\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_8"
+      ],
+      "Message": "Text \u0027ReplicationFeed\u0027 on shape \u0027n_dst_8\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a"
+      ],
+      "Message": "Text \u0027PayloadSanitizationAndSchema\u0027 on shape \u0027n_mid_a\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a"
+      ],
+      "Message": "Text \u0027ValidationModule\u0027 on shape \u0027n_mid_a\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_b"
+      ],
+      "Message": "Text \u0027MessageEnrichmentAndMetadata\u0027 on shape \u0027n_mid_b\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_b"
+      ],
+      "Message": "Text \u0027AttachmentService\u0027 on shape \u0027n_mid_b\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c"
+      ],
+      "Message": "Text \u0027TransientDeadLetterQueueRecovery\u0027 on shape \u0027n_mid_c\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c"
+      ],
+      "Message": "Text \u0027Processor\u0027 on shape \u0027n_mid_c\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoopController\u0027 on shape \u0027n_cyc_1\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1"
+      ],
+      "Message": "Text \u0027Alpha\u0027 on shape \u0027n_cyc_1\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoopController\u0027 on shape \u0027n_cyc_2\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2"
+      ],
+      "Message": "Text \u0027Beta\u0027 on shape \u0027n_cyc_2\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_3"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoopController\u0027 on shape \u0027n_cyc_3\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_3"
+      ],
+      "Message": "Text \u0027Gamma\u0027 on shape \u0027n_cyc_3\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_iso"
+      ],
+      "Message": "Text \u0027IsolatedStandaloneConfiguration\u0027 on shape \u0027n_iso\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_iso"
+      ],
+      "Message": "Text \u0027RegistryStore\u0027 on shape \u0027n_iso\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 25,
+    "TotalBends": 37,
+    "AspectRatio": 1.98,
+    "LayoutTimeMs": 7.273
+  }
+}

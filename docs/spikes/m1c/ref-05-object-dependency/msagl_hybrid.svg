@@ -1,0 +1,143 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1157.00" height="937.00" viewBox="0 0 1157.00 937.00">
+  <title>Database Object Dependency Graph</title>
+  <desc>Object dependency graph with 25 nodes showing stored procedure to table CRUD mappings.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Database Object Dependency Graph</text>
+  <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Direct dependencies between stored procedures, views, and underlying database tables.</text>
+  <g id="shape_sp_GetCustomerOrders">
+    <rect x="35.00" y="85.00" width="186.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="47.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="158.00" lengthAdjust="spacingAndGlyphs">usp_GetCustomerOrders</text>
+  </g>
+  <g id="shape_vw_ActiveCustomerOrders">
+    <rect x="272.50" y="85.00" width="202.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="284.50" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="174.00" lengthAdjust="spacingAndGlyphs">vw_ActiveCustomerOrders</text>
+  </g>
+  <g id="shape_t_Customers">
+    <rect x="557.50" y="85.00" width="121.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="569.50" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="93.00" lengthAdjust="spacingAndGlyphs">tbl_Customers</text>
+  </g>
+  <g id="shape_sp_CreateShipment">
+    <rect x="292.00" y="166.00" width="163.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="304.00" y="182.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="135.00" lengthAdjust="spacingAndGlyphs">usp_CreateShipment</text>
+  </g>
+  <g id="shape_t_Shipments">
+    <rect x="558.00" y="166.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="570.00" y="182.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="92.00" lengthAdjust="spacingAndGlyphs">tbl_Shipments</text>
+  </g>
+  <g id="shape_sp_ArchiveOldOrders">
+    <rect x="287.00" y="247.00" width="173.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="299.00" y="263.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="145.00" lengthAdjust="spacingAndGlyphs">usp_ArchiveOldOrders</text>
+  </g>
+  <g id="shape_t_Orders">
+    <rect x="558.00" y="247.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="570.00" y="263.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="66.00" lengthAdjust="spacingAndGlyphs">tbl_Orders</text>
+  </g>
+  <g id="shape_t_OrderItems">
+    <rect x="794.50" y="247.00" width="123.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="806.50" y="263.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="95.00" lengthAdjust="spacingAndGlyphs">tbl_OrderItems</text>
+  </g>
+  <g id="shape_sp_ProcessPayment">
+    <rect x="291.00" y="328.00" width="165.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="303.00" y="344.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="137.00" lengthAdjust="spacingAndGlyphs">usp_ProcessPayment</text>
+  </g>
+  <g id="shape_sp_LogAuditEntry">
+    <rect x="543.50" y="328.00" width="149.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="555.50" y="344.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="121.00" lengthAdjust="spacingAndGlyphs">usp_LogAuditEntry</text>
+  </g>
+  <g id="shape_t_AuditLog">
+    <rect x="796.00" y="328.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="808.00" y="344.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="81.00" lengthAdjust="spacingAndGlyphs">tbl_AuditLog</text>
+  </g>
+  <g id="shape_t_Payments">
+    <rect x="558.00" y="409.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="570.00" y="425.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="87.00" lengthAdjust="spacingAndGlyphs">tbl_Payments</text>
+  </g>
+  <g id="shape_vw_DailyRevenueSummary">
+    <rect x="271.00" y="490.00" width="205.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="283.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="177.00" lengthAdjust="spacingAndGlyphs">vw_DailyRevenueSummary</text>
+  </g>
+  <g id="shape_sp_ReconcileInventory">
+    <rect x="526.00" y="490.00" width="184.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="538.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="156.00" lengthAdjust="spacingAndGlyphs">usp_ReconcileInventory</text>
+  </g>
+  <g id="shape_vw_LowStockProducts">
+    <rect x="769.00" y="490.00" width="174.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="781.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="146.00" lengthAdjust="spacingAndGlyphs">vw_LowStockProducts</text>
+  </g>
+  <g id="shape_t_Products">
+    <rect x="1002.00" y="490.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1014.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="80.00" lengthAdjust="spacingAndGlyphs">tbl_Products</text>
+  </g>
+  <g id="shape_sp_GenerateInvoice">
+    <rect x="291.00" y="571.00" width="165.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="303.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="137.00" lengthAdjust="spacingAndGlyphs">usp_GenerateInvoice</text>
+  </g>
+  <g id="shape_t_Invoices">
+    <rect x="558.00" y="571.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="570.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="78.00" lengthAdjust="spacingAndGlyphs">tbl_Invoices</text>
+  </g>
+  <g id="shape_t_Users">
+    <rect x="796.00" y="571.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="808.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="60.00" lengthAdjust="spacingAndGlyphs">tbl_Users</text>
+  </g>
+  <g id="shape_t_Inventory">
+    <rect x="1002.00" y="571.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1014.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="85.00" lengthAdjust="spacingAndGlyphs">tbl_Inventory</text>
+  </g>
+  <g id="shape_sp_ValidateUserRole">
+    <rect x="532.50" y="652.00" width="171.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="544.50" y="668.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="143.00" lengthAdjust="spacingAndGlyphs">usp_ValidateUserRole</text>
+  </g>
+  <g id="shape_t_Roles">
+    <rect x="796.00" y="652.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="808.00" y="668.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="59.00" lengthAdjust="spacingAndGlyphs">tbl_Roles</text>
+  </g>
+  <g id="shape_sp_CalculateTax">
+    <rect x="545.50" y="733.00" width="145.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="557.50" y="749.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="117.00" lengthAdjust="spacingAndGlyphs">usp_CalculateTax</text>
+  </g>
+  <g id="shape_t_TaxRates">
+    <rect x="796.00" y="733.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="808.00" y="749.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="85.00" lengthAdjust="spacingAndGlyphs">tbl_TaxRates</text>
+  </g>
+  <g id="shape_sp_UpdateProductStock">
+    <rect x="760.00" y="814.00" width="192.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="772.00" y="830.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="164.00" lengthAdjust="spacingAndGlyphs">usp_UpdateProductStock</text>
+  </g>
+  <path d="M 460.00 271.00 L 542.00 271.00 L 542.00 285.40 L 558.00 285.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 690.50 757.00 L 796.00 757.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 400.67 214.00 L 400.67 230.00 L 582.00 230.00 L 582.00 275.80 L 558.00 275.80" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 455.00 182.00 L 471.00 182.00 L 471.00 190.00 L 558.00 190.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 346.00 619.00 L 346.00 757.00 L 545.50 757.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 456.00 603.00 L 542.00 603.00 L 542.00 587.00 L 558.00 587.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 221.00 109.00 L 272.50 109.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 692.50 352.00 L 796.00 352.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 456.00 340.00 L 527.50 340.00 L 527.50 352.00 L 543.50 352.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 456.00 364.00 L 472.00 364.00 L 472.00 266.20 L 558.00 266.20" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 373.50 376.00 L 373.50 425.00 L 558.00 425.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 710.00 514.00 L 769.00 514.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 856.00 814.00 L 856.00 798.00 L 1082.00 798.00 L 1082.00 619.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 703.50 684.00 L 780.00 684.00 L 780.00 676.00 L 796.00 676.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 703.50 668.00 L 780.00 668.00 L 780.00 595.00 L 796.00 595.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 856.00 295.00 L 856.00 311.00 L 986.00 311.00 L 986.00 522.00 L 1002.00 522.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 678.00 271.00 L 794.50 271.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 474.50 117.00 L 541.50 117.00 L 541.50 109.00 L 557.50 109.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 339.83 133.00 L 339.83 149.00 L 542.00 149.00 L 542.00 256.60 L 558.00 256.60" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 407.67 538.00 L 407.67 554.00 L 582.00 554.00 L 582.00 603.00 L 558.00 603.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 476.00 506.00 L 492.00 506.00 L 492.00 441.00 L 558.00 441.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 885.00 538.00 L 885.00 554.00 L 986.00 554.00 L 986.00 587.00 L 1002.00 587.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 943.00 506.00 L 1002.00 506.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <g id="shape_legend_BusinessAndServices">
+    <rect x="35.00" y="884.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="59.00" y="895.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
+  </g>
+  <g id="shape_legend_Data">
+    <rect x="207.00" y="884.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="231.00" y="895.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+  </g>
+</svg>

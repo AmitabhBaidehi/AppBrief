@@ -1,0 +1,182 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1731.00" height="928.27" viewBox="0 0 1731.00 928.27">
+  <title>Complex Dependency and Cyclic Flow Stress Diagram</title>
+  <desc>Stress evaluation diagram with 25 nodes including 8-edge fan-in and fan-out hubs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Complex Dependency and Cyclic Flow Stress Diagram</text>
+  <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Stress test fixture evaluating cycles, multi-edge fan-in/fan-out, and 60+ character node titles.</text>
+  <g id="shape_n_dst_1">
+    <rect x="1459.50" y="85.00" width="230.00" height="56.27" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1471.50" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="202.00" lengthAdjust="spacingAndGlyphs">PersistentAuditArchiveStorage</text>
+    <text x="1471.50" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="101.00" lengthAdjust="spacingAndGlyphs">ContainerTable</text>
+  </g>
+  <g id="shape_n_src_1">
+    <rect x="45.00" y="174.00" width="209.00" height="56.27" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="57.00" y="190.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="181.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestion</text>
+    <text x="57.00" y="206.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="92.00" lengthAdjust="spacingAndGlyphs">ChannelAlpha</text>
+  </g>
+  <g id="shape_n_dst_2">
+    <rect x="1454.50" y="174.00" width="240.00" height="56.27" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="1466.50" y="190.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">RealTimeNotificationWebsocket</text>
+    <text x="1466.50" y="206.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="110.00" lengthAdjust="spacingAndGlyphs">PushBroadcaster</text>
+  </g>
+  <g id="shape_n_src_2">
+    <rect x="45.00" y="263.00" width="209.00" height="56.27" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="57.00" y="279.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="181.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestion</text>
+    <text x="57.00" y="295.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="84.00" lengthAdjust="spacingAndGlyphs">ChannelBeta</text>
+  </g>
+  <g id="shape_n_dst_3">
+    <rect x="1468.50" y="263.00" width="212.00" height="56.27" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="1480.50" y="279.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="184.00" lengthAdjust="spacingAndGlyphs">PaymentSettlementClearing</text>
+    <text x="1480.50" y="295.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="169.00" lengthAdjust="spacingAndGlyphs">HouseIntegrationEndpoint</text>
+  </g>
+  <g id="shape_n_src_3">
+    <rect x="45.00" y="352.00" width="209.00" height="56.27" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="57.00" y="368.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="181.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestion</text>
+    <text x="57.00" y="384.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="104.00" lengthAdjust="spacingAndGlyphs">ChannelGamma</text>
+  </g>
+  <g id="shape_n_dst_4">
+    <rect x="1464.00" y="352.00" width="221.00" height="56.27" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="1476.00" y="368.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="193.00" lengthAdjust="spacingAndGlyphs">WarehouseRoboticFulfillment</text>
+    <text x="1476.00" y="384.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="140.00" lengthAdjust="spacingAndGlyphs">InstructionDispatcher</text>
+  </g>
+  <g id="shape_n_hub_out">
+    <rect x="1190.00" y="430.93" width="213.00" height="76.40" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="1202.00" y="446.93" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="185.00" lengthAdjust="spacingAndGlyphs">UnifiedDownstreamDispatch</text>
+    <text x="1202.00" y="462.93" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="185.00" lengthAdjust="spacingAndGlyphs">BrokerDistributingProcessed</text>
+    <text x="1202.00" y="478.93" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="65.00" lengthAdjust="spacingAndGlyphs">Messages</text>
+  </g>
+  <g id="shape_n_src_4">
+    <rect x="40.00" y="441.00" width="219.00" height="56.27" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="52.00" y="457.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="191.00" lengthAdjust="spacingAndGlyphs">InternalDatabaseChangeData</text>
+    <text x="52.00" y="473.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="154.00" lengthAdjust="spacingAndGlyphs">CaptureListenerService</text>
+  </g>
+  <g id="shape_n_mid_b">
+    <rect x="892.00" y="441.00" width="248.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="904.00" y="457.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">MessageEnrichmentAndMetadata</text>
+    <text x="904.00" y="473.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="127.00" lengthAdjust="spacingAndGlyphs">AttachmentService</text>
+  </g>
+  <g id="shape_n_dst_5">
+    <rect x="1462.00" y="441.00" width="225.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="1474.00" y="457.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="144.00" lengthAdjust="spacingAndGlyphs">CustomerRelationship</text>
+    <text x="1474.00" y="473.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="197.00" lengthAdjust="spacingAndGlyphs">ManagementSyncTaskWorker</text>
+  </g>
+  <g id="shape_n_mid_a">
+    <rect x="605.00" y="469.00" width="237.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="617.00" y="485.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="209.00" lengthAdjust="spacingAndGlyphs">PayloadSanitizationAndSchema</text>
+    <text x="617.00" y="501.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">ValidationModule</text>
+  </g>
+  <g id="shape_n_src_5">
+    <rect x="35.00" y="530.00" width="229.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="47.00" y="546.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="201.00" lengthAdjust="spacingAndGlyphs">ScheduledBatchReconciliation</text>
+    <text x="47.00" y="562.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="98.00" lengthAdjust="spacingAndGlyphs">JobTriggerUnit</text>
+  </g>
+  <g id="shape_n_hub_in">
+    <rect x="314.00" y="530.00" width="241.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="326.00" y="546.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="213.00" lengthAdjust="spacingAndGlyphs">CentralizedEventDistributionHub</text>
+    <text x="326.00" y="562.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">ReceivingUpstreamNotifications</text>
+  </g>
+  <g id="shape_n_mid_c">
+    <rect x="914.50" y="530.00" width="203.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="926.50" y="546.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="175.00" lengthAdjust="spacingAndGlyphs">TransientDeadLetterQueue</text>
+    <text x="926.50" y="562.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="126.00" lengthAdjust="spacingAndGlyphs">RecoveryProcessor</text>
+  </g>
+  <g id="shape_n_dst_6">
+    <rect x="1454.50" y="530.00" width="240.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="1466.50" y="546.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">MachineLearningFraudDetection</text>
+    <text x="1466.50" y="562.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">ScoringServicePipe</text>
+  </g>
+  <g id="shape_n_cyc_2">
+    <rect x="623.50" y="591.00" width="200.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="635.50" y="607.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="172.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoop</text>
+    <text x="635.50" y="623.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="95.00" lengthAdjust="spacingAndGlyphs">ControllerBeta</text>
+  </g>
+  <g id="shape_n_src_6">
+    <rect x="49.00" y="619.00" width="201.00" height="56.27" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="61.00" y="635.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="173.00" lengthAdjust="spacingAndGlyphs">UserInterfaceEventStream</text>
+    <text x="61.00" y="651.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="173.00" lengthAdjust="spacingAndGlyphs">ProducerGatewayEndpoint</text>
+  </g>
+  <g id="shape_n_dst_7">
+    <rect x="1463.50" y="619.00" width="222.00" height="56.27" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1475.50" y="635.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="194.00" lengthAdjust="spacingAndGlyphs">OperationalMetricsDashboard</text>
+    <text x="1475.50" y="651.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="122.00" lengthAdjust="spacingAndGlyphs">AggregationCache</text>
+  </g>
+  <g id="shape_n_cyc_1">
+    <rect x="334.50" y="652.00" width="200.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="346.50" y="668.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="172.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoop</text>
+    <text x="346.50" y="684.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="103.00" lengthAdjust="spacingAndGlyphs">ControllerAlpha</text>
+  </g>
+  <g id="shape_n_cyc_3">
+    <rect x="916.00" y="652.00" width="200.00" height="56.27" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="928.00" y="668.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="172.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoop</text>
+    <text x="928.00" y="684.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">ControllerGamma</text>
+  </g>
+  <g id="shape_n_src_7">
+    <rect x="42.00" y="708.00" width="215.00" height="56.27" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="54.00" y="724.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="187.00" lengthAdjust="spacingAndGlyphs">ThirdPartyWebhookCallback</text>
+    <text x="54.00" y="740.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">VerificationHandler</text>
+  </g>
+  <g id="shape_n_dst_8">
+    <rect x="1468.00" y="708.00" width="213.00" height="56.27" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="1480.00" y="724.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="185.00" lengthAdjust="spacingAndGlyphs">DisasterRecoverySecondary</text>
+    <text x="1480.00" y="740.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="153.00" lengthAdjust="spacingAndGlyphs">ClusterReplicationFeed</text>
+  </g>
+  <g id="shape_n_src_8">
+    <rect x="45.50" y="797.00" width="208.00" height="56.27" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="57.50" y="813.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="180.00" lengthAdjust="spacingAndGlyphs">EmergencySystemAlertAnd</text>
+    <text x="57.50" y="829.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="179.00" lengthAdjust="spacingAndGlyphs">DiagnosticsMonitorDaemon</text>
+  </g>
+  <g id="shape_n_iso">
+    <rect x="1453.00" y="797.00" width="243.00" height="56.27" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="1465.00" y="813.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="215.00" lengthAdjust="spacingAndGlyphs">IsolatedStandaloneConfiguration</text>
+    <text x="1465.00" y="829.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="89.00" lengthAdjust="spacingAndGlyphs">RegistryStore</text>
+  </g>
+  <path d="M 534.50 680.13 L 607.50 680.13 L 607.50 619.13 L 623.50 619.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 723.50 647.27 L 723.50 680.13 L 916.00 680.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 916.00 680.13 L 534.50 680.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 555.00 558.13 L 589.00 558.13 L 589.00 497.13 L 605.00 497.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1213.67 430.93 L 1213.67 157.27 L 1574.50 157.27 L 1574.50 141.27" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1403.00 447.91 L 1438.50 447.91 L 1438.50 202.13 L 1454.50 202.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1403.00 456.40 L 1452.50 456.40 L 1452.50 291.13 L 1468.50 291.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1403.00 464.89 L 1448.00 464.89 L 1448.00 380.13 L 1464.00 380.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1403.00 473.38 L 1446.00 473.38 L 1446.00 469.13 L 1462.00 469.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1332.00 507.33 L 1332.00 558.13 L 1454.50 558.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1355.67 507.33 L 1355.67 647.13 L 1463.50 647.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1379.33 507.33 L 1379.33 736.13 L 1468.00 736.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 842.00 487.76 L 876.00 487.76 L 876.00 469.13 L 892.00 469.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 763.00 525.27 L 763.00 558.13 L 914.50 558.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1140.00 469.13 L 1190.00 469.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 914.50 558.13 L 938.50 558.13 L 938.50 580.64 L 555.00 580.64" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 149.50 230.27 L 149.50 246.27 L 298.00 246.27 L 298.00 535.63 L 314.00 535.63" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 149.50 319.27 L 149.50 335.27 L 338.00 335.27 L 338.00 541.25 L 314.00 541.25" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 149.50 408.27 L 149.50 424.27 L 298.00 424.27 L 298.00 546.88 L 314.00 546.88" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 149.50 497.27 L 149.50 513.27 L 338.00 513.27 L 338.00 552.51 L 314.00 552.51" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 264.00 558.13 L 314.00 558.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 250.00 647.13 L 298.00 647.13 L 298.00 563.76 L 314.00 563.76" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 257.00 736.13 L 285.50 736.13 L 285.50 569.39 L 314.00 569.39" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 253.50 825.13 L 298.00 825.13 L 298.00 575.01 L 314.00 575.01" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <g id="shape_legend_Presentation">
+    <rect x="35.00" y="875.27" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="59.00" y="886.27" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>
+  </g>
+  <g id="shape_legend_BusinessAndServices">
+    <rect x="165.00" y="875.27" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="189.00" y="886.27" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
+  </g>
+  <g id="shape_legend_Data">
+    <rect x="337.00" y="875.27" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="361.00" y="886.27" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+  </g>
+  <g id="shape_legend_Integration">
+    <rect x="422.00" y="875.27" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="446.00" y="886.27" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
+  </g>
+  <g id="shape_legend_Infrastructure">
+    <rect x="541.00" y="875.27" width="122.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="565.00" y="886.27" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="78.00" lengthAdjust="spacingAndGlyphs">Infrastructure</text>
+  </g>
+</svg>

@@ -1,0 +1,81 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="847.00" height="495.00" viewBox="0 0 847.00 495.00">
+  <title>Database ERD Overview</title>
+  <desc>Entity-relationship domain overview showing cyclic and hierarchical dependencies.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Database ERD Overview</text>
+  <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Subject area clustering and primary relational connectivity across database domains.</text>
+  <g id="shape_sa_auth">
+    <rect x="35.00" y="85.00" width="214.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="186.00" lengthAdjust="spacingAndGlyphs">Identity, Roles &amp; Permissions</text>
+  </g>
+  <g id="shape_sa_customers">
+    <rect x="277.00" y="85.00" width="256.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="289.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="228.00" lengthAdjust="spacingAndGlyphs">Customer Management &amp; Accounts</text>
+  </g>
+  <g id="shape_sa_integrations">
+    <rect x="561.00" y="85.00" width="251.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="573.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="223.00" lengthAdjust="spacingAndGlyphs">External Partner Sync &amp; Webhooks</text>
+  </g>
+  <g id="shape_sa_audit">
+    <rect x="35.00" y="178.00" width="234.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="206.00" lengthAdjust="spacingAndGlyphs">System Audit &amp; Compliance Log</text>
+  </g>
+  <g id="shape_sa_orders">
+    <rect x="297.00" y="178.00" width="248.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="309.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">Sales Order Fulfillment &amp; Shipping</text>
+  </g>
+  <g id="shape_sa_billing">
+    <rect x="35.00" y="271.00" width="248.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="287.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">Invoicing &amp; Payment Transactions</text>
+  </g>
+  <g id="shape_sa_catalog">
+    <rect x="311.00" y="271.00" width="228.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="323.00" y="287.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="200.00" lengthAdjust="spacingAndGlyphs">Product Catalog &amp; Pricing Tiers</text>
+  </g>
+  <g id="shape_sa_inventory">
+    <rect x="535.00" y="364.00" width="219.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="547.00" y="380.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="191.00" lengthAdjust="spacingAndGlyphs">Warehouse Inventory &amp; Stock</text>
+    <text x="547.00" y="396.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="48.00" lengthAdjust="spacingAndGlyphs">Control</text>
+  </g>
+  <g id="shape_sa_notifications">
+    <rect x="35.00" y="373.00" width="210.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="389.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="182.00" lengthAdjust="spacingAndGlyphs">Notification Dispatch Queue</text>
+  </g>
+  <g id="shape_sa_reports">
+    <rect x="273.00" y="373.00" width="234.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="285.00" y="389.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="206.00" lengthAdjust="spacingAndGlyphs">Analytics &amp; Reporting Data Mart</text>
+  </g>
+  <path d="M 142.00 123.00 L 142.00 197.00 L 35.00 197.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="154.00" y="160.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Logs</text>
+  <path d="M 117.67 309.00 L 117.67 392.00 L 245.00 392.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="129.67" y="350.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Emits</text>
+  <path d="M 200.33 309.00 L 200.33 325.00 L 257.00 325.00 L 257.00 392.00 L 273.00 392.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="228.67" y="337.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Feeds</text>
+  <path d="M 425.00 309.00 L 425.00 325.00 L 519.00 325.00 L 519.00 382.67 L 535.00 382.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="472.00" y="337.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">1:1</text>
+  <path d="M 405.00 123.00 L 405.00 190.67 L 297.00 190.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="417.00" y="156.83" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">1:N</text>
+  <path d="M 686.50 123.00 L 686.50 203.33 L 545.00 203.33" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="698.50" y="163.17" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Webhooks</text>
+  <path d="M 346.60 216.00 L 346.60 232.00 L 299.00 232.00 L 299.00 290.00 L 283.00 290.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="322.80" y="244.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">1:1</text>
+  <path d="M 396.20 216.00 L 396.20 290.00 L 311.00 290.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="408.20" y="253.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:M</text>
+  <path d="M 495.40 178.00 L 495.40 162.00 L 405.00 162.00 L 405.00 123.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="507.40" y="170.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Refunds Cycle</text>
+  <path d="M 445.80 216.00 L 445.80 232.00 L 559.00 232.00 L 559.00 401.33 L 535.00 401.33" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="502.40" y="244.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Allocates</text>
+  <g id="shape_legend_Data">
+    <rect x="35.00" y="442.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="59.00" y="453.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+  </g>
+  <g id="shape_legend_Integration">
+    <rect x="120.00" y="442.00" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="144.00" y="453.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
+  </g>
+</svg>
