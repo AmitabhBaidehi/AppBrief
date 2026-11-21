@@ -59,6 +59,15 @@ public sealed class PngRenderer
             canvas.DrawText(scene.Caption, 32f, 60f, captionPaint);
         }
 
+        // Draw Groups first (containers)
+        if (scene.Groups != null)
+        {
+            foreach (var group in scene.Groups)
+            {
+                DrawGroup(canvas, group);
+            }
+        }
+
         // Draw Shapes
         foreach (var shape in scene.Shapes)
         {
@@ -115,7 +124,45 @@ public sealed class PngRenderer
                 Color = SKColor.Parse(text.ColorHex),
                 IsAntialias = true,
                 TextSize = (float)text.FontSizePt * 1.333f,
-                Typeface = SKTypeface.FromFamilyName("Segoe UI", text.IsBold ? SKFontStyle.Bold : SKFontStyle.Normal)
+                Typeface = SKTypeface.FromFamilyName("Inter", text.IsBold ? SKFontStyle.Bold : SKFontStyle.Normal)
+            };
+            canvas.DrawText(text.Text, (float)text.X, (float)text.Y, textPaint);
+        }
+    }
+
+    private void DrawGroup(SKCanvas canvas, SceneShape group)
+    {
+        var rect = new SKRect((float)group.X, (float)group.Y, (float)(group.X + group.Width), (float)(group.Y + group.Height));
+
+        using (var fillPaint = new SKPaint
+        {
+            Color = SKColor.Parse(group.FillHex),
+            Style = SKPaintStyle.Fill,
+            IsAntialias = true
+        })
+        {
+            canvas.DrawRoundRect(rect, (float)group.CornerRadius, (float)group.CornerRadius, fillPaint);
+        }
+
+        using (var borderPaint = new SKPaint
+        {
+            Color = SKColor.Parse(group.BorderHex),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.5f,
+            IsAntialias = true
+        })
+        {
+            canvas.DrawRoundRect(rect, (float)group.CornerRadius, (float)group.CornerRadius, borderPaint);
+        }
+
+        foreach (var text in group.TextRuns)
+        {
+            using var textPaint = new SKPaint
+            {
+                Color = SKColor.Parse(text.ColorHex),
+                IsAntialias = true,
+                TextSize = (float)text.FontSizePt * 1.333f,
+                Typeface = SKTypeface.FromFamilyName("Inter", SKFontStyle.Bold)
             };
             canvas.DrawText(text.Text, (float)text.X, (float)text.Y, textPaint);
         }

@@ -1,0 +1,154 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers"
+      ],
+      "Message": "Text \u0027Customer Management \u0026 Accounts\u0027 on shape \u0027sa_customers\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders"
+      ],
+      "Message": "Text \u0027Sales Order Fulfillment \u0026 Shipping\u0027 on shape \u0027sa_orders\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_catalog"
+      ],
+      "Message": "Text \u0027Product Catalog \u0026 Pricing Tiers\u0027 on shape \u0027sa_catalog\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_inventory"
+      ],
+      "Message": "Text \u0027Warehouse Inventory  Stock Control\u0027 on shape \u0027sa_inventory\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing"
+      ],
+      "Message": "Text \u0027Invoicing \u0026 Payment Transactions\u0027 on shape \u0027sa_billing\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_auth"
+      ],
+      "Message": "Text \u0027Identity, Roles \u0026 Permissions\u0027 on shape \u0027sa_auth\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_audit"
+      ],
+      "Message": "Text \u0027System Audit \u0026 Compliance Log\u0027 on shape \u0027sa_audit\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_notifications"
+      ],
+      "Message": "Text \u0027Notification Dispatch Queue\u0027 on shape \u0027sa_notifications\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_reports"
+      ],
+      "Message": "Text \u0027Analytics \u0026 Reporting Data Mart\u0027 on shape \u0027sa_reports\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_integrations"
+      ],
+      "Message": "Text \u0027External Partner Sync \u0026 Webhooks\u0027 on shape \u0027sa_integrations\u0027 renders at 8.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_auth",
+        "Refunds Cycle"
+      ],
+      "Message": "Edge label \u0027Refunds Cycle\u0027 crosses over shape \u0027sa_auth\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory",
+        "sa_catalog"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 passes through interior of node \u0027sa_catalog\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory",
+        "sa_catalog"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 passes through interior of node \u0027sa_catalog\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_audit"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 passes through interior of node \u0027sa_audit\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_auth"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 passes through interior of node \u0027sa_auth\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_audit"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 passes through interior of node \u0027sa_audit\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_auth"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 passes through interior of node \u0027sa_auth\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 0,
+    "TotalBends": 20,
+    "AspectRatio": 1.78,
+    "LayoutTimeMs": 1.6737
+  }
+}

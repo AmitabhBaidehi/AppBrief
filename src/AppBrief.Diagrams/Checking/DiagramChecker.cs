@@ -183,6 +183,54 @@ public sealed class DiagramChecker
             }
         }
 
+        // Check 7: Label overflow (CHK-07-LABEL-OVERFLOW)
+        var allCheckedShapes = scene.Shapes.Concat(scene.LegendShapes);
+        if (scene.Groups != null) allCheckedShapes = allCheckedShapes.Concat(scene.Groups);
+
+        foreach (var shape in allCheckedShapes)
+        {
+            foreach (var text in shape.TextRuns)
+            {
+                double rightBound = text.X + (text.MeasuredWidth > 0 ? text.MeasuredWidth : text.Text.Length * 6.0);
+                if (rightBound > (shape.X + shape.Width + 1.0)) // 1px float tolerance
+                {
+                    findings.Add(new CheckFinding(
+                        "CHK-07-LABEL-OVERFLOW",
+                        CheckSeverity.Error,
+                        new[] { shape.Id.Value, text.Text },
+                        $"Text '{text.Text}' on shape '{shape.Id.Value}' overflows shape boundary (Right: {rightBound:F1} > ShapeRight: {shape.X + shape.Width:F1})."));
+                }
+            }
+        }
+
+        // Check 8: Edge passing through non-endpoint node interior (CHK-08-EDGE-THROUGH-NODE)
+        foreach (var conn in scene.Connectors)
+        {
+            if (conn.Points.Count < 2) continue;
+
+            for (int p = 0; p < conn.Points.Count - 1; p++)
+            {
+                var p1 = conn.Points[p];
+                var p2 = conn.Points[p + 1];
+
+                foreach (var shape in scene.Shapes)
+                {
+                    // Skip if shape is the source or target of this connector
+                    if (shape.Id == conn.SourceId || shape.Id == conn.TargetId)
+                        continue;
+
+                    if (SegmentIntersectsRectInterior(p1, p2, shape.X, shape.Y, shape.Width, shape.Height))
+                    {
+                        findings.Add(new CheckFinding(
+                            "CHK-08-EDGE-THROUGH-NODE",
+                            CheckSeverity.Error,
+                            new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", shape.Id.Value },
+                            $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' passes through interior of node '{shape.Id.Value}'."));
+                    }
+                }
+            }
+        }
+
         // Metrics: Edge Crossings
         int edgeCrossings = CountEdgeCrossings(scene.Connectors);
         double aspectRatio = scene.TotalHeight > 0 ? Math.Round(scene.TotalWidth / scene.TotalHeight, 2) : 1.0;
@@ -258,5 +306,37 @@ public sealed class DiagramChecker
     private static bool PointsEqual((double X, double Y) p1, (double X, double Y) p2)
     {
         return Math.Abs(p1.X - p2.X) < 0.1 && Math.Abs(p1.Y - p2.Y) < 0.1;
+    }
+
+    private static bool SegmentIntersectsRectInterior((double X, double Y) p1, (double X, double Y) p2, double rx, double ry, double rw, double rh)
+    {
+        // Add 1px padding inside to ignore exact boundary contacts
+        double minX = rx + 1.0;
+        double maxX = rx + rw - 1.0;
+        double minY = ry + 1.0;
+        double maxY = ry + rh - 1.0;
+
+        if (minX >= maxX || minY >= maxY) return false;
+
+        // Bounding box of segment
+        double segMinX = Math.Min(p1.X, p2.X);
+        double segMaxX = Math.Max(p1.X, p2.X);
+        double segMinY = Math.Min(p1.Y, p2.Y);
+        double segMaxY = Math.Max(p1.Y, p2.Y);
+
+        if (segMaxX <= minX || segMinX >= maxX || segMaxY <= minY || segMinY >= maxY)
+            return false;
+
+        // For orthogonal segments:
+        if (Math.Abs(p1.X - p2.X) < 0.5) // Vertical segment
+        {
+            return p1.X > minX && p1.X < maxX && segMinY < maxY && segMaxY > minY;
+        }
+        if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal segment
+        {
+            return p1.Y > minY && p1.Y < maxY && segMinX < maxX && segMaxX > minX;
+        }
+
+        return false;
     }
 }

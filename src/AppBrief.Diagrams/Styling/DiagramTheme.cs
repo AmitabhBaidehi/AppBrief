@@ -32,13 +32,14 @@ public sealed class DiagramTheme
     public double NodeCornerRadius { get; init; } = 8.0;
     public double GroupCornerRadius { get; init; } = 12.0;
 
-    // Typography
-    public string FontBody { get; init; } = "Segoe UI, Inter, sans-serif";
-    public string FontTitle { get; init; } = "Segoe UI, Source Serif 4, serif";
+    // Typography (Official SIL OFL 1.1 fonts per SRS Section 10)
+    public string FontBody { get; init; } = "Inter, -apple-system, sans-serif";
+    public string FontTitle { get; init; } = "Source Serif 4, Georgia, serif";
 
     public double TitleFontSizePt { get; init; } = 15.0;
     public double CaptionFontSizePt { get; init; } = 10.0;
-    public double NodeTitleFontSizePt { get; init; } = 10.5;
+    public double GroupTitleFontSizePt { get; init; } = 11.5;
+    public double NodeTitleFontSizePt { get; init; } = 10.0;
     public double NodeBodyFontSizePt { get; init; } = 9.0;
     public double EdgeLabelFontSizePt { get; init; } = 8.5;
     public double LegendFontSizePt { get; init; } = 9.0;
@@ -54,5 +55,18 @@ public sealed class DiagramTheme
         DiagramLayer.Integration => new LayerStyle("#EBE5F5", "#6B5B95", InkPrimary),
         DiagramLayer.Infrastructure => new LayerStyle("#EDEDED", "#4A5568", InkPrimary),
         _ => new LayerStyle("#FFFDF8", "#E3DCC8", InkPrimary)
+    };
+
+    /// <summary>
+    /// Lighter tint for group/band background containers.
+    /// </summary>
+    public LayerStyle GetGroupStyle(DiagramLayer layer) => layer switch
+    {
+        DiagramLayer.Presentation => new LayerStyle("#F0F5FA", "#B8D2EB", InkPrimary),
+        DiagramLayer.BusinessAndServices => new LayerStyle("#F2F7F0", "#B2D3B8", InkPrimary),
+        DiagramLayer.Data => new LayerStyle("#FAF6EF", "#DFCA9B", InkPrimary),
+        DiagramLayer.Integration => new LayerStyle("#F6F3FB", "#C8BFDE", InkPrimary),
+        DiagramLayer.Infrastructure => new LayerStyle("#F8F8F8", "#C4C4C4", InkPrimary),
+        _ => new LayerStyle("#FAF6EC", "#E3DCC8", InkPrimary)
     };
 }

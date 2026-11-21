@@ -18,7 +18,8 @@ public sealed record SceneText(
     double Y,
     double FontSizePt,
     string ColorHex,
-    bool IsBold = false);
+    bool IsBold = false,
+    double MeasuredWidth = 0.0);
 
 /// <summary>
 /// Fully positioned shape element in the diagram scene.
@@ -81,4 +82,7 @@ public sealed record DiagramScene(
     double TotalHeight,
     IReadOnlyList<SceneShape> Shapes,
     IReadOnlyList<SceneConnector> Connectors,
-    IReadOnlyList<SceneShape> LegendShapes);
+    IReadOnlyList<SceneShape> LegendShapes,
+    IReadOnlyList<SceneShape>? Groups = null,
+    bool ExceedsBudget = false,
+    string? BudgetExceededReason = null);

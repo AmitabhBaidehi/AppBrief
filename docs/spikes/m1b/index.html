@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AppBrief – Milestone M1b: MSAGL vs. In-House Layout Comparison</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #FAF6EC; color: #1C2B24; margin: 0; padding: 24px; }
+        header { border-bottom: 2px solid #E3DCC8; padding-bottom: 16px; margin-bottom: 24px; }
+        h1 { color: #12372A; margin: 0 0 8px 0; }
+        .meta { color: #5F6B62; font-size: 14px; }
+        .section-title { font-size: 22px; color: #12372A; margin: 32px 0 16px 0; border-bottom: 1px solid #E3DCC8; padding-bottom: 6px; }
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+        .engine-card { background: #FFFDF8; border: 1px solid #E3DCC8; border-radius: 8px; padding: 16px; box-sizing: border-box; }
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #E3DCC8; padding-bottom: 8px; margin-bottom: 12px; }
+        .engine-title { font-weight: bold; font-size: 16px; color: #12372A; }
+        .status-pill { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status-fail { background: #FDE8E8; color: #9B1C1C; }
+        .status-pass { background: #DEF7EC; color: #03543F; }
+        .metrics { font-size: 13px; color: #5F6B62; margin-bottom: 12px; }
+        .preview-box { border: 1px solid #E3DCC8; border-radius: 4px; background: #FAF6EC; padding: 8px; text-align: center; }
+        .preview-box img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+        .findings { margin-top: 12px; font-size: 12px; }
+        .finding-tag { display: inline-block; background: #FFF3CD; color: #856404; padding: 2px 6px; border-radius: 4px; margin-right: 4px; margin-bottom: 4px; }
+        .link-full { display: inline-block; margin-top: 8px; font-size: 12px; color: #1F6B4A; text-decoration: none; font-weight: bold; }
+        .link-full:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AppBrief – Milestone M1b: Layout Engine Comparison Contact Sheet</h1>
+        <div class="meta">Objective side-by-side visual comparison between MSAGL (MIT) and In-House Layered Sugiyama Engine (FR-DGM-12, AT-04). Generated 2026-11-21.</div>
+    </header>
+
+    <!-- Fixture 1 -->
+    <div class="section-title">1. Project Dependency Graph (ref-01) — 12 Nodes, 13 Edges (LeftToRight)</div>
+    <div class="comparison-grid">
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">MSAGL (Primary)</span>
+                <span class="status-pill status-fail">Fails: 24 (45° Chamfers)</span>
+            </div>
+            <div class="metrics">Layout: 11.3 ms | Crossings: 2 | Bends: 24 | Canvas: 1198 × 598 px</div>
+            <div class="preview-box">
+                <a href="ref-01-project-dependency/msagl.png" target="_blank">
+                    <img src="ref-01-project-dependency/msagl.png" alt="MSAGL Project Dependency">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Beveled 45° corners)</span>
+                <span class="finding-tag">CHK-03-FONTSIZE</span>
+            </div>
+            <a class="link-full" href="ref-01-project-dependency/msagl.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">In-House Layered (Pure 90° Manhattan)</span>
+                <span class="status-pill status-fail">Fails: 35</span>
+            </div>
+            <div class="metrics">Layout: 0.8 ms | Crossings: 20 | Bends: 26 | Canvas: 1475 × 553 px</div>
+            <div class="preview-box">
+                <a href="ref-01-project-dependency/inhouse.png" target="_blank">
+                    <img src="ref-01-project-dependency/inhouse.png" alt="In-House Project Dependency">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">Pure 90° Orthogonal (0 chamfers)</span>
+                <span class="finding-tag">CHK-08-EDGE-THROUGH-NODE</span>
+            </div>
+            <a class="link-full" href="ref-01-project-dependency/inhouse.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+    </div>
+
+    <!-- Fixture 2 -->
+    <div class="section-title">2. Technology Stack Map (ref-02) — 20 Nodes, 13 Edges (Bands Mode)</div>
+    <div class="comparison-grid">
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">MSAGL (TopToBottom Topological)</span>
+                <span class="status-pill status-fail">Fails: 28</span>
+            </div>
+            <div class="metrics">Layout: 13.5 ms | Crossings: 0 | Bends: 16 | No Groups Rendered</div>
+            <div class="preview-box">
+                <a href="ref-02-technology-stack/msagl.png" target="_blank">
+                    <img src="ref-02-technology-stack/msagl.png" alt="MSAGL Tech Stack">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CHK-05-ORTHOGONAL</span>
+                <span class="finding-tag">Groups Absent</span>
+            </div>
+            <a class="link-full" href="ref-02-technology-stack/msagl.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">In-House (Band Mode with Group Containers)</span>
+                <span class="status-pill status-fail">Fails: 44</span>
+            </div>
+            <div class="metrics">Layout: 1.1 ms | Crossings: 10 | Bends: 26 | 5 Layer Container Bands</div>
+            <div class="preview-box">
+                <a href="ref-02-technology-stack/inhouse.png" target="_blank">
+                    <img src="ref-02-technology-stack/inhouse.png" alt="In-House Tech Stack Bands">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">5 Architectural Layer Bands Rendered</span>
+                <span class="finding-tag">Wrapped Rows Inside Bands</span>
+            </div>
+            <a class="link-full" href="ref-02-technology-stack/inhouse.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+    </div>
+
+    <!-- Fixture 3 -->
+    <div class="section-title">3. Database ERD Overview (ref-03) — 10 Subject Area Nodes (Cyclic)</div>
+    <div class="comparison-grid">
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">MSAGL</span>
+                <span class="status-pill status-fail">Fails: 22</span>
+            </div>
+            <div class="metrics">Layout: 11.9 ms | Crossings: 0 | Bends: 20 | Canvas: 1144 × 592 px</div>
+            <div class="preview-box">
+                <a href="ref-03-erd-overview/msagl.png" target="_blank">
+                    <img src="ref-03-erd-overview/msagl.png" alt="MSAGL ERD Overview">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CHK-05-ORTHOGONAL</span>
+                <span class="finding-tag">CHK-06-LABELCROSS</span>
+            </div>
+            <a class="link-full" href="ref-03-erd-overview/msagl.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">In-House Layered</span>
+                <span class="status-pill status-fail">Fails: 17</span>
+            </div>
+            <div class="metrics">Layout: 1.7 ms | Crossings: 0 | Bends: 20 | Cycle Reversal Handled</div>
+            <div class="preview-box">
+                <a href="ref-03-erd-overview/inhouse.png" target="_blank">
+                    <img src="ref-03-erd-overview/inhouse.png" alt="In-House ERD Overview">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">90° Manhattan Right Angles</span>
+                <span class="finding-tag">Fewer Total Violations</span>
+            </div>
+            <a class="link-full" href="ref-03-erd-overview/inhouse.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+    </div>
+
+    <!-- Fixture 4 -->
+    <div class="section-title">4. Orders Subject Area ERD (ref-04) — 12 Tables with Multi-Line Columns</div>
+    <div class="comparison-grid">
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">MSAGL</span>
+                <span class="status-pill status-fail">Fails: 83</span>
+            </div>
+            <div class="metrics">Layout: 15.7 ms | Crossings: 1 | Bends: 19 | Canvas Width: 1980 px</div>
+            <div class="preview-box">
+                <a href="ref-04-erd-subject-area/msagl.png" target="_blank">
+                    <img src="ref-04-erd-subject-area/msagl.png" alt="MSAGL Orders ERD">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CHK-05-ORTHOGONAL</span>
+                <span class="finding-tag">CHK-06-LABELCROSS</span>
+                <span class="finding-tag">Excessive Horizontal Spread</span>
+            </div>
+            <a class="link-full" href="ref-04-erd-subject-area/msagl.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">In-House Layered</span>
+                <span class="status-pill status-fail">Fails: 67</span>
+            </div>
+            <div class="metrics">Layout: 2.5 ms | Crossings: 10 | Bends: 25 | Self-Loop Corner Routed</div>
+            <div class="preview-box">
+                <a href="ref-04-erd-subject-area/inhouse.png" target="_blank">
+                    <img src="ref-04-erd-subject-area/inhouse.png" alt="In-House Orders ERD">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">No Chamfer Violations</span>
+                <span class="finding-tag">Table Cards Well Proportioned</span>
+            </div>
+            <a class="link-full" href="ref-04-erd-subject-area/inhouse.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+    </div>
+
+    <!-- Fixture 5 -->
+    <div class="section-title">5. Object Dependency Graph (ref-05) — 25 Nodes (Procedures to Tables)</div>
+    <div class="comparison-grid">
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">MSAGL</span>
+                <span class="status-pill status-fail">Fails: 42</span>
+            </div>
+            <div class="metrics">Layout: 49.4 ms | Crossings: 1 | Bends: 34 | Canvas Width: 2320 px</div>
+            <div class="preview-box">
+                <a href="ref-05-object-dependency/msagl.png" target="_blank">
+                    <img src="ref-05-object-dependency/msagl.png" alt="MSAGL Object Dependency">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CHK-05-ORTHOGONAL</span>
+                <span class="finding-tag">CHK-03-FONTSIZE</span>
+            </div>
+            <a class="link-full" href="ref-05-object-dependency/msagl.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">In-House Layered</span>
+                <span class="status-pill status-fail">Fails: 45</span>
+            </div>
+            <div class="metrics">Layout: 1.8 ms | Crossings: 14 | Bends: 46 | NFR-PRF-06: 1.8ms (&lt; 2s)</div>
+            <div class="preview-box">
+                <a href="ref-05-object-dependency/inhouse.png" target="_blank">
+                    <img src="ref-05-object-dependency/inhouse.png" alt="In-House Object Dependency">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">27x Faster Layout Time</span>
+                <span class="finding-tag">Pure Manhattan Connectors</span>
+            </div>
+            <a class="link-full" href="ref-05-object-dependency/inhouse.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+    </div>
+
+    <!-- Fixture 6 -->
+    <div class="section-title">6. Stress Fixture (ref-06) — 25 Nodes, 60+ Char Titles, 8-Edge Hubs</div>
+    <div class="comparison-grid">
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">MSAGL</span>
+                <span class="status-pill status-fail">Fails: 48</span>
+            </div>
+            <div class="metrics">Layout: 29.7 ms | Crossings: 0 | Bends: 46 | Titles 60+ Chars Cut/Wide</div>
+            <div class="preview-box">
+                <a href="ref-06-stress/msagl.png" target="_blank">
+                    <img src="ref-06-stress/msagl.png" alt="MSAGL Stress Fixture">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CHK-05-ORTHOGONAL</span>
+                <span class="finding-tag">Wide Single-Line Labels</span>
+            </div>
+            <a class="link-full" href="ref-06-stress/msagl.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+        <div class="engine-card">
+            <div class="card-header">
+                <span class="engine-title">In-House Layered</span>
+                <span class="status-pill status-fail">Fails: 55</span>
+            </div>
+            <div class="metrics">Layout: 4.2 ms | Crossings: 53 | Bends: 48 | Labels Wrapped (Max 240px)</div>
+            <div class="preview-box">
+                <a href="ref-06-stress/inhouse.png" target="_blank">
+                    <img src="ref-06-stress/inhouse.png" alt="In-House Stress Fixture">
+                </a>
+            </div>
+            <div class="findings">
+                <span class="finding-tag">CamelCase/Word Boundary Wrapping</span>
+                <span class="finding-tag">8-Edge Hub Multi-Port Distribution</span>
+            </div>
+            <a class="link-full" href="ref-06-stress/inhouse.png" target="_blank">Open Full Size Image ↗</a>
+        </div>
+    </div>
+</body>
+</html>

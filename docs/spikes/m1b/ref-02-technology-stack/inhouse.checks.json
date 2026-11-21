@@ -1,0 +1,387 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wpf"
+      ],
+      "Message": "Text \u0027WPF (.NET 10)\u0027 on shape \u0027t_wpf\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_mvvm"
+      ],
+      "Message": "Text \u0027CommunityToolkit.Mvvm\u0027 on shape \u0027t_mvvm\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_webforms"
+      ],
+      "Message": "Text \u0027ASP.NET WebForms 4.8\u0027 on shape \u0027t_webforms\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_mvc"
+      ],
+      "Message": "Text \u0027ASP.NET MVC 5.2\u0027 on shape \u0027t_mvc\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline"
+      ],
+      "Message": "Text \u0027Pipeline Engine\u0027 on shape \u0027t_core_pipeline\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_roslyn"
+      ],
+      "Message": "Text \u0027Roslyn Compiler SDK\u0027 on shape \u0027t_roslyn\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_msagl"
+      ],
+      "Message": "Text \u0027MSAGL Geometry\u0027 on shape \u0027t_msagl\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_di"
+      ],
+      "Message": "Text \u0027Microsoft.Extensions.DI\u0027 on shape \u0027t_di\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_sql"
+      ],
+      "Message": "Text \u0027SQL Server 2019\u0027 on shape \u0027t_sql\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_sqlite"
+      ],
+      "Message": "Text \u0027Microsoft.Data.Sqlite\u0027 on shape \u0027t_sqlite\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_dacfx"
+      ],
+      "Message": "Text \u0027ScriptDom T-SQL Parser\u0027 on shape \u0027t_dacfx\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_adonet"
+      ],
+      "Message": "Text \u0027ADO.NET Connection Pool\u0027 on shape \u0027t_adonet\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wcf"
+      ],
+      "Message": "Text \u0027WCF Service Model\u0027 on shape \u0027t_wcf\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_sp"
+      ],
+      "Message": "Text \u0027SharePoint 2016 API\u0027 on shape \u0027t_sp\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_http"
+      ],
+      "Message": "Text \u0027HttpClient / REST\u0027 on shape \u0027t_http\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_smtp"
+      ],
+      "Message": "Text \u0027System.Net.Mail\u0027 on shape \u0027t_smtp\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_skia"
+      ],
+      "Message": "Text \u0027SkiaSharp Native\u0027 on shape \u0027t_skia\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_openxml"
+      ],
+      "Message": "Text \u0027DocumentFormat.OpenXml\u0027 on shape \u0027t_openxml\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_pdf"
+      ],
+      "Message": "Text \u0027PdfSharp / MigraDoc\u0027 on shape \u0027t_pdf\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_nunit"
+      ],
+      "Message": "Text \u0027NUnit Test Harness\u0027 on shape \u0027t_nunit\u0027 renders at 6.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wpf-\u003Et_mvvm",
+        "t_webforms"
+      ],
+      "Message": "Connector \u0027t_wpf-\u003Et_mvvm\u0027 passes through interior of node \u0027t_webforms\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wpf-\u003Et_mvvm",
+        "t_mvc"
+      ],
+      "Message": "Connector \u0027t_wpf-\u003Et_mvvm\u0027 passes through interior of node \u0027t_mvc\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wpf-\u003Et_mvvm",
+        "t_mvc"
+      ],
+      "Message": "Connector \u0027t_wpf-\u003Et_mvvm\u0027 passes through interior of node \u0027t_mvc\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wpf-\u003Et_mvvm",
+        "t_mvc"
+      ],
+      "Message": "Connector \u0027t_wpf-\u003Et_mvvm\u0027 passes through interior of node \u0027t_mvc\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_roslyn",
+        "t_msagl"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_roslyn\u0027 passes through interior of node \u0027t_msagl\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_roslyn",
+        "t_di"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_roslyn\u0027 passes through interior of node \u0027t_di\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_msagl",
+        "t_di"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_msagl\u0027 passes through interior of node \u0027t_di\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_dacfx-\u003Et_sql",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_dacfx-\u003Et_sql\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_dacfx-\u003Et_sql",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_dacfx-\u003Et_sql\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_dacfx-\u003Et_sql",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_dacfx-\u003Et_sql\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_wcf\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_sql"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_wcf\u0027 passes through interior of node \u0027t_sql\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_dacfx"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_wcf\u0027 passes through interior of node \u0027t_dacfx\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_wcf\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_sp\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp",
+        "t_dacfx"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_sp\u0027 passes through interior of node \u0027t_dacfx\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_sp\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp",
+        "t_dacfx"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_sp\u0027 passes through interior of node \u0027t_dacfx\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_msagl-\u003Et_skia",
+        "t_wcf"
+      ],
+      "Message": "Connector \u0027t_msagl-\u003Et_skia\u0027 passes through interior of node \u0027t_wcf\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_openxml",
+        "t_adonet"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_openxml\u0027 passes through interior of node \u0027t_adonet\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_openxml",
+        "t_smtp"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_openxml\u0027 passes through interior of node \u0027t_smtp\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_openxml-\u003Et_pdf",
+        "t_nunit"
+      ],
+      "Message": "Connector \u0027t_openxml-\u003Et_pdf\u0027 passes through interior of node \u0027t_nunit\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_openxml-\u003Et_pdf",
+        "t_nunit"
+      ],
+      "Message": "Connector \u0027t_openxml-\u003Et_pdf\u0027 passes through interior of node \u0027t_nunit\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_openxml-\u003Et_pdf",
+        "t_nunit"
+      ],
+      "Message": "Connector \u0027t_openxml-\u003Et_pdf\u0027 passes through interior of node \u0027t_nunit\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 10,
+    "TotalBends": 26,
+    "AspectRatio": 1.7,
+    "LayoutTimeMs": 1.1396
+  }
+}

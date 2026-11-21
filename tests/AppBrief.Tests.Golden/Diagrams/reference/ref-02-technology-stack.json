@@ -3,6 +3,7 @@
   "Caption": "Observed platforms, packages, and frameworks grouped by architectural layer.",
   "AltText": "Multi-tier layered representation of application framework stack.",
   "Direction": "TopToBottom",
+  "Mode": "Bands",
   "Nodes": [
     { "Id": { "Value": "t_wpf" }, "Label": "WPF (.NET 10)", "Layer": 0 },
     { "Id": { "Value": "t_mvvm" }, "Label": "CommunityToolkit.Mvvm", "Layer": 0 },

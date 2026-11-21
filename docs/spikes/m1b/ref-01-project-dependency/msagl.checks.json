@@ -1,0 +1,203 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_contracts"
+      ],
+      "Message": "Text \u0027AppBrief.Contracts\u0027 on shape \u0027prj_contracts\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_core"
+      ],
+      "Message": "Text \u0027AppBrief.Core\u0027 on shape \u0027prj_core\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security"
+      ],
+      "Message": "Text \u0027AppBrief.Security\u0027 on shape \u0027prj_security\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore"
+      ],
+      "Message": "Text \u0027AppBrief.FactStore\u0027 on shape \u0027prj_factstore\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_pipeline"
+      ],
+      "Message": "Text \u0027AppBrief.Pipeline\u0027 on shape \u0027prj_pipeline\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_code"
+      ],
+      "Message": "Text \u0027AppBrief.Extractors.Code\u0027 on shape \u0027prj_ext_code\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_db"
+      ],
+      "Message": "Text \u0027AppBrief.Extractors.Database\u0027 on shape \u0027prj_ext_db\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_diagrams"
+      ],
+      "Message": "Text \u0027AppBrief.Diagrams\u0027 on shape \u0027prj_diagrams\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_documents"
+      ],
+      "Message": "Text \u0027AppBrief.Documents\u0027 on shape \u0027prj_documents\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_app"
+      ],
+      "Message": "Text \u0027AppBrief.App\u0027 on shape \u0027prj_app\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_cli"
+      ],
+      "Message": "Text \u0027AppBrief.Cli\u0027 on shape \u0027prj_cli\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_tests"
+      ],
+      "Message": "Text \u0027AppBrief.Tests\u0027 on shape \u0027prj_tests\u0027 renders at 8.5pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_core-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_core\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (505.5,276.7)-\u003E(513.0,284.2)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_security\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (734.0,501.0)-\u003E(741.5,493.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_factstore\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (373.2,108.0)-\u003E(380.8,115.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_factstore\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (380.8,283.9)-\u003E(388.2,291.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_core"
+      ],
+      "Message": "Connector between \u0027prj_factstore\u0027 and \u0027prj_core\u0027 has non-orthogonal segment (269.5,222.9)-\u003E(277.0,230.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_pipeline-\u003Eprj_core"
+      ],
+      "Message": "Connector between \u0027prj_pipeline\u0027 and \u0027prj_core\u0027 has non-orthogonal segment (269.5,253.1)-\u003E(277.0,245.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_ext_code\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (626.2,162.0)-\u003E(633.8,169.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_ext_code\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (633.8,269.4)-\u003E(641.2,276.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_db-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_ext_db\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (505.5,313.4)-\u003E(513.0,305.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_diagrams-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_diagrams\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (717.5,424.0)-\u003E(725.0,416.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_documents-\u003Eprj_contracts"
+      ],
+      "Message": "Connector between \u0027prj_documents\u0027 and \u0027prj_contracts\u0027 has non-orthogonal segment (750.5,578.0)-\u003E(758.0,570.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_app-\u003Eprj_documents"
+      ],
+      "Message": "Connector between \u0027prj_app\u0027 and \u0027prj_documents\u0027 has non-orthogonal segment (269.5,570.5)-\u003E(277.0,578.0)."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 2,
+    "TotalBends": 24,
+    "AspectRatio": 1.26,
+    "LayoutTimeMs": 11.2662
+  }
+}

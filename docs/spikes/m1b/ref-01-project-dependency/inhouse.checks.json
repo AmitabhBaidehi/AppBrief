@@ -1,0 +1,314 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_contracts"
+      ],
+      "Message": "Text \u0027AppBrief.Contracts\u0027 on shape \u0027prj_contracts\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_core"
+      ],
+      "Message": "Text \u0027AppBrief.Core\u0027 on shape \u0027prj_core\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security"
+      ],
+      "Message": "Text \u0027AppBrief.Security\u0027 on shape \u0027prj_security\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore"
+      ],
+      "Message": "Text \u0027AppBrief.FactStore\u0027 on shape \u0027prj_factstore\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_pipeline"
+      ],
+      "Message": "Text \u0027AppBrief.Pipeline\u0027 on shape \u0027prj_pipeline\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_code"
+      ],
+      "Message": "Text \u0027AppBrief.Extractors.Code\u0027 on shape \u0027prj_ext_code\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_db"
+      ],
+      "Message": "Text \u0027AppBrief.Extractors.Database\u0027 on shape \u0027prj_ext_db\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_diagrams"
+      ],
+      "Message": "Text \u0027AppBrief.Diagrams\u0027 on shape \u0027prj_diagrams\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_documents"
+      ],
+      "Message": "Text \u0027AppBrief.Documents\u0027 on shape \u0027prj_documents\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_app"
+      ],
+      "Message": "Text \u0027AppBrief.App\u0027 on shape \u0027prj_app\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_cli"
+      ],
+      "Message": "Text \u0027AppBrief.Cli\u0027 on shape \u0027prj_cli\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_tests"
+      ],
+      "Message": "Text \u0027AppBrief.Tests\u0027 on shape \u0027prj_tests\u0027 renders at 8.2pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts",
+        "prj_pipeline"
+      ],
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_pipeline\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts",
+        "prj_diagrams"
+      ],
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_diagrams\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts",
+        "prj_documents"
+      ],
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_documents\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts",
+        "prj_diagrams"
+      ],
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_diagrams\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts",
+        "prj_diagrams"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_diagrams\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts",
+        "prj_documents"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_documents\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts",
+        "prj_diagrams"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_diagrams\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_core",
+        "prj_pipeline"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_core\u0027 passes through interior of node \u0027prj_pipeline\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_core",
+        "prj_diagrams"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_core\u0027 passes through interior of node \u0027prj_diagrams\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_core",
+        "prj_documents"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_core\u0027 passes through interior of node \u0027prj_documents\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_core",
+        "prj_diagrams"
+      ],
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_core\u0027 passes through interior of node \u0027prj_diagrams\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_pipeline-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_pipeline-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_pipeline-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_pipeline-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts",
+        "prj_documents"
+      ],
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_documents\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_ext_db-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_diagrams-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_diagrams-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_diagrams-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_diagrams-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_diagrams-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_diagrams-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_documents-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_documents-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    },
+    {
+      "CheckId": "CHK-08-EDGE-THROUGH-NODE",
+      "Severity": 1,
+      "ElementIds": [
+        "prj_documents-\u003Eprj_contracts",
+        "prj_core"
+      ],
+      "Message": "Connector \u0027prj_documents-\u003Eprj_contracts\u0027 passes through interior of node \u0027prj_core\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 20,
+    "TotalBends": 26,
+    "AspectRatio": 1.5,
+    "LayoutTimeMs": 0.8312
+  }
+}

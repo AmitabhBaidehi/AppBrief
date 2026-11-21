@@ -1,0 +1,139 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1435.00" height="830.00" viewBox="0 0 1435.00 830.00">
+  <title>Orders Subject Area ERD</title>
+  <desc>Entity relationship diagram for orders domain with column types and primary keys.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Orders Subject Area ERD</text>
+  <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Detailed table schema, column definitions, and foreign key relations for Order domain.</text>
+  <g id="shape_tbl_order_items">
+    <rect x="951.00" y="85.00" width="204.00" height="146.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="963.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="142.00" lengthAdjust="spacingAndGlyphs">OrderItems (Junction)</text>
+    <text x="965.00" y="121.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="176.00" lengthAdjust="spacingAndGlyphs">PK OrderItemId (bigint, not null)</text>
+    <text x="965.00" y="137.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text x="965.00" y="153.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">FK ProductId (int, not null)</text>
+    <text x="965.00" y="169.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="129.00" lengthAdjust="spacingAndGlyphs">   Quantity (int, not null)</text>
+    <text x="965.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="148.00" lengthAdjust="spacingAndGlyphs">   UnitPrice (decimal(18,2))</text>
+    <text x="965.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="140.00" lengthAdjust="spacingAndGlyphs">   Discount (decimal(5,2))</text>
+  </g>
+  <g id="shape_tbl_order_audit">
+    <rect x="35.00" y="94.00" width="195.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="110.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="94.00" lengthAdjust="spacingAndGlyphs">OrderAuditLog</text>
+    <text x="49.00" y="130.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="147.00" lengthAdjust="spacingAndGlyphs">PK AuditId (bigint, not null)</text>
+    <text x="49.00" y="146.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text x="49.00" y="162.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">   ActionType (varchar(20))</text>
+    <text x="49.00" y="178.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="167.00" lengthAdjust="spacingAndGlyphs">   ChangedBy (nvarchar(100))</text>
+    <text x="49.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="140.00" lengthAdjust="spacingAndGlyphs">   ChangedAt (datetime2)</text>
+  </g>
+  <g id="shape_tbl_payments">
+    <rect x="472.00" y="94.00" width="210.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="484.00" y="110.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="64.00" lengthAdjust="spacingAndGlyphs">Payments</text>
+    <text x="486.00" y="130.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="169.00" lengthAdjust="spacingAndGlyphs">PK PaymentId (bigint, not null)</text>
+    <text x="486.00" y="146.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text x="486.00" y="162.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="182.00" lengthAdjust="spacingAndGlyphs">   PaymentMethod (varchar(30))</text>
+    <text x="486.00" y="178.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="164.00" lengthAdjust="spacingAndGlyphs">   AmountPaid (decimal(18,2))</text>
+    <text x="486.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="175.00" lengthAdjust="spacingAndGlyphs">   PaymentStatus (varchar(20))</text>
+  </g>
+  <g id="shape_tbl_shipments">
+    <rect x="710.00" y="94.00" width="213.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="722.00" y="110.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="69.00" lengthAdjust="spacingAndGlyphs">Shipments</text>
+    <text x="724.00" y="130.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="172.00" lengthAdjust="spacingAndGlyphs">PK ShipmentId (bigint, not null)</text>
+    <text x="724.00" y="146.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text x="724.00" y="162.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="170.00" lengthAdjust="spacingAndGlyphs">   CarrierName (nvarchar(50))</text>
+    <text x="724.00" y="178.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="185.00" lengthAdjust="spacingAndGlyphs">   TrackingNumber (varchar(60))</text>
+    <text x="724.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">   ShippedDate (datetime2)</text>
+  </g>
+  <g id="shape_tbl_order_notes">
+    <rect x="258.00" y="103.00" width="186.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="270.00" y="119.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="74.00" lengthAdjust="spacingAndGlyphs">OrderNotes</text>
+    <text x="272.00" y="139.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">PK NoteId (bigint, not null)</text>
+    <text x="272.00" y="155.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text x="272.00" y="171.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   NoteText (nvarchar(max))</text>
+    <text x="272.00" y="187.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="135.00" lengthAdjust="spacingAndGlyphs">   CreatedAt (datetime2)</text>
+  </g>
+  <g id="shape_tbl_product_price_history">
+    <rect x="1183.00" y="103.00" width="217.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1195.00" y="119.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="130.00" lengthAdjust="spacingAndGlyphs">ProductPriceHistory</text>
+    <text x="1197.00" y="139.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="189.00" lengthAdjust="spacingAndGlyphs">PK PriceHistoryId (bigint, not null)</text>
+    <text x="1197.00" y="155.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">FK ProductId (int, not null)</text>
+    <text x="1197.00" y="171.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="154.00" lengthAdjust="spacingAndGlyphs">   EffectiveDate (datetime2)</text>
+    <text x="1197.00" y="187.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="169.00" lengthAdjust="spacingAndGlyphs">   HistoricPrice (decimal(18,2))</text>
+  </g>
+  <g id="shape_tbl_orders">
+    <rect x="35.00" y="286.00" width="212.00" height="146.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="302.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="43.00" lengthAdjust="spacingAndGlyphs">Orders</text>
+    <text x="49.00" y="322.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="151.00" lengthAdjust="spacingAndGlyphs">PK OrderId (bigint, not null)</text>
+    <text x="49.00" y="338.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="156.00" lengthAdjust="spacingAndGlyphs">FK CustomerId (int, not null)</text>
+    <text x="49.00" y="354.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="167.00" lengthAdjust="spacingAndGlyphs">   OrderNumber (varchar(30))</text>
+    <text x="49.00" y="370.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="184.00" lengthAdjust="spacingAndGlyphs">   OrderDate (datetime2, not null)</text>
+    <text x="49.00" y="386.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="160.00" lengthAdjust="spacingAndGlyphs">   OrderStatusId (int, not null)</text>
+    <text x="49.00" y="402.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="168.00" lengthAdjust="spacingAndGlyphs">   TotalAmount (decimal(18,2))</text>
+  </g>
+  <g id="shape_tbl_products">
+    <rect x="275.00" y="295.00" width="207.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="287.00" y="311.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="57.00" lengthAdjust="spacingAndGlyphs">Products</text>
+    <text x="289.00" y="331.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="146.00" lengthAdjust="spacingAndGlyphs">PK ProductId (int, not null)</text>
+    <text x="289.00" y="347.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">FK CategoryId (int, not null)</text>
+    <text x="289.00" y="363.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   Sku (varchar(40), not null)</text>
+    <text x="289.00" y="379.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="179.00" lengthAdjust="spacingAndGlyphs">   ProductName (nvarchar(150))</text>
+    <text x="289.00" y="395.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">   ListPrice (decimal(18,2))</text>
+  </g>
+  <g id="shape_tbl_customers">
+    <rect x="35.00" y="487.00" width="225.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="503.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="70.00" lengthAdjust="spacingAndGlyphs">Customers</text>
+    <text x="49.00" y="523.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="157.00" lengthAdjust="spacingAndGlyphs">PK CustomerId (int, not null)</text>
+    <text x="49.00" y="539.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="197.00" lengthAdjust="spacingAndGlyphs">   CustomerNumber (nvarchar(20))</text>
+    <text x="49.00" y="555.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="190.00" lengthAdjust="spacingAndGlyphs">   CompanyName (nvarchar(100))</text>
+    <text x="49.00" y="571.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">   BillingAddressId (int, null)</text>
+    <text x="49.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="126.00" lengthAdjust="spacingAndGlyphs">   IsActive (bit, not null)</text>
+  </g>
+  <g id="shape_tbl_order_status">
+    <rect x="288.00" y="505.00" width="196.00" height="92.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="300.00" y="521.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="78.00" lengthAdjust="spacingAndGlyphs">OrderStatus</text>
+    <text x="302.00" y="541.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="137.00" lengthAdjust="spacingAndGlyphs">PK StatusId (int, not null)</text>
+    <text x="302.00" y="557.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   StatusName (varchar(30))</text>
+    <text x="302.00" y="573.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="168.00" lengthAdjust="spacingAndGlyphs">   Description (nvarchar(200))</text>
+  </g>
+  <g id="shape_tbl_categories">
+    <rect x="512.00" y="505.00" width="210.00" height="92.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="524.00" y="521.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="71.00" lengthAdjust="spacingAndGlyphs">Categories</text>
+    <text x="526.00" y="541.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="154.00" lengthAdjust="spacingAndGlyphs">PK CategoryId (int, not null)</text>
+    <text x="526.00" y="557.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="170.00" lengthAdjust="spacingAndGlyphs">FK ParentCategoryId (int, null)</text>
+    <text x="526.00" y="573.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="182.00" lengthAdjust="spacingAndGlyphs">   CategoryName (nvarchar(80))</text>
+  </g>
+  <g id="shape_tbl_addresses">
+    <rect x="35.00" y="670.00" width="203.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="686.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="68.00" lengthAdjust="spacingAndGlyphs">Addresses</text>
+    <text x="49.00" y="706.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="147.00" lengthAdjust="spacingAndGlyphs">PK AddressId (int, not null)</text>
+    <text x="49.00" y="722.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="175.00" lengthAdjust="spacingAndGlyphs">   AddressLine1 (nvarchar(150))</text>
+    <text x="49.00" y="738.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="118.00" lengthAdjust="spacingAndGlyphs">   City (nvarchar(80))</text>
+    <text x="49.00" y="754.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">   PostalCode (varchar(20))</text>
+  </g>
+  <path d="M 707.00 505.00 L 707.00 480.00 L 747.00 480.00 L 747.00 520.00 L 722.00 520.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="747.00" y="474.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Self 1:N</text>
+  <path d="M 132.50 615.00 L 132.50 642.50 L 121.50 642.50 L 121.50 670.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="121.50" y="636.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 117.50 222.00 L 117.50 254.00 L 156.00 254.00 L 156.00 286.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="156.00" y="248.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 1038.00 231.00 L 1038.00 258.50 L 126.00 258.50 L 126.00 286.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="126.00" y="252.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 1048.00 231.00 L 1048.00 263.00 L 363.50 263.00 L 363.50 295.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="363.50" y="257.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 336.00 213.00 L 336.00 249.50 L 166.00 249.50 L 166.00 286.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="166.00" y="243.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 126.00 432.00 L 126.00 459.50 L 132.50 459.50 L 132.50 487.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="132.50" y="453.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 136.00 432.00 L 136.00 468.50 L 371.00 468.50 L 371.00 505.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="371.00" y="462.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 562.00 222.00 L 562.00 254.00 L 146.00 254.00 L 146.00 286.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="146.00" y="248.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 1276.50 213.00 L 1276.50 254.00 L 373.50 254.00 L 373.50 295.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="373.50" y="248.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 363.50 423.00 L 363.50 464.00 L 602.00 464.00 L 602.00 505.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="602.00" y="458.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 801.50 222.00 L 801.50 254.00 L 136.00 254.00 L 136.00 286.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="136.00" y="248.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+</svg>

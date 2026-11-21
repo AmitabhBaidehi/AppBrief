@@ -51,9 +51,11 @@ public sealed record DiagramEdge(
 /// </summary>
 /// <param name="Id">Group identifier.</param>
 /// <param name="Title">Group display title.</param>
+/// <param name="Layer">Optional layer token styling for this group.</param>
 public sealed record DiagramGroup(
     string Id,
-    string Title);
+    string Title,
+    DiagramLayer? Layer = null);
 
 /// <summary>
 /// Directional layout flow for diagrams.
@@ -72,6 +74,22 @@ public enum DiagramDirection
 }
 
 /// <summary>
+/// Operational layout mode for diagram calculation.
+/// </summary>
+public enum LayoutMode
+{
+    /// <summary>
+    /// Topological layered Sugiyama layout (default for dependency graphs, flows).
+    /// </summary>
+    Layered,
+
+    /// <summary>
+    /// Stacked layer bands container mode for technology maps and multi-tier architectures.
+    /// </summary>
+    Bands
+}
+
+/// <summary>
 /// Pure data structure representing a complete diagram (FR-DGM-01).
 /// </summary>
 /// <param name="Title">Title of the diagram.</param>
@@ -81,6 +99,7 @@ public enum DiagramDirection
 /// <param name="Edges">Collection of directional edges.</param>
 /// <param name="Groups">Optional container groupings.</param>
 /// <param name="Direction">Layout flow direction.</param>
+/// <param name="Mode">Layout mode (Layered or Bands).</param>
 public sealed record DiagramGraph(
     string Title,
     string Caption,
@@ -88,7 +107,8 @@ public sealed record DiagramGraph(
     IReadOnlyList<DiagramNode> Nodes,
     IReadOnlyList<DiagramEdge> Edges,
     IReadOnlyList<DiagramGroup> Groups,
-    DiagramDirection Direction = DiagramDirection.TopToBottom);
+    DiagramDirection Direction = DiagramDirection.TopToBottom,
+    LayoutMode Mode = LayoutMode.Layered);
 
 /// <summary>
 /// Geometry for a positioned node computed by the layout engine.
@@ -122,12 +142,16 @@ public sealed record PositionedEdge(
 /// <param name="Height">Total bounding height.</param>
 /// <param name="Nodes">Positioned nodes.</param>
 /// <param name="Edges">Routed edges.</param>
+/// <param name="ExceedsBudget">Whether the diagram dimensions exceeded width/height budget.</param>
+/// <param name="BudgetExceededReason">Reason when layout exceeds target budget.</param>
 public sealed record PositionedDiagram(
     DiagramGraph Graph,
     double Width,
     double Height,
     IReadOnlyList<PositionedNode> Nodes,
-    IReadOnlyList<PositionedEdge> Edges);
+    IReadOnlyList<PositionedEdge> Edges,
+    bool ExceedsBudget = false,
+    string? BudgetExceededReason = null);
 
 /// <summary>
 /// Layout engine interface abstracting MSAGL and the fallback Sugiyama engine (FR-DGM-02, D3).

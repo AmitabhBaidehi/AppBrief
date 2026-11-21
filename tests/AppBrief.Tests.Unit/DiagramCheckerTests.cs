@@ -88,7 +88,7 @@ public class DiagramCheckerTests
     [Test]
     public void PassingScene_PassesAllChecks()
     {
-        var text = new SceneText("Valid Title", 20, 25, 12.0, "#000", true);
+        var text = new SceneText("Valid Title", 20, 25, 12.0, "#000", true, 60.0);
         var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, new[] { text });
         var shape2 = new SceneShape(new EntityId("S2"), 250, 50, 100, 50, "#FFF", "#000", 8, new[] { text });
 
@@ -101,5 +101,37 @@ public class DiagramCheckerTests
 
         Assert.That(report.IsSuccess, Is.True);
         Assert.That(report.Findings, Is.Empty);
+    }
+
+    [Test]
+    public void Check7_LabelOverflow_FailsWhenTextMeasuredWidthExceedsShapeRightBound()
+    {
+        // Shape width 50, text start at 10, measured width 60 -> Right 70 > 60
+        var text = new SceneText("Very Long Label Exceeding Bounding Box", 10, 20, 10.0, "#000", false, 60.0);
+        var shape = new SceneShape(new EntityId("S1"), 0, 0, 50, 40, "#FFF", "#000", 8, new[] { text });
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape }, Array.Empty<SceneConnector>(), Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-07-LABEL-OVERFLOW"), Is.True);
+    }
+
+    [Test]
+    public void Check8_EdgeThroughNode_FailsWhenConnectorCrossesInteriorOfUnrelatedShape()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 10, 50, 50, 40, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var obstacle = new SceneShape(new EntityId("Obstacle"), 100, 50, 50, 40, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 200, 50, 50, 40, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Connector directly cutting through the interior of Obstacle (from 60,70 to 200,70)
+        var points = new (double X, double Y)[] { (60, 70), (200, 70) };
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, obstacle, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-08-EDGE-THROUGH-NODE"), Is.True);
     }
 }

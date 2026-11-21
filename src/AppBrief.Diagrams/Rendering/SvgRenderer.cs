@@ -53,6 +53,15 @@ public sealed class SvgRenderer
                 _theme.FontBody, _theme.CaptionFontSizePt, _theme.TextMuted, SecurityElement.Escape(scene.Caption));
         }
 
+        // Render Groups (drawn first as background containers)
+        if (scene.Groups != null)
+        {
+            foreach (var group in scene.Groups.OrderBy(g => g.Y).ThenBy(g => g.X))
+            {
+                RenderGroup(sb, group, inv);
+            }
+        }
+
         // Render Shapes (sorted stably by Y then X for deterministic markup)
         foreach (var shape in scene.Shapes.OrderBy(s => s.Y).ThenBy(s => s.X))
         {
@@ -84,8 +93,27 @@ public sealed class SvgRenderer
         foreach (var text in shape.TextRuns)
         {
             var weight = text.IsBold ? " font-weight=\"bold\"" : string.Empty;
-            sb.AppendFormat(inv, "    <text x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" fill=\"{4}\"{5}>{6}</text>\n",
-                text.X, text.Y, _theme.FontBody, text.FontSizePt, text.ColorHex, weight, SecurityElement.Escape(text.Text));
+            var textLengthAttr = text.MeasuredWidth > 0
+                ? string.Format(inv, " textLength=\"{0:F2}\" lengthAdjust=\"spacingAndGlyphs\"", text.MeasuredWidth)
+                : string.Empty;
+
+            sb.AppendFormat(inv, "    <text x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" fill=\"{4}\"{5}{6}>{7}</text>\n",
+                text.X, text.Y, _theme.FontBody, text.FontSizePt, text.ColorHex, weight, textLengthAttr, SecurityElement.Escape(text.Text));
+        }
+
+        sb.Append("  </g>\n");
+    }
+
+    private void RenderGroup(StringBuilder sb, SceneShape group, CultureInfo inv)
+    {
+        sb.AppendFormat(inv, "  <g id=\"group_{0}\">\n", SecurityElement.Escape(group.Id.Value));
+        sb.AppendFormat(inv, "    <rect x=\"{0:F2}\" y=\"{1:F2}\" width=\"{2:F2}\" height=\"{3:F2}\" rx=\"{4:F2}\" ry=\"{4:F2}\" fill=\"{5}\" stroke=\"{6}\" stroke-width=\"1.5\" />\n",
+            group.X, group.Y, group.Width, group.Height, group.CornerRadius, group.FillHex, group.BorderHex);
+
+        foreach (var text in group.TextRuns)
+        {
+            sb.AppendFormat(inv, "    <text x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" font-weight=\"bold\" fill=\"{4}\">{5}</text>\n",
+                text.X, text.Y, _theme.FontBody, text.FontSizePt, text.ColorHex, SecurityElement.Escape(text.Text));
         }
 
         sb.Append("  </g>\n");
