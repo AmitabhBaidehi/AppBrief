@@ -86,18 +86,17 @@ public sealed class SvgRenderer
 
     private void RenderShape(StringBuilder sb, SceneShape shape, CultureInfo inv)
     {
-        sb.AppendFormat(inv, "  <g id=\"shape_{0}\">\n", SecurityElement.Escape(shape.Id.Value));
+        sb.AppendFormat(inv, "  <g id=\"shape_{0}\" data-role=\"node\" data-id=\"{0}\">\n", SecurityElement.Escape(shape.Id.Value));
         sb.AppendFormat(inv, "    <rect x=\"{0:F2}\" y=\"{1:F2}\" width=\"{2:F2}\" height=\"{3:F2}\" rx=\"{4:F2}\" ry=\"{4:F2}\" fill=\"{5}\" stroke=\"{6}\" stroke-width=\"1.5\" />\n",
             shape.X, shape.Y, shape.Width, shape.Height, shape.CornerRadius, shape.FillHex, shape.BorderHex);
 
         foreach (var text in shape.TextRuns)
         {
             var weight = text.IsBold ? " font-weight=\"bold\"" : string.Empty;
-            var textLengthAttr = text.MeasuredWidth > 0
-                ? string.Format(inv, " textLength=\"{0:F2}\" lengthAdjust=\"spacingAndGlyphs\"", text.MeasuredWidth)
-                : string.Empty;
+            double measuredW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 6.5);
+            var textLengthAttr = string.Format(inv, " textLength=\"{0:F2}\" lengthAdjust=\"spacingAndGlyphs\"", measuredW);
 
-            sb.AppendFormat(inv, "    <text x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" fill=\"{4}\"{5}{6}>{7}</text>\n",
+            sb.AppendFormat(inv, "    <text data-role=\"node-text\" x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" fill=\"{4}\"{5}{6}>{7}</text>\n",
                 text.X, text.Y, _theme.FontBody, text.FontSizePt, text.ColorHex, weight, textLengthAttr, SecurityElement.Escape(text.Text));
         }
 
@@ -106,14 +105,16 @@ public sealed class SvgRenderer
 
     private void RenderGroup(StringBuilder sb, SceneShape group, CultureInfo inv)
     {
-        sb.AppendFormat(inv, "  <g id=\"group_{0}\">\n", SecurityElement.Escape(group.Id.Value));
+        sb.AppendFormat(inv, "  <g id=\"group_{0}\" data-role=\"group\" data-id=\"{0}\">\n", SecurityElement.Escape(group.Id.Value));
         sb.AppendFormat(inv, "    <rect x=\"{0:F2}\" y=\"{1:F2}\" width=\"{2:F2}\" height=\"{3:F2}\" rx=\"{4:F2}\" ry=\"{4:F2}\" fill=\"{5}\" stroke=\"{6}\" stroke-width=\"1.5\" />\n",
             group.X, group.Y, group.Width, group.Height, group.CornerRadius, group.FillHex, group.BorderHex);
 
         foreach (var text in group.TextRuns)
         {
-            sb.AppendFormat(inv, "    <text x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" font-weight=\"bold\" fill=\"{4}\">{5}</text>\n",
-                text.X, text.Y, _theme.FontBody, text.FontSizePt, text.ColorHex, SecurityElement.Escape(text.Text));
+            double measuredW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 7.5);
+            var textLengthAttr = string.Format(inv, " textLength=\"{0:F2}\" lengthAdjust=\"spacingAndGlyphs\"", measuredW);
+            sb.AppendFormat(inv, "    <text data-role=\"group-title\" x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" font-weight=\"bold\" fill=\"{4}\"{5}>{6}</text>\n",
+                text.X, text.Y, _theme.FontBody, text.FontSizePt, text.ColorHex, textLengthAttr, SecurityElement.Escape(text.Text));
         }
 
         sb.Append("  </g>\n");
@@ -131,13 +132,16 @@ public sealed class SvgRenderer
         }
 
         var dashAttr = conn.IsDashed ? " stroke-dasharray=\"5,3\"" : string.Empty;
-        sb.AppendFormat(inv, "  <path d=\"{0}\" stroke=\"{1}\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#arrow)\"{2} />\n",
-            pathData, conn.StrokeHex, dashAttr);
+        sb.AppendFormat(inv, "  <path data-role=\"edge\" data-from=\"{0}\" data-to=\"{1}\" d=\"{2}\" stroke=\"{3}\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#arrow)\"{4} />\n",
+            SecurityElement.Escape(conn.SourceId.Value), SecurityElement.Escape(conn.TargetId.Value), pathData, conn.StrokeHex, dashAttr);
 
         if (conn.Label != null)
         {
-            sb.AppendFormat(inv, "  <text x=\"{0:F2}\" y=\"{1:F2}\" font-family=\"{2}\" font-size=\"{3:F2}pt\" fill=\"{4}\" text-anchor=\"middle\">{5}</text>\n",
-                conn.Label.X, conn.Label.Y, _theme.FontBody, conn.Label.FontSizePt, conn.Label.ColorHex, SecurityElement.Escape(conn.Label.Text));
+            double measuredW = conn.Label.MeasuredWidth > 0 ? conn.Label.MeasuredWidth : (conn.Label.Text.Length * 6.5);
+            var textLengthAttr = string.Format(inv, " textLength=\"{0:F2}\" lengthAdjust=\"spacingAndGlyphs\"", measuredW);
+            sb.AppendFormat(inv, "  <text data-role=\"edge-label\" data-from=\"{0}\" data-to=\"{1}\" x=\"{2:F2}\" y=\"{3:F2}\" font-family=\"{4}\" font-size=\"{5:F2}pt\" fill=\"{6}\" text-anchor=\"middle\"{7}>{8}</text>\n",
+                SecurityElement.Escape(conn.SourceId.Value), SecurityElement.Escape(conn.TargetId.Value),
+                conn.Label.X, conn.Label.Y, _theme.FontBody, conn.Label.FontSizePt, conn.Label.ColorHex, textLengthAttr, SecurityElement.Escape(conn.Label.Text));
         }
     }
 }
