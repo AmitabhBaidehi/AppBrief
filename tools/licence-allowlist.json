@@ -1,0 +1,12 @@
+{
+  "allowList": [
+    {
+      "package": "NetArchTest.Rules",
+      "reason": "MIT licensed open-source project hosted on GitHub (BenMorris/NetArchTest); nuspec omitted the formal license element."
+    },
+    {
+      "package": "Mono.Cecil",
+      "reason": "MIT license per project license URL http://opensource.org/licenses/mit-license.php; nuspec uses legacy licenseUrl element."
+    }
+  ]
+}

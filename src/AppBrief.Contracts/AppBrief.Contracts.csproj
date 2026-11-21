@@ -1,0 +1,4 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TargetFramework and common properties inherited from Directory.Build.props -->
+  <!-- ZERO package references, ZERO project references -->
+</Project>

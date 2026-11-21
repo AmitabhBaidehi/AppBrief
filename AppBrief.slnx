@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AppBrief.App/AppBrief.App.csproj" />
+    <Project Path="src/AppBrief.Contracts/AppBrief.Contracts.csproj" />
+    <Project Path="src/AppBrief.Core/AppBrief.Core.csproj" />
+    <Project Path="src/AppBrief.Diagrams/AppBrief.Diagrams.csproj" />
+    <Project Path="src/AppBrief.Documents/AppBrief.Documents.csproj" />
+    <Project Path="src/AppBrief.Extractors.Code/AppBrief.Extractors.Code.csproj" />
+    <Project Path="src/AppBrief.Extractors.Database/AppBrief.Extractors.Database.csproj" />
+    <Project Path="src/AppBrief.FactStore/AppBrief.FactStore.csproj" />
+    <Project Path="src/AppBrief.Pipeline/AppBrief.Pipeline.csproj" />
+    <Project Path="src/AppBrief.Security/AppBrief.Security.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AppBrief.Tests.Architecture/AppBrief.Tests.Architecture.csproj" />
+    <Project Path="tests/AppBrief.Tests.Golden/AppBrief.Tests.Golden.csproj" />
+    <Project Path="tests/AppBrief.Tests.Unit/AppBrief.Tests.Unit.csproj" />
+  </Folder>
+</Solution>

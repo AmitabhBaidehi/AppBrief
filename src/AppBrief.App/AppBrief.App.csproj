@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AppBrief.Contracts\AppBrief.Contracts.csproj" />
+    <ProjectReference Include="..\AppBrief.Core\AppBrief.Core.csproj" />
+    <ProjectReference Include="..\AppBrief.Security\AppBrief.Security.csproj" />
+    <ProjectReference Include="..\AppBrief.FactStore\AppBrief.FactStore.csproj" />
+    <ProjectReference Include="..\AppBrief.Pipeline\AppBrief.Pipeline.csproj" />
+    <ProjectReference Include="..\AppBrief.Extractors.Code\AppBrief.Extractors.Code.csproj" />
+    <ProjectReference Include="..\AppBrief.Extractors.Database\AppBrief.Extractors.Database.csproj" />
+    <ProjectReference Include="..\AppBrief.Diagrams\AppBrief.Diagrams.csproj" />
+    <ProjectReference Include="..\AppBrief.Documents\AppBrief.Documents.csproj" />
+  </ItemGroup>
+</Project>

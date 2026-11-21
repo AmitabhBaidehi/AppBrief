@@ -1,0 +1,48 @@
+root = true
+
+[*]
+end_of_line = crlf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.cs]
+# File-scoped namespaces
+csharp_style_namespace_declarations = file_scoped:error
+
+# Var preferences: use var when type is apparent
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Naming conventions
+dotnet_naming_rule.async_methods_must_have_async_suffix.symbols = async_methods
+dotnet_naming_rule.async_methods_must_have_async_suffix.style = async_suffix_style
+dotnet_naming_rule.async_methods_must_have_async_suffix.severity = error
+
+dotnet_naming_symbols.async_methods.applicable_kinds = method
+dotnet_naming_symbols.async_methods.applicable_attributes = async
+dotnet_naming_style.async_suffix_style.required_suffix = Async
+
+# CA1716: Identifiers should not match keywords (relaxed to suggestion)
+dotnet_diagnostic.CA1716.severity = suggestion
+
+# CA1822: Mark members as static (relaxed to suggestion)
+dotnet_diagnostic.CA1822.severity = suggestion
+
+# CA1859: Use concrete types when possible for performance (relaxed to suggestion)
+dotnet_diagnostic.CA1859.severity = suggestion
+
+# CA1515: Make types internal (relaxed to suggestion because contracts and test fixtures need to be public)
+dotnet_diagnostic.CA1515.severity = suggestion
+
+# CA1707: Identifiers should not contain underscores (relaxed to suggestion for test methods and unit tests)
+dotnet_diagnostic.CA1707.severity = suggestion
+
+# CA1724: Type names should not conflict with namespaces (relaxed to suggestion for App class vs AppBrief.App namespace)
+dotnet_diagnostic.CA1724.severity = suggestion
+
+# CA2007: Consider calling ConfigureAwait on the awaited task (relaxed in test projects and desktop UI where synchronization context is standard)
+dotnet_diagnostic.CA2007.severity = suggestion

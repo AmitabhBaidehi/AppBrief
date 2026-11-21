@@ -1,0 +1,23 @@
+## Visual Studio standard
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Pp]ackages/
+TestResults/
+
+## Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## JetBrains / VS Code
+.idea/
+.vscode/
+*.swp
+*~

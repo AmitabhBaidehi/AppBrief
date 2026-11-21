@@ -1,0 +1,6 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\AppBrief.Contracts\AppBrief.Contracts.csproj" />
+    <ProjectReference Include="..\AppBrief.Core\AppBrief.Core.csproj" />
+  </ItemGroup>
+</Project>
