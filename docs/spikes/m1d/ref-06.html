@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AppBrief M1d - ref-06: Stress & Cyclic Flow Graph</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; margin: 0; padding: 24px; background: #faf6ec; color: #1c2b24; }
+    h1 { color: #12372a; margin-top: 0; }
+    .nav { margin-bottom: 20px; }
+    .nav a { color: #1f6b4a; font-weight: 600; text-decoration: none; margin-right: 15px; }
+    .nav a:hover { text-decoration: underline; }
+    .card { background: #fff; border-radius: 8px; border: 1px solid #dcdad2; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .metrics { display: flex; gap: 20px; margin: 15px 0; font-size: 14px; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+    .badge-split { background: #d0e1fd; color: #084298; }
+    img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 4px; }
+    .alt-links { margin-top: 15px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">&larr; Back to M1d Index</a>
+    <a href="ref-05.html">&larr; Prev: ref-05</a>
+  </div>
+  <h1>ref-06: Stress & Cyclic Flow Graph</h1>
+  <div class="card">
+    <div><strong>Fixture Spec:</strong> 25 Nodes, 24 Edges (8-in fan hub, 8-out fan hub, 60+ char titles, cycles) | <strong>Recommended Strategy:</strong> MsaglHybrid</div>
+    <div class="metrics">
+      <div><strong>Status:</strong> <span class="badge badge-split">NeedsSplit (Legitimate)</span></div>
+      <div><strong>Crossings:</strong> 5 (InHouse: 22, MSAGL Raw: 0)</div>
+      <div><strong>Total Bends:</strong> 39</div>
+      <div><strong>Median Latency:</strong> 14.1 ms (&lt;&lt; 5000 ms SLA)</div>
+      <div><strong>Page Target:</strong> WIDE (NeedsSplit: True - extreme horizontal fan-out with 60+ char titles)</div>
+      <div><strong>Detour Ratio:</strong> 1.09</div>
+    </div>
+    <h3>Full Size Render (MsaglHybrid)</h3>
+    <img src="ref-06-stress/msagl_hybrid.png" alt="ref-06 MsaglHybrid Render">
+    <div class="alt-links">
+      <strong>Raw Files:</strong>
+      <a href="ref-06-stress/msagl_hybrid.svg" target="_blank">msagl_hybrid.svg</a> |
+      <a href="ref-06-stress/msagl_hybrid.checks.json" target="_blank">msagl_hybrid.checks.json</a> |
+      <a href="ref-06-stress/msagl_hybrid.audit.json" target="_blank">msagl_hybrid.audit.json</a> |
+      <a href="ref-06-stress/inhouse.svg" target="_blank">inhouse.svg</a> |
+      <a href="ref-06-stress/msagl.svg" target="_blank">msagl.svg</a>
+    </div>
+  </div>
+</body>
+</html>

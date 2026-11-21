@@ -1,0 +1,247 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_customers-\u003Etbl_addresses",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_products\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_notes-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_notes-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027tbl_orders:   OrderStatusId (int, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_orders:   OrderStatusId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_order_status\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_order_status",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_product_price_history-\u003Etbl_products\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_product_price_history-\u003Etbl_products",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_products-\u003Etbl_categories\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_products-\u003Etbl_categories",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_items:PK OrderItemId (bigint, not null)\u0027 overflows node \u0027tbl_order_items\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_items",
+        "tbl_order_items:PK OrderItemId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_payments:PK PaymentId (bigint, not null)\u0027 overflows node \u0027tbl_payments\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_payments",
+        "tbl_payments:PK PaymentId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_shipments:PK ShipmentId (bigint, not null)\u0027 overflows node \u0027tbl_shipments\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_shipments",
+        "tbl_shipments:PK ShipmentId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_shipments:   TrackingNumber (varchar(60))\u0027 overflows node \u0027tbl_shipments\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_shipments",
+        "tbl_shipments:   TrackingNumber (varchar(60))"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_audit:PK AuditId (bigint, not null)\u0027 overflows node \u0027tbl_order_audit\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_audit",
+        "tbl_order_audit:PK AuditId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_audit:FK OrderId (bigint, not null)\u0027 overflows node \u0027tbl_order_audit\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_audit",
+        "tbl_order_audit:FK OrderId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_notes:PK NoteId (bigint, not null)\u0027 overflows node \u0027tbl_order_notes\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_notes",
+        "tbl_order_notes:PK NoteId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_notes:FK OrderId (bigint, not null)\u0027 overflows node \u0027tbl_order_notes\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_notes",
+        "tbl_order_notes:FK OrderId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_notes:   NoteText (nvarchar(max))\u0027 overflows node \u0027tbl_order_notes\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_notes",
+        "tbl_order_notes:   NoteText (nvarchar(max))"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_product_price_history:PK PriceHistoryId (bigint, not null)\u0027 overflows node \u0027tbl_product_price_history\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_product_price_history",
+        "tbl_product_price_history:PK PriceHistoryId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_product_price_history:   HistoricPrice (decimal(18,2))\u0027 overflows node \u0027tbl_product_price_history\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_product_price_history",
+        "tbl_product_price_history:   HistoricPrice (decimal(18,2))"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 overflows node \u0027tbl_orders\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_orders:   OrderStatusId (int, not null)\u0027 overflows node \u0027tbl_orders\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_orders",
+        "tbl_orders:   OrderStatusId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_products:   Sku (varchar(40), not null)\u0027 overflows node \u0027tbl_products\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_products",
+        "tbl_products:   Sku (varchar(40), not null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_products:   ProductName (nvarchar(150))\u0027 overflows node \u0027tbl_products\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_products",
+        "tbl_products:   ProductName (nvarchar(150))"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_order_status:   Description (nvarchar(200))\u0027 overflows node \u0027tbl_order_status\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_order_status",
+        "tbl_order_status:   Description (nvarchar(200))"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_categories:FK ParentCategoryId (int, null)\u0027 overflows node \u0027tbl_categories\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_categories",
+        "tbl_categories:FK ParentCategoryId (int, null)"
+      ]
+    },
+    {
+      "CheckId": "A6-TEXT-OVERFLOW",
+      "Message": "Text \u0027tbl_addresses:   AddressLine1 (nvarchar(150))\u0027 overflows node \u0027tbl_addresses\u0027 boundaries.",
+      "ElementIds": [
+        "tbl_addresses",
+        "tbl_addresses:   AddressLine1 (nvarchar(150))"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 1.2328830926874705,
+  "TotalConnectors": 12
+}

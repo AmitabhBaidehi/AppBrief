@@ -1,0 +1,103 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with text bounding box \u0027text:Logs\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_auth-\u003Esa_audit",
+        "text:Logs"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with text bounding box \u0027text:Emits\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications",
+        "text:Emits"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with text bounding box \u0027text:Feeds\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications",
+        "text:Feeds"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 collides with text bounding box \u0027text:Emits\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports",
+        "text:Emits"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 collides with text bounding box \u0027text:Feeds\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports",
+        "text:Feeds"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_catalog-\u003Esa_inventory\u0027 collides with text bounding box \u0027text:1:1\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_catalog-\u003Esa_inventory",
+        "text:1:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 collides with text bounding box \u0027text:Refunds Cycle\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders",
+        "text:Refunds Cycle"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 collides with text bounding box \u0027text:Webhooks\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_integrations-\u003Esa_orders",
+        "text:Webhooks"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_orders-\u003Esa_billing\u0027 collides with text bounding box \u0027text:1:1\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_billing",
+        "text:1:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 collides with text bounding box \u0027text:N:M\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_catalog",
+        "text:N:M"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with text bounding box \u0027text:Refunds Cycle\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "text:Refunds Cycle"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with text bounding box \u0027text:Allocates\u0027 (edge-label).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory",
+        "text:Allocates"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 1,
+  "TotalConnectors": 10
+}

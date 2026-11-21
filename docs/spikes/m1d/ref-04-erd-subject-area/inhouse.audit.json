@@ -1,0 +1,238 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 collides with text bounding box \u0027text:Self 1:N\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories",
+        "text:Self 1:N"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 collides with text bounding box \u0027text:Self 1:N\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories",
+        "text:Self 1:N"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 collides with text bounding box \u0027tbl_addresses:PK AddressId (int, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_customers-\u003Etbl_addresses",
+        "tbl_addresses:PK AddressId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 collides with text bounding box \u0027tbl_addresses:   AddressLine1 (nvarchar(150))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_customers-\u003Etbl_addresses",
+        "tbl_addresses:   AddressLine1 (nvarchar(150))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 collides with text bounding box \u0027tbl_addresses:   City (nvarchar(80))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_customers-\u003Etbl_addresses",
+        "tbl_addresses:   City (nvarchar(80))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 collides with text bounding box \u0027tbl_addresses:   City (nvarchar(80))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_customers-\u003Etbl_addresses",
+        "tbl_addresses:   City (nvarchar(80))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:PK OrderId (bigint, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:PK OrderId (bigint, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:FK CustomerId (int, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:FK CustomerId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderNumber (varchar(30))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:   OrderNumber (varchar(30))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderStatusId (int, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:   OrderStatusId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderStatusId (int, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:   OrderStatusId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027tbl_customers:Customers\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_customers:Customers"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027tbl_customers:PK CustomerId (int, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_customers:PK CustomerId (int, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027tbl_customers:   CustomerNumber (nvarchar(20))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_customers:   CustomerNumber (nvarchar(20))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027tbl_customers:   CompanyName (nvarchar(100))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_customers:   CompanyName (nvarchar(100))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with text bounding box \u0027tbl_customers:   CompanyName (nvarchar(100))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_customers:   CompanyName (nvarchar(100))"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with text bounding box \u0027text:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "text:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "tbl_orders:   OrderDate (datetime2, not null)"
+      ]
+    },
+    {
+      "CheckId": "A4-SHARED-TRACK",
+      "Message": "Connectors \u0027tbl_order_items-\u003Etbl_orders\u0027 and \u0027tbl_order_notes-\u003Etbl_orders\u0027 share overlapping collinear track.",
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders",
+        "tbl_order_notes-\u003Etbl_orders"
+      ]
+    },
+    {
+      "CheckId": "A4-SHARED-TRACK",
+      "Message": "Connectors \u0027tbl_payments-\u003Etbl_orders\u0027 and \u0027tbl_shipments-\u003Etbl_orders\u0027 share overlapping collinear track.",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_shipments-\u003Etbl_orders"
+      ]
+    },
+    {
+      "CheckId": "A4-SHARED-TRACK",
+      "Message": "Connectors \u0027tbl_payments-\u003Etbl_orders\u0027 and \u0027tbl_shipments-\u003Etbl_orders\u0027 share overlapping collinear track.",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_shipments-\u003Etbl_orders"
+      ]
+    },
+    {
+      "CheckId": "A7-DETOUR-RATIO",
+      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 has excessive detour ratio 4.20 (\u003E 3.0).",
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 4.2,
+  "TotalConnectors": 12
+}

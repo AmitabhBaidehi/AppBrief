@@ -1,0 +1,147 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027vw_ActiveCustomerOrders\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (516.1,115.9)-\u003E(523.6,123.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027vw_ActiveCustomerOrders\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (523.6,240.4)-\u003E(531.1,247.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Payments"
+      ],
+      "Message": "Connector between \u0027sp_ProcessPayment\u0027 and \u0027t_Payments\u0027 has non-orthogonal segment (374.5,400.6)-\u003E(382.0,408.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_ProcessPayment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (503.5,331.1)-\u003E(511.0,323.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_ProcessPayment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (511.0,283.6)-\u003E(518.5,276.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_CreateShipment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (499.6,192.9)-\u003E(507.1,200.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_CreateShipment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (507.1,249.8)-\u003E(514.6,257.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_GenerateInvoice-\u003Esp_CalculateTax"
+      ],
+      "Message": "Connector between \u0027sp_GenerateInvoice\u0027 and \u0027sp_CalculateTax\u0027 has non-orthogonal segment (374.5,716.5)-\u003E(382.0,724.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_LowStockProducts-\u003Et_Inventory"
+      ],
+      "Message": "Connector between \u0027vw_LowStockProducts\u0027 and \u0027t_Inventory\u0027 has non-orthogonal segment (963.5,500.9)-\u003E(971.0,508.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_LowStockProducts-\u003Et_Inventory"
+      ],
+      "Message": "Connector between \u0027vw_LowStockProducts\u0027 and \u0027t_Inventory\u0027 has non-orthogonal segment (971.0,562.5)-\u003E(978.5,570.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_UpdateProductStock-\u003Et_Inventory"
+      ],
+      "Message": "Connector between \u0027sp_UpdateProductStock\u0027 and \u0027t_Inventory\u0027 has non-orthogonal segment (1049.0,801.0)-\u003E(1056.5,793.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ValidateUserRole-\u003Et_Users"
+      ],
+      "Message": "Connector between \u0027sp_ValidateUserRole\u0027 and \u0027t_Users\u0027 has non-orthogonal segment (745.2,639.1)-\u003E(752.8,631.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ValidateUserRole-\u003Et_Users"
+      ],
+      "Message": "Connector between \u0027sp_ValidateUserRole\u0027 and \u0027t_Users\u0027 has non-orthogonal segment (752.8,577.5)-\u003E(760.2,570.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments"
+      ],
+      "Message": "Connector between \u0027vw_DailyRevenueSummary\u0027 and \u0027t_Payments\u0027 has non-orthogonal segment (374.5,431.4)-\u003E(382.0,423.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
+      ],
+      "Message": "Connector between \u0027vw_DailyRevenueSummary\u0027 and \u0027t_Invoices\u0027 has non-orthogonal segment (494.0,493.0)-\u003E(501.5,500.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
+      ],
+      "Message": "Connector between \u0027vw_DailyRevenueSummary\u0027 and \u0027t_Invoices\u0027 has non-orthogonal segment (501.5,554.6)-\u003E(509.0,562.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_OrderItems-\u003Et_Products"
+      ],
+      "Message": "Connector between \u0027t_OrderItems\u0027 and \u0027t_Products\u0027 has non-orthogonal segment (1049.0,262.0)-\u003E(1056.5,269.5)."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 1,
+    "TotalBends": 34,
+    "AspectRatio": 1.28,
+    "LayoutTimeMs": 37.9828
+  }
+}

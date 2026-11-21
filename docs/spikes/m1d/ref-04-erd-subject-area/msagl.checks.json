@@ -1,0 +1,700 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027Customers\u0027 on shape \u0027tbl_customers\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027PK CustomerId (int, not null)\u0027 on shape \u0027tbl_customers\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   CustomerNumber (nvarchar(20))\u0027 on shape \u0027tbl_customers\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   CompanyName (nvarchar(100))\u0027 on shape \u0027tbl_customers\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   BillingAddressId (int, null)\u0027 on shape \u0027tbl_customers\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   IsActive (bit, not null)\u0027 on shape \u0027tbl_customers\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027Orders\u0027 on shape \u0027tbl_orders\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027PK OrderId (bigint, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027FK CustomerId (int, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   OrderNumber (varchar(30))\u0027 on shape \u0027tbl_orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   OrderDate (datetime2, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   OrderStatusId (int, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   TotalAmount (decimal(18,2))\u0027 on shape \u0027tbl_orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027OrderItems (Junction)\u0027 on shape \u0027tbl_order_items\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027PK OrderItemId (bigint, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027FK ProductId (int, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027   Quantity (int, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027   UnitPrice (decimal(18,2))\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027   Discount (decimal(5,2))\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027Products\u0027 on shape \u0027tbl_products\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027PK ProductId (int, not null)\u0027 on shape \u0027tbl_products\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027FK CategoryId (int, not null)\u0027 on shape \u0027tbl_products\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027   Sku (varchar(40), not null)\u0027 on shape \u0027tbl_products\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027   ProductName (nvarchar(150))\u0027 on shape \u0027tbl_products\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027   ListPrice (decimal(18,2))\u0027 on shape \u0027tbl_products\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027Categories\u0027 on shape \u0027tbl_categories\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027PK CategoryId (int, not null)\u0027 on shape \u0027tbl_categories\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027FK ParentCategoryId (int, null)\u0027 on shape \u0027tbl_categories\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027   CategoryName (nvarchar(80))\u0027 on shape \u0027tbl_categories\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027OrderStatus\u0027 on shape \u0027tbl_order_status\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027PK StatusId (int, not null)\u0027 on shape \u0027tbl_order_status\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027   StatusName (varchar(30))\u0027 on shape \u0027tbl_order_status\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027   Description (nvarchar(200))\u0027 on shape \u0027tbl_order_status\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027Shipments\u0027 on shape \u0027tbl_shipments\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027PK ShipmentId (bigint, not null)\u0027 on shape \u0027tbl_shipments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_shipments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027   CarrierName (nvarchar(50))\u0027 on shape \u0027tbl_shipments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027   TrackingNumber (varchar(60))\u0027 on shape \u0027tbl_shipments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027   ShippedDate (datetime2)\u0027 on shape \u0027tbl_shipments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027Payments\u0027 on shape \u0027tbl_payments\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027PK PaymentId (bigint, not null)\u0027 on shape \u0027tbl_payments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_payments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027   PaymentMethod (varchar(30))\u0027 on shape \u0027tbl_payments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027   AmountPaid (decimal(18,2))\u0027 on shape \u0027tbl_payments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027   PaymentStatus (varchar(20))\u0027 on shape \u0027tbl_payments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027OrderAuditLog\u0027 on shape \u0027tbl_order_audit\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027PK AuditId (bigint, not null)\u0027 on shape \u0027tbl_order_audit\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_audit\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027   ActionType (varchar(20))\u0027 on shape \u0027tbl_order_audit\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027   ChangedBy (nvarchar(100))\u0027 on shape \u0027tbl_order_audit\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027   ChangedAt (datetime2)\u0027 on shape \u0027tbl_order_audit\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027ProductPriceHistory\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027PK PriceHistoryId (bigint, not null)\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027FK ProductId (int, not null)\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027   EffectiveDate (datetime2)\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027   HistoricPrice (decimal(18,2))\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027Addresses\u0027 on shape \u0027tbl_addresses\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027PK AddressId (int, not null)\u0027 on shape \u0027tbl_addresses\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027   AddressLine1 (nvarchar(150))\u0027 on shape \u0027tbl_addresses\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027   City (nvarchar(80))\u0027 on shape \u0027tbl_addresses\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027   PostalCode (varchar(20))\u0027 on shape \u0027tbl_addresses\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027OrderNotes\u0027 on shape \u0027tbl_order_notes\u0027 renders at 7.4pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027PK NoteId (bigint, not null)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027   NoteText (nvarchar(max))\u0027 on shape \u0027tbl_order_notes\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027   CreatedAt (datetime2)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers"
+      ],
+      "Message": "Connector between \u0027tbl_orders\u0027 and \u0027tbl_customers\u0027 has non-orthogonal segment (837.8,383.1)-\u003E(845.2,390.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (1055.5,263.3)-\u003E(1048.0,270.8)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (614.8,270.8)-\u003E(607.2,278.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_products\u0027 has non-orthogonal segment (1072.0,268.4)-\u003E(1079.5,275.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_products\u0027 has non-orthogonal segment (1081.0,275.9)-\u003E(1088.5,283.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories"
+      ],
+      "Message": "Connector between \u0027tbl_categories\u0027 and \u0027tbl_categories\u0027 has non-orthogonal segment (1045.1,623.7)-\u003E(1088.0,633.7)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories"
+      ],
+      "Message": "Connector between \u0027tbl_categories\u0027 and \u0027tbl_categories\u0027 has non-orthogonal segment (1088.0,633.7)-\u003E(1130.9,623.7)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_payments\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (357.0,359.1)-\u003E(364.5,366.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_audit\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (828.8,359.1)-\u003E(821.2,366.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history-\u003Etbl_products"
+      ],
+      "Message": "Connector between \u0027tbl_product_price_history\u0027 and \u0027tbl_products\u0027 has non-orthogonal segment (1305.0,367.4)-\u003E(1297.5,374.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_notes\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (128.0,375.6)-\u003E(135.5,383.1)."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories",
+        "Self 1:N"
+      ],
+      "Message": "Edge label \u0027Self 1:N\u0027 crosses over shape \u0027tbl_categories\u0027."
+    },
+    {
+      "CheckId": "CHK-07-LABEL-OVERFLOW",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders",
+        "   OrderDate (datetime2, not null)"
+      ],
+      "Message": "Text \u0027   OrderDate (datetime2, not null)\u0027 on shape \u0027tbl_orders\u0027 overflows shape boundary (Right: 711.0 \u003E ShapeRight: 705.0)."
+    },
+    {
+      "CheckId": "CHK-07-LABEL-OVERFLOW",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items",
+        "PK OrderItemId (bigint, not null)"
+      ],
+      "Message": "Text \u0027PK OrderItemId (bigint, not null)\u0027 on shape \u0027tbl_order_items\u0027 overflows shape boundary (Right: 1174.0 \u003E ShapeRight: 1166.0)."
+    },
+    {
+      "CheckId": "CHK-07-LABEL-OVERFLOW",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history",
+        "PK PriceHistoryId (bigint, not null)"
+      ],
+      "Message": "Text \u0027PK PriceHistoryId (bigint, not null)\u0027 on shape \u0027tbl_product_price_history\u0027 overflows shape boundary (Right: 1426.5 \u003E ShapeRight: 1413.5)."
+    },
+    {
+      "CheckId": "CHK-07-LABEL-OVERFLOW",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes",
+        "FK OrderId (bigint, not null)"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_notes\u0027 overflows shape boundary (Right: 223.0 \u003E ShapeRight: 221.0)."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_orders",
+        "   OrderStatusId (int, not null)"
+      ],
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders",
+        "   OrderDate (datetime2, not null)"
+      ],
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 1,
+    "TotalBends": 19,
+    "AspectRatio": 1.68,
+    "LayoutTimeMs": 37.3544
+  }
+}

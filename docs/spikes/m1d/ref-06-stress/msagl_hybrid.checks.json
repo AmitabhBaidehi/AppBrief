@@ -1,0 +1,640 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_in"
+      ],
+      "Message": "Text \u0027CentralizedEventDistributionHub\u0027 on shape \u0027n_hub_in\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_in"
+      ],
+      "Message": "Text \u0027ReceivingUpstreamNotifications\u0027 on shape \u0027n_hub_in\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out"
+      ],
+      "Message": "Text \u0027UnifiedDownstreamDispatch\u0027 on shape \u0027n_hub_out\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out"
+      ],
+      "Message": "Text \u0027BrokerDistributingProcessed\u0027 on shape \u0027n_hub_out\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out"
+      ],
+      "Message": "Text \u0027Messages\u0027 on shape \u0027n_hub_out\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestion\u0027 on shape \u0027n_src_1\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1"
+      ],
+      "Message": "Text \u0027ChannelAlpha\u0027 on shape \u0027n_src_1\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestion\u0027 on shape \u0027n_src_2\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2"
+      ],
+      "Message": "Text \u0027ChannelBeta\u0027 on shape \u0027n_src_2\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestion\u0027 on shape \u0027n_src_3\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3"
+      ],
+      "Message": "Text \u0027ChannelGamma\u0027 on shape \u0027n_src_3\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4"
+      ],
+      "Message": "Text \u0027InternalDatabaseChangeData\u0027 on shape \u0027n_src_4\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4"
+      ],
+      "Message": "Text \u0027CaptureListenerService\u0027 on shape \u0027n_src_4\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_5"
+      ],
+      "Message": "Text \u0027ScheduledBatchReconciliation\u0027 on shape \u0027n_src_5\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_5"
+      ],
+      "Message": "Text \u0027JobTriggerUnit\u0027 on shape \u0027n_src_5\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6"
+      ],
+      "Message": "Text \u0027UserInterfaceEventStream\u0027 on shape \u0027n_src_6\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6"
+      ],
+      "Message": "Text \u0027ProducerGatewayEndpoint\u0027 on shape \u0027n_src_6\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7"
+      ],
+      "Message": "Text \u0027ThirdPartyWebhookCallback\u0027 on shape \u0027n_src_7\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7"
+      ],
+      "Message": "Text \u0027VerificationHandler\u0027 on shape \u0027n_src_7\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8"
+      ],
+      "Message": "Text \u0027EmergencySystemAlertAnd\u0027 on shape \u0027n_src_8\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8"
+      ],
+      "Message": "Text \u0027DiagnosticsMonitorDaemon\u0027 on shape \u0027n_src_8\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_1"
+      ],
+      "Message": "Text \u0027PersistentAuditArchiveStorage\u0027 on shape \u0027n_dst_1\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_1"
+      ],
+      "Message": "Text \u0027ContainerTable\u0027 on shape \u0027n_dst_1\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_2"
+      ],
+      "Message": "Text \u0027RealTimeNotificationWebsocket\u0027 on shape \u0027n_dst_2\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_2"
+      ],
+      "Message": "Text \u0027PushBroadcaster\u0027 on shape \u0027n_dst_2\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_3"
+      ],
+      "Message": "Text \u0027PaymentSettlementClearing\u0027 on shape \u0027n_dst_3\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_3"
+      ],
+      "Message": "Text \u0027HouseIntegrationEndpoint\u0027 on shape \u0027n_dst_3\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_4"
+      ],
+      "Message": "Text \u0027WarehouseRoboticFulfillment\u0027 on shape \u0027n_dst_4\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_4"
+      ],
+      "Message": "Text \u0027InstructionDispatcher\u0027 on shape \u0027n_dst_4\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_5"
+      ],
+      "Message": "Text \u0027CustomerRelationship\u0027 on shape \u0027n_dst_5\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_5"
+      ],
+      "Message": "Text \u0027ManagementSyncTaskWorker\u0027 on shape \u0027n_dst_5\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_6"
+      ],
+      "Message": "Text \u0027MachineLearningFraudDetection\u0027 on shape \u0027n_dst_6\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_6"
+      ],
+      "Message": "Text \u0027ScoringServicePipe\u0027 on shape \u0027n_dst_6\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_7"
+      ],
+      "Message": "Text \u0027OperationalMetricsDashboard\u0027 on shape \u0027n_dst_7\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_7"
+      ],
+      "Message": "Text \u0027AggregationCache\u0027 on shape \u0027n_dst_7\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_8"
+      ],
+      "Message": "Text \u0027DisasterRecoverySecondary\u0027 on shape \u0027n_dst_8\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_8"
+      ],
+      "Message": "Text \u0027ClusterReplicationFeed\u0027 on shape \u0027n_dst_8\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a"
+      ],
+      "Message": "Text \u0027PayloadSanitizationAndSchema\u0027 on shape \u0027n_mid_a\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a"
+      ],
+      "Message": "Text \u0027ValidationModule\u0027 on shape \u0027n_mid_a\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_b"
+      ],
+      "Message": "Text \u0027MessageEnrichmentAndMetadata\u0027 on shape \u0027n_mid_b\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_b"
+      ],
+      "Message": "Text \u0027AttachmentService\u0027 on shape \u0027n_mid_b\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c"
+      ],
+      "Message": "Text \u0027TransientDeadLetterQueue\u0027 on shape \u0027n_mid_c\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c"
+      ],
+      "Message": "Text \u0027RecoveryProcessor\u0027 on shape \u0027n_mid_c\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoop\u0027 on shape \u0027n_cyc_1\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1"
+      ],
+      "Message": "Text \u0027ControllerAlpha\u0027 on shape \u0027n_cyc_1\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoop\u0027 on shape \u0027n_cyc_2\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2"
+      ],
+      "Message": "Text \u0027ControllerBeta\u0027 on shape \u0027n_cyc_2\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_3"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoop\u0027 on shape \u0027n_cyc_3\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_3"
+      ],
+      "Message": "Text \u0027ControllerGamma\u0027 on shape \u0027n_cyc_3\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_iso"
+      ],
+      "Message": "Text \u0027IsolatedStandaloneConfiguration\u0027 on shape \u0027n_iso\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_iso"
+      ],
+      "Message": "Text \u0027RegistryStore\u0027 on shape \u0027n_iso\u0027 renders at 6.2pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1-\u003En_hub_in",
+        "n_hub_in",
+        "CentralizedEventDistributionHub"
+      ],
+      "Message": "Connector \u0027n_src_1-\u003En_hub_in\u0027 touches text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1-\u003En_hub_in",
+        "n_hub_in",
+        "ReceivingUpstreamNotifications"
+      ],
+      "Message": "Connector \u0027n_src_1-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1-\u003En_hub_in",
+        "n_hub_in",
+        "ReceivingUpstreamNotifications"
+      ],
+      "Message": "Connector \u0027n_src_1-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2-\u003En_hub_in",
+        "n_hub_in",
+        "CentralizedEventDistributionHub"
+      ],
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2-\u003En_hub_in",
+        "n_hub_in",
+        "ReceivingUpstreamNotifications"
+      ],
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2-\u003En_hub_in",
+        "n_hub_in",
+        "ReceivingUpstreamNotifications"
+      ],
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_4",
+        "n_hub_out",
+        "UnifiedDownstreamDispatch"
+      ],
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_4\u0027 touches text \u0027UnifiedDownstreamDispatch\u0027 of \u0027n_hub_out\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_4",
+        "n_hub_out",
+        "BrokerDistributingProcessed"
+      ],
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_4\u0027 touches text \u0027BrokerDistributingProcessed\u0027 of \u0027n_hub_out\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_5",
+        "n_dst_5",
+        "ManagementSyncTaskWorker"
+      ],
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_5\u0027 touches text \u0027ManagementSyncTaskWorker\u0027 of \u0027n_dst_5\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_5",
+        "n_dst_5",
+        "ManagementSyncTaskWorker"
+      ],
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_5\u0027 touches text \u0027ManagementSyncTaskWorker\u0027 of \u0027n_dst_5\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_5",
+        "n_dst_5",
+        "ManagementSyncTaskWorker"
+      ],
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_5\u0027 touches text \u0027ManagementSyncTaskWorker\u0027 of \u0027n_dst_5\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1-\u003En_cyc_2",
+        "n_cyc_1",
+        "CyclicStateFeedbackLoop"
+      ],
+      "Message": "Connector \u0027n_cyc_1-\u003En_cyc_2\u0027 touches text \u0027CyclicStateFeedbackLoop\u0027 of \u0027n_cyc_1\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c-\u003En_hub_in",
+        "n_mid_c",
+        "RecoveryProcessor"
+      ],
+      "Message": "Connector \u0027n_mid_c-\u003En_hub_in\u0027 touches text \u0027RecoveryProcessor\u0027 of \u0027n_mid_c\u0027."
+    },
+    {
+      "CheckId": "CHK-12-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c-\u003En_hub_in",
+        "n_mid_c",
+        "RecoveryProcessor"
+      ],
+      "Message": "Connector \u0027n_mid_c-\u003En_hub_in\u0027 touches text \u0027RecoveryProcessor\u0027 of \u0027n_mid_c\u0027."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1-\u003En_hub_in",
+        "n_src_2-\u003En_hub_in"
+      ],
+      "Message": "Connectors \u0027n_src_1-\u003En_hub_in\u0027 and \u0027n_src_2-\u003En_hub_in\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3-\u003En_hub_in",
+        "n_src_4-\u003En_hub_in"
+      ],
+      "Message": "Connectors \u0027n_src_3-\u003En_hub_in\u0027 and \u0027n_src_4-\u003En_hub_in\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3-\u003En_hub_in",
+        "n_src_4-\u003En_hub_in"
+      ],
+      "Message": "Connectors \u0027n_src_3-\u003En_hub_in\u0027 and \u0027n_src_4-\u003En_hub_in\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3-\u003En_hub_in",
+        "n_src_5-\u003En_hub_in"
+      ],
+      "Message": "Connectors \u0027n_src_3-\u003En_hub_in\u0027 and \u0027n_src_5-\u003En_hub_in\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4-\u003En_hub_in",
+        "n_src_5-\u003En_hub_in"
+      ],
+      "Message": "Connectors \u0027n_src_4-\u003En_hub_in\u0027 and \u0027n_src_5-\u003En_hub_in\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_2",
+        "n_hub_out-\u003En_dst_3"
+      ],
+      "Message": "Connectors \u0027n_hub_out-\u003En_dst_2\u0027 and \u0027n_hub_out-\u003En_dst_3\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_2",
+        "n_hub_out-\u003En_dst_5"
+      ],
+      "Message": "Connectors \u0027n_hub_out-\u003En_dst_2\u0027 and \u0027n_hub_out-\u003En_dst_5\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_3",
+        "n_hub_out-\u003En_dst_5"
+      ],
+      "Message": "Connectors \u0027n_hub_out-\u003En_dst_3\u0027 and \u0027n_hub_out-\u003En_dst_5\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2-\u003En_cyc_3",
+        "n_cyc_3-\u003En_cyc_1"
+      ],
+      "Message": "Connectors \u0027n_cyc_2-\u003En_cyc_3\u0027 and \u0027n_cyc_3-\u003En_cyc_1\u0027 share overlapping collinear track."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 5,
+    "TotalBends": 43,
+    "AspectRatio": 1.86,
+    "LayoutTimeMs": 24.9568
+  }
+}

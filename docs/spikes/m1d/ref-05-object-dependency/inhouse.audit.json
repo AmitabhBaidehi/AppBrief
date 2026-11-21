@@ -1,0 +1,31 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A1-TEXT-COLLISION",
+      "Message": "Connector \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 collides with text bounding box \u0027t_Orders:tbl_Orders\u0027 (node-text).",
+      "ElementIds": [
+        "sp_ArchiveOldOrders-\u003Et_Orders",
+        "t_Orders:tbl_Orders"
+      ]
+    },
+    {
+      "CheckId": "A4-SHARED-TRACK",
+      "Message": "Connectors \u0027sp_CreateShipment-\u003Et_Orders\u0027 and \u0027sp_ProcessPayment-\u003Et_Orders\u0027 share overlapping collinear track.",
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders",
+        "sp_ProcessPayment-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A4-SHARED-TRACK",
+      "Message": "Connectors \u0027sp_ProcessPayment-\u003Et_Orders\u0027 and \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 share overlapping collinear track.",
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders",
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 1.1329501803360407,
+  "TotalConnectors": 23
+}
