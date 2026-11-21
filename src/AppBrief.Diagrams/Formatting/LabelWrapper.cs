@@ -82,18 +82,31 @@ public static class LabelWrapper
     private static List<string> Tokenize(string text)
     {
         var tokens = new List<string>();
-        var pattern = @"([A-Z][a-z0-9]+|[A-Z]+(?=[A-Z][a-z0-9]|\b)|[a-z0-9]+|[\._\-]+|\s+)";
+        // Tokenize into natural break tokens: words, camelCase humps, numbers, punctuation, spaces, or any other sequence
+        var pattern = @"([A-Z][a-z0-9]+|[A-Z]+(?=[A-Z][a-z0-9]|\b)|[a-z0-9]+|[\._\-\&<>" + "\"" + @"'\/\\#@:;,~!\?\+\*\=\(\)\[\]\{\}]+|\s+|[^\s\w]+)";
         var matches = Regex.Matches(text, pattern);
 
+        var matchedLen = 0;
         foreach (Match m in matches)
         {
             tokens.Add(m.Value);
+            matchedLen += m.Length;
         }
 
-        if (tokens.Count == 0)
+        // If any characters were missed, fallback to words separated by whitespace or the raw string
+        if (tokens.Count == 0 || matchedLen < text.Length)
         {
-            tokens.Add(text);
+            tokens.Clear();
+            var parts = Regex.Split(text, @"(?<=\s)|(?=\s)");
+            foreach (var p in parts)
+            {
+                if (!string.IsNullOrEmpty(p))
+                {
+                    tokens.Add(p);
+                }
+            }
         }
+
         return tokens;
     }
 }

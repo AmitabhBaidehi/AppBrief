@@ -89,6 +89,26 @@ public sealed class DiagramChecker
             }
         }
 
+        // Check 2b: Connector points outside canvas bounds
+        foreach (var conn in scene.Connectors)
+        {
+            for (int pIdx = 0; pIdx < conn.Points.Count; pIdx++)
+            {
+                var pt = conn.Points[pIdx];
+                if (pt.X < -0.5 || pt.Y < -0.5 ||
+                    pt.X > scene.TotalWidth + 0.5 ||
+                    pt.Y > scene.TotalHeight + 0.5)
+                {
+                    findings.Add(new CheckFinding(
+                        "CHK-02-BOUNDS",
+                        CheckSeverity.Error,
+                        new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}" },
+                        $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' point ({pt.X:F1},{pt.Y:F1}) extends beyond diagram bounds (0,0 to {scene.TotalWidth:F1},{scene.TotalHeight:F1})."));
+                    break;
+                }
+            }
+        }
+
         // Check 3: Text below 9 pt at target page size
         foreach (var shape in scene.Shapes)
         {
@@ -226,6 +246,39 @@ public sealed class DiagramChecker
                             CheckSeverity.Error,
                             new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", shape.Id.Value },
                             $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' passes through interior of node '{shape.Id.Value}'."));
+                    }
+                }
+            }
+        }
+
+        // Check 10: Connector crossing group title strips (CHK-10-GROUP-TITLE)
+        if (scene.Groups != null)
+        {
+            foreach (var group in scene.Groups)
+            {
+                // Group title bar strip is top 32px of the group rectangle
+                double titleX = group.X;
+                double titleY = group.Y;
+                double titleW = group.Width;
+                double titleH = Math.Min(32.0, group.Height);
+
+                foreach (var conn in scene.Connectors)
+                {
+                    if (conn.Points.Count < 2) continue;
+
+                    for (int p = 0; p < conn.Points.Count - 1; p++)
+                    {
+                        var p1 = conn.Points[p];
+                        var p2 = conn.Points[p + 1];
+
+                        if (SegmentIntersectsRectInterior(p1, p2, titleX, titleY, titleW, titleH))
+                        {
+                            findings.Add(new CheckFinding(
+                                "CHK-10-GROUP-TITLE",
+                                CheckSeverity.Error,
+                                new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", group.Id.Value },
+                                $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' crosses title bar of group '{group.Id.Value}'."));
+                        }
                     }
                 }
             }
