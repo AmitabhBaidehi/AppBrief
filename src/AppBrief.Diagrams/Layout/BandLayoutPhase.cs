@@ -93,7 +93,7 @@ public static class BandLayoutPhase
                 new[] { titleText },
                 IsGroup: true));
 
-            curY += groupHeight + 35.0; // 35px inter-band gutter for clean routing
+            curY += groupHeight + 45.0; // 45px inter-band gutter for clean routing and clearance channels
         }
 
         double totalW = bandWidth + (marginX * 2.0);

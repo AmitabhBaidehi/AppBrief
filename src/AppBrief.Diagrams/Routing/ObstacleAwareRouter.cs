@@ -43,11 +43,14 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             tgtCounts[req.TargetId.Value] = tgtCounts.GetValueOrDefault(req.TargetId.Value) + 1;
         }
 
-        // Shared occupied segment tracks to nudge parallel co-linear segments by 6px
+        // Shared occupied segment tracks to nudge parallel co-linear segments and evaluate crossings
         var routedSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
 
-        foreach (var req in requests)
+        // Phase A: Initial route for each edge
+        for (int reqIdx = 0; reqIdx < requests.Count; reqIdx++)
         {
+            var req = requests[reqIdx];
+
             // Self-loop case
             if (req.SourceId == req.TargetId)
             {
@@ -64,26 +67,65 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             tgtPortUsage[req.TargetId.Value] = tIdx + 1;
             int tTotal = tgtCounts[req.TargetId.Value];
 
-            // Determine best port faces based on relative position
             var (startPt, endPt, startDir, endDir) = DeterminePorts(req.SourceBox, req.TargetBox, sIdx, sTotal, tIdx, tTotal);
 
-            // Obstacles excluding the current source and target nodes themselves
             var otherBarriers = allBarriers.Where(b =>
                 !BoxesOverlap(b, req.SourceBox.Inflate(1.0)) &&
                 !BoxesOverlap(b, req.TargetBox.Inflate(1.0))).ToList();
 
             var waypoints = FindOrthogonalPath(startPt, endPt, startDir, endDir, otherBarriers, canvasWidth, canvasHeight, routedSegments);
 
-            // Record segments for nudging subsequent lines
             for (int i = 0; i < waypoints.Count - 1; i++)
             {
                 routedSegments.Add((waypoints[i], waypoints[i + 1]));
             }
 
-            // Pick candidate label position along the longest segment avoiding nodes
             var labelPt = PickLabelPosition(waypoints, obstacles);
-
             results.Add(new RouteResult(req.SourceId, req.TargetId, waypoints, labelPt, true));
+        }
+
+        // Phase B: 1 Rip-Up and Re-Route Pass to minimize crossings and shared channels
+        for (int r = 0; r < results.Count; r++)
+        {
+            var curRes = results[r];
+            var req = requests[r];
+            if (req.SourceId == req.TargetId) continue;
+
+            // Remove current edge's segments from routedSegments
+            var otherSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
+            for (int j = 0; j < results.Count; j++)
+            {
+                if (j == r) continue;
+                var pts = results[j].Points;
+                for (int k = 0; k < pts.Count - 1; k++)
+                {
+                    otherSegments.Add((pts[k], pts[k + 1]));
+                }
+            }
+
+            var startPt = curRes.Points[0];
+            var endPt = curRes.Points[^1];
+            int startDir = curRes.Points.Count > 1 && Math.Abs(curRes.Points[0].Y - curRes.Points[1].Y) > 0.5
+                ? (curRes.Points[1].Y > curRes.Points[0].Y ? 2 : 0)
+                : (curRes.Points.Count > 1 && curRes.Points[1].X > curRes.Points[0].X ? 1 : 3);
+            int endDir = curRes.Points.Count > 1 && Math.Abs(curRes.Points[^2].Y - curRes.Points[^1].Y) > 0.5
+                ? (curRes.Points[^1].Y > curRes.Points[^2].Y ? 0 : 2)
+                : (curRes.Points.Count > 1 && curRes.Points[^1].X > curRes.Points[^2].X ? 3 : 1);
+
+            var otherBarriers = allBarriers.Where(b =>
+                !BoxesOverlap(b, req.SourceBox.Inflate(1.0)) &&
+                !BoxesOverlap(b, req.TargetBox.Inflate(1.0))).ToList();
+
+            var newWaypoints = FindOrthogonalPath(startPt, endPt, startDir, endDir, otherBarriers, canvasWidth, canvasHeight, otherSegments);
+
+            double oldScore = ScorePath(curRes.Points.ToList(), otherSegments);
+            double newScore = ScorePath(newWaypoints, otherSegments);
+
+            if (newScore < oldScore)
+            {
+                var labelPt = PickLabelPosition(newWaypoints, obstacles);
+                results[r] = new RouteResult(req.SourceId, req.TargetId, newWaypoints, labelPt, true);
+            }
         }
 
         return results;
@@ -95,6 +137,10 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         // 0: North, 1: East, 2: South, 3: West
         double sPortFrac = (sIdx + 1.0) / (sTotal + 1.0);
         double tPortFrac = (tIdx + 1.0) / (tTotal + 1.0);
+
+        // Clamp fractions so East/West ports attach cleanly below the title text band (which occupies the top 24px)
+        double sSideFrac = Math.Min(0.85, Math.Max(0.55, sPortFrac));
+        double tSideFrac = Math.Min(0.85, Math.Max(0.55, tPortFrac));
 
         // Determine dominant relative position
         double sMidX = s.X + s.Width / 2.0;
@@ -108,17 +154,15 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         // If Target is substantially lower vertically (e.g. across bands)
         if (dy > 30.0)
         {
-            // Exit South, Enter North is standard, BUT to avoid cutting across group title bar (which spans the entire top of the target's band),
-            // if target is inside a band below, enter from West or East side instead!
             var start = (s.X + (s.Width * sPortFrac), s.Bottom);
             if (dx >= 0)
             {
-                var end = (t.X, t.Y + (t.Height * tPortFrac));
+                var end = (t.X, t.Y + (t.Height * tSideFrac));
                 return (start, end, 2, 3); // Exit South, enter West
             }
             else
             {
-                var end = (t.Right, t.Y + (t.Height * tPortFrac));
+                var end = (t.Right, t.Y + (t.Height * tSideFrac));
                 return (start, end, 2, 1); // Exit South, enter East
             }
         }
@@ -147,15 +191,15 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             if (dx >= 0)
             {
                 // Source exit East, Target entry West
-                var start = (s.Right, s.Y + (s.Height * sPortFrac));
-                var end = (t.X, t.Y + (t.Height * tPortFrac));
+                var start = (s.Right, s.Y + (s.Height * sSideFrac));
+                var end = (t.X, t.Y + (t.Height * tSideFrac));
                 return (start, end, 1, 3);
             }
             else
             {
                 // Source exit West, Target entry East
-                var start = (s.X, s.Y + (s.Height * sPortFrac));
-                var end = (t.Right, t.Y + (t.Height * tPortFrac));
+                var start = (s.X, s.Y + (s.Height * sSideFrac));
+                var end = (t.Right, t.Y + (t.Height * tSideFrac));
                 return (start, end, 3, 1);
             }
         }
@@ -220,7 +264,7 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         }
 
         // 4. A* Search over Grid Graph if direct channels are obstructed
-        var path = RunAStar(pStartStub, pEndStub, xList, yList, barriers, cw, ch);
+        var path = RunAStar(pStartStub, pEndStub, xList, yList, barriers, cw, ch, existingSegments);
         if (path.Count > 0)
         {
             var fullPath = new List<(double X, double Y)> { start };
@@ -372,20 +416,50 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         // Path length
         for (int i = 0; i < path.Count - 1; i++)
         {
-            double len = Math.Abs(path[i].X - path[i + 1].X) + Math.Abs(path[i].Y - path[i + 1].Y);
+            var p1 = path[i];
+            var p2 = path[i + 1];
+            double len = Math.Abs(p1.X - p2.X) + Math.Abs(p1.Y - p2.Y);
             score += len;
 
             // Penalty for sharing collinear channel with existing segments
             foreach (var ex in existingSegments)
             {
-                if (SegmentsCoincide(path[i], path[i + 1], ex.P1, ex.P2))
+                if (SegmentsCoincide(p1, p2, ex.P1, ex.P2))
                 {
-                    score += 50.0;
+                    score += 60.0;
+                }
+                else if (SegmentsIntersect(p1, p2, ex.P1, ex.P2))
+                {
+                    score += 45.0; // Edge crossing penalty
                 }
             }
         }
 
         return score;
+    }
+
+    private static bool SegmentsIntersect((double X, double Y) a1, (double X, double Y) a2, (double X, double Y) b1, (double X, double Y) b2)
+    {
+        if (PointsEqual(a1, b1) || PointsEqual(a1, b2) || PointsEqual(a2, b1) || PointsEqual(a2, b2))
+            return false;
+
+        double d1 = Direction(b1, b2, a1);
+        double d2 = Direction(b1, b2, a2);
+        double d3 = Direction(a1, a2, b1);
+        double d4 = Direction(a1, a2, b2);
+
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
+               ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    private static double Direction((double X, double Y) pi, (double X, double Y) pj, (double X, double Y) pk)
+    {
+        return (pk.X - pi.X) * (pj.Y - pi.Y) - (pj.X - pi.X) * (pk.Y - pi.Y);
+    }
+
+    private static bool PointsEqual((double X, double Y) p1, (double X, double Y) p2)
+    {
+        return Math.Abs(p1.X - p2.X) < 0.1 && Math.Abs(p1.Y - p2.Y) < 0.1;
     }
 
     private static bool SegmentsCoincide(
@@ -423,7 +497,8 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         List<double> yGrid,
         List<RoutingBox> barriers,
         double cw,
-        double ch)
+        double ch,
+        List<((double X, double Y) P1, (double X, double Y) P2)> existingSegments)
     {
         // Grid A* implementation finding valid obstacle-free Manhattan steps
         var openSet = new PriorityQueue<(int XIdx, int YIdx, int LastDir), double>();
@@ -487,6 +562,19 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                 if (cur.LastDir != -1 && cur.LastDir != dCode)
                 {
                     stepCost += 15.0; // Bend penalty
+                }
+
+                // Penalize crossing existing routed segments or sharing collinear tracks
+                foreach (var ex in existingSegments)
+                {
+                    if (SegmentsCoincide(pFrom, pTo, ex.P1, ex.P2))
+                    {
+                        stepCost += 60.0;
+                    }
+                    else if (SegmentsIntersect(pFrom, pTo, ex.P1, ex.P2))
+                    {
+                        stepCost += 45.0;
+                    }
                 }
 
                 var nextState = (nx, ny, dCode);
