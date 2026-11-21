@@ -8,5 +8,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AppBrief.Contracts\AppBrief.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\AppBrief.Diagrams\AppBrief.Diagrams.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Diagrams\reference\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

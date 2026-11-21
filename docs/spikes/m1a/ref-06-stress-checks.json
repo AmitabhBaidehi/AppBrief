@@ -1,0 +1,395 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_in"
+      ],
+      "Message": "Text \u0027CentralizedEventDistributionHubReceivingUpstreamNotifications\u0027 on shape \u0027n_hub_in\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out"
+      ],
+      "Message": "Text \u0027UnifiedDownstreamDispatchBrokerDistributingProcessedMessages\u0027 on shape \u0027n_hub_out\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestionChannelAlpha\u0027 on shape \u0027n_src_1\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestionChannelBeta\u0027 on shape \u0027n_src_2\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3"
+      ],
+      "Message": "Text \u0027ExternalTelemetryIngestionChannelGamma\u0027 on shape \u0027n_src_3\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4"
+      ],
+      "Message": "Text \u0027InternalDatabaseChangeDataCaptureListenerService\u0027 on shape \u0027n_src_4\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_5"
+      ],
+      "Message": "Text \u0027ScheduledBatchReconciliationJobTriggerUnit\u0027 on shape \u0027n_src_5\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6"
+      ],
+      "Message": "Text \u0027UserInterfaceEventStreamProducerGatewayEndpoint\u0027 on shape \u0027n_src_6\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7"
+      ],
+      "Message": "Text \u0027ThirdPartyWebhookCallbackVerificationHandler\u0027 on shape \u0027n_src_7\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8"
+      ],
+      "Message": "Text \u0027EmergencySystemAlertAndDiagnosticsMonitorDaemon\u0027 on shape \u0027n_src_8\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_1"
+      ],
+      "Message": "Text \u0027PersistentAuditArchiveStorageContainerTable\u0027 on shape \u0027n_dst_1\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_2"
+      ],
+      "Message": "Text \u0027RealTimeNotificationWebsocketPushBroadcaster\u0027 on shape \u0027n_dst_2\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_3"
+      ],
+      "Message": "Text \u0027PaymentSettlementClearingHouseIntegrationEndpoint\u0027 on shape \u0027n_dst_3\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_4"
+      ],
+      "Message": "Text \u0027WarehouseRoboticFulfillmentInstructionDispatcher\u0027 on shape \u0027n_dst_4\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_5"
+      ],
+      "Message": "Text \u0027CustomerRelationshipManagementSyncTaskWorker\u0027 on shape \u0027n_dst_5\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_6"
+      ],
+      "Message": "Text \u0027MachineLearningFraudDetectionScoringServicePipe\u0027 on shape \u0027n_dst_6\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_7"
+      ],
+      "Message": "Text \u0027OperationalMetricsDashboardAggregationCache\u0027 on shape \u0027n_dst_7\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_dst_8"
+      ],
+      "Message": "Text \u0027DisasterRecoverySecondaryClusterReplicationFeed\u0027 on shape \u0027n_dst_8\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a"
+      ],
+      "Message": "Text \u0027PayloadSanitizationAndSchemaValidationModule\u0027 on shape \u0027n_mid_a\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_b"
+      ],
+      "Message": "Text \u0027MessageEnrichmentAndMetadataAttachmentService\u0027 on shape \u0027n_mid_b\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_c"
+      ],
+      "Message": "Text \u0027TransientDeadLetterQueueRecoveryProcessor\u0027 on shape \u0027n_mid_c\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoopControllerAlpha\u0027 on shape \u0027n_cyc_1\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoopControllerBeta\u0027 on shape \u0027n_cyc_2\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_3"
+      ],
+      "Message": "Text \u0027CyclicStateFeedbackLoopControllerGamma\u0027 on shape \u0027n_cyc_3\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "n_iso"
+      ],
+      "Message": "Text \u0027IsolatedStandaloneConfigurationRegistryStore\u0027 on shape \u0027n_iso\u0027 renders at 3.4pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_1-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_1\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (594.0,185.0)-\u003E(601.5,192.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_2-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_2\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (577.5,262.0)-\u003E(585.0,269.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_3-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_3\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (561.0,339.0)-\u003E(568.5,346.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_4-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_4\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (544.5,416.0)-\u003E(552.0,423.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_6\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (357.9,570.0)-\u003E(365.4,562.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_6-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_6\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (365.4,495.8)-\u003E(372.9,488.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_7\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (366.2,647.0)-\u003E(373.8,639.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_7-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_7\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (373.8,505.2)-\u003E(381.2,497.7)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_8\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (374.6,724.0)-\u003E(382.1,716.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_src_8-\u003En_hub_in"
+      ],
+      "Message": "Connector between \u0027n_src_8\u0027 and \u0027n_hub_in\u0027 has non-orthogonal segment (382.1,514.6)-\u003E(389.6,507.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_in-\u003En_mid_a"
+      ],
+      "Message": "Connector between \u0027n_hub_in\u0027 and \u0027n_mid_a\u0027 has non-orthogonal segment (618.0,446.5)-\u003E(625.5,439.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a-\u003En_mid_b"
+      ],
+      "Message": "Connector between \u0027n_mid_a\u0027 and \u0027n_mid_b\u0027 has non-orthogonal segment (1121.0,439.0)-\u003E(1128.5,431.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a-\u003En_mid_b"
+      ],
+      "Message": "Connector between \u0027n_mid_a\u0027 and \u0027n_mid_b\u0027 has non-orthogonal segment (1128.5,423.5)-\u003E(1136.0,416.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_1"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_1\u0027 has non-orthogonal segment (1667.2,115.5)-\u003E(1674.8,108.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_2"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_2\u0027 has non-orthogonal segment (1683.8,192.5)-\u003E(1691.2,185.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_3"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_3\u0027 has non-orthogonal segment (1700.2,269.5)-\u003E(1707.8,262.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_4"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_4\u0027 has non-orthogonal segment (1716.8,346.5)-\u003E(1724.2,339.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_6"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_6\u0027 has non-orthogonal segment (1708.5,485.5)-\u003E(1716.0,493.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_7"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_7\u0027 has non-orthogonal segment (1692.0,562.5)-\u003E(1699.5,570.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_8"
+      ],
+      "Message": "Connector between \u0027n_hub_out\u0027 and \u0027n_dst_8\u0027 has non-orthogonal segment (1675.5,639.5)-\u003E(1683.0,647.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_1-\u003En_cyc_2"
+      ],
+      "Message": "Connector between \u0027n_cyc_1\u0027 and \u0027n_cyc_2\u0027 has non-orthogonal segment (585.0,554.5)-\u003E(592.5,547.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_cyc_2-\u003En_cyc_3"
+      ],
+      "Message": "Connector between \u0027n_cyc_2\u0027 and \u0027n_cyc_3\u0027 has non-orthogonal segment (960.5,586.9)-\u003E(968.0,594.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "n_mid_a-\u003En_mid_c"
+      ],
+      "Message": "Connector between \u0027n_mid_a\u0027 and \u0027n_mid_c\u0027 has non-orthogonal segment (960.5,478.3)-\u003E(968.0,485.8)."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 0,
+    "TotalBends": 46,
+    "AspectRatio": 2.77,
+    "LayoutTimeMs": 19.3396
+  }
+}

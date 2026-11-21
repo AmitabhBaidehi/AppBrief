@@ -1,0 +1,143 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1008.00" height="899.00" viewBox="0 0 1008.00 899.00">
+  <title>Database Object Dependency Graph</title>
+  <desc>Object dependency graph with 25 nodes showing stored procedure to table CRUD mappings.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Segoe UI, Source Serif 4, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Database Object Dependency Graph</text>
+  <text x="32.00" y="60.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.00pt" fill="#5F6B62">Direct dependencies between stored procedures, views, and underlying database tables.</text>
+  <g id="shape_sp_GetCustomerOrders">
+    <rect x="35.00" y="85.00" width="158.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="47.00" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_GetCustomerOrders</text>
+  </g>
+  <g id="shape_vw_ActiveCustomerOrders">
+    <rect x="240.00" y="85.00" width="168.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="252.00" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">vw_ActiveCustomerOrders</text>
+  </g>
+  <g id="shape_t_Customers">
+    <rect x="477.50" y="85.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="489.50" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Customers</text>
+  </g>
+  <g id="shape_sp_CreateShipment">
+    <rect x="254.50" y="162.00" width="139.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="266.50" y="180.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_CreateShipment</text>
+  </g>
+  <g id="shape_t_Shipments">
+    <rect x="477.50" y="162.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="489.50" y="180.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Shipments</text>
+  </g>
+  <g id="shape_sp_ArchiveOldOrders">
+    <rect x="250.50" y="239.00" width="147.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="262.50" y="257.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_ArchiveOldOrders</text>
+  </g>
+  <g id="shape_t_Orders">
+    <rect x="477.50" y="239.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="489.50" y="257.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Orders</text>
+  </g>
+  <g id="shape_t_OrderItems">
+    <rect x="681.50" y="239.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="693.50" y="257.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_OrderItems</text>
+  </g>
+  <g id="shape_sp_ProcessPayment">
+    <rect x="253.50" y="316.00" width="141.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="265.50" y="334.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_ProcessPayment</text>
+  </g>
+  <g id="shape_sp_LogAuditEntry">
+    <rect x="466.50" y="316.00" width="132.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="478.50" y="334.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_LogAuditEntry</text>
+  </g>
+  <g id="shape_t_AuditLog">
+    <rect x="681.50" y="316.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="693.50" y="334.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_AuditLog</text>
+  </g>
+  <g id="shape_t_Payments">
+    <rect x="477.50" y="393.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="489.50" y="411.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Payments</text>
+  </g>
+  <g id="shape_vw_DailyRevenueSummary">
+    <rect x="238.00" y="470.00" width="172.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="250.00" y="488.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">vw_DailyRevenueSummary</text>
+  </g>
+  <g id="shape_sp_ReconcileInventory">
+    <rect x="455.00" y="470.00" width="155.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="467.00" y="488.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_ReconcileInventory</text>
+  </g>
+  <g id="shape_vw_LowStockProducts">
+    <rect x="662.50" y="470.00" width="148.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="674.50" y="488.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">vw_LowStockProducts</text>
+  </g>
+  <g id="shape_t_Products">
+    <rect x="863.00" y="470.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="875.00" y="488.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Products</text>
+  </g>
+  <g id="shape_sp_GenerateInvoice">
+    <rect x="254.00" y="547.00" width="140.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="266.00" y="565.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_GenerateInvoice</text>
+  </g>
+  <g id="shape_t_Invoices">
+    <rect x="477.50" y="547.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="489.50" y="565.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Invoices</text>
+  </g>
+  <g id="shape_t_Users">
+    <rect x="681.50" y="547.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="693.50" y="565.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Users</text>
+  </g>
+  <g id="shape_t_Inventory">
+    <rect x="863.00" y="547.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="875.00" y="565.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Inventory</text>
+  </g>
+  <g id="shape_sp_ValidateUserRole">
+    <rect x="460.50" y="624.00" width="144.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="472.50" y="642.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_ValidateUserRole</text>
+  </g>
+  <g id="shape_t_Roles">
+    <rect x="681.50" y="624.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="693.50" y="642.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_Roles</text>
+  </g>
+  <g id="shape_sp_CalculateTax">
+    <rect x="472.00" y="701.00" width="121.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="484.00" y="719.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_CalculateTax</text>
+  </g>
+  <g id="shape_t_TaxRates">
+    <rect x="681.50" y="701.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="693.50" y="719.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">tbl_TaxRates</text>
+  </g>
+  <g id="shape_sp_UpdateProductStock">
+    <rect x="655.00" y="778.00" width="163.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="667.00" y="796.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">usp_UpdateProductStock</text>
+  </g>
+  <path d="M 397.50 266.69 L 477.50 266.69" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 593.00 724.00 L 681.50 724.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 393.50 192.91 L 423.38 192.91 L 430.88 200.41 L 430.88 249.81 L 438.38 257.31 L 477.50 257.31" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 393.50 177.09 L 477.50 177.09" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 324.00 593.00 L 324.00 716.50 L 331.50 724.00 L 472.00 724.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 394.00 577.91 L 477.50 577.91" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 193.00 108.00 L 240.00 108.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 598.50 339.00 L 681.50 339.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 394.50 346.91 L 466.50 346.91" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 394.50 331.09 L 428.50 331.09 L 436.00 323.59 L 436.00 283.56 L 443.50 276.06 L 477.50 276.06" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 324.00 362.00 L 324.00 400.59 L 331.50 408.09 L 477.50 408.09" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 610.00 493.00 L 662.50 493.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 818.00 801.00 L 910.50 801.00 L 918.00 793.50 L 918.00 593.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 604.50 654.91 L 681.50 654.91" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 604.50 639.09 L 635.50 639.09 L 643.00 631.59 L 643.00 577.50 L 650.50 570.00 L 681.50 570.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 791.50 262.00 L 910.50 262.00 L 918.00 269.50 L 918.00 470.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 587.50 262.00 L 681.50 262.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 408.00 100.09 L 477.50 100.09" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 408.00 115.91 L 439.88 115.91 L 447.38 123.41 L 447.38 240.44 L 454.88 247.94 L 477.50 247.94" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 410.00 493.00 L 425.00 493.00 L 432.50 500.50 L 432.50 554.59 L 440.00 562.09 L 477.50 562.09" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 324.00 470.00 L 324.00 431.41 L 331.50 423.91 L 477.50 423.91" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 810.50 500.91 L 829.25 500.91 L 836.75 508.41 L 836.75 562.50 L 844.25 570.00 L 863.00 570.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 810.50 485.09 L 863.00 485.09" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <g id="shape_legend_BusinessAndServices">
+    <rect x="35.00" y="844.00" width="117.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="57.00" y="855.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Business &amp; Services</text>
+  </g>
+  <g id="shape_legend_Data">
+    <rect x="164.00" y="844.00" width="59.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="186.00" y="855.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Data</text>
+  </g>
+</svg>

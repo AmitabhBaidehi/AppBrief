@@ -1,0 +1,644 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027Customers\u0027 on shape \u0027tbl_customers\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027PK CustomerId (int, not null)\u0027 on shape \u0027tbl_customers\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   CustomerNumber (nvarchar(20))\u0027 on shape \u0027tbl_customers\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   CompanyName (nvarchar(100))\u0027 on shape \u0027tbl_customers\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   BillingAddressId (int, null)\u0027 on shape \u0027tbl_customers\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers"
+      ],
+      "Message": "Text \u0027   IsActive (bit, not null)\u0027 on shape \u0027tbl_customers\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027Orders\u0027 on shape \u0027tbl_orders\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027PK OrderId (bigint, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027FK CustomerId (int, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   OrderNumber (varchar(30))\u0027 on shape \u0027tbl_orders\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   OrderDate (datetime2, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   OrderStatusId (int, not null)\u0027 on shape \u0027tbl_orders\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders"
+      ],
+      "Message": "Text \u0027   TotalAmount (decimal(18,2))\u0027 on shape \u0027tbl_orders\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027OrderItems (Junction)\u0027 on shape \u0027tbl_order_items\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027PK OrderItemId (bigint, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027FK ProductId (int, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027   Quantity (int, not null)\u0027 on shape \u0027tbl_order_items\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027   UnitPrice (decimal(18,2))\u0027 on shape \u0027tbl_order_items\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items"
+      ],
+      "Message": "Text \u0027   Discount (decimal(5,2))\u0027 on shape \u0027tbl_order_items\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027Products\u0027 on shape \u0027tbl_products\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027PK ProductId (int, not null)\u0027 on shape \u0027tbl_products\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027FK CategoryId (int, not null)\u0027 on shape \u0027tbl_products\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027   Sku (varchar(40), not null)\u0027 on shape \u0027tbl_products\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027   ProductName (nvarchar(150))\u0027 on shape \u0027tbl_products\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products"
+      ],
+      "Message": "Text \u0027   ListPrice (decimal(18,2))\u0027 on shape \u0027tbl_products\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027Categories\u0027 on shape \u0027tbl_categories\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027PK CategoryId (int, not null)\u0027 on shape \u0027tbl_categories\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027FK ParentCategoryId (int, null)\u0027 on shape \u0027tbl_categories\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories"
+      ],
+      "Message": "Text \u0027   CategoryName (nvarchar(80))\u0027 on shape \u0027tbl_categories\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027OrderStatus\u0027 on shape \u0027tbl_order_status\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027PK StatusId (int, not null)\u0027 on shape \u0027tbl_order_status\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027   StatusName (varchar(30))\u0027 on shape \u0027tbl_order_status\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_status"
+      ],
+      "Message": "Text \u0027   Description (nvarchar(200))\u0027 on shape \u0027tbl_order_status\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027Shipments\u0027 on shape \u0027tbl_shipments\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027PK ShipmentId (bigint, not null)\u0027 on shape \u0027tbl_shipments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_shipments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027   CarrierName (nvarchar(50))\u0027 on shape \u0027tbl_shipments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027   TrackingNumber (varchar(60))\u0027 on shape \u0027tbl_shipments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments"
+      ],
+      "Message": "Text \u0027   ShippedDate (datetime2)\u0027 on shape \u0027tbl_shipments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027Payments\u0027 on shape \u0027tbl_payments\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027PK PaymentId (bigint, not null)\u0027 on shape \u0027tbl_payments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_payments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027   PaymentMethod (varchar(30))\u0027 on shape \u0027tbl_payments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027   AmountPaid (decimal(18,2))\u0027 on shape \u0027tbl_payments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments"
+      ],
+      "Message": "Text \u0027   PaymentStatus (varchar(20))\u0027 on shape \u0027tbl_payments\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027OrderAuditLog\u0027 on shape \u0027tbl_order_audit\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027PK AuditId (bigint, not null)\u0027 on shape \u0027tbl_order_audit\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_audit\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027   ActionType (varchar(20))\u0027 on shape \u0027tbl_order_audit\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027   ChangedBy (nvarchar(100))\u0027 on shape \u0027tbl_order_audit\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit"
+      ],
+      "Message": "Text \u0027   ChangedAt (datetime2)\u0027 on shape \u0027tbl_order_audit\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027ProductPriceHistory\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027PK PriceHistoryId (bigint, not null)\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027FK ProductId (int, not null)\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027   EffectiveDate (datetime2)\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history"
+      ],
+      "Message": "Text \u0027   HistoricPrice (decimal(18,2))\u0027 on shape \u0027tbl_product_price_history\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027Addresses\u0027 on shape \u0027tbl_addresses\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027PK AddressId (int, not null)\u0027 on shape \u0027tbl_addresses\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027   AddressLine1 (nvarchar(150))\u0027 on shape \u0027tbl_addresses\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027   City (nvarchar(80))\u0027 on shape \u0027tbl_addresses\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_addresses"
+      ],
+      "Message": "Text \u0027   PostalCode (varchar(20))\u0027 on shape \u0027tbl_addresses\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027OrderNotes\u0027 on shape \u0027tbl_order_notes\u0027 renders at 6.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027PK NoteId (bigint, not null)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027   NoteText (nvarchar(max))\u0027 on shape \u0027tbl_order_notes\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes"
+      ],
+      "Message": "Text \u0027   CreatedAt (datetime2)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 5.9pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers"
+      ],
+      "Message": "Connector between \u0027tbl_orders\u0027 and \u0027tbl_customers\u0027 has non-orthogonal segment (643.2,356.9)-\u003E(650.8,364.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (806.2,245.8)-\u003E(798.7,253.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (477.8,253.3)-\u003E(470.2,260.8)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_products\u0027 has non-orthogonal segment (822.7,250.3)-\u003E(830.2,257.8)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products"
+      ],
+      "Message": "Connector between \u0027tbl_order_items\u0027 and \u0027tbl_products\u0027 has non-orthogonal segment (831.7,257.8)-\u003E(839.2,265.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories"
+      ],
+      "Message": "Connector between \u0027tbl_categories\u0027 and \u0027tbl_categories\u0027 has non-orthogonal segment (801.9,576.4)-\u003E(834.0,586.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories"
+      ],
+      "Message": "Connector between \u0027tbl_categories\u0027 and \u0027tbl_categories\u0027 has non-orthogonal segment (834.0,586.4)-\u003E(866.1,576.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_payments\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (278.0,332.9)-\u003E(285.5,340.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_audit\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (634.2,332.9)-\u003E(626.8,340.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history-\u003Etbl_products"
+      ],
+      "Message": "Connector between \u0027tbl_product_price_history\u0027 and \u0027tbl_products\u0027 has non-orthogonal segment (1001.0,341.2)-\u003E(993.5,348.7)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes-\u003Etbl_orders"
+      ],
+      "Message": "Connector between \u0027tbl_order_notes\u0027 and \u0027tbl_orders\u0027 has non-orthogonal segment (103.0,349.4)-\u003E(110.5,356.9)."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories",
+        "Self 1:N"
+      ],
+      "Message": "Edge label \u0027Self 1:N\u0027 crosses over shape \u0027tbl_categories\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 1,
+    "TotalBends": 19,
+    "AspectRatio": 1.39,
+    "LayoutTimeMs": 11.4813
+  }
+}

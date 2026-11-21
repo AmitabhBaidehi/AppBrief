@@ -1,0 +1,139 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1114.00" height="799.25" viewBox="0 0 1114.00 799.25">
+  <title>Orders Subject Area ERD</title>
+  <desc>Entity relationship diagram for orders domain with column types and primary keys.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Segoe UI, Source Serif 4, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Orders Subject Area ERD</text>
+  <text x="32.00" y="60.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.00pt" fill="#5F6B62">Detailed table schema, column definitions, and foreign key relations for Order domain.</text>
+  <g id="shape_tbl_order_items">
+    <rect x="741.50" y="85.00" width="151.00" height="145.79" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="753.50" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">OrderItems (Junction)</text>
+    <text x="755.50" y="119.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK OrderItemId (bigint, not null)</text>
+    <text x="755.50" y="135.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK OrderId (bigint, not null)</text>
+    <text x="755.50" y="151.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK ProductId (int, not null)</text>
+    <text x="755.50" y="167.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   Quantity (int, not null)</text>
+    <text x="755.50" y="183.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   UnitPrice (decimal(18,2))</text>
+    <text x="755.50" y="199.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   Discount (decimal(5,2))</text>
+  </g>
+  <g id="shape_tbl_payments">
+    <rect x="201.50" y="93.99" width="153.00" height="127.82" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="213.50" y="111.99" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Payments</text>
+    <text x="215.50" y="127.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK PaymentId (bigint, not null)</text>
+    <text x="215.50" y="143.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK OrderId (bigint, not null)</text>
+    <text x="215.50" y="159.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   PaymentMethod (varchar(30))</text>
+    <text x="215.50" y="175.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   AmountPaid (decimal(18,2))</text>
+    <text x="215.50" y="191.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   PaymentStatus (varchar(20))</text>
+  </g>
+  <g id="shape_tbl_shipments">
+    <rect x="385.50" y="93.99" width="153.00" height="127.82" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="397.50" y="111.99" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Shipments</text>
+    <text x="399.50" y="127.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK ShipmentId (bigint, not null)</text>
+    <text x="399.50" y="143.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK OrderId (bigint, not null)</text>
+    <text x="399.50" y="159.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   CarrierName (nvarchar(50))</text>
+    <text x="399.50" y="175.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   TrackingNumber (varchar(60))</text>
+    <text x="399.50" y="191.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   ShippedDate (datetime2)</text>
+  </g>
+  <g id="shape_tbl_order_audit">
+    <rect x="569.00" y="93.99" width="142.00" height="127.82" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="581.00" y="111.99" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">OrderAuditLog</text>
+    <text x="583.00" y="127.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK AuditId (bigint, not null)</text>
+    <text x="583.00" y="143.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK OrderId (bigint, not null)</text>
+    <text x="583.00" y="159.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   ActionType (varchar(20))</text>
+    <text x="583.00" y="175.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   ChangedBy (nvarchar(100))</text>
+    <text x="583.00" y="191.99" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   ChangedAt (datetime2)</text>
+  </g>
+  <g id="shape_tbl_order_notes">
+    <rect x="35.00" y="102.97" width="136.00" height="109.85" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="47.00" y="120.97" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">OrderNotes</text>
+    <text x="49.00" y="136.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK NoteId (bigint, not null)</text>
+    <text x="49.00" y="152.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK OrderId (bigint, not null)</text>
+    <text x="49.00" y="168.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   NoteText (nvarchar(max))</text>
+    <text x="49.00" y="184.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   CreatedAt (datetime2)</text>
+  </g>
+  <g id="shape_tbl_product_price_history">
+    <rect x="923.00" y="102.97" width="156.00" height="109.85" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="935.00" y="120.97" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">ProductPriceHistory</text>
+    <text x="937.00" y="136.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK PriceHistoryId (bigint, not null)</text>
+    <text x="937.00" y="152.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK ProductId (int, not null)</text>
+    <text x="937.00" y="168.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   EffectiveDate (datetime2)</text>
+    <text x="937.00" y="184.97" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   HistoricPrice (decimal(18,2))</text>
+  </g>
+  <g id="shape_tbl_orders">
+    <rect x="383.00" y="275.79" width="158.00" height="145.79" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="395.00" y="293.79" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Orders</text>
+    <text x="397.00" y="309.79" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK OrderId (bigint, not null)</text>
+    <text x="397.00" y="325.79" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK CustomerId (int, not null)</text>
+    <text x="397.00" y="341.79" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   OrderNumber (varchar(30))</text>
+    <text x="397.00" y="357.79" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   OrderDate (datetime2, not null)</text>
+    <text x="397.00" y="373.79" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   OrderStatusId (int, not null)</text>
+    <text x="397.00" y="389.79" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   TotalAmount (decimal(18,2))</text>
+  </g>
+  <g id="shape_tbl_products">
+    <rect x="758.00" y="284.78" width="152.00" height="127.82" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="770.00" y="302.78" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Products</text>
+    <text x="772.00" y="318.78" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK ProductId (int, not null)</text>
+    <text x="772.00" y="334.78" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK CategoryId (int, not null)</text>
+    <text x="772.00" y="350.78" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   Sku (varchar(40), not null)</text>
+    <text x="772.00" y="366.78" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   ProductName (nvarchar(150))</text>
+    <text x="772.00" y="382.78" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   ListPrice (decimal(18,2))</text>
+  </g>
+  <g id="shape_tbl_customers">
+    <rect x="563.00" y="466.58" width="164.00" height="127.82" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="575.00" y="484.58" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Customers</text>
+    <text x="577.00" y="500.58" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK CustomerId (int, not null)</text>
+    <text x="577.00" y="516.58" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   CustomerNumber (nvarchar(20))</text>
+    <text x="577.00" y="532.58" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   CompanyName (nvarchar(100))</text>
+    <text x="577.00" y="548.58" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   BillingAddressId (int, null)</text>
+    <text x="577.00" y="564.58" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   IsActive (bit, not null)</text>
+  </g>
+  <g id="shape_tbl_order_status">
+    <rect x="391.50" y="484.55" width="141.00" height="91.88" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="403.50" y="502.55" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">OrderStatus</text>
+    <text x="405.50" y="518.55" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK StatusId (int, not null)</text>
+    <text x="405.50" y="534.55" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   StatusName (varchar(30))</text>
+    <text x="405.50" y="550.55" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   Description (nvarchar(200))</text>
+  </g>
+  <g id="shape_tbl_categories">
+    <rect x="757.50" y="484.55" width="153.00" height="91.88" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="769.50" y="502.55" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Categories</text>
+    <text x="771.50" y="518.55" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK CategoryId (int, not null)</text>
+    <text x="771.50" y="534.55" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">FK ParentCategoryId (int, null)</text>
+    <text x="771.50" y="550.55" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   CategoryName (nvarchar(80))</text>
+  </g>
+  <g id="shape_tbl_addresses">
+    <rect x="570.00" y="639.40" width="150.00" height="109.85" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="582.00" y="657.40" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Addresses</text>
+    <text x="584.00" y="673.40" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">PK AddressId (int, not null)</text>
+    <text x="584.00" y="689.40" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   AddressLine1 (nvarchar(150))</text>
+    <text x="584.00" y="705.40" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   City (nvarchar(80))</text>
+    <text x="584.00" y="721.40" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#5F6B62">   PostalCode (varchar(20))</text>
+  </g>
+  <path d="M 801.93 576.43 L 834.00 586.43 L 866.07 576.43" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="834.00" y="582.43" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Self 1:N</text>
+  <path d="M 645.00 594.40 L 645.00 639.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="645.00" y="635.40" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 634.25 221.80 L 634.25 332.94 L 626.75 340.44 L 541.00 340.44" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="626.75" y="336.44" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 806.17 230.79 L 806.17 245.79 L 798.67 253.29 L 477.75 253.29 L 470.25 260.79 L 470.25 275.79" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="477.75" y="249.29" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 822.67 230.79 L 822.67 250.28 L 830.17 257.78 L 831.67 257.78 L 839.17 265.28 L 839.17 284.78" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="831.67" y="253.78" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 103.00 212.82 L 103.00 349.44 L 110.50 356.94 L 383.00 356.94" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="110.50" y="352.94" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 541.00 356.94 L 643.25 356.94 L 650.75 364.44 L 650.75 466.58" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="650.75" y="360.44" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 462.00 421.58 L 462.00 484.55" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="462.00" y="480.55" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 278.00 221.80 L 278.00 332.94 L 285.50 340.44 L 383.00 340.44" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="285.50" y="336.44" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 1001.00 212.82 L 1001.00 341.19 L 993.50 348.69 L 910.00 348.69" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="993.50" y="344.69" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 834.00 412.59 L 834.00 484.55" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="834.00" y="480.55" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+  <path d="M 453.75 221.80 L 453.75 275.79" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="453.75" y="271.79" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:1</text>
+</svg>

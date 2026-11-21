@@ -34,28 +34,17 @@ public enum DiagramLayer
 }
 
 /// <summary>
-/// Node element within a deterministic diagram graph (FR-DGM-01).
-/// </summary>
-/// <param name="Id">Deterministic identifier bound to a fact in the Fact Store.</param>
-/// <param name="Label">Display text for the node.</param>
-/// <param name="Layer">Layer classification for theme tokens.</param>
-/// <param name="GroupId">Optional parent group or container identifier.</param>
-public sealed record DiagramNode(
-    EntityId Id,
-    string Label,
-    DiagramLayer Layer,
-    string? GroupId = null);
-
-/// <summary>
 /// Directional connector edge between two nodes.
 /// </summary>
 /// <param name="SourceId">Origin node entity identifier.</param>
 /// <param name="TargetId">Destination node entity identifier.</param>
 /// <param name="Label">Optional label for the connector.</param>
+/// <param name="IsDashed">Whether connector is dashed (e.g. dependency vs call).</param>
 public sealed record DiagramEdge(
     EntityId SourceId,
     EntityId TargetId,
-    string? Label = null);
+    string? Label = null,
+    bool IsDashed = false);
 
 /// <summary>
 /// Logical grouping container (e.g. subject area or architectural layer).
@@ -67,19 +56,39 @@ public sealed record DiagramGroup(
     string Title);
 
 /// <summary>
+/// Directional layout flow for diagrams.
+/// </summary>
+public enum DiagramDirection
+{
+    /// <summary>
+    /// Left-to-right flow (flows, state transitions, pipelines).
+    /// </summary>
+    LeftToRight,
+
+    /// <summary>
+    /// Top-to-bottom flow (layered architecture, dependencies).
+    /// </summary>
+    TopToBottom
+}
+
+/// <summary>
 /// Pure data structure representing a complete diagram (FR-DGM-01).
 /// </summary>
 /// <param name="Title">Title of the diagram.</param>
 /// <param name="Caption">One-line summary caption.</param>
+/// <param name="AltText">Alternative text description for accessibility (FR-DGM-11).</param>
 /// <param name="Nodes">Collection of diagram nodes.</param>
 /// <param name="Edges">Collection of directional edges.</param>
 /// <param name="Groups">Optional container groupings.</param>
+/// <param name="Direction">Layout flow direction.</param>
 public sealed record DiagramGraph(
     string Title,
     string Caption,
+    string AltText,
     IReadOnlyList<DiagramNode> Nodes,
     IReadOnlyList<DiagramEdge> Edges,
-    IReadOnlyList<DiagramGroup> Groups);
+    IReadOnlyList<DiagramGroup> Groups,
+    DiagramDirection Direction = DiagramDirection.TopToBottom);
 
 /// <summary>
 /// Geometry for a positioned node computed by the layout engine.

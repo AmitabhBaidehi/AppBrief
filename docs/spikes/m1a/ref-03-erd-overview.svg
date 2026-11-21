@@ -1,0 +1,80 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1003.50" height="484.06" viewBox="0 0 1003.50 484.06">
+  <title>Database ERD Overview</title>
+  <desc>Entity-relationship domain overview showing cyclic and hierarchical dependencies.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Segoe UI, Source Serif 4, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Database ERD Overview</text>
+  <text x="32.00" y="60.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.00pt" fill="#5F6B62">Subject area clustering and primary relational connectivity across database domains.</text>
+  <g id="shape_sa_integrations">
+    <rect x="35.00" y="85.00" width="213.00" height="46.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="47.00" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">External Partner Sync &amp; Webhooks</text>
+  </g>
+  <g id="shape_sa_customers">
+    <rect x="278.50" y="85.00" width="218.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="290.50" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Customer Management &amp; Accounts</text>
+  </g>
+  <g id="shape_sa_orders">
+    <rect x="204.00" y="177.69" width="211.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="216.00" y="195.69" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Sales Order Fulfillment &amp; Shipping</text>
+  </g>
+  <g id="shape_sa_catalog">
+    <rect x="212.50" y="270.38" width="194.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="224.50" y="288.38" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Product Catalog &amp; Pricing Tiers</text>
+  </g>
+  <g id="shape_sa_billing">
+    <rect x="437.00" y="270.38" width="209.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="449.00" y="288.38" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Invoicing &amp; Payment Transactions</text>
+  </g>
+  <g id="shape_sa_auth">
+    <rect x="777.00" y="270.38" width="183.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="789.00" y="288.38" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Identity, Roles &amp; Permissions</text>
+  </g>
+  <g id="shape_sa_inventory">
+    <rect x="67.00" y="363.06" width="229.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="79.00" y="381.06" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Warehouse Inventory &amp; Stock Control</text>
+  </g>
+  <g id="shape_sa_reports">
+    <rect x="327.00" y="363.06" width="201.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="339.00" y="381.06" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Analytics &amp; Reporting Data Mart</text>
+  </g>
+  <g id="shape_sa_notifications">
+    <rect x="559.00" y="363.06" width="179.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="571.00" y="381.06" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Notification Dispatch Queue</text>
+  </g>
+  <g id="shape_sa_audit">
+    <rect x="768.50" y="363.06" width="200.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="780.50" y="381.06" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">System Audit &amp; Compliance Log</text>
+  </g>
+  <path d="M 868.50 316.38 L 868.50 363.06" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="868.50" y="359.06" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Logs</text>
+  <path d="M 545.84 316.38 L 545.84 378.56 L 553.34 386.06 L 559.00 386.06" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="553.34" y="382.06" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Emits</text>
+  <path d="M 541.16 316.38 L 541.16 378.56 L 533.66 386.06 L 528.00 386.06" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="533.66" y="382.06" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Feeds</text>
+  <path d="M 212.50 293.38 L 194.25 293.38 L 186.75 300.88 L 186.75 363.06" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="186.75" y="296.88" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">1:1</text>
+  <path d="M 379.25 131.00 L 379.25 142.26 L 371.75 149.76 L 308.75 149.76 L 301.25 157.26 L 301.25 177.69" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="308.75" y="145.76" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">1:N</text>
+  <path d="M 141.50 131.00 L 141.50 185.28 L 149.00 192.78 L 204.00 192.78" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="149.00" y="188.78" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Webhooks</text>
+  <path d="M 415.00 200.69 L 534.00 200.69 L 541.50 208.19 L 541.50 270.38" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="541.50" y="204.19" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">1:1</text>
+  <path d="M 309.50 223.69 L 309.50 270.38" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="309.50" y="266.38" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">N:M</text>
+  <path d="M 317.75 177.69 L 317.75 166.43 L 325.25 158.93 L 388.25 158.93 L 395.75 151.43 L 395.75 131.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="388.25" y="154.93" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Refunds Cycle</text>
+  <path d="M 204.00 208.59 L 177.75 208.59 L 170.25 216.09 L 170.25 363.06" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text x="170.25" y="212.09" font-family="Segoe UI, Inter, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle">Allocates</text>
+  <g id="shape_legend_Data">
+    <rect x="35.00" y="429.06" width="59.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="57.00" y="440.06" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Data</text>
+  </g>
+  <g id="shape_legend_Integration">
+    <rect x="106.00" y="429.06" width="83.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="128.00" y="440.06" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Integration</text>
+  </g>
+</svg>

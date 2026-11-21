@@ -1,0 +1,347 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_GetCustomerOrders"
+      ],
+      "Message": "Text \u0027usp_GetCustomerOrders\u0027 on shape \u0027sp_GetCustomerOrders\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment"
+      ],
+      "Message": "Text \u0027usp_ProcessPayment\u0027 on shape \u0027sp_ProcessPayment\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CreateShipment"
+      ],
+      "Message": "Text \u0027usp_CreateShipment\u0027 on shape \u0027sp_CreateShipment\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_GenerateInvoice"
+      ],
+      "Message": "Text \u0027usp_GenerateInvoice\u0027 on shape \u0027sp_GenerateInvoice\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ReconcileInventory"
+      ],
+      "Message": "Text \u0027usp_ReconcileInventory\u0027 on shape \u0027sp_ReconcileInventory\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_UpdateProductStock"
+      ],
+      "Message": "Text \u0027usp_UpdateProductStock\u0027 on shape \u0027sp_UpdateProductStock\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ArchiveOldOrders"
+      ],
+      "Message": "Text \u0027usp_ArchiveOldOrders\u0027 on shape \u0027sp_ArchiveOldOrders\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CalculateTax"
+      ],
+      "Message": "Text \u0027usp_CalculateTax\u0027 on shape \u0027sp_CalculateTax\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_LogAuditEntry"
+      ],
+      "Message": "Text \u0027usp_LogAuditEntry\u0027 on shape \u0027sp_LogAuditEntry\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ValidateUserRole"
+      ],
+      "Message": "Text \u0027usp_ValidateUserRole\u0027 on shape \u0027sp_ValidateUserRole\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_ActiveCustomerOrders"
+      ],
+      "Message": "Text \u0027vw_ActiveCustomerOrders\u0027 on shape \u0027vw_ActiveCustomerOrders\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary"
+      ],
+      "Message": "Text \u0027vw_DailyRevenueSummary\u0027 on shape \u0027vw_DailyRevenueSummary\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_LowStockProducts"
+      ],
+      "Message": "Text \u0027vw_LowStockProducts\u0027 on shape \u0027vw_LowStockProducts\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Customers"
+      ],
+      "Message": "Text \u0027tbl_Customers\u0027 on shape \u0027t_Customers\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Orders"
+      ],
+      "Message": "Text \u0027tbl_Orders\u0027 on shape \u0027t_Orders\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_OrderItems"
+      ],
+      "Message": "Text \u0027tbl_OrderItems\u0027 on shape \u0027t_OrderItems\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Products"
+      ],
+      "Message": "Text \u0027tbl_Products\u0027 on shape \u0027t_Products\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Inventory"
+      ],
+      "Message": "Text \u0027tbl_Inventory\u0027 on shape \u0027t_Inventory\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Invoices"
+      ],
+      "Message": "Text \u0027tbl_Invoices\u0027 on shape \u0027t_Invoices\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Payments"
+      ],
+      "Message": "Text \u0027tbl_Payments\u0027 on shape \u0027t_Payments\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Shipments"
+      ],
+      "Message": "Text \u0027tbl_Shipments\u0027 on shape \u0027t_Shipments\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_AuditLog"
+      ],
+      "Message": "Text \u0027tbl_AuditLog\u0027 on shape \u0027t_AuditLog\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Users"
+      ],
+      "Message": "Text \u0027tbl_Users\u0027 on shape \u0027t_Users\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Roles"
+      ],
+      "Message": "Text \u0027tbl_Roles\u0027 on shape \u0027t_Roles\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_TaxRates"
+      ],
+      "Message": "Text \u0027tbl_TaxRates\u0027 on shape \u0027t_TaxRates\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027vw_ActiveCustomerOrders\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (439.9,115.9)-\u003E(447.4,123.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027vw_ActiveCustomerOrders\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (447.4,240.4)-\u003E(454.9,247.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Payments"
+      ],
+      "Message": "Connector between \u0027sp_ProcessPayment\u0027 and \u0027t_Payments\u0027 has non-orthogonal segment (324.0,400.6)-\u003E(331.5,408.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_ProcessPayment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (428.5,331.1)-\u003E(436.0,323.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_ProcessPayment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (436.0,283.6)-\u003E(443.5,276.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_CreateShipment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (423.4,192.9)-\u003E(430.9,200.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders"
+      ],
+      "Message": "Connector between \u0027sp_CreateShipment\u0027 and \u0027t_Orders\u0027 has non-orthogonal segment (430.9,249.8)-\u003E(438.4,257.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_GenerateInvoice-\u003Esp_CalculateTax"
+      ],
+      "Message": "Connector between \u0027sp_GenerateInvoice\u0027 and \u0027sp_CalculateTax\u0027 has non-orthogonal segment (324.0,716.5)-\u003E(331.5,724.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_LowStockProducts-\u003Et_Inventory"
+      ],
+      "Message": "Connector between \u0027vw_LowStockProducts\u0027 and \u0027t_Inventory\u0027 has non-orthogonal segment (829.2,500.9)-\u003E(836.8,508.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_LowStockProducts-\u003Et_Inventory"
+      ],
+      "Message": "Connector between \u0027vw_LowStockProducts\u0027 and \u0027t_Inventory\u0027 has non-orthogonal segment (836.8,562.5)-\u003E(844.2,570.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_UpdateProductStock-\u003Et_Inventory"
+      ],
+      "Message": "Connector between \u0027sp_UpdateProductStock\u0027 and \u0027t_Inventory\u0027 has non-orthogonal segment (910.5,801.0)-\u003E(918.0,793.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ValidateUserRole-\u003Et_Users"
+      ],
+      "Message": "Connector between \u0027sp_ValidateUserRole\u0027 and \u0027t_Users\u0027 has non-orthogonal segment (635.5,639.1)-\u003E(643.0,631.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ValidateUserRole-\u003Et_Users"
+      ],
+      "Message": "Connector between \u0027sp_ValidateUserRole\u0027 and \u0027t_Users\u0027 has non-orthogonal segment (643.0,577.5)-\u003E(650.5,570.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments"
+      ],
+      "Message": "Connector between \u0027vw_DailyRevenueSummary\u0027 and \u0027t_Payments\u0027 has non-orthogonal segment (324.0,431.4)-\u003E(331.5,423.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
+      ],
+      "Message": "Connector between \u0027vw_DailyRevenueSummary\u0027 and \u0027t_Invoices\u0027 has non-orthogonal segment (425.0,493.0)-\u003E(432.5,500.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
+      ],
+      "Message": "Connector between \u0027vw_DailyRevenueSummary\u0027 and \u0027t_Invoices\u0027 has non-orthogonal segment (432.5,554.6)-\u003E(440.0,562.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_OrderItems-\u003Et_Products"
+      ],
+      "Message": "Connector between \u0027t_OrderItems\u0027 and \u0027t_Products\u0027 has non-orthogonal segment (910.5,262.0)-\u003E(918.0,269.5)."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 1,
+    "TotalBends": 34,
+    "AspectRatio": 1.12,
+    "LayoutTimeMs": 26.9231
+  }
+}

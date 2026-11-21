@@ -53,7 +53,7 @@ public class PlaceholderContractTests
     public void DiagramLayoutPlaceholder_ThrowsNotSupportedExceptionWithMilestone()
     {
         var placeholder = new DiagramLayoutPlaceholder();
-        var graph = new DiagramGraph("Title", "Caption", Array.Empty<DiagramNode>(), Array.Empty<DiagramEdge>(), Array.Empty<DiagramGroup>());
+        var graph = new DiagramGraph("Title", "Caption", "Alt", Array.Empty<DiagramNode>(), Array.Empty<DiagramEdge>(), Array.Empty<DiagramGroup>());
         var ex = Assert.ThrowsAsync<NotSupportedException>(async () => await placeholder.ComputeLayoutAsync(graph));
         Assert.That(ex!.Message, Does.Contain("Milestone M1"));
     }

@@ -1,0 +1,262 @@
+using AppBrief.Diagrams.Rendering;
+using AppBrief.Diagrams.Scene;
+
+namespace AppBrief.Diagrams.Checking;
+
+/// <summary>
+/// Severity level of a diagram validation check.
+/// </summary>
+public enum CheckSeverity
+{
+    Warning,
+    Error
+}
+
+/// <summary>
+/// Individual finding produced by diagram automated checks.
+/// </summary>
+public sealed record CheckFinding(
+    string CheckId,
+    CheckSeverity Severity,
+    IReadOnlyList<string> ElementIds,
+    string Message);
+
+/// <summary>
+/// Summary metrics computed across the diagram layout.
+/// </summary>
+public sealed record DiagramMetrics(
+    int EdgeCrossings,
+    int TotalBends,
+    double AspectRatio,
+    double LayoutTimeMs);
+
+/// <summary>
+/// Aggregated report of automated checks and metrics for a diagram.
+/// </summary>
+public sealed record DiagramCheckReport(
+    bool IsSuccess,
+    IReadOnlyList<CheckFinding> Findings,
+    DiagramMetrics Metrics);
+
+/// <summary>
+/// Automated diagram validation checker implementing the SRS Section 9 visual rules.
+/// </summary>
+public sealed class DiagramChecker
+{
+    private readonly PageTarget _pageTarget;
+
+    public DiagramChecker(PageTarget? pageTarget = null)
+    {
+        _pageTarget = pageTarget ?? PageTarget.A4Landscape;
+    }
+
+    public DiagramCheckReport Check(DiagramScene scene, double layoutTimeMs = 0.0)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+
+        var findings = new List<CheckFinding>();
+
+        // Check 1: Overlapping shapes
+        for (int i = 0; i < scene.Shapes.Count; i++)
+        {
+            var s1 = scene.Shapes[i];
+            for (int j = i + 1; j < scene.Shapes.Count; j++)
+            {
+                var s2 = scene.Shapes[j];
+                if (IsOverlapping(s1.X, s1.Y, s1.Width, s1.Height, s2.X, s2.Y, s2.Width, s2.Height))
+                {
+                    findings.Add(new CheckFinding(
+                        "CHK-01-OVERLAP",
+                        CheckSeverity.Error,
+                        new[] { s1.Id.Value, s2.Id.Value },
+                        $"Shapes '{s1.Id.Value}' and '{s2.Id.Value}' overlap."));
+                }
+            }
+        }
+
+        // Check 2: Elements outside diagram/canvas bounds
+        foreach (var shape in scene.Shapes)
+        {
+            if (shape.X < 0 || shape.Y < 0 ||
+                (shape.X + shape.Width) > scene.TotalWidth ||
+                (shape.Y + shape.Height) > scene.TotalHeight)
+            {
+                findings.Add(new CheckFinding(
+                    "CHK-02-BOUNDS",
+                    CheckSeverity.Error,
+                    new[] { shape.Id.Value },
+                    $"Shape '{shape.Id.Value}' extends beyond diagram bounds."));
+            }
+        }
+
+        // Check 3: Text below 9 pt at target page size
+        foreach (var shape in scene.Shapes)
+        {
+            foreach (var text in shape.TextRuns)
+            {
+                double effectivePt = _pageTarget.ComputeEffectiveFontSizePt(scene.TotalWidth, text.FontSizePt);
+                if (effectivePt < 9.0 - 0.01) // slight float tolerance
+                {
+                    findings.Add(new CheckFinding(
+                        "CHK-03-FONTSIZE",
+                        CheckSeverity.Error,
+                        new[] { shape.Id.Value },
+                        $"Text '{text.Text}' on shape '{shape.Id.Value}' renders at {effectivePt:F1}pt (< 9pt) on {_pageTarget.Name}."));
+                }
+            }
+        }
+
+        // Check 4 & 5: Connector attachment and orthogonality
+        int totalBends = 0;
+        foreach (var conn in scene.Connectors)
+        {
+            if (conn.Points.Count < 2) continue;
+
+            // Orthogonality: each segment must be horizontal or vertical
+            for (int p = 0; p < conn.Points.Count - 1; p++)
+            {
+                var p1 = conn.Points[p];
+                var p2 = conn.Points[p + 1];
+                double dx = Math.Abs(p1.X - p2.X);
+                double dy = Math.Abs(p1.Y - p2.Y);
+
+                if (dx > 0.5 && dy > 0.5)
+                {
+                    findings.Add(new CheckFinding(
+                        "CHK-05-ORTHOGONAL",
+                        CheckSeverity.Error,
+                        new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}" },
+                        $"Connector between '{conn.SourceId.Value}' and '{conn.TargetId.Value}' has non-orthogonal segment ({p1.X:F1},{p1.Y:F1})->({p2.X:F1},{p2.Y:F1})."));
+                }
+            }
+
+            totalBends += Math.Max(0, conn.Points.Count - 2);
+
+            // Shape attachment
+            var startPt = conn.Points[0];
+            var endPt = conn.Points[^1];
+
+            var srcShape = scene.Shapes.FirstOrDefault(s => s.Id == conn.SourceId);
+            var tgtShape = scene.Shapes.FirstOrDefault(s => s.Id == conn.TargetId);
+
+            if (srcShape != null && !IsOnBoundary(startPt, srcShape, 1.0))
+            {
+                findings.Add(new CheckFinding(
+                    "CHK-04-ATTACHMENT",
+                    CheckSeverity.Error,
+                    new[] { conn.SourceId.Value },
+                    $"Connector origin does not touch shape boundary '{conn.SourceId.Value}'."));
+            }
+
+            if (tgtShape != null && !IsOnBoundary(endPt, tgtShape, 1.0))
+            {
+                findings.Add(new CheckFinding(
+                    "CHK-04-ATTACHMENT",
+                    CheckSeverity.Error,
+                    new[] { conn.TargetId.Value },
+                    $"Connector target does not touch shape boundary '{conn.TargetId.Value}'."));
+            }
+        }
+
+        // Check 6: Edge labels crossing shapes
+        foreach (var conn in scene.Connectors)
+        {
+            if (conn.Label != null)
+            {
+                // Simple label box estimation
+                double labelW = conn.Label.Text.Length * 6.5;
+                double labelH = 14.0;
+                double labelX = conn.Label.X - labelW / 2.0;
+                double labelY = conn.Label.Y - labelH;
+
+                foreach (var shape in scene.Shapes)
+                {
+                    if (IsOverlapping(labelX, labelY, labelW, labelH, shape.X, shape.Y, shape.Width, shape.Height))
+                    {
+                        findings.Add(new CheckFinding(
+                            "CHK-06-LABELCROSS",
+                            CheckSeverity.Error,
+                            new[] { shape.Id.Value, conn.Label.Text },
+                            $"Edge label '{conn.Label.Text}' crosses over shape '{shape.Id.Value}'."));
+                    }
+                }
+            }
+        }
+
+        // Metrics: Edge Crossings
+        int edgeCrossings = CountEdgeCrossings(scene.Connectors);
+        double aspectRatio = scene.TotalHeight > 0 ? Math.Round(scene.TotalWidth / scene.TotalHeight, 2) : 1.0;
+
+        var metrics = new DiagramMetrics(edgeCrossings, totalBends, aspectRatio, layoutTimeMs);
+        bool isSuccess = findings.All(f => f.Severity != CheckSeverity.Error);
+
+        return new DiagramCheckReport(isSuccess, findings, metrics);
+    }
+
+    private static bool IsOverlapping(double x1, double y1, double w1, double h1, double x2, double y2, double w2, double h2)
+    {
+        return !(x1 + w1 <= x2 || x2 + w2 <= x1 || y1 + h1 <= y2 || y2 + h2 <= y1);
+    }
+
+    private static bool IsOnBoundary((double X, double Y) pt, SceneShape s, double tol)
+    {
+        bool onLeftOrRight = (Math.Abs(pt.X - s.X) <= tol || Math.Abs(pt.X - (s.X + s.Width)) <= tol) &&
+                             (pt.Y >= s.Y - tol && pt.Y <= s.Y + s.Height + tol);
+        bool onTopOrBottom = (Math.Abs(pt.Y - s.Y) <= tol || Math.Abs(pt.Y - (s.Y + s.Height)) <= tol) &&
+                             (pt.X >= s.X - tol && pt.X <= s.X + s.Width + tol);
+        return onLeftOrRight || onTopOrBottom;
+    }
+
+    private static int CountEdgeCrossings(IReadOnlyList<SceneConnector> connectors)
+    {
+        var segments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
+        foreach (var c in connectors)
+        {
+            for (int i = 0; i < c.Points.Count - 1; i++)
+            {
+                segments.Add((c.Points[i], c.Points[i + 1]));
+            }
+        }
+
+        int crossings = 0;
+        for (int i = 0; i < segments.Count; i++)
+        {
+            for (int j = i + 1; j < segments.Count; j++)
+            {
+                if (SegmentsIntersect(segments[i].P1, segments[i].P2, segments[j].P1, segments[j].P2))
+                {
+                    crossings++;
+                }
+            }
+        }
+        return crossings;
+    }
+
+    private static bool SegmentsIntersect((double X, double Y) a1, (double X, double Y) a2, (double X, double Y) b1, (double X, double Y) b2)
+    {
+        // Ignore consecutive sharing segments
+        if (PointsEqual(a1, b1) || PointsEqual(a1, b2) || PointsEqual(a2, b1) || PointsEqual(a2, b2))
+            return false;
+
+        double d1 = Direction(b1, b2, a1);
+        double d2 = Direction(b1, b2, a2);
+        double d3 = Direction(a1, a2, b1);
+        double d4 = Direction(a1, a2, b2);
+
+        if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
+            ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0)))
+            return true;
+
+        return false;
+    }
+
+    private static double Direction((double X, double Y) pi, (double X, double Y) pj, (double X, double Y) pk)
+    {
+        return (pk.X - pi.X) * (pj.Y - pi.Y) - (pj.X - pi.X) * (pk.Y - pi.Y);
+    }
+
+    private static bool PointsEqual((double X, double Y) p1, (double X, double Y) p2)
+    {
+        return Math.Abs(p1.X - p2.X) < 0.1 && Math.Abs(p1.Y - p2.Y) < 0.1;
+    }
+}

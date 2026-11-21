@@ -1,0 +1,189 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers"
+      ],
+      "Message": "Text \u0027Customer Management \u0026 Accounts\u0027 on shape \u0027sa_customers\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders"
+      ],
+      "Message": "Text \u0027Sales Order Fulfillment \u0026 Shipping\u0027 on shape \u0027sa_orders\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_catalog"
+      ],
+      "Message": "Text \u0027Product Catalog \u0026 Pricing Tiers\u0027 on shape \u0027sa_catalog\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_inventory"
+      ],
+      "Message": "Text \u0027Warehouse Inventory \u0026 Stock Control\u0027 on shape \u0027sa_inventory\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing"
+      ],
+      "Message": "Text \u0027Invoicing \u0026 Payment Transactions\u0027 on shape \u0027sa_billing\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_auth"
+      ],
+      "Message": "Text \u0027Identity, Roles \u0026 Permissions\u0027 on shape \u0027sa_auth\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_audit"
+      ],
+      "Message": "Text \u0027System Audit \u0026 Compliance Log\u0027 on shape \u0027sa_audit\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_notifications"
+      ],
+      "Message": "Text \u0027Notification Dispatch Queue\u0027 on shape \u0027sa_notifications\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_reports"
+      ],
+      "Message": "Text \u0027Analytics \u0026 Reporting Data Mart\u0027 on shape \u0027sa_reports\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_integrations"
+      ],
+      "Message": "Text \u0027External Partner Sync \u0026 Webhooks\u0027 on shape \u0027sa_integrations\u0027 renders at 7.6pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders"
+      ],
+      "Message": "Connector between \u0027sa_customers\u0027 and \u0027sa_orders\u0027 has non-orthogonal segment (379.2,142.3)-\u003E(371.8,149.8)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders"
+      ],
+      "Message": "Connector between \u0027sa_customers\u0027 and \u0027sa_orders\u0027 has non-orthogonal segment (308.8,149.8)-\u003E(301.2,157.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_billing"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_billing\u0027 has non-orthogonal segment (534.0,200.7)-\u003E(541.5,208.2)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_catalog-\u003Esa_inventory"
+      ],
+      "Message": "Connector between \u0027sa_catalog\u0027 and \u0027sa_inventory\u0027 has non-orthogonal segment (194.2,293.4)-\u003E(186.8,300.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_inventory\u0027 has non-orthogonal segment (177.8,208.6)-\u003E(170.2,216.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_customers\u0027 has non-orthogonal segment (317.8,166.4)-\u003E(325.2,158.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_customers\u0027 has non-orthogonal segment (388.2,158.9)-\u003E(395.8,151.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications"
+      ],
+      "Message": "Connector between \u0027sa_billing\u0027 and \u0027sa_notifications\u0027 has non-orthogonal segment (545.8,378.6)-\u003E(553.3,386.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports"
+      ],
+      "Message": "Connector between \u0027sa_billing\u0027 and \u0027sa_reports\u0027 has non-orthogonal segment (541.2,378.6)-\u003E(533.7,386.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_integrations-\u003Esa_orders"
+      ],
+      "Message": "Connector between \u0027sa_integrations\u0027 and \u0027sa_orders\u0027 has non-orthogonal segment (141.5,185.3)-\u003E(149.0,192.8)."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_notifications",
+        "Emits"
+      ],
+      "Message": "Edge label \u0027Emits\u0027 crosses over shape \u0027sa_notifications\u0027."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_reports",
+        "Feeds"
+      ],
+      "Message": "Edge label \u0027Feeds\u0027 crosses over shape \u0027sa_reports\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 0,
+    "TotalBends": 20,
+    "AspectRatio": 2.07,
+    "LayoutTimeMs": 9.4712
+  }
+}

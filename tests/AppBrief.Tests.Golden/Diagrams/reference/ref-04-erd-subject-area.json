@@ -1,0 +1,162 @@
+{
+  "Title": "Orders Subject Area ERD",
+  "Caption": "Detailed table schema, column definitions, and foreign key relations for Order domain.",
+  "AltText": "Entity relationship diagram for orders domain with column types and primary keys.",
+  "Direction": "TopToBottom",
+  "Nodes": [
+    {
+      "Id": { "Value": "tbl_customers" },
+      "Label": "Customers",
+      "Layer": 2,
+      "BodyLines": [
+        "PK CustomerId (int, not null)",
+        "   CustomerNumber (nvarchar(20))",
+        "   CompanyName (nvarchar(100))",
+        "   BillingAddressId (int, null)",
+        "   IsActive (bit, not null)"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_orders" },
+      "Label": "Orders",
+      "Layer": 2,
+      "BodyLines": [
+        "PK OrderId (bigint, not null)",
+        "FK CustomerId (int, not null)",
+        "   OrderNumber (varchar(30))",
+        "   OrderDate (datetime2, not null)",
+        "   OrderStatusId (int, not null)",
+        "   TotalAmount (decimal(18,2))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_order_items" },
+      "Label": "OrderItems (Junction)",
+      "Layer": 2,
+      "BodyLines": [
+        "PK OrderItemId (bigint, not null)",
+        "FK OrderId (bigint, not null)",
+        "FK ProductId (int, not null)",
+        "   Quantity (int, not null)",
+        "   UnitPrice (decimal(18,2))",
+        "   Discount (decimal(5,2))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_products" },
+      "Label": "Products",
+      "Layer": 2,
+      "BodyLines": [
+        "PK ProductId (int, not null)",
+        "FK CategoryId (int, not null)",
+        "   Sku (varchar(40), not null)",
+        "   ProductName (nvarchar(150))",
+        "   ListPrice (decimal(18,2))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_categories" },
+      "Label": "Categories",
+      "Layer": 2,
+      "BodyLines": [
+        "PK CategoryId (int, not null)",
+        "FK ParentCategoryId (int, null)",
+        "   CategoryName (nvarchar(80))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_order_status" },
+      "Label": "OrderStatus",
+      "Layer": 2,
+      "BodyLines": [
+        "PK StatusId (int, not null)",
+        "   StatusName (varchar(30))",
+        "   Description (nvarchar(200))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_shipments" },
+      "Label": "Shipments",
+      "Layer": 2,
+      "BodyLines": [
+        "PK ShipmentId (bigint, not null)",
+        "FK OrderId (bigint, not null)",
+        "   CarrierName (nvarchar(50))",
+        "   TrackingNumber (varchar(60))",
+        "   ShippedDate (datetime2)"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_payments" },
+      "Label": "Payments",
+      "Layer": 2,
+      "BodyLines": [
+        "PK PaymentId (bigint, not null)",
+        "FK OrderId (bigint, not null)",
+        "   PaymentMethod (varchar(30))",
+        "   AmountPaid (decimal(18,2))",
+        "   PaymentStatus (varchar(20))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_order_audit" },
+      "Label": "OrderAuditLog",
+      "Layer": 2,
+      "BodyLines": [
+        "PK AuditId (bigint, not null)",
+        "FK OrderId (bigint, not null)",
+        "   ActionType (varchar(20))",
+        "   ChangedBy (nvarchar(100))",
+        "   ChangedAt (datetime2)"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_product_price_history" },
+      "Label": "ProductPriceHistory",
+      "Layer": 2,
+      "BodyLines": [
+        "PK PriceHistoryId (bigint, not null)",
+        "FK ProductId (int, not null)",
+        "   EffectiveDate (datetime2)",
+        "   HistoricPrice (decimal(18,2))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_addresses" },
+      "Label": "Addresses",
+      "Layer": 2,
+      "BodyLines": [
+        "PK AddressId (int, not null)",
+        "   AddressLine1 (nvarchar(150))",
+        "   City (nvarchar(80))",
+        "   PostalCode (varchar(20))"
+      ]
+    },
+    {
+      "Id": { "Value": "tbl_order_notes" },
+      "Label": "OrderNotes",
+      "Layer": 2,
+      "BodyLines": [
+        "PK NoteId (bigint, not null)",
+        "FK OrderId (bigint, not null)",
+        "   NoteText (nvarchar(max))",
+        "   CreatedAt (datetime2)"
+      ]
+    }
+  ],
+  "Edges": [
+    { "SourceId": { "Value": "tbl_orders" }, "TargetId": { "Value": "tbl_customers" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_customers" }, "TargetId": { "Value": "tbl_addresses" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_order_items" }, "TargetId": { "Value": "tbl_orders" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_order_items" }, "TargetId": { "Value": "tbl_products" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_products" }, "TargetId": { "Value": "tbl_categories" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_categories" }, "TargetId": { "Value": "tbl_categories" }, "Label": "Self 1:N" },
+    { "SourceId": { "Value": "tbl_orders" }, "TargetId": { "Value": "tbl_order_status" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_shipments" }, "TargetId": { "Value": "tbl_orders" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_payments" }, "TargetId": { "Value": "tbl_orders" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_order_audit" }, "TargetId": { "Value": "tbl_orders" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_product_price_history" }, "TargetId": { "Value": "tbl_products" }, "Label": "N:1" },
+    { "SourceId": { "Value": "tbl_order_notes" }, "TargetId": { "Value": "tbl_orders" }, "Label": "N:1" }
+  ],
+  "Groups": []
+}

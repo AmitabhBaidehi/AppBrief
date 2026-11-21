@@ -1,0 +1,235 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wpf"
+      ],
+      "Message": "Text \u0027WPF (.NET 10)\u0027 on shape \u0027t_wpf\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_mvvm"
+      ],
+      "Message": "Text \u0027CommunityToolkit.Mvvm\u0027 on shape \u0027t_mvvm\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_webforms"
+      ],
+      "Message": "Text \u0027ASP.NET WebForms 4.8\u0027 on shape \u0027t_webforms\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_mvc"
+      ],
+      "Message": "Text \u0027ASP.NET MVC 5.2\u0027 on shape \u0027t_mvc\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline"
+      ],
+      "Message": "Text \u0027Pipeline Engine\u0027 on shape \u0027t_core_pipeline\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_roslyn"
+      ],
+      "Message": "Text \u0027Roslyn Compiler SDK\u0027 on shape \u0027t_roslyn\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_msagl"
+      ],
+      "Message": "Text \u0027MSAGL Geometry\u0027 on shape \u0027t_msagl\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_di"
+      ],
+      "Message": "Text \u0027Microsoft.Extensions.DI\u0027 on shape \u0027t_di\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_sql"
+      ],
+      "Message": "Text \u0027SQL Server 2019\u0027 on shape \u0027t_sql\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_sqlite"
+      ],
+      "Message": "Text \u0027Microsoft.Data.Sqlite\u0027 on shape \u0027t_sqlite\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_dacfx"
+      ],
+      "Message": "Text \u0027ScriptDom T-SQL Parser\u0027 on shape \u0027t_dacfx\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_adonet"
+      ],
+      "Message": "Text \u0027ADO.NET Connection Pool\u0027 on shape \u0027t_adonet\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_wcf"
+      ],
+      "Message": "Text \u0027WCF Service Model\u0027 on shape \u0027t_wcf\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_sp"
+      ],
+      "Message": "Text \u0027SharePoint 2016 API\u0027 on shape \u0027t_sp\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_http"
+      ],
+      "Message": "Text \u0027HttpClient / REST\u0027 on shape \u0027t_http\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_smtp"
+      ],
+      "Message": "Text \u0027System.Net.Mail\u0027 on shape \u0027t_smtp\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_skia"
+      ],
+      "Message": "Text \u0027SkiaSharp Native\u0027 on shape \u0027t_skia\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_openxml"
+      ],
+      "Message": "Text \u0027DocumentFormat.OpenXml\u0027 on shape \u0027t_openxml\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_pdf"
+      ],
+      "Message": "Text \u0027PdfSharp / MigraDoc\u0027 on shape \u0027t_pdf\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_nunit"
+      ],
+      "Message": "Text \u0027NUnit Test Harness\u0027 on shape \u0027t_nunit\u0027 renders at 3.7pt (\u003C 9pt) on A4 Landscape."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_webforms-\u003Et_core_pipeline"
+      ],
+      "Message": "Connector between \u0027t_webforms\u0027 and \u0027t_core_pipeline\u0027 has non-orthogonal segment (1457.5,177.4)-\u003E(1450.0,184.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_roslyn"
+      ],
+      "Message": "Connector between \u0027t_core_pipeline\u0027 and \u0027t_roslyn\u0027 has non-orthogonal segment (1773.0,194.3)-\u003E(1780.5,201.8)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_msagl"
+      ],
+      "Message": "Connector between \u0027t_core_pipeline\u0027 and \u0027t_msagl\u0027 has non-orthogonal segment (1609.0,203.7)-\u003E(1616.5,211.2)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sqlite"
+      ],
+      "Message": "Connector between \u0027t_core_pipeline\u0027 and \u0027t_sqlite\u0027 has non-orthogonal segment (1448.0,213.1)-\u003E(1455.5,220.6)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp"
+      ],
+      "Message": "Connector between \u0027t_core_pipeline\u0027 and \u0027t_sp\u0027 has non-orthogonal segment (1280.2,419.0)-\u003E(1272.8,426.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp"
+      ],
+      "Message": "Connector between \u0027t_core_pipeline\u0027 and \u0027t_sp\u0027 has non-orthogonal segment (1131.0,426.5)-\u003E(1123.5,434.0)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_openxml"
+      ],
+      "Message": "Connector between \u0027t_core_pipeline\u0027 and \u0027t_openxml\u0027 has non-orthogonal segment (1146.0,199.0)-\u003E(1138.5,206.5)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "t_openxml-\u003Et_pdf"
+      ],
+      "Message": "Connector between \u0027t_openxml\u0027 and \u0027t_pdf\u0027 has non-orthogonal segment (961.0,381.0)-\u003E(953.5,388.5)."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 0,
+    "TotalBends": 16,
+    "AspectRatio": 3.63,
+    "LayoutTimeMs": 16.5401
+  }
+}

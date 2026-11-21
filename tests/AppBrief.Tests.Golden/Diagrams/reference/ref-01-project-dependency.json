@@ -1,0 +1,36 @@
+{
+  "Title": "Project Dependency Graph",
+  "Caption": "Project dependencies and build order across solution components.",
+  "AltText": "Directed acyclic graph illustrating solution project dependency layers.",
+  "Direction": "LeftToRight",
+  "Nodes": [
+    { "Id": { "Value": "prj_contracts" }, "Label": "AppBrief.Contracts", "Layer": 4 },
+    { "Id": { "Value": "prj_core" }, "Label": "AppBrief.Core", "Layer": 4 },
+    { "Id": { "Value": "prj_security" }, "Label": "AppBrief.Security", "Layer": 4 },
+    { "Id": { "Value": "prj_factstore" }, "Label": "AppBrief.FactStore", "Layer": 2 },
+    { "Id": { "Value": "prj_pipeline" }, "Label": "AppBrief.Pipeline", "Layer": 1 },
+    { "Id": { "Value": "prj_ext_code" }, "Label": "AppBrief.Extractors.Code", "Layer": 1 },
+    { "Id": { "Value": "prj_ext_db" }, "Label": "AppBrief.Extractors.Database", "Layer": 2 },
+    { "Id": { "Value": "prj_diagrams" }, "Label": "AppBrief.Diagrams", "Layer": 1 },
+    { "Id": { "Value": "prj_documents" }, "Label": "AppBrief.Documents", "Layer": 1 },
+    { "Id": { "Value": "prj_app" }, "Label": "AppBrief.App", "Layer": 0 },
+    { "Id": { "Value": "prj_cli" }, "Label": "AppBrief.Cli", "Layer": 0 },
+    { "Id": { "Value": "prj_tests" }, "Label": "AppBrief.Tests", "Layer": 4 }
+  ],
+  "Edges": [
+    { "SourceId": { "Value": "prj_core" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_security" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_factstore" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_factstore" }, "TargetId": { "Value": "prj_core" } },
+    { "SourceId": { "Value": "prj_pipeline" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_pipeline" }, "TargetId": { "Value": "prj_core" } },
+    { "SourceId": { "Value": "prj_ext_code" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_ext_db" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_diagrams" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_documents" }, "TargetId": { "Value": "prj_contracts" } },
+    { "SourceId": { "Value": "prj_app" }, "TargetId": { "Value": "prj_diagrams" } },
+    { "SourceId": { "Value": "prj_app" }, "TargetId": { "Value": "prj_documents" } },
+    { "SourceId": { "Value": "prj_cli" }, "TargetId": { "Value": "prj_pipeline" } }
+  ],
+  "Groups": []
+}

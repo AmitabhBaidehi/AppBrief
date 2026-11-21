@@ -1,0 +1,125 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="2068.00" height="570.00" viewBox="0 0 2068.00 570.00">
+  <title>Technology Stack Map</title>
+  <desc>Multi-tier layered representation of application framework stack.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Segoe UI, Source Serif 4, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Technology Stack Map</text>
+  <text x="32.00" y="60.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.00pt" fill="#5F6B62">Observed platforms, packages, and frameworks grouped by architectural layer.</text>
+  <g id="shape_t_mvc">
+    <rect x="1227.00" y="85.00" width="123.00" height="46.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="1239.00" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">ASP.NET MVC 5.2</text>
+  </g>
+  <g id="shape_t_webforms">
+    <rect x="1380.50" y="85.00" width="154.00" height="46.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="1392.50" y="103.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">ASP.NET WebForms 4.8</text>
+  </g>
+  <g id="shape_t_core_pipeline">
+    <rect x="1232.00" y="176.00" width="113.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="1244.00" y="194.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Pipeline Engine</text>
+  </g>
+  <g id="shape_t_msagl">
+    <rect x="1554.00" y="267.00" width="125.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="1566.00" y="285.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">MSAGL Geometry</text>
+  </g>
+  <g id="shape_t_roslyn">
+    <rect x="1710.00" y="267.00" width="141.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="1722.00" y="285.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Roslyn Compiler SDK</text>
+  </g>
+  <g id="shape_t_openxml">
+    <rect x="1051.50" y="358.00" width="174.00" height="46.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="1063.50" y="376.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">DocumentFormat.OpenXml</text>
+  </g>
+  <g id="shape_t_dacfx">
+    <rect x="1703.50" y="358.00" width="154.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1715.50" y="376.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">ScriptDom T-SQL Parser</text>
+  </g>
+  <g id="shape_t_wpf">
+    <rect x="1895.50" y="358.00" width="110.00" height="46.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="1907.50" y="376.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">WPF (.NET 10)</text>
+  </g>
+  <g id="shape_t_nunit">
+    <rect x="35.00" y="449.00" width="131.00" height="46.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="47.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">NUnit Test Harness</text>
+  </g>
+  <g id="shape_t_smtp">
+    <rect x="197.00" y="449.00" width="117.00" height="46.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="209.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">System.Net.Mail</text>
+  </g>
+  <g id="shape_t_http">
+    <rect x="345.00" y="449.00" width="121.00" height="46.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="357.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">HttpClient / REST</text>
+  </g>
+  <g id="shape_t_adonet">
+    <rect x="496.50" y="449.00" width="170.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="508.50" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">ADO.NET Connection Pool</text>
+  </g>
+  <g id="shape_t_di">
+    <rect x="697.00" y="449.00" width="155.00" height="46.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="709.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Microsoft.Extensions.DI</text>
+  </g>
+  <g id="shape_t_pdf">
+    <rect x="882.50" y="449.00" width="142.00" height="46.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="894.50" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">PdfSharp / MigraDoc</text>
+  </g>
+  <g id="shape_t_sp">
+    <rect x="1055.00" y="449.00" width="137.00" height="46.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="1067.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">SharePoint 2016 API</text>
+  </g>
+  <g id="shape_t_wcf">
+    <rect x="1222.50" y="449.00" width="132.00" height="46.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="1234.50" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">WCF Service Model</text>
+  </g>
+  <g id="shape_t_sqlite">
+    <rect x="1385.00" y="449.00" width="141.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1397.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">Microsoft.Data.Sqlite</text>
+  </g>
+  <g id="shape_t_skia">
+    <rect x="1556.50" y="449.00" width="120.00" height="46.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="1568.50" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">SkiaSharp Native</text>
+  </g>
+  <g id="shape_t_sql">
+    <rect x="1723.50" y="449.00" width="114.00" height="46.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="1735.50" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">SQL Server 2019</text>
+  </g>
+  <g id="shape_t_mvvm">
+    <rect x="1868.00" y="449.00" width="165.00" height="46.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="1880.00" y="467.00" font-family="Segoe UI, Inter, sans-serif" font-size="10.50pt" fill="#1C2B24" font-weight="bold">CommunityToolkit.Mvvm</text>
+  </g>
+  <path d="M 1345.00 203.69 L 1609.00 203.69 L 1616.50 211.19 L 1616.50 267.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1232.00 199.00 L 1146.00 199.00 L 1138.50 206.50 L 1138.50 358.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1345.00 194.31 L 1773.00 194.31 L 1780.50 201.81 L 1780.50 267.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1280.25 222.00 L 1280.25 419.00 L 1272.75 426.50 L 1131.00 426.50 L 1123.50 434.00 L 1123.50 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1345.00 213.06 L 1448.00 213.06 L 1455.50 220.56 L 1455.50 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1296.75 222.00 L 1296.75 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1780.50 404.00 L 1780.50 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1616.50 313.00 L 1616.50 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1288.50 131.00 L 1288.50 176.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1051.50 381.00 L 961.00 381.00 L 953.50 388.50 L 953.50 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1780.50 313.00 L 1780.50 358.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1457.50 131.00 L 1457.50 177.44 L 1450.00 184.94 L 1345.00 184.94" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1950.50 404.00 L 1950.50 449.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <g id="shape_legend_Presentation">
+    <rect x="35.00" y="515.00" width="90.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text x="57.00" y="526.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Presentation</text>
+  </g>
+  <g id="shape_legend_BusinessAndServices">
+    <rect x="137.00" y="515.00" width="117.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text x="159.00" y="526.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Business &amp; Services</text>
+  </g>
+  <g id="shape_legend_Data">
+    <rect x="266.00" y="515.00" width="59.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text x="288.00" y="526.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Data</text>
+  </g>
+  <g id="shape_legend_Integration">
+    <rect x="337.00" y="515.00" width="83.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text x="359.00" y="526.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Integration</text>
+  </g>
+  <g id="shape_legend_Infrastructure">
+    <rect x="432.00" y="515.00" width="93.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text x="454.00" y="526.00" font-family="Segoe UI, Inter, sans-serif" font-size="9.00pt" fill="#1C2B24">Infrastructure</text>
+  </g>
+</svg>

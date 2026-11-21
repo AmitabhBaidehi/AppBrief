@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AppBrief - Milestone M1a MSAGL Layout Spike Contact Sheet</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #FAF6EC; color: #1C2B24; margin: 0; padding: 24px; }
+        header { border-bottom: 2px solid #E3DCC8; padding-bottom: 16px; margin-bottom: 24px; }
+        h1 { color: #12372A; margin: 0 0 8px 0; }
+        .meta { color: #5F6B62; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(600px, 1fr)); gap: 24px; }
+        .card { background: #FFFDF8; border: 1px solid #E3DCC8; border-radius: 8px; padding: 16px; box-sizing: border-box; }
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #E3DCC8; padding-bottom: 8px; margin-bottom: 12px; }
+        .card-title { font-weight: bold; font-size: 18px; color: #12372A; }
+        .status-pill { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status-fail { background: #FDE8E8; color: #9B1C1C; }
+        .metrics { font-size: 13px; color: #5F6B62; margin-bottom: 12px; }
+        .img-container { overflow: auto; max-height: 450px; border: 1px solid #E3DCC8; border-radius: 4px; background: #FAF6EC; padding: 8px; text-align: center; }
+        img { max-width: 100%; height: auto; }
+        .findings { margin-top: 12px; font-size: 12px; }
+        .finding-tag { display: inline-block; background: #FFF3CD; color: #856404; padding: 2px 6px; border-radius: 4px; margin-right: 4px; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AppBrief – Milestone M1a: MSAGL Layout Spike Review</h1>
+        <div class="meta">Objective visual contact sheet for product owner review (FR-DGM-12, AT-04). Generated 2026-11-21.</div>
+    </header>
+
+    <div class="grid">
+        <!-- Card 1 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">1. Project Dependency (ref-01)</span>
+                <span class="status-pill status-fail">Checks: Failed (12)</span>
+            </div>
+            <div class="metrics">Nodes: 12 | Edges: 13 | Median Layout: 7.95 ms | Crossings: 2 | Bends: 24</div>
+            <div class="img-container">
+                <img src="ref-01-project-dependency.png" alt="Project Dependency Graph">
+            </div>
+            <div class="findings">
+                <strong>Failure Categories:</strong>
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Corner chamfers 45°)</span>
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">2. Technology Stack (ref-02)</span>
+                <span class="status-pill status-fail">Checks: Failed (28)</span>
+            </div>
+            <div class="metrics">Nodes: 20 | Edges: 13 | Median Layout: 10.50 ms | Crossings: 0 | Bends: 16</div>
+            <div class="img-container">
+                <img src="ref-02-technology-stack.png" alt="Technology Stack Map">
+            </div>
+            <div class="findings">
+                <strong>Failure Categories:</strong>
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Chamfered bends)</span>
+                <span class="finding-tag">CHK-03-FONTSIZE (Effective &lt; 9pt on A4)</span>
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">3. ERD Overview (ref-03)</span>
+                <span class="status-pill status-fail">Checks: Failed (22)</span>
+            </div>
+            <div class="metrics">Nodes: 10 | Edges: 10 | Median Layout: 8.38 ms | Crossings: 0 | Bends: 20</div>
+            <div class="img-container">
+                <img src="ref-03-erd-overview.png" alt="ERD Overview">
+            </div>
+            <div class="findings">
+                <strong>Failure Categories:</strong>
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Chamfers)</span>
+                <span class="finding-tag">CHK-06-LABELCROSS (Labels over shapes)</span>
+                <span class="finding-tag">CHK-03-FONTSIZE</span>
+            </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">4. Orders Subject Area ERD (ref-04)</span>
+                <span class="status-pill status-fail">Checks: Failed (79)</span>
+            </div>
+            <div class="metrics">Nodes: 12 | Edges: 12 | Median Layout: 11.23 ms | Crossings: 1 | Bends: 19</div>
+            <div class="img-container">
+                <img src="ref-04-erd-subject-area.png" alt="Orders Subject Area ERD">
+            </div>
+            <div class="findings">
+                <strong>Failure Categories:</strong>
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Chamfers)</span>
+                <span class="finding-tag">CHK-06-LABELCROSS (Self 1:N loop)</span>
+                <span class="finding-tag">CHK-03-FONTSIZE (Canvas width 1980px)</span>
+            </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">5. Object Dependency Graph (ref-05)</span>
+                <span class="status-pill status-fail">Checks: Failed (42)</span>
+            </div>
+            <div class="metrics">Nodes: 25 | Edges: 23 | Median Layout: 23.45 ms | Crossings: 1 | Bends: 34</div>
+            <div class="img-container">
+                <img src="ref-05-object-dependency.png" alt="Database Object Dependency">
+            </div>
+            <div class="findings">
+                <strong>Failure Categories:</strong>
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Chamfers)</span>
+                <span class="finding-tag">CHK-03-FONTSIZE (Canvas width 2320px)</span>
+            </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">6. Stress Fixture (ref-06)</span>
+                <span class="status-pill status-fail">Checks: Failed (48)</span>
+            </div>
+            <div class="metrics">Nodes: 25 | Edges: 24 | Median Layout: 21.28 ms | Crossings: 0 | Bends: 46</div>
+            <div class="img-container">
+                <img src="ref-06-stress.png" alt="Stress Fixture">
+            </div>
+            <div class="findings">
+                <strong>Failure Categories:</strong>
+                <span class="finding-tag">CHK-05-ORTHOGONAL (Chamfers)</span>
+                <span class="finding-tag">CHK-03-FONTSIZE (Wide 60+ char titles)</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

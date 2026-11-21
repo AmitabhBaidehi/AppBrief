@@ -1,0 +1,31 @@
+{
+  "Title": "Database ERD Overview",
+  "Caption": "Subject area clustering and primary relational connectivity across database domains.",
+  "AltText": "Entity-relationship domain overview showing cyclic and hierarchical dependencies.",
+  "Direction": "TopToBottom",
+  "Nodes": [
+    { "Id": { "Value": "sa_customers" }, "Label": "Customer Management & Accounts", "Layer": 2 },
+    { "Id": { "Value": "sa_orders" }, "Label": "Sales Order Fulfillment & Shipping", "Layer": 2 },
+    { "Id": { "Value": "sa_catalog" }, "Label": "Product Catalog & Pricing Tiers", "Layer": 2 },
+    { "Id": { "Value": "sa_inventory" }, "Label": "Warehouse Inventory & Stock Control", "Layer": 2 },
+    { "Id": { "Value": "sa_billing" }, "Label": "Invoicing & Payment Transactions", "Layer": 2 },
+    { "Id": { "Value": "sa_auth" }, "Label": "Identity, Roles & Permissions", "Layer": 2 },
+    { "Id": { "Value": "sa_audit" }, "Label": "System Audit & Compliance Log", "Layer": 2 },
+    { "Id": { "Value": "sa_notifications" }, "Label": "Notification Dispatch Queue", "Layer": 2 },
+    { "Id": { "Value": "sa_reports" }, "Label": "Analytics & Reporting Data Mart", "Layer": 2 },
+    { "Id": { "Value": "sa_integrations" }, "Label": "External Partner Sync & Webhooks", "Layer": 3 }
+  ],
+  "Edges": [
+    { "SourceId": { "Value": "sa_customers" }, "TargetId": { "Value": "sa_orders" }, "Label": "1:N" },
+    { "SourceId": { "Value": "sa_orders" }, "TargetId": { "Value": "sa_billing" }, "Label": "1:1" },
+    { "SourceId": { "Value": "sa_orders" }, "TargetId": { "Value": "sa_catalog" }, "Label": "N:M" },
+    { "SourceId": { "Value": "sa_catalog" }, "TargetId": { "Value": "sa_inventory" }, "Label": "1:1" },
+    { "SourceId": { "Value": "sa_orders" }, "TargetId": { "Value": "sa_inventory" }, "Label": "Allocates" },
+    { "SourceId": { "Value": "sa_orders" }, "TargetId": { "Value": "sa_customers" }, "Label": "Refunds Cycle" },
+    { "SourceId": { "Value": "sa_billing" }, "TargetId": { "Value": "sa_notifications" }, "Label": "Emits" },
+    { "SourceId": { "Value": "sa_auth" }, "TargetId": { "Value": "sa_audit" }, "Label": "Logs" },
+    { "SourceId": { "Value": "sa_billing" }, "TargetId": { "Value": "sa_reports" }, "Label": "Feeds" },
+    { "SourceId": { "Value": "sa_integrations" }, "TargetId": { "Value": "sa_orders" }, "Label": "Webhooks" }
+  ],
+  "Groups": []
+}
