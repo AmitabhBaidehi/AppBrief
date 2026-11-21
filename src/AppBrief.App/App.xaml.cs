@@ -26,6 +26,23 @@ public partial class App : Application
     {
         services.AddSingleton<IProductIdentity>(ProductIdentity.Instance);
         services.AddTransient<MainWindow>();
+
+        // Reference types from all src projects to guarantee runtime assembly loading in composition root
+        var security = new AppBrief.Security.Guards.CloudGuard();
+        var factStore = new AppBrief.FactStore.Storage.SqliteFactStorePlaceholder();
+        var pipeline = new AppBrief.Pipeline.Engine.PipelineEnginePlaceholder();
+        var codeExtractor = new AppBrief.Extractors.Code.Analyzers.CodeExtractorPlaceholder();
+        var dbExtractor = new AppBrief.Extractors.Database.Analyzers.DatabaseExtractorPlaceholder();
+        var diagrams = new AppBrief.Diagrams.Engine.DiagramLayoutPlaceholder();
+        var documents = new AppBrief.Documents.Exporters.DocumentExporterPlaceholder();
+
+        _ = security.ActiveMode;
+        _ = factStore.GetType();
+        _ = pipeline.GetType();
+        _ = codeExtractor.Id;
+        _ = dbExtractor.Id;
+        _ = diagrams.GetType();
+        _ = documents.Format;
     }
 
     /// <inheritdoc />

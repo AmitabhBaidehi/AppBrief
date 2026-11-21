@@ -124,6 +124,45 @@ public class DependencyRulesTests
     }
 
     [Test]
+    public void Rule5_App_IsOnlyNonTestProjectReferencingAllOthers_AndNoSrcProjectReferencesApp()
+    {
+        var srcAssemblies = new[]
+        {
+            ContractsAssembly,
+            CoreAssembly,
+            SecurityAssembly,
+            FactStoreAssembly,
+            PipelineAssembly,
+            ExtractorsCodeAssembly,
+            ExtractorsDatabaseAssembly,
+            DiagramsAssembly,
+            DocumentsAssembly
+        };
+
+        // Assert no src project references App
+        foreach (var assembly in srcAssemblies)
+        {
+            var referenced = assembly.GetReferencedAssemblies()
+                .Select(a => a.Name ?? string.Empty);
+
+            Assert.That(referenced, Does.Not.Contain("AppBrief.App"),
+                $"{assembly.GetName().Name} must not reference AppBrief.App.");
+        }
+
+        // Assert App references all required domain src assemblies
+        var appReferenced = AppAssembly.GetReferencedAssemblies()
+            .Select(a => a.Name ?? string.Empty)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var assembly in srcAssemblies)
+        {
+            var expectedName = assembly.GetName().Name!;
+            Assert.That(appReferenced, Does.Contain(expectedName),
+                $"AppBrief.App must reference {expectedName} as the composition root.");
+        }
+    }
+
+    [Test]
     public void Rule6_NonTestProjects_DoNotReferenceTestingFrameworks()
     {
         var productionAssemblies = new[]
