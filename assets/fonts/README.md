@@ -1,9 +1,18 @@
-# Font Notice - AppBrief Layout Spike M1a
+# Official Production Fonts for AppBrief
 
-For Milestone M1a layout and rendering spike, Segoe UI (`segoeui.ttf` and `segoeuib.ttf`) copied from the Windows system font directory is used as the local font measurement baseline under Microsoft Windows operating system licensing.
+This directory contains the official production typography assets for AppBrief per SRS Section 10:
 
-Official production fonts per SRS Section 10:
-- **Inter** (SIL Open Font License 1.1)
-- **Source Serif 4** (SIL Open Font License 1.1)
+1. **Inter** (Regular and Bold):
+   - Files: `Inter-Regular.ttf`, `Inter-Bold.ttf`
+   - License: SIL Open Font License 1.1 (`Inter-LICENSE.txt`)
+   - Source: [rsms/inter](https://github.com/rsms/inter)
+   - Usage: Node titles, body text, tables, UI, captions, and legends.
 
-Per Step 3 instructions, full font parity with Inter/Source Serif 4 is marked "Not verified" pending formal font bundle integration in Milestone M6/Installer.
+2. **Source Serif 4** (Regular and Bold):
+   - Files: `SourceSerif4-Regular.ttf`, `SourceSerif4-Bold.ttf`
+   - License: SIL Open Font License 1.1 (`SourceSerif4-LICENSE.md`)
+   - Source: [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif)
+   - Usage: Document cover titles, section headings, and primary diagram titles.
+
+Both font families are fully permissive under SIL Open Font License 1.1 (commercial use, embedding, and bundling allowed).
+No proprietary operating system fonts are committed.
