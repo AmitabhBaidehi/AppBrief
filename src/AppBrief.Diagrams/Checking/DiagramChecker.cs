@@ -284,6 +284,90 @@ public sealed class DiagramChecker
             }
         }
 
+        // Check 11: Connector runs along shape or group border (CHK-11-COLLINEAR-BORDER)
+        foreach (var conn in scene.Connectors)
+        {
+            for (int p = 0; p < conn.Points.Count - 1; p++)
+            {
+                var p1 = conn.Points[p];
+                var p2 = conn.Points[p + 1];
+
+                var allBorders = scene.Shapes.Select(s => (X: s.X, Y: s.Y, Width: s.Width, Height: s.Height, Id: s.Id.Value))
+                    .Concat(scene.Groups?.Select(g => (X: g.X, Y: g.Y, Width: g.Width, Height: g.Height, Id: g.Id.Value)) ?? Enumerable.Empty<(double X, double Y, double Width, double Height, string Id)>());
+
+                foreach (var b in allBorders)
+                {
+                    if (IsSegmentCollinearWithBorder(p1, p2, b.X, b.Y, b.Width, b.Height, 2.5))
+                    {
+                        findings.Add(new CheckFinding(
+                            "CHK-11-COLLINEAR-BORDER",
+                            CheckSeverity.Error,
+                            new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", b.Id },
+                            $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' runs collinear along border of '{b.Id}'."));
+                    }
+                }
+            }
+        }
+
+        // Check 12: Connector touches any text bounding box (CHK-12-TEXT-TOUCH)
+        foreach (var conn in scene.Connectors)
+        {
+            for (int p = 0; p < conn.Points.Count - 1; p++)
+            {
+                var p1 = conn.Points[p];
+                var p2 = conn.Points[p + 1];
+
+                var allTextRuns = scene.Shapes.SelectMany(s => s.TextRuns.Select(t => (t, s.Id.Value)))
+                    .Concat(scene.Groups?.SelectMany(g => g.TextRuns.Select(t => (t, g.Id.Value))) ?? Enumerable.Empty<(SceneText, string)>());
+
+                foreach (var (text, ownerId) in allTextRuns)
+                {
+                    double textW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 6.5);
+                    double textH = text.FontSizePt * 1.25;
+                    double textY = text.Y - (text.FontSizePt * 0.9);
+                    double textX = text.X;
+
+                    if (SegmentIntersectsRectInterior(p1, p2, textX, textY, textW, textH, padding: -1.0))
+                    {
+                        findings.Add(new CheckFinding(
+                            "CHK-12-TEXT-TOUCH",
+                            CheckSeverity.Error,
+                            new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", ownerId, text.Text },
+                            $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches text '{text.Text}' of '{ownerId}'."));
+                    }
+                }
+            }
+        }
+
+        // Check 13: Shared track overlap of connectors (CHK-13-SHARED-TRACK)
+        var segments = new List<(string ConnId, (double X, double Y) P1, (double X, double Y) P2)>();
+        foreach (var conn in scene.Connectors)
+        {
+            for (int i = 0; i < conn.Points.Count - 1; i++)
+            {
+                segments.Add(($"{conn.SourceId.Value}->{conn.TargetId.Value}", conn.Points[i], conn.Points[i + 1]));
+            }
+        }
+
+        for (int i = 0; i < segments.Count; i++)
+        {
+            for (int j = i + 1; j < segments.Count; j++)
+            {
+                var s1 = segments[i];
+                var s2 = segments[j];
+                if (s1.ConnId == s2.ConnId) continue;
+
+                if (SegmentsOverlapCollinear(s1.P1, s1.P2, s2.P1, s2.P2, 2.5))
+                {
+                    findings.Add(new CheckFinding(
+                        "CHK-13-SHARED-TRACK",
+                        CheckSeverity.Error,
+                        new[] { s1.ConnId, s2.ConnId },
+                        $"Connectors '{s1.ConnId}' and '{s2.ConnId}' share overlapping collinear track."));
+                }
+            }
+        }
+
         // Metrics: Edge Crossings
         int edgeCrossings = CountEdgeCrossings(scene.Connectors);
         double aspectRatio = scene.TotalHeight > 0 ? Math.Round(scene.TotalWidth / scene.TotalHeight, 2) : 1.0;
@@ -361,13 +445,12 @@ public sealed class DiagramChecker
         return Math.Abs(p1.X - p2.X) < 0.1 && Math.Abs(p1.Y - p2.Y) < 0.1;
     }
 
-    private static bool SegmentIntersectsRectInterior((double X, double Y) p1, (double X, double Y) p2, double rx, double ry, double rw, double rh)
+    private static bool SegmentIntersectsRectInterior((double X, double Y) p1, (double X, double Y) p2, double rx, double ry, double rw, double rh, double padding = 1.0)
     {
-        // Add 1px padding inside to ignore exact boundary contacts
-        double minX = rx + 1.0;
-        double maxX = rx + rw - 1.0;
-        double minY = ry + 1.0;
-        double maxY = ry + rh - 1.0;
+        double minX = rx + padding;
+        double maxX = rx + rw - padding;
+        double minY = ry + padding;
+        double maxY = ry + rh - padding;
 
         if (minX >= maxX || minY >= maxY) return false;
 
@@ -391,5 +474,73 @@ public sealed class DiagramChecker
         }
 
         return false;
+    }
+
+    private static bool IsSegmentCollinearWithBorder((double X, double Y) p1, (double X, double Y) p2, double bx, double by, double bw, double bh, double minOverlap)
+    {
+        bool isVert = Math.Abs(p1.X - p2.X) < 0.5;
+        bool isHoriz = Math.Abs(p1.Y - p2.Y) < 0.5;
+        if (!isVert && !isHoriz) return false;
+
+        double bRight = bx + bw;
+        double bBottom = by + bh;
+
+        if (isVert)
+        {
+            bool onLeft = Math.Abs(p1.X - bx) < 1.0;
+            bool onRight = Math.Abs(p1.X - bRight) < 1.0;
+            if (onLeft || onRight)
+            {
+                double sMin = Math.Min(p1.Y, p2.Y);
+                double sMax = Math.Max(p1.Y, p2.Y);
+                double overlap = Math.Min(sMax, bBottom) - Math.Max(sMin, by);
+                return overlap >= minOverlap;
+            }
+        }
+        else // Horizontal
+        {
+            bool onTop = Math.Abs(p1.Y - by) < 1.0;
+            bool onBottom = Math.Abs(p1.Y - bBottom) < 1.0;
+            if (onTop || onBottom)
+            {
+                double sMin = Math.Min(p1.X, p2.X);
+                double sMax = Math.Max(p1.X, p2.X);
+                double overlap = Math.Min(sMax, bRight) - Math.Max(sMin, bx);
+                return overlap >= minOverlap;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool SegmentsOverlapCollinear(
+        (double X, double Y) a1, (double X, double Y) a2,
+        (double X, double Y) b1, (double X, double Y) b2,
+        double minOverlap)
+    {
+        bool aVert = Math.Abs(a1.X - a2.X) < 0.5;
+        bool bVert = Math.Abs(b1.X - b2.X) < 0.5;
+        if (aVert != bVert) return false;
+
+        if (aVert)
+        {
+            if (Math.Abs(a1.X - b1.X) > 1.0) return false;
+            double aMin = Math.Min(a1.Y, a2.Y);
+            double aMax = Math.Max(a1.Y, a2.Y);
+            double bMin = Math.Min(b1.Y, b2.Y);
+            double bMax = Math.Max(b1.Y, b2.Y);
+            double overlap = Math.Min(aMax, bMax) - Math.Max(aMin, bMin);
+            return overlap >= minOverlap;
+        }
+        else
+        {
+            if (Math.Abs(a1.Y - b1.Y) > 1.0) return false;
+            double aMin = Math.Min(a1.X, a2.X);
+            double aMax = Math.Max(a1.X, a2.X);
+            double bMin = Math.Min(b1.X, b2.X);
+            double bMax = Math.Max(b1.X, b2.X);
+            double overlap = Math.Min(aMax, bMax) - Math.Max(aMin, bMin);
+            return overlap >= minOverlap;
+        }
     }
 }

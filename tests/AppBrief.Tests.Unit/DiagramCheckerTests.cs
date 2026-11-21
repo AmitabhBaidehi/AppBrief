@@ -134,4 +134,53 @@ public class DiagramCheckerTests
         Assert.That(report.IsSuccess, Is.False);
         Assert.That(report.Findings.Any(f => f.CheckId == "CHK-08-EDGE-THROUGH-NODE"), Is.True);
     }
+
+    [Test]
+    public void Check11_CollinearBorder_FailsWhenConnectorRunsAlongShapeBorder()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 200, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Connector segment runs along right border (X=150) from Y=50 to Y=100
+        var points = new (double X, double Y)[] { (150, 50), (150, 100), (150, 200) };
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-11-COLLINEAR-BORDER"), Is.True);
+    }
+
+    [Test]
+    public void Check12_TextTouch_FailsWhenConnectorCrossesTextBoundingBox()
+    {
+        var text = new SceneText("Important Label", 60, 75, 10.0, "#000", false, 60.0);
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, new[] { text });
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 200, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Connector passes directly through (65, 75)
+        var points = new (double X, double Y)[] { (65, 20), (65, 150), (100, 200) };
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12-TEXT-TOUCH"), Is.True);
+    }
+
+    [Test]
+    public void Check13_SharedTrack_FailsWhenTwoConnectorsOverlapCollinearly()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 50, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 250, 50, 50, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Two connectors between different endpoints sharing collinear track (150, 75) -> (200, 75)
+        var conn1 = new SceneConnector(new EntityId("S1"), new EntityId("S2"), new (double X, double Y)[] { (100, 75), (200, 75) }, "#000", false);
+        var conn2 = new SceneConnector(new EntityId("S3"), new EntityId("S4"), new (double X, double Y)[] { (150, 75), (250, 75) }, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn1, conn2 }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-13-SHARED-TRACK"), Is.True);
+    }
 }
