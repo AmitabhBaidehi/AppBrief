@@ -66,6 +66,35 @@
     - In ref-02, `t_roslyn->t_dacfx` has length 1363.1 px vs Manhattan distance 370.9 px (ratio 3.68) because it routes out the right gutter of the business band, down around the presentation band, and into the bottom of the data band.
   - Added planted-defect unit tests for A7 and A7s in both `SvgAuditUnitTests` and `DiagramCheckerTests`.
 
+### Step 3: Debug Overlay & Verification of A1c (Prompt 6b Step 1)
+- **Commit**: `bc807f2`
+- **Total Findings**: 274.
+- **Changes**:
+  - Implemented `tools/render-findings-overlay.py` creating 18 visual overlays in `docs/spikes/m1e/overlays/<fixture>-<strategy>.png` (nodes green, text bounding boxes blue, colliding connector segments magenta).
+  - Investigated 5 A1c examples across `ref-03`, `ref-04`, and `ref-06`: verified that connector segments physically cut directly through the interior of node bounding boxes and text boxes (real penetrations, not false positives). Text bounding boxes do not extend outside node bounds for these cases.
+  - Largest text length estimate overestimate identified: 31.95 px (e.g. `   IsActive (bit, not null)` where emitted SVG `textLength` is 126.0 px vs character count estimate 157.95 px). Per decision rule, routing fixes deferred to subsequent routing steps.
+
+### Step 4: Label Policy Beside Connector & Padded Fallback (Prompt 6b Step 2)
+- **Commit**: `151038e`
+- **Total Findings**: 274.
+- **Changes**:
+  - Implemented edge label policy in `ObstacleAwareRouter`: labels are placed beside the connector (gap >= 3 px) evaluating candidate positions in fixed priority order (midpoint of longest segment on each side, then near source end, then near target end).
+  - Implemented padded fallback: when all free beside-connector positions are obstructed, the label sits on the connector with an opaque background pad (`IsPadded = true` on `SceneText`).
+  - Added `data-role="edge-label-pad"` rendering in `SvgRenderer` and `PngRenderer` using theme `PaperContent`.
+  - Updated `SvgAuditRunner` and `DiagramChecker` (`CHK-12a`) to recognize padded labels and record them as non-failing info/warning (`A1a-LABEL-TOUCH-OWN-PADDED` / `CHK-12a-LABEL-TOUCH-OWN-PADDED`).
+  - Planted unit tests added in `SvgAuditUnitTests` and `DiagramCheckerTests`.
+  - On product strategies (`InHouse` and `MsaglHybrid`), `CHK-06` (label crossing connector) dropped to 0 across the board.
+
+### Step 5: Track Nudging, Hub Port Distribution, and Crossing Guard (Prompt 6b Step 3)
+- **Commit**: `8ecaff9`
+- **Total Findings**: 274.
+- **Changes**:
+  - Implemented straight segment clustering and symmetric track nudging in `ObstacleAwareRouter`: straight segments sharing fixed coordinates within 0.5 px and overlapping > 2 px are nudged onto separate tracks with 6 px (down to 4 px) spacing, ordered deterministically by connector ID.
+  - Implemented hub port spacing: ports on a single side are assigned distinct coordinates with minimum 8 px spacing and corner clearances. When available side height cannot accommodate all incoming/outgoing connections, remaining ports overflow to adjacent sides (e.g., North/South).
+  - Added crossing guard: after nudging, total crossings and total bends are verified against pre-nudging values; if either metric increases, nudging is rejected to prevent visual regression.
+  - Unit tests added: `Router_TrackNudging_ResolvesOverlappingConnectorsWithoutSharedTracks`, `Router_HubWithEightEdges_AssignsDistinctSpacedPorts`, and random graph property test.
+  - Achieved `A4=0` and `CHK-13=0` on `MsaglHybrid` for `ref-04-erd-subject-area` (and 0 on `MsaglRaw` across multiple fixtures). All 54 SVG and PNG outputs verified bit-for-bit deterministic across separate processes.
+
 ## Milestone M2a: Workspace + SQLite Fact Store + Migrations
 
 ### Step 1: Workspace and Project File

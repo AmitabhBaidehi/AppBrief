@@ -57,19 +57,19 @@
     <rect x="437.50" y="580.00" width="162.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
     <text data-role="node-text" x="449.50" y="596.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="134.00" lengthAdjust="spacingAndGlyphs">AppBrief.Documents</text>
   </g>
-  <path data-role="edge" data-from="prj_app" data-to="prj_diagrams" d="M 341.50 444.40 L 443.50 444.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_app" data-to="prj_documents" d="M 301.50 466.00 L 301.50 606.40 L 437.50 606.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_cli" data-to="prj_pipeline" d="M 155.00 306.40 L 211.00 306.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_core" data-to="prj_contracts" d="M 518.50 271.00 L 518.50 306.40 L 679.00 306.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_diagrams" data-to="prj_contracts" d="M 593.50 444.40 L 663.00 444.40 L 663.00 317.33 L 679.00 317.33" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_documents" data-to="prj_contracts" d="M 518.50 580.00 L 518.50 564.00 L 815.00 564.00 L 815.00 328.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_ext_code" data-to="prj_contracts" d="M 518.50 190.00 L 518.50 206.00 L 590.75 206.00 L 590.75 306.67 L 679.00 306.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_ext_db" data-to="prj_contracts" d="M 629.00 363.40 L 645.00 363.40 L 645.00 312.00 L 679.00 312.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_factstore" data-to="prj_contracts" d="M 256.00 133.00 L 256.00 124.00 L 663.00 124.00 L 663.00 306.40 L 679.00 306.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_factstore" data-to="prj_core" d="M 307.00 133.00 L 307.00 249.40 L 458.50 249.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_pipeline" data-to="prj_contracts" d="M 352.00 306.40 L 679.00 306.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_pipeline" data-to="prj_core" d="M 352.00 312.00 L 442.50 312.00 L 442.50 255.00 L 458.50 255.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_security" data-to="prj_contracts" d="M 590.50 525.40 L 695.00 525.40 L 695.00 306.40 L 679.00 306.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_app" data-to="prj_diagrams" d="M 341.50 444.00 L 427.50 444.00 L 427.50 451.00 L 443.50 451.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_app" data-to="prj_documents" d="M 329.50 466.00 L 329.50 613.00 L 437.50 613.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_cli" data-to="prj_pipeline" d="M 155.00 313.00 L 211.00 313.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_core" data-to="prj_contracts" d="M 518.50 271.00 L 518.50 313.00 L 679.00 313.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_diagrams" data-to="prj_contracts" d="M 593.50 451.00 L 798.50 451.00 L 798.50 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_documents" data-to="prj_contracts" d="M 599.50 613.00 L 816.70 613.00 L 816.70 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_ext_code" data-to="prj_contracts" d="M 615.50 175.00 L 631.50 175.00 L 631.50 264.00 L 755.50 264.00 L 755.50 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_ext_db" data-to="prj_contracts" d="M 629.00 370.00 L 777.00 370.00 L 777.00 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_factstore" data-to="prj_contracts" d="M 358.00 111.00 L 675.00 111.00 L 675.00 280.00 L 712.50 280.00 L 712.50 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_factstore" data-to="prj_core" d="M 342.70 133.00 L 342.70 256.00 L 458.50 256.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_pipeline" data-to="prj_contracts" d="M 352.00 306.00 L 734.00 306.00 L 734.00 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_pipeline" data-to="prj_core" d="M 352.00 320.00 L 368.00 320.00 L 368.00 263.50 L 518.50 263.50 L 518.50 223.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_security" data-to="prj_contracts" d="M 590.50 532.00 L 694.30 532.00 L 694.30 280.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
   <g id="shape_legend_Presentation" data-role="node" data-id="legend_Presentation">
     <rect x="35.00" y="650.00" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
     <text data-role="node-text" x="59.00" y="661.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>

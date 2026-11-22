@@ -5,45 +5,46 @@
       "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
-        "sp_CreateShipment-\u003Et_Orders",
+        "sp_ProcessPayment-\u003Et_Orders",
         "t_Orders",
         "tbl_Orders"
       ],
-      "Message": "Connector \u0027sp_CreateShipment-\u003Et_Orders\u0027 touches node text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
+      "Message": "Connector \u0027sp_ProcessPayment-\u003Et_Orders\u0027 touches node text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
     },
     {
       "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
-        "vw_DailyRevenueSummary-\u003Et_Invoices",
-        "t_Invoices",
-        "tbl_Invoices"
+        "sp_UpdateProductStock-\u003Et_Inventory",
+        "t_Inventory",
+        "tbl_Inventory"
       ],
-      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Invoices\u0027 touches node text \u0027tbl_Invoices\u0027 of \u0027t_Invoices\u0027."
+      "Message": "Connector \u0027sp_UpdateProductStock-\u003Et_Inventory\u0027 touches node text \u0027tbl_Inventory\u0027 of \u0027t_Inventory\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments",
+        "t_Payments",
+        "tbl_Payments"
+      ],
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 touches node text \u0027tbl_Payments\u0027 of \u0027t_Payments\u0027."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
       "Severity": 1,
       "ElementIds": [
         "vw_ActiveCustomerOrders-\u003Et_Orders",
-        "sp_ProcessPayment-\u003Et_Orders"
-      ],
-      "Message": "Connectors \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 and \u0027sp_ProcessPayment-\u003Et_Orders\u0027 share overlapping collinear track."
-    },
-    {
-      "CheckId": "CHK-13-SHARED-TRACK",
-      "Severity": 1,
-      "ElementIds": [
-        "sp_ProcessPayment-\u003Et_Orders",
         "sp_ArchiveOldOrders-\u003Et_Orders"
       ],
-      "Message": "Connectors \u0027sp_ProcessPayment-\u003Et_Orders\u0027 and \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 share overlapping collinear track."
+      "Message": "Connectors \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 and \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 share overlapping collinear track."
     }
   ],
   "Metrics": {
     "EdgeCrossings": 4,
-    "TotalBends": 33,
+    "TotalBends": 35,
     "AspectRatio": 1.23,
-    "LayoutTimeMs": 18.016
+    "LayoutTimeMs": 16.8459
   }
 }

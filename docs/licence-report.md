@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-22 11:16:15 +05:30
+Generated on: 2026-11-22 12:40:36 +05:30
 
 ## Package Licences
 

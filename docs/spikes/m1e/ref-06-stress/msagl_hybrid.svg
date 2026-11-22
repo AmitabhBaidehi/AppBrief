@@ -135,30 +135,30 @@
     <text data-role="node-text" x="1465.00" y="813.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="215.00" lengthAdjust="spacingAndGlyphs">IsolatedStandaloneConfiguration</text>
     <text data-role="node-text" x="1465.00" y="829.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="89.00" lengthAdjust="spacingAndGlyphs">RegistryStore</text>
   </g>
-  <path data-role="edge" data-from="n_cyc_1" data-to="n_cyc_2" d="M 534.50 682.95 L 510.50 682.95 L 510.50 621.95 L 623.50 621.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_cyc_2" data-to="n_cyc_3" d="M 723.50 647.27 L 723.50 682.95 L 916.00 682.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_cyc_3" data-to="n_cyc_1" d="M 916.00 682.95 L 534.50 682.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_in" data-to="n_mid_a" d="M 555.00 560.95 L 589.00 560.95 L 589.00 499.95 L 605.00 499.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_1" d="M 1213.67 430.93 L 1213.67 157.27 L 1574.50 157.27 L 1574.50 141.27" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_2" d="M 1403.00 472.95 L 1438.50 472.95 L 1438.50 204.95 L 1454.50 204.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_3" d="M 1403.00 472.95 L 1452.50 472.95 L 1452.50 293.95 L 1468.50 293.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_4" d="M 1403.00 472.95 L 1387.00 472.95 L 1387.00 382.95 L 1464.00 382.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_5" d="M 1403.00 473.38 L 1478.00 473.38 L 1478.00 471.95 L 1462.00 471.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_6" d="M 1332.00 507.33 L 1332.00 560.95 L 1454.50 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_7" d="M 1355.67 507.33 L 1355.67 649.95 L 1463.50 649.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_8" d="M 1379.33 507.33 L 1379.33 738.95 L 1468.00 738.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_b" d="M 842.00 499.95 L 876.00 499.95 L 876.00 471.95 L 892.00 471.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_c" d="M 763.00 525.27 L 763.00 560.95 L 914.50 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_b" data-to="n_hub_out" d="M 1140.00 471.95 L 1174.00 471.95 L 1174.00 472.95 L 1190.00 472.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_c" data-to="n_hub_in" d="M 914.50 560.95 L 930.50 560.95 L 930.50 577.83 L 555.00 577.83" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_1" data-to="n_hub_in" d="M 149.50 230.27 L 149.50 246.27 L 338.00 246.27 L 338.00 560.95 L 314.00 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_2" data-to="n_hub_in" d="M 149.50 319.27 L 149.50 335.27 L 330.00 335.27 L 330.00 560.95 L 314.00 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_3" data-to="n_hub_in" d="M 149.50 408.27 L 149.50 424.27 L 298.00 424.27 L 298.00 560.95 L 314.00 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_4" data-to="n_hub_in" d="M 149.50 497.27 L 149.50 513.27 L 298.00 513.27 L 298.00 560.95 L 314.00 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_5" data-to="n_hub_in" d="M 264.00 560.95 L 314.00 560.95" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_6" data-to="n_hub_in" d="M 250.00 649.95 L 282.00 649.95 L 282.00 563.76 L 314.00 563.76" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_7" data-to="n_hub_in" d="M 257.00 738.95 L 285.50 738.95 L 285.50 569.39 L 314.00 569.39" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_8" data-to="n_hub_in" d="M 253.50 827.95 L 298.00 827.95 L 298.00 575.01 L 314.00 575.01" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_cyc_1" data-to="n_cyc_2" d="M 534.50 689.13 L 510.50 689.13 L 510.50 628.13 L 623.50 628.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_cyc_2" data-to="n_cyc_3" d="M 723.50 647.27 L 723.50 689.13 L 916.00 689.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_cyc_3" data-to="n_cyc_1" d="M 916.00 689.13 L 534.50 689.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_in" data-to="n_mid_a" d="M 555.00 567.13 L 589.00 567.13 L 589.00 506.13 L 605.00 506.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_1" d="M 1211.30 430.93 L 1211.30 157.27 L 1574.50 157.27 L 1574.50 141.27" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_2" d="M 1403.00 462.99 L 1438.50 462.99 L 1438.50 211.13 L 1454.50 211.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_3" d="M 1403.00 469.05 L 1452.50 469.05 L 1452.50 300.13 L 1468.50 300.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_4" d="M 1403.00 475.10 L 1448.00 475.10 L 1448.00 389.13 L 1464.00 389.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_5" d="M 1403.00 481.16 L 1446.00 481.16 L 1446.00 478.13 L 1462.00 478.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_6" d="M 1337.00 507.33 L 1337.00 567.13 L 1454.50 567.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_7" d="M 1364.00 507.33 L 1364.00 656.13 L 1463.50 656.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_8" d="M 1381.70 507.33 L 1381.70 745.13 L 1468.00 745.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_b" d="M 842.00 495.00 L 876.00 495.00 L 876.00 478.13 L 892.00 478.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_c" d="M 818.30 525.27 L 818.30 567.13 L 914.50 567.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_b" data-to="n_hub_out" d="M 1140.00 478.13 L 1190.00 478.13" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_c" data-to="n_hub_in" d="M 1117.50 567.13 L 530.90 567.13 L 530.90 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_1" data-to="n_hub_in" d="M 149.50 230.27 L 149.50 246.27 L 298.00 246.27 L 298.00 556.00 L 314.00 556.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_2" data-to="n_hub_in" d="M 149.50 319.27 L 149.50 335.27 L 298.00 335.27 L 298.00 578.27 L 314.00 578.27" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_3" data-to="n_hub_in" d="M 254.00 389.13 L 338.10 389.13 L 338.10 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_4" data-to="n_hub_in" d="M 259.00 478.13 L 362.17 478.13 L 362.17 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_5" data-to="n_hub_in" d="M 264.00 567.13 L 398.33 567.13 L 398.33 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_6" data-to="n_hub_in" d="M 250.00 656.13 L 266.00 656.13 L 266.00 601.00 L 434.50 601.00 L 434.50 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_7" data-to="n_hub_in" d="M 257.00 745.13 L 273.00 745.13 L 273.00 629.57 L 470.67 629.57 L 470.67 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_8" data-to="n_hub_in" d="M 253.50 834.13 L 546.83 834.13 L 546.83 514.00 L 506.83 514.00 L 506.83 530.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
   <g id="shape_legend_Presentation" data-role="node" data-id="legend_Presentation">
     <rect x="35.00" y="875.27" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
     <text data-role="node-text" x="59.00" y="886.27" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>

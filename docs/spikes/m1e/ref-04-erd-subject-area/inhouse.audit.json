@@ -18,6 +18,14 @@
       ]
     },
     {
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 collides with own edge label bounding box \u0027tbl_categories-\u003Etbl_categories:Self 1:N\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories",
+        "tbl_categories-\u003Etbl_categories:Self 1:N"
+      ]
+    },
+    {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
       "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 collides with node text bounding box \u0027tbl_addresses:PK AddressId (int, not null)\u0027 (node-text).",
       "ElementIds": [
@@ -91,18 +99,50 @@
     },
     {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with node text bounding box \u0027tbl_orders:   OrderStatusId (int, not null)\u0027 (node-text).",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with node text bounding box \u0027tbl_orders:   TotalAmount (decimal(18,2))\u0027 (node-text).",
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
-        "tbl_orders:   OrderStatusId (int, not null)"
+        "tbl_orders:   TotalAmount (decimal(18,2))"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 collides with node text bounding box \u0027tbl_orders:   TotalAmount (decimal(18,2))\u0027 (node-text).",
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_orders:   TotalAmount (decimal(18,2))"
       ]
     },
     {
       "CheckId": "A1b-LABEL-TOUCH-OTHER",
-      "Message": "Connector \u0027tbl_order_items-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_shipments-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_order_notes-\u003Etbl_orders:N:1\u0027 (edge-label).",
       "ElementIds": [
         "tbl_order_items-\u003Etbl_orders",
-        "tbl_shipments-\u003Etbl_orders:N:1"
+        "tbl_order_notes-\u003Etbl_orders:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1b-LABEL-TOUCH-OTHER",
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_order_notes-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders",
+        "tbl_order_notes-\u003Etbl_orders:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_products\u0027 collides with own edge label bounding box \u0027tbl_order_items-\u003Etbl_products:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products",
+        "tbl_order_items-\u003Etbl_products:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1a-LABEL-TOUCH-OWN-PADDED",
+      "Message": "Connector \u0027tbl_order_notes-\u003Etbl_orders\u0027 collides with own edge label (padded) bounding box \u0027tbl_order_notes-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_order_notes-\u003Etbl_orders",
+        "tbl_order_notes-\u003Etbl_orders:N:1"
       ]
     },
     {
@@ -138,19 +178,27 @@
       ]
     },
     {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 collides with node text bounding box \u0027tbl_customers:   CompanyName (nvarchar(100))\u0027 (node-text).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN-PADDED",
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_order_status\u0027 collides with own edge label (padded) bounding box \u0027tbl_orders-\u003Etbl_order_status:N:1\u0027 (edge-label).",
       "ElementIds": [
-        "tbl_orders-\u003Etbl_customers",
-        "tbl_customers:   CompanyName (nvarchar(100))"
+        "tbl_orders-\u003Etbl_order_status",
+        "tbl_orders-\u003Etbl_order_status:N:1"
+      ]
+    },
+    {
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with own edge label bounding box \u0027tbl_payments-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_payments-\u003Etbl_orders:N:1"
       ]
     },
     {
       "CheckId": "A1b-LABEL-TOUCH-OTHER",
-      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_order_notes-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_shipments-\u003Etbl_orders:N:1\u0027 (edge-label).",
       "ElementIds": [
         "tbl_payments-\u003Etbl_orders",
-        "tbl_order_notes-\u003Etbl_orders:N:1"
+        "tbl_shipments-\u003Etbl_orders:N:1"
       ]
     },
     {
@@ -170,35 +218,27 @@
       ]
     },
     {
-      "CheckId": "A1b-LABEL-TOUCH-OTHER",
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_order_items-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027tbl_product_price_history-\u003Etbl_products\u0027 collides with own edge label bounding box \u0027tbl_product_price_history-\u003Etbl_products:N:1\u0027 (edge-label).",
       "ElementIds": [
-        "tbl_shipments-\u003Etbl_orders",
-        "tbl_order_items-\u003Etbl_orders:N:1"
+        "tbl_product_price_history-\u003Etbl_products",
+        "tbl_product_price_history-\u003Etbl_products:N:1"
       ]
     },
     {
       "CheckId": "A1b-LABEL-TOUCH-OTHER",
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_order_notes-\u003Etbl_orders:N:1\u0027 (edge-label).",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_payments-\u003Etbl_orders:N:1\u0027 (edge-label).",
       "ElementIds": [
         "tbl_shipments-\u003Etbl_orders",
-        "tbl_order_notes-\u003Etbl_orders:N:1"
+        "tbl_payments-\u003Etbl_orders:N:1"
       ]
     },
     {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with node text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN-PADDED",
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with own edge label (padded) bounding box \u0027tbl_shipments-\u003Etbl_orders:N:1\u0027 (edge-label).",
       "ElementIds": [
         "tbl_shipments-\u003Etbl_orders",
-        "tbl_orders:   OrderDate (datetime2, not null)"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with node text bounding box \u0027tbl_orders:   OrderDate (datetime2, not null)\u0027 (node-text).",
-      "ElementIds": [
-        "tbl_shipments-\u003Etbl_orders",
-        "tbl_orders:   OrderDate (datetime2, not null)"
+        "tbl_shipments-\u003Etbl_orders:N:1"
       ]
     },
     {
@@ -216,16 +256,8 @@
         "tbl_payments-\u003Etbl_orders",
         "tbl_shipments-\u003Etbl_orders"
       ]
-    },
-    {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027tbl_payments-\u003Etbl_orders\u0027 and \u0027tbl_shipments-\u003Etbl_orders\u0027 share overlapping collinear track.",
-      "ElementIds": [
-        "tbl_payments-\u003Etbl_orders",
-        "tbl_shipments-\u003Etbl_orders"
-      ]
     }
   ],
-  "MaxDetourRatio": 1.101201771030993,
+  "MaxDetourRatio": 1.1008403361344539,
   "TotalConnectors": 12
 }

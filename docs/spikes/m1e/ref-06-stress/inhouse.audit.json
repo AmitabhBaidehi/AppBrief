@@ -3,34 +3,10 @@
   "Findings": [
     {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 collides with node text bounding box \u0027n_mid_c:Processor\u0027 (node-text).",
+      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:CentralizedEventDistributionHub\u0027 (node-text).",
       "ElementIds": [
-        "n_mid_a-\u003En_mid_c",
-        "n_mid_c:Processor"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 collides with node text bounding box \u0027n_mid_c:Processor\u0027 (node-text).",
-      "ElementIds": [
-        "n_mid_a-\u003En_mid_c",
-        "n_mid_c:Processor"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
-      "ElementIds": [
-        "n_src_2-\u003En_hub_in",
-        "n_hub_in:ReceivingUpstreamNotifications"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
-      "ElementIds": [
-        "n_src_2-\u003En_hub_in",
-        "n_hub_in:ReceivingUpstreamNotifications"
+        "n_src_3-\u003En_hub_in",
+        "n_hub_in:CentralizedEventDistributionHub"
       ]
     },
     {
@@ -43,9 +19,81 @@
     },
     {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "Message": "Connector \u0027n_src_4-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:CentralizedEventDistributionHub\u0027 (node-text).",
       "ElementIds": [
-        "n_src_3-\u003En_hub_in",
+        "n_src_4-\u003En_hub_in",
+        "n_hub_in:CentralizedEventDistributionHub"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_4-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_4-\u003En_hub_in",
+        "n_hub_in:ReceivingUpstreamNotifications"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_5-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:CentralizedEventDistributionHub\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_5-\u003En_hub_in",
+        "n_hub_in:CentralizedEventDistributionHub"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_5-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_5-\u003En_hub_in",
+        "n_hub_in:ReceivingUpstreamNotifications"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_6-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:CentralizedEventDistributionHub\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_6-\u003En_hub_in",
+        "n_hub_in:CentralizedEventDistributionHub"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_6-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_6-\u003En_hub_in",
+        "n_hub_in:ReceivingUpstreamNotifications"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_7-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:CentralizedEventDistributionHub\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_7-\u003En_hub_in",
+        "n_hub_in:CentralizedEventDistributionHub"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_7-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_7-\u003En_hub_in",
+        "n_hub_in:ReceivingUpstreamNotifications"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_8-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:CentralizedEventDistributionHub\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_8-\u003En_hub_in",
+        "n_hub_in:CentralizedEventDistributionHub"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_8-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "ElementIds": [
+        "n_src_8-\u003En_hub_in",
         "n_hub_in:ReceivingUpstreamNotifications"
       ]
     },
@@ -64,16 +112,8 @@
         "n_cyc_2-\u003En_cyc_3",
         "n_cyc_3-\u003En_cyc_1"
       ]
-    },
-    {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027n_src_2-\u003En_hub_in\u0027 and \u0027n_src_3-\u003En_hub_in\u0027 share overlapping collinear track.",
-      "ElementIds": [
-        "n_src_2-\u003En_hub_in",
-        "n_src_3-\u003En_hub_in"
-      ]
     }
   ],
-  "MaxDetourRatio": 1.635509069244009,
+  "MaxDetourRatio": 1.2933333333333332,
   "TotalConnectors": 24
 }

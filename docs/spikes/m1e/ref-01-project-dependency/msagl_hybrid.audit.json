@@ -2,54 +2,62 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_core-\u003Eprj_contracts\u0027 and \u0027prj_ext_code-\u003Eprj_contracts\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_diagrams-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
       "ElementIds": [
-        "prj_core-\u003Eprj_contracts",
-        "prj_ext_code-\u003Eprj_contracts"
+        "prj_diagrams-\u003Eprj_contracts",
+        "prj_contracts:AppBrief.Contracts"
       ]
     },
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_core-\u003Eprj_contracts\u0027 and \u0027prj_factstore-\u003Eprj_contracts\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_documents-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
       "ElementIds": [
-        "prj_core-\u003Eprj_contracts",
-        "prj_factstore-\u003Eprj_contracts"
+        "prj_documents-\u003Eprj_contracts",
+        "prj_contracts:AppBrief.Contracts"
       ]
     },
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_core-\u003Eprj_contracts\u0027 and \u0027prj_pipeline-\u003Eprj_contracts\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
       "ElementIds": [
-        "prj_core-\u003Eprj_contracts",
-        "prj_pipeline-\u003Eprj_contracts"
+        "prj_ext_db-\u003Eprj_contracts",
+        "prj_contracts:AppBrief.Contracts"
       ]
     },
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_ext_code-\u003Eprj_contracts\u0027 and \u0027prj_factstore-\u003Eprj_contracts\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_pipeline-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
       "ElementIds": [
-        "prj_ext_code-\u003Eprj_contracts",
-        "prj_factstore-\u003Eprj_contracts"
+        "prj_pipeline-\u003Eprj_contracts",
+        "prj_contracts:AppBrief.Contracts"
       ]
     },
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_ext_code-\u003Eprj_contracts\u0027 and \u0027prj_pipeline-\u003Eprj_contracts\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_pipeline-\u003Eprj_core\u0027 collides with node text bounding box \u0027prj_core:AppBrief.Core\u0027 (node-text).",
       "ElementIds": [
-        "prj_ext_code-\u003Eprj_contracts",
-        "prj_pipeline-\u003Eprj_contracts"
+        "prj_pipeline-\u003Eprj_core",
+        "prj_core:AppBrief.Core"
       ]
     },
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_factstore-\u003Eprj_contracts\u0027 and \u0027prj_pipeline-\u003Eprj_contracts\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts",
+        "prj_contracts:AppBrief.Contracts"
+      ]
+    },
+    {
+      "CheckId": "A3-COLLINEAR-BORDER",
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 runs collinear along border of \u0027prj_contracts\u0027.",
       "ElementIds": [
         "prj_factstore-\u003Eprj_contracts",
-        "prj_pipeline-\u003Eprj_contracts"
+        "prj_contracts"
       ]
     }
   ],
-  "MaxDetourRatio": 1.1040650406504064,
+  "MaxDetourRatio": 1,
   "TotalConnectors": 13
 }

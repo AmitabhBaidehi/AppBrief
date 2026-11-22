@@ -2,30 +2,84 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 collides with node text bounding box \u0027t_Orders:tbl_Orders\u0027 (node-text).",
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_ValidateUserRole-\u003Et_Users\u0027 segment from (223.00,640.33) to (325.00,641.00) is non-orthogonal (dx=102.00, dy=0.67).",
       "ElementIds": [
-        "sp_ArchiveOldOrders-\u003Et_Orders",
+        "sp_ValidateUserRole-\u003Et_Users"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 segment from (497.00,178.33) to (541.50,179.00) is non-orthogonal (dx=44.50, dy=0.67).",
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sp_CreateShipment-\u003Et_Orders\u0027 collides with node text bounding box \u0027sp_CreateShipment:usp_CreateShipment\u0027 (node-text).",
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders",
+        "sp_CreateShipment:usp_CreateShipment"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sp_ProcessPayment-\u003Et_Orders\u0027 collides with node text bounding box \u0027t_Orders:tbl_Orders\u0027 (node-text).",
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders",
         "t_Orders:tbl_Orders"
       ]
     },
     {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027sp_CreateShipment-\u003Et_Orders\u0027 and \u0027sp_ProcessPayment-\u003Et_Orders\u0027 share overlapping collinear track.",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027vw_ActiveCustomerOrders-\u003Et_Customers\u0027 collides with node text bounding box \u0027vw_ActiveCustomerOrders:vw_ActiveCustomerOrders\u0027 (node-text).",
       "ElementIds": [
-        "sp_CreateShipment-\u003Et_Orders",
-        "sp_ProcessPayment-\u003Et_Orders"
+        "vw_ActiveCustomerOrders-\u003Et_Customers",
+        "vw_ActiveCustomerOrders:vw_ActiveCustomerOrders"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 collides with node text bounding box \u0027vw_DailyRevenueSummary:vw_DailyRevenueSummary\u0027 (node-text).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments",
+        "vw_DailyRevenueSummary:vw_DailyRevenueSummary"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 collides with node text bounding box \u0027vw_DailyRevenueSummary:vw_DailyRevenueSummary\u0027 (node-text).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments",
+        "vw_DailyRevenueSummary:vw_DailyRevenueSummary"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 collides with node text bounding box \u0027t_Payments:tbl_Payments\u0027 (node-text).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments",
+        "t_Payments:tbl_Payments"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 collides with node text bounding box \u0027t_Payments:tbl_Payments\u0027 (node-text).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments",
+        "t_Payments:tbl_Payments"
       ]
     },
     {
       "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027sp_ProcessPayment-\u003Et_Orders\u0027 and \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 share overlapping collinear track.",
+      "Message": "Connectors \u0027sp_GenerateInvoice-\u003Et_Invoices\u0027 and \u0027vw_DailyRevenueSummary-\u003Et_Invoices\u0027 share overlapping collinear track.",
       "ElementIds": [
-        "sp_ProcessPayment-\u003Et_Orders",
-        "vw_ActiveCustomerOrders-\u003Et_Orders"
+        "sp_GenerateInvoice-\u003Et_Invoices",
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
       ]
     }
   ],
-  "MaxDetourRatio": 1.1329501803360407,
+  "MaxDetourRatio": 1.2630064929727953,
   "TotalConnectors": 23
 }
