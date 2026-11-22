@@ -87,7 +87,8 @@ public class ReadOnlyGatewayAndConnectionTests
             "GetRolesAndMembers",
             "GetObjectPermissions",
             "GetExtendedProperties",
-            "GetPartitionStats"
+            "GetPartitionStats",
+            "GetDependencies"
         };
 
         foreach (var id in queryIds)

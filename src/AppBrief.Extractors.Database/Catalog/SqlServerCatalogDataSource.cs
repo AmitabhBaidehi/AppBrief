@@ -236,6 +236,25 @@ public sealed class SqlServerCatalogDataSource : ICatalogDataSource
             }
         }
 
+        // 13. System Dependencies (sys.sql_expression_dependencies)
+        var dependencies = new List<DatabaseDependencyModel>();
+        using (var reader = await _gateway.ExecuteRegisteredReaderAsync(conn, "GetDependencies", _options.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                dependencies.Add(new DatabaseDependencyModel(
+                    ReferencingId: reader.GetInt32(0),
+                    ReferencingSchema: reader.GetString(1),
+                    ReferencingObjectName: reader.GetString(2),
+                    ReferencingType: reader.GetString(3),
+                    ReferencedServerName: await reader.IsDBNullAsync(4, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(4),
+                    ReferencedDatabaseName: await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5),
+                    ReferencedSchemaName: await reader.IsDBNullAsync(6, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(6),
+                    ReferencedObjectName: reader.GetString(7),
+                    ReferencedId: await reader.IsDBNullAsync(8, cancellationToken).ConfigureAwait(false) ? null : reader.GetInt32(8)));
+            }
+        }
+
         return new DatabaseCatalogSnapshot(
             Schemas: schemas,
             Tables: tables,
@@ -248,6 +267,7 @@ public sealed class SqlServerCatalogDataSource : ICatalogDataSource
             RolesAndMembers: roles,
             ObjectPermissions: permissions,
             ExtendedProperties: extProps,
-            PartitionStats: partStats);
+            PartitionStats: partStats,
+            Dependencies: dependencies);
     }
 }

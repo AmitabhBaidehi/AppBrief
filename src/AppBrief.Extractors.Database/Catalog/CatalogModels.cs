@@ -113,6 +113,17 @@ public sealed record PartitionStatModel(
     long RowCounts,
     long TotalSpaceKb);
 
+public sealed record DatabaseDependencyModel(
+    int ReferencingId,
+    string ReferencingSchema,
+    string ReferencingObjectName,
+    string ReferencingType,
+    string? ReferencedServerName,
+    string? ReferencedDatabaseName,
+    string? ReferencedSchemaName,
+    string ReferencedObjectName,
+    int? ReferencedId);
+
 public sealed record DatabaseCatalogSnapshot(
     IReadOnlyList<SchemaModel> Schemas,
     IReadOnlyList<TableModel> Tables,
@@ -125,4 +136,5 @@ public sealed record DatabaseCatalogSnapshot(
     IReadOnlyList<RoleMemberModel> RolesAndMembers,
     IReadOnlyList<ObjectPermissionModel> ObjectPermissions,
     IReadOnlyList<ExtendedPropertyModel> ExtendedProperties,
-    IReadOnlyList<PartitionStatModel>? PartitionStats = null);
+    IReadOnlyList<PartitionStatModel>? PartitionStats = null,
+    IReadOnlyList<DatabaseDependencyModel>? Dependencies = null);

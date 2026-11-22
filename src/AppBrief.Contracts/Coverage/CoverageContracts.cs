@@ -49,6 +49,19 @@ public sealed record CoverageEntry(
     EntityId? RelatedEntityId = null);
 
 /// <summary>
+/// Summary metrics and status text across all coverage ledger entries (FR-COV-01, FR-COV-02, FR-COV-03).
+/// </summary>
+public sealed record CoverageSummary(
+    int TotalItems,
+    int AnalyzedCount,
+    int SkippedCount,
+    int FailedCount,
+    int UnsupportedCount,
+    int UnresolvedCount,
+    bool IsComplete,
+    string SummaryText);
+
+/// <summary>
 /// Ledger tracking coverage and documentation mentions of all extracted entities (FR-FACT-05, FR-COV-02).
 /// </summary>
 public interface ICoverageLedger
@@ -65,4 +78,10 @@ public interface ICoverageLedger
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     IAsyncEnumerable<CoverageEntry> GetAllEntriesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Computes summary statistics and status text across all recorded entries (FR-COV-03).
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    ValueTask<CoverageSummary> GetSummaryAsync(CancellationToken cancellationToken = default);
 }
