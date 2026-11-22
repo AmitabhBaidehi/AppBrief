@@ -265,4 +265,52 @@
   - 5 unit tests added; 1 placeholder test retired (+14 net unit tests).
   - Test verification: 118 tests passed (79 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
 
+## Milestone M2b: Pipeline Engine Core - Part 2 (Prompt M2B-2)
+
+### Step 1: Run State Store, Migration003 Schema, Workspace Locking
+- **Commit**: `ff83f52`
+- **Files Added/Modified**:
+  - `src/AppBrief.Contracts/Pipeline/IRunStateStore.cs`
+  - `src/AppBrief.FactStore/Migrations/SchemaMigrations.cs`
+  - `src/AppBrief.FactStore/Migrations/MigrationRunner.cs`
+  - `src/AppBrief.FactStore/Storage/SqliteRunStateStore.cs`
+  - `docs/architecture/fact-precedence-design-note.md`
+  - `docs/progress/schema-ddl.generated.sql`
+  - `tests/AppBrief.Tests.Unit/Pipeline/RunStateStoreTests.cs`
+- **Capabilities**:
+  - `IRunStateStore` contract and `SqliteRunStateStore` implementation.
+  - `Migration003_RunStateStore` creating `runs`, `run_steps`, and `run_units` tables.
+  - Workspace run locking via `.run.lock` preventing concurrent active runs on same workspace (SRS 18.8).
+  - Idempotent upsert of units and steps on completion.
+  - 3 unit tests added.
+
+### Step 2: Checkpointing, Cooperative Pause, Resume, and Crash Recovery
+- **Commit**: `65f0ec2`
+- **Files Added/Modified**:
+  - `src/AppBrief.Pipeline/Engine/PipelineEngine.cs`
+  - `tests/AppBrief.Tests.Unit/Pipeline/PipelineRecoveryAndPauseTests.cs`
+- **Capabilities**:
+  - Cooperative pause token (`PipelinePauseTokenSource`) stopping execution at unit boundaries.
+  - Resume from persisted state skipping already `Done` units.
+  - Cancellation leaves consistent state and preserves completed units.
+  - Startup crash recovery (`RecoverInterruptedRunsAsync`) identifying interrupted runs.
+  - Single-step re-run (`ReRunStepAsync`) with downstream dependent step invalidation (`FR-GEN-08`).
+  - 4 unit tests added.
+
+### Step 3: AT-05 Crash Simulation, Actionable Diagnostics, Cancellation Latency
+- **Commit**: `pending`
+- **Files Added/Modified**:
+  - `src/AppBrief.Pipeline/Diagnostics/PipelineDiagnosticClassifier.cs`
+  - `src/AppBrief.Pipeline/Engine/PipelineEngine.cs`
+  - `src/AppBrief.FactStore/Storage/SqliteRunStateStore.cs`
+  - `tests/AppBrief.Tests.Unit/Pipeline/PipelineCrashAndDiagnosticsTests.cs`
+- **Capabilities**:
+  - Simulated crash injection test verifying exact state recovery across multiple crash points (`AT-05`).
+  - Actionable diagnostic classifier for disk-full, corrupt state, store busy, and cancellation (`FR-REC-03`).
+  - Measured cancellation latency under 1 second (`NFR-VAL-02`).
+  - Temp/lock files deleted after run completion/cancellation (`NFR-SEC-02`).
+  - 4 unit tests added.
+  - Total test suite: 129 tests passed (90 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
+
 

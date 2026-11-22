@@ -110,6 +110,19 @@ for req_id, pri, desc in extracted:
         elif req_id == 'FR-PRG-05': evidence = 'ProgressReporterAndLogTests'
         elif req_id == 'NFR-REL-02': evidence = 'PipelineEngineTests.UnitFailureIsolation'
         elif req_id == 'NFR-REL-03': evidence = 'PipelineEngineTests.RepeatedRuns_AreDeterministic'
+    elif req_id in ['FR-GEN-08', 'FR-PRG-06', 'NFR-REL-01', 'NFR-REL-04', 'FR-REC-03']:
+        status = 'Done'
+        if req_id == 'FR-GEN-08': evidence = 'PipelineRecoveryAndPauseTests.ReRunStep, Pause/Resume'
+        elif req_id == 'FR-PRG-06': evidence = 'PipelineRecoveryAndPauseTests.Pause_StopsAtUnitBoundary'
+        elif req_id == 'NFR-REL-01': evidence = 'SqliteRunStateStore, PipelineCrashAndDiagnosticsTests.AT_05'
+        elif req_id == 'NFR-REL-04': evidence = 'SqliteRunStateStore, SqliteFactStoreTests.ReRunIdempotency'
+        elif req_id == 'FR-REC-03': evidence = 'PipelineDiagnosticClassifierTests, MigrationRunner'
+    elif req_id in ['FR-REC-02']:
+        status = 'Partial'
+        evidence = 'Startup crash recovery detects interrupted runs; full UI presentation in M6'
+    elif req_id in ['AT-05']:
+        status = 'Partial'
+        evidence = 'Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified'
     elif req_id.startswith('FR-MAS') or req_id.startswith('NFR-MAS'):
         status = 'Not started'
         evidence = 'Mascot contracts present, 0 implementations'

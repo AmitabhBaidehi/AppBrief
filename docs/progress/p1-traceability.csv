@@ -36,7 +36,7 @@ FR-GEN-02,Must,The document catalog (section 8) has a fixed dependency order. Th
 FR-GEN-03,Must,"Each document is defined by a template of sections. Each section declares its fact queries, whether it is deterministic or AI-written, and its output schema.",Not started,None
 FR-GEN-04,Must,"Deterministic sections (catalogs, tables, matrices, ERDs) are produced by code with no model involved.",Not started,None
 FR-GEN-07,Must,A run plan lists the steps and their dependencies before the run. Independent steps run in parallel.,Done,RunPlanBuilderTests
-FR-GEN-08,Must,"The user can pause, resume, cancel, and re-run a single document or section.",Not started,None
+FR-GEN-08,Must,"The user can pause, resume, cancel, and re-run a single document or section.",Done,"PipelineRecoveryAndPauseTests.ReRunStep, Pause/Resume"
 FR-GEN-10,Must,"Each export carries a revision table, generation date and the list of inputs used.",Not started,None
 FR-DGM-01,Must,"Diagrams are data (nodes, edges, groups, labels, styles). The model never writes diagram syntax, so syntax errors cannot occur.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 FR-DGM-02,Must,Layout sits behind an interface. The default engine is MSAGL (MIT licence) with a documented fallback engine.,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
@@ -56,7 +56,7 @@ FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, faile
 FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Done,ProgressReporterAndLogTests
 FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Done,ProgressReporterAndLogTests
 FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Done,ProgressReporterAndLogTests
-FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Not started,None
+FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Done,PipelineRecoveryAndPauseTests.Pause_StopsAtUnitBoundary
 FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Not started,None
 FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,None
 FR-UI-03,Must,"The viewer shows documents as they will export, including diagrams, tables and cover.",Not started,None
@@ -114,7 +114,7 @@ AT-01,,"Every page, control, handler, project and reference matches the expected
 AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Not started,None
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
-AT-05,,The run resumes with no duplicate or corrupt output,Not started,None
+AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified
 AT-06,,Run completes and no external connection is attempted,Done,"BrandLiteral_DoesNotAppearInSourceFiles, CloudGuardTests"
 AT-07,,"Plant fake secrets in code, configuration and database",Not started,None
 FR-MAS-01,Must,The application shall provide a centralized MascotService that controls the mascot state and contextual tooltip.,Not started,"Mascot contracts present, 0 implementations"

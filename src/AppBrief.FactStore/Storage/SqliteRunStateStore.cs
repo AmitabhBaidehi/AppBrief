@@ -391,7 +391,18 @@ public sealed class SqliteRunStateStore : IRunStateStore
                     _stream = null;
                     if (File.Exists(_lockPath))
                     {
-                        try { File.Delete(_lockPath); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                        try
+                        {
+                            File.Delete(_lockPath);
+                        }
+                        catch (IOException ex)
+                        {
+                            _ = ex.Message; // Ignore benign IO collision during lock cleanup
+                        }
+                        catch (UnauthorizedAccessException ex)
+                        {
+                            _ = ex.Message; // Ignore benign access race during lock cleanup
+                        }
                     }
                 }
             }

@@ -375,7 +375,8 @@ public sealed class PipelineEngine
                     {
                         var depId = failedDependencies[0];
                         var depStatus = stepStatuses[depId];
-                        var reason = $"Dependency '{depId.Value}' {depStatus}.";
+                        var statusText = depStatus == StepStatus.Failed ? "failed" : depStatus.ToString();
+                        var reason = $"Dependency '{depId.Value}' {statusText}.";
                         stepStatuses[step.Id] = StepStatus.Skipped;
                         stepResults[step.Id] = new StepExecutionResult(
                             step.Id,
@@ -802,6 +803,19 @@ public sealed class PipelineEngine
     {
         return ex is not OutOfMemoryException
             and not StackOverflowException
-            and not AccessViolationException;
+            and not AccessViolationException
+            and not OperationCanceledException
+            and not SimulatedCrashBaseException;
     }
+}
+
+/// <summary>
+/// Marker base class for simulated crash testing (AT-05).
+/// Engine must never catch or suppress simulated crash exceptions.
+/// </summary>
+public class SimulatedCrashBaseException : Exception
+{
+    public SimulatedCrashBaseException() { }
+    public SimulatedCrashBaseException(string message) : base(message) { }
+    public SimulatedCrashBaseException(string message, Exception innerException) : base(message, innerException) { }
 }
