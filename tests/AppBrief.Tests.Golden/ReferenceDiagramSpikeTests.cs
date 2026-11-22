@@ -196,6 +196,7 @@ public class ReferenceDiagramSpikeTests
             }
             hybridTimes.Sort();
             double hybridMedian = hybridTimes[2];
+            double hybridMax = hybridTimes[4];
 
             // Measure 5 runs for In-house
             var inHouseTimes = new List<double>();
@@ -208,10 +209,14 @@ public class ReferenceDiagramSpikeTests
             }
             inHouseTimes.Sort();
             double inHouseMedian = inHouseTimes[2];
+            double inHouseMax = inHouseTimes[4];
 
-            TestContext.Out.WriteLine($"BENCHMARK_25NODE|{fName}|Nodes:{graph.Nodes.Count}|Edges:{graph.Edges.Count}|HybridMedianMs:{hybridMedian:F2}|InHouseMedianMs:{inHouseMedian:F2}");
-            Assert.That(hybridMedian, Is.LessThan(5000.0), $"{fName} Hybrid median layout exceeded 5000ms SLA");
-            Assert.That(inHouseMedian, Is.LessThan(5000.0), $"{fName} In-House median layout exceeded 5000ms SLA");
+            TestContext.Out.WriteLine($"BENCHMARK_25NODE|{fName}|Nodes:{graph.Nodes.Count}|Edges:{graph.Edges.Count}|HybridMedianMs:{hybridMedian:F2}|HybridMaxMs:{hybridMax:F2}|InHouseMedianMs:{inHouseMedian:F2}|InHouseMaxMs:{inHouseMax:F2}");
+            // NFR-PRF-06 exact threshold: Under 2 seconds (2000 ms)
+            Assert.That(hybridMedian, Is.LessThan(2000.0), $"{fName} Hybrid median layout exceeded 2000ms SLA");
+            Assert.That(hybridMax, Is.LessThan(2000.0), $"{fName} Hybrid max layout exceeded 2000ms SLA");
+            Assert.That(inHouseMedian, Is.LessThan(2000.0), $"{fName} In-House median layout exceeded 2000ms SLA");
+            Assert.That(inHouseMax, Is.LessThan(2000.0), $"{fName} In-House max layout exceeded 2000ms SLA");
         }
     }
 
