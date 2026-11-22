@@ -24,50 +24,53 @@
   <div class="nav"><a href="index.html">&larr; Back to Index Matrix</a></div>
   <h1>Stress / Dense Reference Diagram</h1>
   <p><strong>Fixture:</strong> <code>ref-06-stress</code> | <strong>Nodes:</strong> 25 | <strong>Edges:</strong> 24 | <strong>Mode:</strong> Layered</p>
-  <p><strong>Best Strategy:</strong> <code>InHouse</code> &mdash; Status: <span class="badge badge-fail">FAILURES: 18</span></p>
+  <p><strong>Best Strategy:</strong> <code>MsaglHybrid</code> &mdash; Status: <span class="badge badge-fail">FAILURES: 13</span></p>
   <h2>Best Strategy Full Diagram Rendering (Full Width)</h2>
   <div class="image-container">
-    <img class="full-diagram" src="ref-06-stress/inhouse.png" alt="Stress / Dense Reference Diagram InHouse Render">
-    <p style="font-size:12px; color:#5f6b62; margin-top:10px;">Rendered via InHouse | Canvas: 1921.0 x 972.0 px | SHA-256: <code>9ba284dc5bb41777380c95ce7a76a7caa794208201d40cf3ec92e5b1396be9dd</code></p>
+    <img class="full-diagram" src="ref-06-stress/msagl_hybrid.png" alt="Stress / Dense Reference Diagram MsaglHybrid Render">
+    <p style="font-size:12px; color:#5f6b62; margin-top:10px;">Rendered via MsaglHybrid | Canvas: 1731.0 x 928.3 px | SHA-256: <code>0a8f66d3e283d8da764826ac2422ac53a3dfb99b43c2a6dbd5c40d3b58601233</code></p>
   </div>
   <h2>Strategy Comparison Matrix</h2>
   <table>
-    <thead><tr><th>Strategy</th><th>Checker Findings</th><th>Audit Findings</th><th>Crossings</th><th>Bends</th><th>Max Detour</th><th>Page Budget</th><th>NeedsSplit</th><th>Status</th><th>Direct Links</th></tr></thead>
+    <thead><tr><th>Strategy</th><th>Checker Findings</th><th>Audit Findings</th><th>A1a (Fail / Pad)</th><th>Crossings</th><th>Bends</th><th>Max Detour</th><th>Page Budget</th><th>NeedsSplit</th><th>Status</th><th>Direct Links</th></tr></thead>
     <tbody>
       <tr>
         <td><strong>InHouse</strong></td>
-        <td>CHK-03-FONTSIZE: 50<br>CHK-12c-NODE-TEXT-TOUCH: 6<br>CHK-13-SHARED-TRACK: 3</td>
-        <td>A1c-NODE-TEXT-TOUCH: 6<br>A4-SHARED-TRACK: 3</td>
+        <td>CHK-03-FONTSIZE: 50<br>CHK-12c-NODE-TEXT-TOUCH: 12<br>CHK-13-SHARED-TRACK: 2</td>
+        <td>A1c-NODE-TEXT-TOUCH: 12<br>A4-SHARED-TRACK: 2</td>
+        <td>0 / 0</td>
         <td>22</td>
-        <td>35</td>
-        <td>1.64</td>
+        <td>30</td>
+        <td>1.29</td>
         <td>WIDE (5.6 pt)</td>
         <td><strong>YES</strong></td>
-        <td><span class="badge badge-fail">FAILURES: 18</span></td>
+        <td><span class="badge badge-fail">FAILURES: 14</span></td>
         <td><a href="ref-06-stress/inhouse.png" target="_blank">PNG</a> | <a href="ref-06-stress/inhouse.svg" target="_blank">SVG</a></td>
       </tr>
       <tr>
         <td><strong>MsaglHybrid</strong></td>
-        <td>CHK-03-FONTSIZE: 51<br>CHK-12c-NODE-TEXT-TOUCH: 14<br>CHK-13-SHARED-TRACK: 9</td>
-        <td>A1c-NODE-TEXT-TOUCH: 14<br>A4-SHARED-TRACK: 9</td>
-        <td>5</td>
-        <td>43</td>
-        <td>1.53</td>
+        <td>CHK-03-FONTSIZE: 51<br>CHK-12c-NODE-TEXT-TOUCH: 9<br>CHK-13-SHARED-TRACK: 4</td>
+        <td>A1c-NODE-TEXT-TOUCH: 9<br>A4-SHARED-TRACK: 4</td>
+        <td>0 / 0</td>
+        <td>14</td>
+        <td>40</td>
+        <td>1.32</td>
         <td>WIDE (6.2 pt)</td>
         <td><strong>YES</strong></td>
-        <td><span class="badge badge-fail">FAILURES: 46</span></td>
+        <td><span class="badge badge-fail">FAILURES: 13</span></td>
         <td><a href="ref-06-stress/msagl_hybrid.png" target="_blank">PNG</a> | <a href="ref-06-stress/msagl_hybrid.svg" target="_blank">SVG</a></td>
       </tr>
       <tr>
         <td><strong>MsaglRaw</strong></td>
         <td>CHK-03-FONTSIZE: 25<br>CHK-05-ORTHOGONAL: 23</td>
         <td>A8-ORTHOGONALITY: 23</td>
+        <td>0 / 0</td>
         <td>0</td>
         <td>46</td>
         <td>1.00</td>
         <td>WIDE (3.9 pt)</td>
         <td><strong>YES</strong></td>
-        <td><span class="badge badge-fail">FAILURES: 46</span></td>
+        <td><span class="badge badge-fail">FAILURES: 23</span></td>
         <td><a href="ref-06-stress/msagl.png" target="_blank">PNG</a> | <a href="ref-06-stress/msagl.svg" target="_blank">SVG</a></td>
       </tr>
     </tbody>

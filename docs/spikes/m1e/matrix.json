@@ -1,8 +1,8 @@
 {
-  "milestone": "M1e (Part 1 Baseline)",
-  "generatedAtUtc": "2026-11-22T05:30:00Z",
+  "milestone": "M1e (Parked Baseline)",
+  "generatedAtUtc": "2026-11-22T07:37:41Z",
   "milestoneStatus": "Not ready",
-  "milestoneWording": "Not ready (Current baseline contains known router defects, text collisions, collinear tracks, and uncompacted dense layouts).",
+  "milestoneWording": "Not ready (AT-04 not met; current baseline contains known router defects, text collisions, collinear tracks, and uncompacted dense layouts).",
   "environment": {
     "cpuModel": "Intel(R) Core(TM) i3-10105F CPU @ 3.70GHz",
     "physicalCores": 4,
@@ -11,30 +11,35 @@
     "operatingSystem": "Microsoft Windows 11 Pro (10.0.26300)",
     "dotNetVersion": "10.0.404"
   },
-  "checkerGaps": [
+  "determinismSummary": {
+    "totalArtefacts": 54,
+    "distinctDiagrams": 16,
+    "explanation": "54 artefacts across 6 fixtures * 3 strategies * 3 files (SVG, PNG, checks.json, audit.json) = 18 SVGs + 18 PNGs + 18 checks/audit pairs. On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 unique visual SVG outputs across the 18 rendered runs). All 54 files are 100% bit-for-bit identical across separate processes."
+  },
+  "benchmarks": [
     {
-      "checkOrAuditId": "CHK-05 vs A8-ORTHOGONALITY",
-      "category": "Chamfer / Orthogonality Check",
-      "description": "MSAGL Raw produces 45\u00b0 diagonal chamfers on corners. DiagramChecker CHK-05-ORTHOGONAL flags them as internal errors; upgraded independent audit A8-ORTHOGONALITY now independently flags every non-horizontal/vertical segment.",
-      "occurrence": "Occurs across all MSAGL Raw runs (ref-01: 12, ref-03: 10, ref-04: 11, ref-05: 17, ref-06: 23). Zero occurrences on InHouse and MsaglHybrid."
+      "fixtureKey": "ref-05-object-dependency",
+      "nodeCount": 25,
+      "edgeCount": 23,
+      "coldStartMs": 345.0,
+      "inHouseMedianMs": 13.56,
+      "inHouseMaxMs": 25.07,
+      "hybridMedianMs": 10.37,
+      "hybridMaxMs": 16.18,
+      "slaThresholdMs": 2000.0,
+      "passedSla": true
     },
     {
-      "checkOrAuditId": "A7-DETOUR-RATIO",
-      "category": "Audit-Only Metric",
-      "description": "Audit flags connectors whose actual length exceeds 3x the Manhattan bounding box distance (A7-DETOUR-RATIO). DiagramChecker currently only tracks total bends and crossings, without computing individual connector detour ratios.",
-      "occurrence": "ref-02 (ratio 3.68 on InHouse, MsaglHybrid, MsaglRaw), ref-04 (ratio 4.20 on InHouse, MsaglHybrid)."
-    },
-    {
-      "checkOrAuditId": "CHK-03-FONTSIZE vs Audit",
-      "category": "Checker-Only Target Budget Check",
-      "description": "DiagramChecker CHK-03 evaluates minimum font size against target page print budget (9 pt threshold). SvgAudit inspects static geometric element properties and text boxes, leaving page budget planning to PagePlanner.",
-      "occurrence": "ref-04 (67 node text labels) and ref-06 (25-51 labels) flagged in DiagramChecker when uncompacted diagram width exceeds WIDE budget."
-    },
-    {
-      "checkOrAuditId": "CHK-06-LABELCROSS / CHK-07-LABEL-OVERFLOW vs A1/A6",
-      "category": "Label Collisions & Overflow",
-      "description": "DiagramChecker CHK-06 detects connectors crossing edge label shapes, while SvgAudit A1a/A1b checks exact connector segments intersecting text bounding boxes. SvgAudit A6 detects text overflowing shape bounding boxes (e.g. MSAGL Raw on ref-04 where text extends outside unpadded MSAGL node bounds).",
-      "occurrence": "ref-03 (CHK-06 in MsaglHybrid/Raw), ref-04 (CHK-07 x4 and A6 x18 in MsaglRaw)."
+      "fixtureKey": "ref-06-stress",
+      "nodeCount": 25,
+      "edgeCount": 24,
+      "coldStartMs": 345.0,
+      "inHouseMedianMs": 7.63,
+      "inHouseMaxMs": 10.79,
+      "hybridMedianMs": 10.59,
+      "hybridMaxMs": 11.12,
+      "slaThresholdMs": 2000.0,
+      "passedSla": true
     }
   ],
   "fixtures": [
@@ -51,21 +56,25 @@
           "isApplicable": true,
           "notApplicableReason": null,
           "checkerFindings": {
-            "CHK-11-COLLINEAR-BORDER": 1,
-            "CHK-13-SHARED-TRACK": 7
+            "CHK-05-ORTHOGONAL": 1,
+            "CHK-12c-NODE-TEXT-TOUCH": 6,
+            "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 8,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 8,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A3-COLLINEAR-BORDER": 1,
-            "A4-SHARED-TRACK": 7
+            "A8-ORTHOGONALITY": 1,
+            "A1c-NODE-TEXT-TOUCH": 6,
+            "A4-SHARED-TRACK": 1
           },
           "auditTotalErrors": 8,
-          "computedFailures": 16,
-          "statusBadge": "FAILURES: 16",
-          "edgeCrossings": 12,
-          "totalBends": 25,
-          "maxDetourRatio": 1.32,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 8,
+          "statusBadge": "FAILURES: 8",
+          "edgeCrossings": 18,
+          "totalBends": 18,
+          "maxDetourRatio": 1.08,
           "canvasWidth": 891.0,
           "canvasHeight": 594.0,
           "pageTarget": "WIDE",
@@ -74,27 +83,31 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-01-project-dependency/inhouse.png",
           "svgFileName": "ref-01-project-dependency/inhouse.svg",
-          "sha256Svg": "462ef769ad97fd7ac3ef298b79627c407ab7886feebb924ca48d9a20e0aad314",
-          "sha256Png": "77073dd69ec0a106496deac3a5d567f1ad333094576e1923f74d02efa73da2c7"
+          "sha256Svg": "c12eb1121b1e29f71c3a7473264f6c861d59d6e060461baae69f5298bff08934",
+          "sha256Png": "21a3ab9e575c96460e98b66a9bf29a0ad1232df0484e0d05c8f973259e796c3c"
         },
         {
           "strategyName": "MsaglHybrid",
           "isApplicable": true,
           "notApplicableReason": null,
           "checkerFindings": {
-            "CHK-13-SHARED-TRACK": 6
+            "CHK-11-COLLINEAR-BORDER": 1,
+            "CHK-12c-NODE-TEXT-TOUCH": 6
           },
-          "checkerTotalErrors": 6,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 6,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A4-SHARED-TRACK": 6
+            "A1c-NODE-TEXT-TOUCH": 6,
+            "A3-COLLINEAR-BORDER": 1
           },
-          "auditTotalErrors": 6,
-          "computedFailures": 12,
-          "statusBadge": "FAILURES: 12",
-          "edgeCrossings": 3,
+          "auditTotalErrors": 7,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 7,
+          "statusBadge": "FAILURES: 7",
+          "edgeCrossings": 6,
           "totalBends": 19,
-          "maxDetourRatio": 1.1,
+          "maxDetourRatio": 1,
           "canvasWidth": 867.0,
           "canvasHeight": 703.0,
           "pageTarget": "WIDE",
@@ -103,8 +116,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-01-project-dependency/msagl_hybrid.png",
           "svgFileName": "ref-01-project-dependency/msagl_hybrid.svg",
-          "sha256Svg": "9f59b2e7c3728130aff39c9c482afd3f5a3c1a4facc3c3bd26948010b06298a6",
-          "sha256Png": "72833711d889c42ca113015e873c8c1ec0ee94a33340e461140dbf0d8ed18f6a"
+          "sha256Svg": "5c3f0fba6f5cb3d5ea0ccfe3ecf804db1858576ac9863b44edcf4f23fa8a9701",
+          "sha256Png": "0b80be48dca66b9b52df151801d38417d5f69b3825ed75831f30bf392d2879dd"
         },
         {
           "strategyName": "MsaglRaw",
@@ -113,14 +126,16 @@
           "checkerFindings": {
             "CHK-05-ORTHOGONAL": 12
           },
-          "checkerTotalErrors": 12,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 12,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A8-ORTHOGONALITY": 12
           },
           "auditTotalErrors": 12,
-          "computedFailures": 24,
-          "statusBadge": "FAILURES: 24",
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 12,
+          "statusBadge": "FAILURES: 12",
           "edgeCrossings": 2,
           "totalBends": 24,
           "maxDetourRatio": 1,
@@ -152,23 +167,28 @@
           "isApplicable": true,
           "notApplicableReason": null,
           "checkerFindings": {
+            "CHK-10-GROUP-TITLE": 2,
             "CHK-11-COLLINEAR-BORDER": 1,
+            "CHK-12d-GROUP-TITLE-TOUCH": 2,
             "CHK-14-DETOUR-RATIO": 1,
             "CHK-13-SHARED-TRACK": 7
           },
-          "checkerTotalErrors": 9,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 9,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
+            "A1d-GROUP-TITLE-TOUCH": 2,
             "A3-COLLINEAR-BORDER": 1,
             "A4-SHARED-TRACK": 7,
             "A7-DETOUR-RATIO": 1
           },
-          "auditTotalErrors": 9,
-          "computedFailures": 18,
-          "statusBadge": "FAILURES: 18",
-          "edgeCrossings": 12,
+          "auditTotalErrors": 11,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 11,
+          "statusBadge": "FAILURES: 11",
+          "edgeCrossings": 14,
           "totalBends": 51,
-          "maxDetourRatio": 3.68,
+          "maxDetourRatio": 3.59,
           "canvasWidth": 1180.0,
           "canvasHeight": 875.0,
           "pageTarget": "WIDE",
@@ -177,31 +197,36 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-02-technology-stack/inhouse.png",
           "svgFileName": "ref-02-technology-stack/inhouse.svg",
-          "sha256Svg": "7f7dfa73ebfd28814dcfdbf691201ac98cd799cfa74d93dca0706800234df4c9",
-          "sha256Png": "2830b31ceab13c3138e1ffb3b05a4f4b6ba69bbc04b1ec49b144ae5ba2c50608"
+          "sha256Svg": "8eb341966466b5cb25e50ac1e1c145a37ba8e7eaef5b6ce4f95e7caab05f72d9",
+          "sha256Png": "04f4af803a208271afe0a3262426b0677acaccbf536efcae406452e3351bb89c"
         },
         {
           "strategyName": "MsaglHybrid",
           "isApplicable": false,
           "notApplicableReason": "not applicable to groups",
           "checkerFindings": {
+            "CHK-10-GROUP-TITLE": 2,
             "CHK-11-COLLINEAR-BORDER": 1,
+            "CHK-12d-GROUP-TITLE-TOUCH": 2,
             "CHK-14-DETOUR-RATIO": 1,
             "CHK-13-SHARED-TRACK": 7
           },
-          "checkerTotalErrors": 9,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 9,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
+            "A1d-GROUP-TITLE-TOUCH": 2,
             "A3-COLLINEAR-BORDER": 1,
             "A4-SHARED-TRACK": 7,
             "A7-DETOUR-RATIO": 1
           },
-          "auditTotalErrors": 9,
-          "computedFailures": 18,
-          "statusBadge": "FAILURES: 18",
-          "edgeCrossings": 12,
+          "auditTotalErrors": 11,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 11,
+          "statusBadge": "FAILURES: 11",
+          "edgeCrossings": 14,
           "totalBends": 51,
-          "maxDetourRatio": 3.68,
+          "maxDetourRatio": 3.59,
           "canvasWidth": 1180.0,
           "canvasHeight": 875.0,
           "pageTarget": "WIDE",
@@ -210,31 +235,36 @@
           "computedStatus": "N/A",
           "pngFileName": "ref-02-technology-stack/msagl_hybrid.png",
           "svgFileName": "ref-02-technology-stack/msagl_hybrid.svg",
-          "sha256Svg": "7f7dfa73ebfd28814dcfdbf691201ac98cd799cfa74d93dca0706800234df4c9",
-          "sha256Png": "2830b31ceab13c3138e1ffb3b05a4f4b6ba69bbc04b1ec49b144ae5ba2c50608"
+          "sha256Svg": "8eb341966466b5cb25e50ac1e1c145a37ba8e7eaef5b6ce4f95e7caab05f72d9",
+          "sha256Png": "04f4af803a208271afe0a3262426b0677acaccbf536efcae406452e3351bb89c"
         },
         {
           "strategyName": "MsaglRaw",
           "isApplicable": false,
           "notApplicableReason": "not applicable to groups",
           "checkerFindings": {
+            "CHK-10-GROUP-TITLE": 2,
             "CHK-11-COLLINEAR-BORDER": 1,
+            "CHK-12d-GROUP-TITLE-TOUCH": 2,
             "CHK-14-DETOUR-RATIO": 1,
             "CHK-13-SHARED-TRACK": 7
           },
-          "checkerTotalErrors": 9,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 9,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
+            "A1d-GROUP-TITLE-TOUCH": 2,
             "A3-COLLINEAR-BORDER": 1,
             "A4-SHARED-TRACK": 7,
             "A7-DETOUR-RATIO": 1
           },
-          "auditTotalErrors": 9,
-          "computedFailures": 18,
-          "statusBadge": "FAILURES: 18",
-          "edgeCrossings": 12,
+          "auditTotalErrors": 11,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 11,
+          "statusBadge": "FAILURES: 11",
+          "edgeCrossings": 14,
           "totalBends": 51,
-          "maxDetourRatio": 3.68,
+          "maxDetourRatio": 3.59,
           "canvasWidth": 1180.0,
           "canvasHeight": 875.0,
           "pageTarget": "WIDE",
@@ -243,8 +273,8 @@
           "computedStatus": "N/A",
           "pngFileName": "ref-02-technology-stack/msagl.png",
           "svgFileName": "ref-02-technology-stack/msagl.svg",
-          "sha256Svg": "7f7dfa73ebfd28814dcfdbf691201ac98cd799cfa74d93dca0706800234df4c9",
-          "sha256Png": "2830b31ceab13c3138e1ffb3b05a4f4b6ba69bbc04b1ec49b144ae5ba2c50608"
+          "sha256Svg": "8eb341966466b5cb25e50ac1e1c145a37ba8e7eaef5b6ce4f95e7caab05f72d9",
+          "sha256Png": "04f4af803a208271afe0a3262426b0677acaccbf536efcae406452e3351bb89c"
         }
       ],
       "bestStrategyName": "InHouse",
@@ -264,21 +294,24 @@
           "notApplicableReason": null,
           "checkerFindings": {
             "CHK-12c-NODE-TEXT-TOUCH": 6,
-            "CHK-12a-LABEL-TOUCH-OWN": 5,
+            "CHK-12a-LABEL-TOUCH-OWN-PADDED": 2,
             "CHK-12b-LABEL-TOUCH-OTHER": 1,
             "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 13,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 13,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 6,
-            "A1a-LABEL-TOUCH-OWN": 6,
+            "A1a-LABEL-TOUCH-OWN-PADDED": 2,
+            "A1b-LABEL-TOUCH-OTHER": 1,
             "A4-SHARED-TRACK": 1
           },
-          "auditTotalErrors": 13,
-          "computedFailures": 26,
-          "statusBadge": "FAILURES: 26",
-          "edgeCrossings": 0,
+          "auditTotalErrors": 8,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 2,
+          "computedFailures": 8,
+          "statusBadge": "FAILURES: 8",
+          "edgeCrossings": 1,
           "totalBends": 19,
           "maxDetourRatio": 1.12,
           "canvasWidth": 847.0,
@@ -289,36 +322,39 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-03-erd-overview/inhouse.png",
           "svgFileName": "ref-03-erd-overview/inhouse.svg",
-          "sha256Svg": "4b510756381dae1a9b4446b8789b03f5af56f78b7cadeabe14594944bc770b5e",
-          "sha256Png": "9d82216c5935718435c3eccc125f625d450854feba3151b33d245732c2cce11b"
+          "sha256Svg": "3f0499bd9c449414fce39020281726163c71981c2ad1ad24d16decdbe8a2bb19",
+          "sha256Png": "cc447e567c65e56cc7cba816e6397c0e65a1ccf6655953b50a6a39651c6a2b3a"
         },
         {
           "strategyName": "MsaglHybrid",
           "isApplicable": true,
           "notApplicableReason": null,
           "checkerFindings": {
-            "CHK-06-LABELCROSS": 1,
             "CHK-11-COLLINEAR-BORDER": 1,
-            "CHK-12b-LABEL-TOUCH-OTHER": 3,
             "CHK-12c-NODE-TEXT-TOUCH": 5,
-            "CHK-12a-LABEL-TOUCH-OWN": 6,
+            "CHK-12a-LABEL-TOUCH-OWN-PADDED": 1,
+            "CHK-12b-LABEL-TOUCH-OTHER": 2,
+            "CHK-12a-LABEL-TOUCH-OWN": 1,
             "CHK-13-SHARED-TRACK": 2
           },
-          "checkerTotalErrors": 18,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 18,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 5,
-            "A1a-LABEL-TOUCH-OWN": 7,
+            "A1a-LABEL-TOUCH-OWN-PADDED": 1,
             "A1b-LABEL-TOUCH-OTHER": 2,
+            "A1a-LABEL-TOUCH-OWN": 1,
             "A3-COLLINEAR-BORDER": 1,
             "A4-SHARED-TRACK": 2
           },
-          "auditTotalErrors": 17,
-          "computedFailures": 35,
-          "statusBadge": "FAILURES: 35",
+          "auditTotalErrors": 11,
+          "a1aFailCount": 1,
+          "a1aPaddedCount": 1,
+          "computedFailures": 11,
+          "statusBadge": "FAILURES: 11",
           "edgeCrossings": 1,
-          "totalBends": 20,
-          "maxDetourRatio": 1.75,
+          "totalBends": 22,
+          "maxDetourRatio": 1.69,
           "canvasWidth": 1065.5,
           "canvasHeight": 523.59,
           "pageTarget": "WIDE",
@@ -327,8 +363,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-03-erd-overview/msagl_hybrid.png",
           "svgFileName": "ref-03-erd-overview/msagl_hybrid.svg",
-          "sha256Svg": "988467a84ef9fad4b55b7413a136990111017156103ca6e3d9c9601f52192496",
-          "sha256Png": "3486f574a48381bd26a0a1b4ba913de9ff16d4d87c0576d44a913dbd81587cc2"
+          "sha256Svg": "4532477e398924aeeaa6c2cff49e0a0e657e35a31f8d22bb9737359855ac0ed9",
+          "sha256Png": "de50ddb651535d6cec391409924cb6a808b22a04c607b0fe62ca0aabf5a0dcb0"
         },
         {
           "strategyName": "MsaglRaw",
@@ -340,16 +376,18 @@
             "CHK-12b-LABEL-TOUCH-OTHER": 3,
             "CHK-12a-LABEL-TOUCH-OWN": 9
           },
-          "checkerTotalErrors": 24,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 24,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A8-ORTHOGONALITY": 10,
             "A1a-LABEL-TOUCH-OWN": 10,
             "A1b-LABEL-TOUCH-OTHER": 2
           },
           "auditTotalErrors": 22,
-          "computedFailures": 46,
-          "statusBadge": "FAILURES: 46",
+          "a1aFailCount": 10,
+          "a1aPaddedCount": 0,
+          "computedFailures": 22,
+          "statusBadge": "FAILURES: 22",
           "edgeCrossings": 0,
           "totalBends": 20,
           "maxDetourRatio": 1,
@@ -382,22 +420,26 @@
           "notApplicableReason": null,
           "checkerFindings": {
             "CHK-03-FONTSIZE": 67,
-            "CHK-12c-NODE-TEXT-TOUCH": 19,
+            "CHK-12c-NODE-TEXT-TOUCH": 17,
             "CHK-12b-LABEL-TOUCH-OTHER": 4,
-            "CHK-12a-LABEL-TOUCH-OWN": 2,
-            "CHK-13-SHARED-TRACK": 3
+            "CHK-12a-LABEL-TOUCH-OWN": 6,
+            "CHK-12a-LABEL-TOUCH-OWN-PADDED": 3,
+            "CHK-13-SHARED-TRACK": 2
           },
-          "checkerTotalErrors": 95,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 28,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A1a-LABEL-TOUCH-OWN": 2,
-            "A1c-NODE-TEXT-TOUCH": 19,
+            "A1a-LABEL-TOUCH-OWN": 6,
+            "A1c-NODE-TEXT-TOUCH": 17,
             "A1b-LABEL-TOUCH-OTHER": 4,
-            "A4-SHARED-TRACK": 3
+            "A1a-LABEL-TOUCH-OWN-PADDED": 3,
+            "A4-SHARED-TRACK": 2
           },
-          "auditTotalErrors": 28,
-          "computedFailures": 56,
-          "statusBadge": "FAILURES: 56",
+          "auditTotalErrors": 29,
+          "a1aFailCount": 6,
+          "a1aPaddedCount": 3,
+          "computedFailures": 29,
+          "statusBadge": "FAILURES: 29",
           "edgeCrossings": 2,
           "totalBends": 26,
           "maxDetourRatio": 1.1,
@@ -409,8 +451,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-04-erd-subject-area/inhouse.png",
           "svgFileName": "ref-04-erd-subject-area/inhouse.svg",
-          "sha256Svg": "71095302dc89cb19f488dae0990ebea40c37c3fa74b0df2f9491b045042f30c5",
-          "sha256Png": "05d93af70fc31f8e8424727b8cb52e58aa18307fa3dd4d6d7e5c25c9fbe34015"
+          "sha256Svg": "37b2ea50240718ca99e7ba33dbbaf38c64fa8b9c1ffb056aed18dd1cf97641db",
+          "sha256Png": "52196e916441db8cc90b312e2ed19c25a1806c958f6e66400d7481a5c36cd5d8"
         },
         {
           "strategyName": "MsaglHybrid",
@@ -418,20 +460,20 @@
           "notApplicableReason": null,
           "checkerFindings": {
             "CHK-03-FONTSIZE": 67,
-            "CHK-12c-NODE-TEXT-TOUCH": 18,
-            "CHK-12a-LABEL-TOUCH-OWN": 2,
-            "CHK-12b-LABEL-TOUCH-OTHER": 1
+            "CHK-12c-NODE-TEXT-TOUCH": 9,
+            "CHK-12a-LABEL-TOUCH-OWN": 5
           },
-          "checkerTotalErrors": 88,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 21,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A1a-LABEL-TOUCH-OWN": 2,
-            "A1c-NODE-TEXT-TOUCH": 18,
-            "A1b-LABEL-TOUCH-OTHER": 1
+            "A1a-LABEL-TOUCH-OWN": 5,
+            "A1c-NODE-TEXT-TOUCH": 9
           },
-          "auditTotalErrors": 21,
-          "computedFailures": 42,
-          "statusBadge": "FAILURES: 42",
+          "auditTotalErrors": 14,
+          "a1aFailCount": 5,
+          "a1aPaddedCount": 0,
+          "computedFailures": 14,
+          "statusBadge": "FAILURES: 14",
           "edgeCrossings": 2,
           "totalBends": 18,
           "maxDetourRatio": 1,
@@ -443,8 +485,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-04-erd-subject-area/msagl_hybrid.png",
           "svgFileName": "ref-04-erd-subject-area/msagl_hybrid.svg",
-          "sha256Svg": "0f9376c0de2ffa30bd46a9a7818105852703b6d5153aeb926cedc7e687ebbbea",
-          "sha256Png": "3e8e8d6b19008446954a36b44590f2af531e0f0c60c38bdd0f1e2bc6ee047668"
+          "sha256Svg": "65bb4adb96505856605d185f71f0e9c158a9bdc7be7ce9b8dbd0c4a8c9ca9229",
+          "sha256Png": "1285166a31b26c382b1b362be05a9dacbadf7d73e86190d6512d4f4d7922f6c2"
         },
         {
           "strategyName": "MsaglRaw",
@@ -458,8 +500,8 @@
             "CHK-12a-LABEL-TOUCH-OWN": 10,
             "CHK-12c-NODE-TEXT-TOUCH": 2
           },
-          "checkerTotalErrors": 95,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 28,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A8-ORTHOGONALITY": 11,
             "A1a-LABEL-TOUCH-OWN": 10,
@@ -467,8 +509,10 @@
             "A6-TEXT-OVERFLOW": 18
           },
           "auditTotalErrors": 41,
-          "computedFailures": 69,
-          "statusBadge": "FAILURES: 69",
+          "a1aFailCount": 10,
+          "a1aPaddedCount": 0,
+          "computedFailures": 41,
+          "statusBadge": "FAILURES: 41",
           "edgeCrossings": 1,
           "totalBends": 19,
           "maxDetourRatio": 1,
@@ -500,21 +544,25 @@
           "isApplicable": true,
           "notApplicableReason": null,
           "checkerFindings": {
-            "CHK-12c-NODE-TEXT-TOUCH": 1,
-            "CHK-13-SHARED-TRACK": 2
+            "CHK-05-ORTHOGONAL": 2,
+            "CHK-12c-NODE-TEXT-TOUCH": 7,
+            "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 3,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 3,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A1c-NODE-TEXT-TOUCH": 1,
-            "A4-SHARED-TRACK": 2
+            "A8-ORTHOGONALITY": 2,
+            "A1c-NODE-TEXT-TOUCH": 7,
+            "A4-SHARED-TRACK": 1
           },
-          "auditTotalErrors": 3,
-          "computedFailures": 6,
-          "statusBadge": "FAILURES: 6",
+          "auditTotalErrors": 10,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 10,
+          "statusBadge": "FAILURES: 10",
           "edgeCrossings": 20,
-          "totalBends": 49,
-          "maxDetourRatio": 1.13,
+          "totalBends": 51,
+          "maxDetourRatio": 1.26,
           "canvasWidth": 1051.0,
           "canvasHeight": 726.0,
           "pageTarget": "WIDE",
@@ -523,29 +571,31 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-05-object-dependency/inhouse.png",
           "svgFileName": "ref-05-object-dependency/inhouse.svg",
-          "sha256Svg": "ba95770eaae95d122ad19465696f34ed0a251c4458801a5e3686353f718c3b37",
-          "sha256Png": "44ba033ac1d4b01dbf27edda61d4e6b5f754c4a8325164580d6863fa841ed046"
+          "sha256Svg": "1d1cfbcf051b3533cff1f3cc55d097bdf172a7b8c4c0ae776c9e5569d3930409",
+          "sha256Png": "f69fc03acf21bf5fca76db1ac13223811c44ee125fd733d2b8d55ab2e90f8bc9"
         },
         {
           "strategyName": "MsaglHybrid",
           "isApplicable": true,
           "notApplicableReason": null,
           "checkerFindings": {
-            "CHK-12c-NODE-TEXT-TOUCH": 2,
-            "CHK-13-SHARED-TRACK": 2
+            "CHK-12c-NODE-TEXT-TOUCH": 3,
+            "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 4,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 4,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A1c-NODE-TEXT-TOUCH": 2,
-            "A4-SHARED-TRACK": 2
+            "A1c-NODE-TEXT-TOUCH": 3,
+            "A4-SHARED-TRACK": 1
           },
           "auditTotalErrors": 4,
-          "computedFailures": 8,
-          "statusBadge": "FAILURES: 8",
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 4,
+          "statusBadge": "FAILURES: 4",
           "edgeCrossings": 4,
-          "totalBends": 33,
-          "maxDetourRatio": 1.15,
+          "totalBends": 35,
+          "maxDetourRatio": 1,
           "canvasWidth": 1157.0,
           "canvasHeight": 937.0,
           "pageTarget": "WIDE",
@@ -554,8 +604,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-05-object-dependency/msagl_hybrid.png",
           "svgFileName": "ref-05-object-dependency/msagl_hybrid.svg",
-          "sha256Svg": "df7ee028ce30bce59c30b8b6d7a633e42faf4c872272963d346486c0336c0d5f",
-          "sha256Png": "cdb4fb2cbf964872dc611b2cac3e89e2a6d44524979908b00a2c26dda082c11c"
+          "sha256Svg": "e90bcf8f3b8835c3cd6c3420919689be7d7807831a5ac6e15fe6a06081f212f0",
+          "sha256Png": "f183883448bfb175c52a1d5c541725477bf5c65ca010360f875d995e600b612e"
         },
         {
           "strategyName": "MsaglRaw",
@@ -564,14 +614,16 @@
           "checkerFindings": {
             "CHK-05-ORTHOGONAL": 17
           },
-          "checkerTotalErrors": 17,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 17,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A8-ORTHOGONALITY": 17
           },
           "auditTotalErrors": 17,
-          "computedFailures": 34,
-          "statusBadge": "FAILURES: 34",
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 17,
+          "statusBadge": "FAILURES: 17",
           "edgeCrossings": 1,
           "totalBends": 34,
           "maxDetourRatio": 1,
@@ -587,8 +639,8 @@
           "sha256Png": "96da623020d793accfb9b5182bc820b4b44562611985a936f02ca2c6aaa0f6ad"
         }
       ],
-      "bestStrategyName": "InHouse",
-      "bestStrategyPng": "ref-05-object-dependency/inhouse.png"
+      "bestStrategyName": "MsaglHybrid",
+      "bestStrategyPng": "ref-05-object-dependency/msagl_hybrid.png"
     },
     {
       "fixtureKey": "ref-06-stress",
@@ -604,21 +656,23 @@
           "notApplicableReason": null,
           "checkerFindings": {
             "CHK-03-FONTSIZE": 50,
-            "CHK-12c-NODE-TEXT-TOUCH": 6,
-            "CHK-13-SHARED-TRACK": 3
+            "CHK-12c-NODE-TEXT-TOUCH": 12,
+            "CHK-13-SHARED-TRACK": 2
           },
-          "checkerTotalErrors": 59,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 9,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A1c-NODE-TEXT-TOUCH": 6,
-            "A4-SHARED-TRACK": 3
+            "A1c-NODE-TEXT-TOUCH": 12,
+            "A4-SHARED-TRACK": 2
           },
-          "auditTotalErrors": 9,
-          "computedFailures": 18,
-          "statusBadge": "FAILURES: 18",
+          "auditTotalErrors": 14,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 14,
+          "statusBadge": "FAILURES: 14",
           "edgeCrossings": 22,
-          "totalBends": 35,
-          "maxDetourRatio": 1.64,
+          "totalBends": 30,
+          "maxDetourRatio": 1.29,
           "canvasWidth": 1921.0,
           "canvasHeight": 972.0,
           "pageTarget": "WIDE",
@@ -627,8 +681,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-06-stress/inhouse.png",
           "svgFileName": "ref-06-stress/inhouse.svg",
-          "sha256Svg": "4564313b8025c85baaad4f73eda76be3dc7f51b39db8d3ea37e38d60ca6af212",
-          "sha256Png": "9ba284dc5bb41777380c95ce7a76a7caa794208201d40cf3ec92e5b1396be9dd"
+          "sha256Svg": "4573c971e22685d51397f580a3edb276ad80f677a615a3078361b068e3a36389",
+          "sha256Png": "8b1e102226113410dbba25f56c9759a8104aa0b556feeffd4371921070accdb7"
         },
         {
           "strategyName": "MsaglHybrid",
@@ -636,21 +690,23 @@
           "notApplicableReason": null,
           "checkerFindings": {
             "CHK-03-FONTSIZE": 51,
-            "CHK-12c-NODE-TEXT-TOUCH": 14,
-            "CHK-13-SHARED-TRACK": 9
+            "CHK-12c-NODE-TEXT-TOUCH": 9,
+            "CHK-13-SHARED-TRACK": 4
           },
-          "checkerTotalErrors": 74,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 23,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
-            "A1c-NODE-TEXT-TOUCH": 14,
-            "A4-SHARED-TRACK": 9
+            "A1c-NODE-TEXT-TOUCH": 9,
+            "A4-SHARED-TRACK": 4
           },
-          "auditTotalErrors": 23,
-          "computedFailures": 46,
-          "statusBadge": "FAILURES: 46",
-          "edgeCrossings": 5,
-          "totalBends": 43,
-          "maxDetourRatio": 1.53,
+          "auditTotalErrors": 13,
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 13,
+          "statusBadge": "FAILURES: 13",
+          "edgeCrossings": 14,
+          "totalBends": 40,
+          "maxDetourRatio": 1.32,
           "canvasWidth": 1731.0,
           "canvasHeight": 928.27,
           "pageTarget": "WIDE",
@@ -659,8 +715,8 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-06-stress/msagl_hybrid.png",
           "svgFileName": "ref-06-stress/msagl_hybrid.svg",
-          "sha256Svg": "f2ef1ac36af64ffbc396105267f3e0b9032f89cf7e831ec9bc47c5e69b6d6fac",
-          "sha256Png": "88853f45f39c37dbd94c1536a1b7dd2a267a28cdb9f38eb2199c166f9b63e2db"
+          "sha256Svg": "c0b05ee6aa7fd949cd0813aa61e3b4312e8d445c3cf68523b58ec85f2ace2908",
+          "sha256Png": "0a8f66d3e283d8da764826ac2422ac53a3dfb99b43c2a6dbd5c40d3b58601233"
         },
         {
           "strategyName": "MsaglRaw",
@@ -670,14 +726,16 @@
             "CHK-03-FONTSIZE": 25,
             "CHK-05-ORTHOGONAL": 23
           },
-          "checkerTotalErrors": 48,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 23,
+          "checkerTotalErrors": 0,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
           "auditFindings": {
             "A8-ORTHOGONALITY": 23
           },
           "auditTotalErrors": 23,
-          "computedFailures": 46,
-          "statusBadge": "FAILURES: 46",
+          "a1aFailCount": 0,
+          "a1aPaddedCount": 0,
+          "computedFailures": 23,
+          "statusBadge": "FAILURES: 23",
           "edgeCrossings": 0,
           "totalBends": 46,
           "maxDetourRatio": 1,
@@ -693,32 +751,269 @@
           "sha256Png": "9b1cb4af696cf4c2a8d26e282cb05f1017c1ecfb464776fca9781057f1551046"
         }
       ],
-      "bestStrategyName": "InHouse",
-      "bestStrategyPng": "ref-06-stress/inhouse.png"
+      "bestStrategyName": "MsaglHybrid",
+      "bestStrategyPng": "ref-06-stress/msagl_hybrid.png"
     }
   ],
-  "benchmarks": [
+  "consistencyFamilies": [
     {
-      "fixtureKey": "ref-05-object-dependency",
-      "nodeCount": 25,
-      "edgeCount": 23,
-      "inHouseMedianMs": 13.56,
-      "inHouseMaxMs": 25.07,
-      "hybridMedianMs": 10.37,
-      "hybridMaxMs": 16.18,
-      "slaThresholdMs": 2000.0,
-      "passedSla": true
+      "family": "Own Edge Label Touch",
+      "checkerPrefix": "CHK-12a",
+      "auditPrefix": "A1a",
+      "rows": [
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglRaw",
+          "checkerCount": 9,
+          "auditCount": 10,
+          "mismatch": true
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "InHouse",
+          "checkerCount": 6,
+          "auditCount": 6,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 5,
+          "auditCount": 5,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "MsaglRaw",
+          "checkerCount": 10,
+          "auditCount": 10,
+          "mismatch": false
+        }
+      ]
     },
     {
-      "fixtureKey": "ref-06-stress",
-      "nodeCount": 25,
-      "edgeCount": 24,
-      "inHouseMedianMs": 7.63,
-      "inHouseMaxMs": 10.79,
-      "hybridMedianMs": 10.59,
-      "hybridMaxMs": 11.12,
-      "slaThresholdMs": 2000.0,
-      "passedSla": true
+      "family": "Other Edge Label Touch",
+      "checkerPrefix": "CHK-12b",
+      "auditPrefix": "A1b",
+      "rows": [
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "InHouse",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 2,
+          "auditCount": 2,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglRaw",
+          "checkerCount": 3,
+          "auditCount": 2,
+          "mismatch": true
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "InHouse",
+          "checkerCount": 4,
+          "auditCount": 4,
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "family": "Node Text Touch",
+      "checkerPrefix": "CHK-12c",
+      "auditPrefix": "A1c",
+      "rows": [
+        {
+          "fixture": "ref-01-project-dependency",
+          "strategy": "InHouse",
+          "checkerCount": 6,
+          "auditCount": 6,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-01-project-dependency",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 6,
+          "auditCount": 6,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "InHouse",
+          "checkerCount": 6,
+          "auditCount": 6,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 5,
+          "auditCount": 5,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "InHouse",
+          "checkerCount": 17,
+          "auditCount": 17,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 9,
+          "auditCount": 9,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "MsaglRaw",
+          "checkerCount": 2,
+          "auditCount": 2,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-05-object-dependency",
+          "strategy": "InHouse",
+          "checkerCount": 7,
+          "auditCount": 7,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-05-object-dependency",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 3,
+          "auditCount": 3,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-06-stress",
+          "strategy": "InHouse",
+          "checkerCount": 12,
+          "auditCount": 12,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-06-stress",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 9,
+          "auditCount": 9,
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "family": "Collinear Border",
+      "checkerPrefix": "CHK-11",
+      "auditPrefix": "A3",
+      "rows": [
+        {
+          "fixture": "ref-01-project-dependency",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-02-technology-stack",
+          "strategy": "InHouse",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "family": "Shared Track / Overlap",
+      "checkerPrefix": "CHK-13",
+      "auditPrefix": "A4",
+      "rows": [
+        {
+          "fixture": "ref-01-project-dependency",
+          "strategy": "InHouse",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-02-technology-stack",
+          "strategy": "InHouse",
+          "checkerCount": 7,
+          "auditCount": 7,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "InHouse",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-03-erd-overview",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 2,
+          "auditCount": 2,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-04-erd-subject-area",
+          "strategy": "InHouse",
+          "checkerCount": 2,
+          "auditCount": 2,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-05-object-dependency",
+          "strategy": "InHouse",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-05-object-dependency",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 1,
+          "auditCount": 1,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-06-stress",
+          "strategy": "InHouse",
+          "checkerCount": 2,
+          "auditCount": 2,
+          "mismatch": false
+        },
+        {
+          "fixture": "ref-06-stress",
+          "strategy": "MsaglHybrid",
+          "checkerCount": 4,
+          "auditCount": 4,
+          "mismatch": false
+        }
+      ]
     }
   ]
 }

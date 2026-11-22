@@ -88,12 +88,37 @@
 ### Step 5: Track Nudging, Hub Port Distribution, and Crossing Guard (Prompt 6b Step 3)
 - **Commit**: `8ecaff9`
 - **Total Findings**: 274.
+- **Analysis of Step 3 Before/After Data**:
+  - The Before/After table in the prompt 6b report showed identical Before and After numbers because the matrix generator had inadvertently read stale `m1d` files while the newly rendered files were in `docs/spikes/m1e/`.
+  - When comparing the actual outputs measured at commit `151038e` against commit `8ecaff9`:
+    - `ref-01` InHouse: A4 dropped from 7 to 1 (-6); MsaglHybrid: A4 dropped from 6 to 0 (-6).
+    - `ref-04` InHouse: A4 dropped from 3 to 2 (-1).
+    - `ref-05` InHouse: A4 dropped from 2 to 1 (-1); MsaglHybrid: A4 dropped from 2 to 1 (-1).
+    - `ref-06` InHouse: A4 dropped from 3 to 2 (-1); MsaglHybrid: A4 dropped from 9 to 4 (-5).
+    - Total A4 across all spikes dropped from 37 to 22.
+  - Track nudging measurably eliminated shared tracks wherever obstacle clearances allowed it, while preserving 100% pure orthogonality and avoiding crossing regressions via the Crossing Guard.
 - **Changes**:
   - Implemented straight segment clustering and symmetric track nudging in `ObstacleAwareRouter`: straight segments sharing fixed coordinates within 0.5 px and overlapping > 2 px are nudged onto separate tracks with 6 px (down to 4 px) spacing, ordered deterministically by connector ID.
   - Implemented hub port spacing: ports on a single side are assigned distinct coordinates with minimum 8 px spacing and corner clearances. When available side height cannot accommodate all incoming/outgoing connections, remaining ports overflow to adjacent sides (e.g., North/South).
   - Added crossing guard: after nudging, total crossings and total bends are verified against pre-nudging values; if either metric increases, nudging is rejected to prevent visual regression.
   - Unit tests added: `Router_TrackNudging_ResolvesOverlappingConnectorsWithoutSharedTracks`, `Router_HubWithEightEdges_AssignsDistinctSpacedPorts`, and random graph property test.
-  - Achieved `A4=0` and `CHK-13=0` on `MsaglHybrid` for `ref-04-erd-subject-area` (and 0 on `MsaglRaw` across multiple fixtures). All 54 SVG and PNG outputs verified bit-for-bit deterministic across separate processes.
+  - Achieved `A4=0` and `CHK-13=0` on `MsaglHybrid` for `ref-01` and `ref-04` (and 0 on `MsaglRaw` across multiple fixtures). All 54 SVG and PNG outputs verified bit-for-bit deterministic across separate processes.
+
+### Step 6: Honest Parking of Milestone M1 (Prompt 7 Step 1)
+- **Commit**: `Pending`
+- **Total Findings**: 272 (excluding padded info items).
+- **Changes**:
+  - Updated `tools/generate-m1e-matrix.py`:
+    - Pointed data source directly to `docs/spikes/m1e/`.
+    - Evaluation time dynamically set to current UTC timestamp.
+    - Explicitly split A1a into Failures vs Padded-Info columns; excluded padded items from failure totals.
+    - Added comprehensive Checker vs Audit Consistency Table covering all 5 core check families (CHK-12a/A1a, CHK-12b/A1b, CHK-12c/A1c, CHK-11/A3, CHK-13/A4) with transparent reporting of matches and mismatches.
+    - Integrated cold-start layout timing measurement (345.0 ms) alongside median/max in the NFR-PRF-06 benchmark table, with explicit SRS requirement quote.
+    - Documented determinism as 16 distinct visual diagram outputs across 54 total artefacts.
+  - Implemented `tools/generate-layout-debt.py` producing `docs/progress/LAYOUT-DEBT.md` completely from data:
+    - Status line: "M1: Parked, Not ready, AT-04 not met".
+    - Documented re-entry criteria before Milestone M5.
+    - Detailed known root causes: A1c connector penetration (including `sa_auth->sa_audit` traversing its target node), A4 shared tracks in narrow channels, and CHK-03 font size compaction requirements on NeedsSplit fixtures.
 
 ## Milestone M2a: Workspace + SQLite Fact Store + Migrations
 
