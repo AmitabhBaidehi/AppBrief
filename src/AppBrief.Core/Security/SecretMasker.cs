@@ -13,7 +13,7 @@ public static partial class SecretMasker
     [GeneratedRegex(@"(?i)(""?(?:password|pwd|secret|apikey|api_key|token|access_token|bearer|client_secret|private_key|privkey)""?\s*[:=]\s*"")([^""]+)("")", RegexOptions.CultureInvariant)]
     private static partial Regex JsonSecretRegex();
 
-    [GeneratedRegex(@"(?i)((?:password|pwd|secret|apikey|api_key|token|access_token|bearer|client_secret|private_key|privkey)\s*[:=]\s*)([^\s;,\r\n""]+)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?i)((?:password|pwd|secret|apikey|api_key|token|access_token|bearer|client_secret|private_key|privkey)\s*[:=]\s*'?)([^\s;,\r\n""')]+)", RegexOptions.CultureInvariant)]
     private static partial Regex KeyValueSecretRegex();
 
     [GeneratedRegex(@"(?i)(Data\s+Source|Server|Initial\s+Catalog|Database|User\s+ID|Uid)\s*=.*?(Password|Pwd)\s*=\s*([^;]+)", RegexOptions.CultureInvariant)]
