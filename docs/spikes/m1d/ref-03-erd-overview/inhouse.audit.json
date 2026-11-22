@@ -2,96 +2,96 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with text bounding box \u0027sa_audit:System Audit \u0026 Compliance Log\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with node text bounding box \u0027sa_audit:System Audit \u0026 Compliance Log\u0027 (node-text).",
       "ElementIds": [
         "sa_auth-\u003Esa_audit",
         "sa_audit:System Audit \u0026 Compliance Log"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with text bounding box \u0027text:Logs\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with own edge label bounding box \u0027sa_auth-\u003Esa_audit:Logs\u0027 (edge-label).",
       "ElementIds": [
         "sa_auth-\u003Esa_audit",
-        "text:Logs"
+        "sa_auth-\u003Esa_audit:Logs"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with text bounding box \u0027sa_notifications:Notification Dispatch Queue\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with node text bounding box \u0027sa_notifications:Notification Dispatch Queue\u0027 (node-text).",
       "ElementIds": [
         "sa_billing-\u003Esa_notifications",
         "sa_notifications:Notification Dispatch Queue"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with text bounding box \u0027text:Emits\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with own edge label bounding box \u0027sa_billing-\u003Esa_notifications:Emits\u0027 (edge-label).",
       "ElementIds": [
         "sa_billing-\u003Esa_notifications",
-        "text:Emits"
+        "sa_billing-\u003Esa_notifications:Emits"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 collides with text bounding box \u0027sa_orders:Sales Order Fulfillment \u0026 Shipping\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 collides with node text bounding box \u0027sa_orders:Sales Order Fulfillment \u0026 Shipping\u0027 (node-text).",
       "ElementIds": [
         "sa_customers-\u003Esa_orders",
         "sa_orders:Sales Order Fulfillment \u0026 Shipping"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 collides with text bounding box \u0027text:Webhooks\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 collides with own edge label bounding box \u0027sa_integrations-\u003Esa_orders:Webhooks\u0027 (edge-label).",
       "ElementIds": [
         "sa_integrations-\u003Esa_orders",
-        "text:Webhooks"
+        "sa_integrations-\u003Esa_orders:Webhooks"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 collides with text bounding box \u0027sa_catalog:Product Catalog \u0026 Pricing Tiers\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 collides with node text bounding box \u0027sa_catalog:Product Catalog \u0026 Pricing Tiers\u0027 (node-text).",
       "ElementIds": [
         "sa_orders-\u003Esa_catalog",
         "sa_catalog:Product Catalog \u0026 Pricing Tiers"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with text bounding box \u0027text:Refunds Cycle\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_customers:Refunds Cycle\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_customers",
-        "text:Refunds Cycle"
+        "sa_orders-\u003Esa_customers:Refunds Cycle"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with text bounding box \u0027text:1:N\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with own edge label bounding box \u0027sa_customers-\u003Esa_orders:1:N\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_customers",
-        "text:1:N"
+        "sa_customers-\u003Esa_orders:1:N"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with text bounding box \u0027text:Refunds Cycle\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_customers:Refunds Cycle\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_customers",
-        "text:Refunds Cycle"
+        "sa_orders-\u003Esa_customers:Refunds Cycle"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with text bounding box \u0027sa_inventory:Warehouse Inventory \u0026 Stock\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with node text bounding box \u0027sa_inventory:Warehouse Inventory \u0026 Stock\u0027 (node-text).",
       "ElementIds": [
         "sa_orders-\u003Esa_inventory",
         "sa_inventory:Warehouse Inventory \u0026 Stock"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with text bounding box \u0027sa_inventory:Control\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with node text bounding box \u0027sa_inventory:Control\u0027 (node-text).",
       "ElementIds": [
         "sa_orders-\u003Esa_inventory",
         "sa_inventory:Control"

@@ -671,30 +671,130 @@
       "Message": "Text \u0027FK OrderId (bigint, not null)\u0027 on shape \u0027tbl_order_notes\u0027 overflows shape boundary (Right: 223.0 \u003E ShapeRight: 221.0)."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_customers",
+        "tbl_orders-\u003Etbl_customers",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_orders-\u003Etbl_customers",
         "tbl_orders",
         "   OrderStatusId (int, not null)"
       ],
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches node text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_customers-\u003Etbl_addresses",
+        "tbl_customers-\u003Etbl_addresses",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_products",
+        "tbl_order_items-\u003Etbl_products",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_products\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_products-\u003Etbl_categories",
+        "tbl_products-\u003Etbl_categories",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_products-\u003Etbl_categories\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_orders-\u003Etbl_order_status",
+        "tbl_orders-\u003Etbl_order_status",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_order_status\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "tbl_shipments-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_payments-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_audit-\u003Etbl_orders",
+        "tbl_order_audit-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "   OrderDate (datetime2, not null)"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_product_price_history-\u003Etbl_products",
+        "tbl_product_price_history-\u003Etbl_products",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_product_price_history-\u003Etbl_products\u0027 touches its own edge label \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_notes-\u003Etbl_orders",
+        "tbl_order_notes-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_order_notes-\u003Etbl_orders\u0027 touches its own edge label \u0027N:1\u0027."
     }
   ],
   "Metrics": {
     "EdgeCrossings": 1,
     "TotalBends": 19,
     "AspectRatio": 1.68,
-    "LayoutTimeMs": 37.3544
+    "LayoutTimeMs": 27.3814
   }
 }

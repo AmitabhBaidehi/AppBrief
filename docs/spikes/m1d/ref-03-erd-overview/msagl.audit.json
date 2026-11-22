@@ -2,99 +2,169 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with text bounding box \u0027text:Logs\u0027 (edge-label).",
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 segment from (649.34,378.56) to (656.84,386.06) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 segment from (644.66,378.56) to (637.16,386.06) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_catalog-\u003Esa_inventory\u0027 segment from (238.25,293.38) to (230.75,300.88) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_catalog-\u003Esa_inventory"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 segment from (442.25,142.26) to (434.75,149.76) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 segment from (371.75,149.76) to (364.25,157.26) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 segment from (162.50,185.28) to (170.00,192.78) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_integrations-\u003Esa_orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_orders-\u003Esa_billing\u0027 segment from (638.00,200.69) to (645.50,208.19) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_billing"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 segment from (380.75,166.43) to (388.25,158.93) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 segment from (451.25,158.93) to (458.75,151.43) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 segment from (221.75,208.59) to (214.25,216.09) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory"
+      ]
+    },
+    {
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 collides with own edge label bounding box \u0027sa_auth-\u003Esa_audit:Logs\u0027 (edge-label).",
       "ElementIds": [
         "sa_auth-\u003Esa_audit",
-        "text:Logs"
+        "sa_auth-\u003Esa_audit:Logs"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with text bounding box \u0027text:Emits\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with own edge label bounding box \u0027sa_billing-\u003Esa_notifications:Emits\u0027 (edge-label).",
       "ElementIds": [
         "sa_billing-\u003Esa_notifications",
-        "text:Emits"
+        "sa_billing-\u003Esa_notifications:Emits"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with text bounding box \u0027text:Feeds\u0027 (edge-label).",
+      "CheckId": "A1b-LABEL-TOUCH-OTHER",
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 collides with another edge label bounding box \u0027sa_billing-\u003Esa_reports:Feeds\u0027 (edge-label).",
       "ElementIds": [
         "sa_billing-\u003Esa_notifications",
-        "text:Feeds"
+        "sa_billing-\u003Esa_reports:Feeds"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 collides with text bounding box \u0027text:Emits\u0027 (edge-label).",
+      "CheckId": "A1b-LABEL-TOUCH-OTHER",
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 collides with another edge label bounding box \u0027sa_billing-\u003Esa_notifications:Emits\u0027 (edge-label).",
       "ElementIds": [
         "sa_billing-\u003Esa_reports",
-        "text:Emits"
+        "sa_billing-\u003Esa_notifications:Emits"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 collides with text bounding box \u0027text:Feeds\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 collides with own edge label bounding box \u0027sa_billing-\u003Esa_reports:Feeds\u0027 (edge-label).",
       "ElementIds": [
         "sa_billing-\u003Esa_reports",
-        "text:Feeds"
+        "sa_billing-\u003Esa_reports:Feeds"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_catalog-\u003Esa_inventory\u0027 collides with text bounding box \u0027text:1:1\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_catalog-\u003Esa_inventory\u0027 collides with own edge label bounding box \u0027sa_catalog-\u003Esa_inventory:1:1\u0027 (edge-label).",
       "ElementIds": [
         "sa_catalog-\u003Esa_inventory",
-        "text:1:1"
+        "sa_catalog-\u003Esa_inventory:1:1"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 collides with text bounding box \u0027text:Refunds Cycle\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_customers:Refunds Cycle\u0027 (edge-label).",
       "ElementIds": [
         "sa_customers-\u003Esa_orders",
-        "text:Refunds Cycle"
+        "sa_orders-\u003Esa_customers:Refunds Cycle"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 collides with text bounding box \u0027text:Webhooks\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 collides with own edge label bounding box \u0027sa_integrations-\u003Esa_orders:Webhooks\u0027 (edge-label).",
       "ElementIds": [
         "sa_integrations-\u003Esa_orders",
-        "text:Webhooks"
+        "sa_integrations-\u003Esa_orders:Webhooks"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_billing\u0027 collides with text bounding box \u0027text:1:1\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_billing\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_billing:1:1\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_billing",
-        "text:1:1"
+        "sa_orders-\u003Esa_billing:1:1"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 collides with text bounding box \u0027text:N:M\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_catalog:N:M\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_catalog",
-        "text:N:M"
+        "sa_orders-\u003Esa_catalog:N:M"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with text bounding box \u0027text:Refunds Cycle\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_customers:Refunds Cycle\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_customers",
-        "text:Refunds Cycle"
+        "sa_orders-\u003Esa_customers:Refunds Cycle"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with text bounding box \u0027text:Allocates\u0027 (edge-label).",
+      "CheckId": "A1a-LABEL-TOUCH-OWN",
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 collides with own edge label bounding box \u0027sa_orders-\u003Esa_inventory:Allocates\u0027 (edge-label).",
       "ElementIds": [
         "sa_orders-\u003Esa_inventory",
-        "text:Allocates"
+        "sa_orders-\u003Esa_inventory:Allocates"
       ]
     }
   ],

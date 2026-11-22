@@ -2,24 +2,24 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "sp_CreateShipment-\u003Et_Orders",
         "t_Orders",
         "tbl_Orders"
       ],
-      "Message": "Connector \u0027sp_CreateShipment-\u003Et_Orders\u0027 touches text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
+      "Message": "Connector \u0027sp_CreateShipment-\u003Et_Orders\u0027 touches node text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "vw_DailyRevenueSummary-\u003Et_Invoices",
         "t_Invoices",
         "tbl_Invoices"
       ],
-      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Invoices\u0027 touches text \u0027tbl_Invoices\u0027 of \u0027t_Invoices\u0027."
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Invoices\u0027 touches node text \u0027tbl_Invoices\u0027 of \u0027t_Invoices\u0027."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
@@ -44,6 +44,6 @@
     "EdgeCrossings": 4,
     "TotalBends": 33,
     "AspectRatio": 1.23,
-    "LayoutTimeMs": 35.186
+    "LayoutTimeMs": 16.8932
   }
 }

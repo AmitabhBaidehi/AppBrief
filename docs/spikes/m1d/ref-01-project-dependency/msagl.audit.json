@@ -1,6 +1,91 @@
 ﻿{
-  "IsSuccess": true,
-  "Findings": [],
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_app-\u003Eprj_documents\u0027 segment from (269.50,570.50) to (277.00,578.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_app-\u003Eprj_documents"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_core-\u003Eprj_contracts\u0027 segment from (505.50,276.67) to (513.00,284.17) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_core-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_diagrams-\u003Eprj_contracts\u0027 segment from (717.50,424.00) to (725.00,416.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_diagrams-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_documents-\u003Eprj_contracts\u0027 segment from (750.50,578.00) to (758.00,570.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_documents-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 segment from (626.25,162.00) to (633.75,169.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 segment from (633.75,269.42) to (641.25,276.92) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 segment from (505.50,313.42) to (513.00,305.92) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_ext_db-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 segment from (373.25,108.00) to (380.75,115.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 segment from (380.75,283.92) to (388.25,291.42) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_contracts"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_factstore-\u003Eprj_core\u0027 segment from (269.50,222.94) to (277.00,230.44) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_factstore-\u003Eprj_core"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_pipeline-\u003Eprj_core\u0027 segment from (269.50,253.06) to (277.00,245.56) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_pipeline-\u003Eprj_core"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 segment from (734.00,501.00) to (741.50,493.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "prj_security-\u003Eprj_contracts"
+      ]
+    }
+  ],
   "MaxDetourRatio": 1,
   "TotalConnectors": 13
 }

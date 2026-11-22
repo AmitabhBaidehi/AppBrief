@@ -402,64 +402,64 @@
       "Message": "Text \u0027RegistryStore\u0027 on shape \u0027n_iso\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "n_src_2-\u003En_hub_in",
         "n_hub_in",
         "ReceivingUpstreamNotifications"
       ],
-      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "n_src_2-\u003En_hub_in",
         "n_hub_in",
         "ReceivingUpstreamNotifications"
       ],
-      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "n_src_3-\u003En_hub_in",
         "n_hub_in",
         "ReceivingUpstreamNotifications"
       ],
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "n_src_3-\u003En_hub_in",
         "n_hub_in",
         "ReceivingUpstreamNotifications"
       ],
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 touches text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "n_mid_a-\u003En_mid_c",
         "n_mid_c",
         "Processor"
       ],
-      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 touches text \u0027Processor\u0027 of \u0027n_mid_c\u0027."
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 touches node text \u0027Processor\u0027 of \u0027n_mid_c\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "n_mid_a-\u003En_mid_c",
         "n_mid_c",
         "Processor"
       ],
-      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 touches text \u0027Processor\u0027 of \u0027n_mid_c\u0027."
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 touches node text \u0027Processor\u0027 of \u0027n_mid_c\u0027."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
@@ -493,6 +493,6 @@
     "EdgeCrossings": 22,
     "TotalBends": 35,
     "AspectRatio": 1.98,
-    "LayoutTimeMs": 5.1773
+    "LayoutTimeMs": 11.1532
   }
 }

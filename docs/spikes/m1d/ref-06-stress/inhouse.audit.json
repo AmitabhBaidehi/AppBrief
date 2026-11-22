@@ -2,48 +2,48 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 collides with text bounding box \u0027n_mid_c:Processor\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 collides with node text bounding box \u0027n_mid_c:Processor\u0027 (node-text).",
       "ElementIds": [
         "n_mid_a-\u003En_mid_c",
         "n_mid_c:Processor"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 collides with text bounding box \u0027n_mid_c:Processor\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 collides with node text bounding box \u0027n_mid_c:Processor\u0027 (node-text).",
       "ElementIds": [
         "n_mid_a-\u003En_mid_c",
         "n_mid_c:Processor"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 collides with text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
       "ElementIds": [
         "n_src_2-\u003En_hub_in",
         "n_hub_in:ReceivingUpstreamNotifications"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 collides with text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
       "ElementIds": [
         "n_src_2-\u003En_hub_in",
         "n_hub_in:ReceivingUpstreamNotifications"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 collides with text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
       "ElementIds": [
         "n_src_3-\u003En_hub_in",
         "n_hub_in:ReceivingUpstreamNotifications"
       ]
     },
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 collides with text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 collides with node text bounding box \u0027n_hub_in:ReceivingUpstreamNotifications\u0027 (node-text).",
       "ElementIds": [
         "n_src_3-\u003En_hub_in",
         "n_hub_in:ReceivingUpstreamNotifications"

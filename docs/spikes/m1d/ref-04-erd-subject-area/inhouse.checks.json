@@ -538,194 +538,254 @@
       "Message": "Text \u0027   CreatedAt (datetime2)\u0027 on shape \u0027tbl_order_notes\u0027 renders at 6.8pt (\u003C 9pt) on WIDE."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_orders-\u003Etbl_customers",
         "tbl_customers",
         "Customers"
       ],
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027Customers\u0027 of \u0027tbl_customers\u0027."
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches node text \u0027Customers\u0027 of \u0027tbl_customers\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_orders-\u003Etbl_customers",
         "tbl_customers",
         "PK CustomerId (int, not null)"
       ],
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027PK CustomerId (int, not null)\u0027 of \u0027tbl_customers\u0027."
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches node text \u0027PK CustomerId (int, not null)\u0027 of \u0027tbl_customers\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_orders-\u003Etbl_customers",
         "tbl_customers",
         "   CustomerNumber (nvarchar(20))"
       ],
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027   CustomerNumber (nvarchar(20))\u0027 of \u0027tbl_customers\u0027."
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches node text \u0027   CustomerNumber (nvarchar(20))\u0027 of \u0027tbl_customers\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_orders-\u003Etbl_customers",
         "tbl_customers",
         "   CompanyName (nvarchar(100))"
       ],
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027   CompanyName (nvarchar(100))\u0027 of \u0027tbl_customers\u0027."
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches node text \u0027   CompanyName (nvarchar(100))\u0027 of \u0027tbl_customers\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_orders-\u003Etbl_customers",
         "tbl_customers",
         "   CompanyName (nvarchar(100))"
       ],
-      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches text \u0027   CompanyName (nvarchar(100))\u0027 of \u0027tbl_customers\u0027."
+      "Message": "Connector \u0027tbl_orders-\u003Etbl_customers\u0027 touches node text \u0027   CompanyName (nvarchar(100))\u0027 of \u0027tbl_customers\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_customers-\u003Etbl_addresses",
         "tbl_addresses",
         "PK AddressId (int, not null)"
       ],
-      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches text \u0027PK AddressId (int, not null)\u0027 of \u0027tbl_addresses\u0027."
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches node text \u0027PK AddressId (int, not null)\u0027 of \u0027tbl_addresses\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_customers-\u003Etbl_addresses",
         "tbl_addresses",
         "   AddressLine1 (nvarchar(150))"
       ],
-      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches text \u0027   AddressLine1 (nvarchar(150))\u0027 of \u0027tbl_addresses\u0027."
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches node text \u0027   AddressLine1 (nvarchar(150))\u0027 of \u0027tbl_addresses\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_customers-\u003Etbl_addresses",
         "tbl_addresses",
         "   City (nvarchar(80))"
       ],
-      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches text \u0027   City (nvarchar(80))\u0027 of \u0027tbl_addresses\u0027."
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches node text \u0027   City (nvarchar(80))\u0027 of \u0027tbl_addresses\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_customers-\u003Etbl_addresses",
         "tbl_addresses",
         "   City (nvarchar(80))"
       ],
-      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches text \u0027   City (nvarchar(80))\u0027 of \u0027tbl_addresses\u0027."
+      "Message": "Connector \u0027tbl_customers-\u003Etbl_addresses\u0027 touches node text \u0027   City (nvarchar(80))\u0027 of \u0027tbl_addresses\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_order_items-\u003Etbl_orders",
+        "tbl_shipments-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_order_items-\u003Etbl_orders\u0027 touches edge label of \u0027tbl_shipments-\u003Etbl_orders\u0027 \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories",
+        "tbl_categories-\u003Etbl_categories",
+        "Self 1:N"
+      ],
+      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 touches its own edge label \u0027Self 1:N\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_categories-\u003Etbl_categories",
+        "tbl_categories-\u003Etbl_categories",
+        "Self 1:N"
+      ],
+      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 touches its own edge label \u0027Self 1:N\u0027."
+    },
+    {
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "tbl_order_items-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches edge label of \u0027tbl_order_items-\u003Etbl_orders\u0027 \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_shipments-\u003Etbl_orders",
+        "tbl_order_notes-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches edge label of \u0027tbl_order_notes-\u003Etbl_orders\u0027 \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_shipments-\u003Etbl_orders",
         "tbl_orders",
         "   OrderDate (datetime2, not null)"
       ],
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches node text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_shipments-\u003Etbl_orders",
         "tbl_orders",
         "   OrderDate (datetime2, not null)"
       ],
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches node text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "tbl_payments-\u003Etbl_orders",
+        "tbl_order_notes-\u003Etbl_orders",
+        "N:1"
+      ],
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 touches edge label of \u0027tbl_order_notes-\u003Etbl_orders\u0027 \u0027N:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_payments-\u003Etbl_orders",
         "tbl_orders",
         "   OrderDate (datetime2, not null)"
       ],
-      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 touches node text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_payments-\u003Etbl_orders",
         "tbl_orders",
         "   OrderDate (datetime2, not null)"
       ],
-      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_payments-\u003Etbl_orders\u0027 touches node text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "PK OrderId (bigint, not null)"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027PK OrderId (bigint, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027PK OrderId (bigint, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "FK CustomerId (int, not null)"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027FK CustomerId (int, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027FK CustomerId (int, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "   OrderNumber (varchar(30))"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027   OrderNumber (varchar(30))\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027   OrderNumber (varchar(30))\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "   OrderDate (datetime2, not null)"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027   OrderDate (datetime2, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "   OrderStatusId (int, not null)"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "tbl_order_audit-\u003Etbl_orders",
         "tbl_orders",
         "   OrderStatusId (int, not null)"
       ],
-      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
+      "Message": "Connector \u0027tbl_order_audit-\u003Etbl_orders\u0027 touches node text \u0027   OrderStatusId (int, not null)\u0027 of \u0027tbl_orders\u0027."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
@@ -759,6 +819,6 @@
     "EdgeCrossings": 2,
     "TotalBends": 26,
     "AspectRatio": 1.73,
-    "LayoutTimeMs": 19.1668
+    "LayoutTimeMs": 14.1101
   }
 }

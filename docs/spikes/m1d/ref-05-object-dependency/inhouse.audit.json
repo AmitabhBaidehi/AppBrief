@@ -2,8 +2,8 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A1-TEXT-COLLISION",
-      "Message": "Connector \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 collides with text bounding box \u0027t_Orders:tbl_Orders\u0027 (node-text).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 collides with node text bounding box \u0027t_Orders:tbl_Orders\u0027 (node-text).",
       "ElementIds": [
         "sp_ArchiveOldOrders-\u003Et_Orders",
         "t_Orders:tbl_Orders"

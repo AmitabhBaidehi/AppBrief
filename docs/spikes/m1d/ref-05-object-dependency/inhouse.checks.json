@@ -2,14 +2,14 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "CHK-12-TEXT-TOUCH",
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
       "Severity": 1,
       "ElementIds": [
         "sp_ArchiveOldOrders-\u003Et_Orders",
         "t_Orders",
         "tbl_Orders"
       ],
-      "Message": "Connector \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 touches text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
+      "Message": "Connector \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 touches node text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
@@ -34,6 +34,6 @@
     "EdgeCrossings": 20,
     "TotalBends": 49,
     "AspectRatio": 1.45,
-    "LayoutTimeMs": 29.2531
+    "LayoutTimeMs": 19.3164
   }
 }
