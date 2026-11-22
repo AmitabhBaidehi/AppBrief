@@ -1,7 +1,7 @@
 # Milestone M1: Layout Technical Debt Record
 
 **Status Line:** M1: Parked, Not ready, AT-04 not met
-**Generated Time (UTC):** 2026-11-22T09:20:44Z
+**Generated Time (UTC):** 2026-11-22T09:39:41Z
 **Target Milestone for Re-entry:** Before M5
 
 ## 1. Executive Summary & Re-entry Criteria
@@ -16,6 +16,7 @@ Work on layout engines, routing, and checkers is paused to allow Milestone M2 (F
 2. **Bounded Detour Ratio**: Maximum connector detour ratio $\le 3.0$ across all connectors.
 3. **Edge Crossing Ceiling**: On `ref-06-stress`, total edge crossings must be $\le \text{MsaglRaw} + 3$ (currently MsaglRaw=0, ceiling is $\le 3$).
 4. **Approval by Product Owner**: Complete visual review approval based on regenerated matrix and artifact inspection.
+5. **NFR-PRF-06 Layout Benchmark Harness**: Implement dedicated benchmark harness measuring warm median/max and cold-start in a fresh process against SRS target ("Under 2 seconds, and under 60 seconds", Should, P1). Currently: Not verified (no benchmark harness yet; harness is part of layout re-entry before M5).
 
 ---
 
@@ -23,12 +24,12 @@ Work on layout engines, routing, and checkers is paused to allow Milestone M2 (F
 
 | Fixture | Best Strategy | Checker Errors | Audit Failures | A1a (Fail/Pad) | Crossings | Bends | Max Detour | NeedsSplit | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `ref-01-project-dependency` | MsaglHybrid | 7 | 7 | 0 / 0 | 6 | 19 | 1.00 | NO | FAILURES: 14 |
-| `ref-02-technology-stack` | InHouse | 13 | 11 | 0 / 0 | 14 | 51 | 3.59 | NO | FAILURES: 24 |
-| `ref-03-erd-overview` | InHouse | 8 | 8 | 0 / 2 | 1 | 19 | 1.12 | NO | FAILURES: 16 |
-| `ref-04-erd-subject-area` | MsaglHybrid | 14 | 14 | 5 / 0 | 2 | 18 | 1.00 | YES | FAILURES: 28 |
-| `ref-05-object-dependency` | MsaglHybrid | 4 | 4 | 0 / 0 | 4 | 35 | 1.00 | NO | FAILURES: 8 |
-| `ref-06-stress` | MsaglHybrid | 13 | 13 | 0 / 0 | 14 | 40 | 1.32 | YES | FAILURES: 26 |
+| `ref-01-project-dependency` | MsaglHybrid | 7 | 7 | 0 / 0 | 6 | 19 | 1.00 | NO | FAIL (C: 7, A: 7) |
+| `ref-02-technology-stack` | InHouse | 13 | 11 | 0 / 0 | 14 | 51 | 3.59 | NO | FAIL (C: 13, A: 11) |
+| `ref-03-erd-overview` | InHouse | 8 | 8 | 0 / 2 | 1 | 19 | 1.12 | NO | FAIL (C: 8, A: 8) |
+| `ref-04-erd-subject-area` | MsaglHybrid | 14 | 14 | 5 / 0 | 2 | 18 | 1.00 | YES | FAIL (C: 14, A: 14) |
+| `ref-05-object-dependency` | MsaglHybrid | 4 | 4 | 0 / 0 | 4 | 35 | 1.00 | NO | FAIL (C: 4, A: 4) |
+| `ref-06-stress` | MsaglHybrid | 13 | 13 | 0 / 0 | 14 | 40 | 1.32 | YES | FAIL (C: 13, A: 13) |
 
 ---
 

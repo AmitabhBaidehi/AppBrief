@@ -22,11 +22,10 @@ $$\text{Approved (Level 4)} > \text{UserCorrection (Level 3)} > \text{Extracted 
    - Inferences synthesized via heuristic models or AI reasoning. Lowest precedence.
 
 ## 3. Actual DDL (Frozen Migration 001)
-The initial Fact Store schema is created by `Migration001_InitialSchema` within `src/AppBrief.FactStore/Migrations/SchemaMigrations.cs`. The exact DDL as executed against SQLite is:
+The initial Fact Store schema is created by `Migration001_InitialSchema` within `src/AppBrief.FactStore/Migrations/SchemaMigrations.cs`. The exact DDL as reported by `sqlite_master` on a freshly migrated database is:
 
 ```sql
--- Entities table
-CREATE TABLE IF NOT EXISTS entities (
+CREATE TABLE entities (
     id TEXT NOT NULL PRIMARY KEY,
     entity_type TEXT NOT NULL,
     natural_key TEXT NOT NULL,
@@ -35,11 +34,25 @@ CREATE TABLE IF NOT EXISTS entities (
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
-CREATE INDEX IF NOT EXISTS ix_entities_type_name ON entities (entity_type, name, id);
-CREATE INDEX IF NOT EXISTS ix_entities_natural_key ON entities (entity_type, natural_key);
+CREATE TABLE fact_conflicts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_id TEXT NOT NULL,
+    winning_layer INTEGER NOT NULL,
+    losing_layer INTEGER NOT NULL,
+    conflict_reason TEXT NOT NULL,
+    dedupe_key TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE,
+    CONSTRAINT uq_fact_conflicts_dedupe UNIQUE (entity_id, dedupe_key)
+);
 
--- Provenance table
-CREATE TABLE IF NOT EXISTS provenances (
+CREATE TABLE schema_version (
+    version INTEGER PRIMARY KEY,
+    description TEXT NOT NULL,
+    applied_at TEXT NOT NULL
+);
+
+CREATE TABLE provenances (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_id TEXT NOT NULL,
     layer INTEGER NOT NULL, -- 1=AiInference, 2=Extracted, 3=UserCorrection, 4=HumanApproved
@@ -55,11 +68,7 @@ CREATE TABLE IF NOT EXISTS provenances (
     FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS ix_provenances_entity_layer ON provenances (entity_id, layer DESC, id DESC);
-CREATE INDEX IF NOT EXISTS ix_provenances_file_path ON provenances (file_path, entity_id);
-
--- Relationships table
-CREATE TABLE IF NOT EXISTS relationships (
+CREATE TABLE relationships (
     source_id TEXT NOT NULL,
     target_id TEXT NOT NULL,
     relationship_type TEXT NOT NULL,
@@ -69,23 +78,6 @@ CREATE TABLE IF NOT EXISTS relationships (
     FOREIGN KEY (source_id) REFERENCES entities(id) ON DELETE CASCADE,
     FOREIGN KEY (target_id) REFERENCES entities(id) ON DELETE CASCADE
 );
-
-CREATE INDEX IF NOT EXISTS ix_relationships_target ON relationships (target_id, relationship_type, source_id);
-
--- Fact conflicts table for preserving losing facts per FR-FAC-10
-CREATE TABLE IF NOT EXISTS fact_conflicts (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    entity_id TEXT NOT NULL,
-    winning_layer INTEGER NOT NULL,
-    losing_layer INTEGER NOT NULL,
-    conflict_reason TEXT NOT NULL,
-    dedupe_key TEXT,
-    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-    FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE,
-    CONSTRAINT uq_fact_conflicts_dedupe UNIQUE (entity_id, dedupe_key)
-);
-
-CREATE INDEX IF NOT EXISTS ix_fact_conflicts_entity ON fact_conflicts (entity_id);
 ```
 
 Foreign keys are strictly enforced in SQLite connections (`PRAGMA foreign_keys = ON;`).
@@ -134,7 +126,7 @@ When an incoming fact is written for an existing entity:
      - `losing_layer`: `Math.Min(currentHighestLayer, incomingLayer)`.
      - `conflict_reason`: `Precedence resolution: layer {winningLayer} wins over layer {losingLayer}`.
      - `dedupe_key`: Computed as the first 24 hex characters of the SHA-256 hash of:
-       `"{winningLayer}:{losingLayer}:{method}:{runVersion}:{sourceHash}:{maskedName}"`.
+       `"{winningLayer}:{losingLayer}:{method}:{sourceHash}:{maskedName}"`.
      - An `ON CONFLICT(entity_id, dedupe_key) DO UPDATE` ensures re-running the same extractor run updates the diagnostic without creating duplicate conflict rows.
 
 ## 6. Same-Layer Re-Writes
@@ -153,3 +145,18 @@ The following capabilities defined in requirements are planned for subsequent mi
 - **FR-FAC-11 (P2)**: Invalidation or superseding of a user correction, restoring the latest extracted payload.
 - **FR-REV (P2)**: Interactive review workflow and human architectural approval state transitions.
 - **FR-RUN-01 (P2)**: Cross-run comparison and differential analysis between runs.
+
+## 9. Unresolved References (FR-COD-18, FR-COV-02)
+- Handled via `EntityType.UnresolvedReference` placeholders created through `IFactStore.EnsureUnresolvedAsync`:
+  ```csharp
+  ValueTask<EntityId> EnsureUnresolvedAsync(
+      EntityType expectedType,
+      string naturalKey,
+      string hintName,
+      SourceLocation referencedFrom,
+      string reason,
+      CancellationToken cancellationToken = default);
+  ```
+- Creates a placeholder row in `entities` with `display_data_json` containing `expectedType`, `hintName`, and `reason`.
+- Each invocation records the caller's `referencedFrom` location and reason into `provenances` with `layer = Extracted` (Layer 2) and `confidence = NeedsReview`.
+- Foreign key constraints (`PRAGMA foreign_keys = ON;`) remain strictly active for all relationships. If a relationship targets an unresolved entity, the extractor calls `EnsureUnresolvedAsync` first so that foreign keys are satisfied without relaxing schema constraints.

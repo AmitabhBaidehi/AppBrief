@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-22 13:10:11 +05:30
+Generated on: 2026-11-22 15:08:34 +05:30
 
 ## Package Licences
 
@@ -32,7 +32,7 @@ Generated on: 2026-11-22 13:10:11 +05:30
 | SkiaSharp | 2.88.9 | MIT | OK |
 | SkiaSharp.NativeAssets.macOS | 2.88.9 | MIT | OK |
 | SkiaSharp.NativeAssets.Win32 | 2.88.9 | MIT | OK |
-| SQLite | 3.53.4 | LICENSE.txt | OK (Allow-listed: Public Domain (https://sqlite.org/copyright.html); native SQLite C library dependency for SQLitePCLRaw.) |
+| SQLite | 3.53.4 | LICENSE.txt | pending product owner approval (Allow-listed: Public Domain (https://sqlite.org/copyright.html); native SQLite C library dependency for SQLitePCLRaw.) |
 | SQLitePCLRaw.bundle_e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
 | SQLitePCLRaw.config.e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
 | SQLitePCLRaw.core | 3.0.5 | Apache-2.0 | OK |

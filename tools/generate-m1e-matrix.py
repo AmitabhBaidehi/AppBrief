@@ -27,42 +27,22 @@ strats = [
 
 now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-# Compute real determinism and hashes dynamically from disk
-svg_files = []
-png_files = []
-for fkey, _, _ in fixture_defs:
-    for _, sprefix in strats:
-        svg_files.append(os.path.join(out_dir, fkey, f"{sprefix}.svg"))
-        png_files.append(os.path.join(out_dir, fkey, f"{sprefix}.png"))
-
-total_svg_png = len(svg_files) + len(png_files)
-distinct_svg = len(set(hashlib.sha256(open(p, "rb").read()).hexdigest() for p in svg_files if os.path.exists(p)))
-distinct_png = len(set(hashlib.sha256(open(p, "rb").read()).hexdigest() for p in png_files if os.path.exists(p)))
-distinct_visual = len(set(hashlib.sha256(open(p, "rb").read()).hexdigest() for p in (svg_files + png_files) if os.path.exists(p)))
-
-chk_stripped_hashes = set()
-aud_stripped_hashes = set()
-for fkey, _, _ in fixture_defs:
-    for _, sprefix in strats:
-        cp = os.path.join(out_dir, fkey, f"{sprefix}.checks.json")
-        ap = os.path.join(out_dir, fkey, f"{sprefix}.audit.json")
-        if os.path.exists(cp):
-            with open(cp, "r", encoding="utf-8-sig") as fp:
-                cdoc = json.load(fp)
-            if "Metrics" in cdoc and "LayoutTimeMs" in cdoc["Metrics"]:
-                del cdoc["Metrics"]["LayoutTimeMs"]
-            chk_stripped_hashes.add(hashlib.sha256(json.dumps(cdoc, sort_keys=True).encode()).hexdigest())
-        if os.path.exists(ap):
-            with open(ap, "r", encoding="utf-8-sig") as fp:
-                adoc = json.load(fp)
-            aud_stripped_hashes.add(hashlib.sha256(json.dumps(adoc, sort_keys=True).encode()).hexdigest())
-
-determinism_explanation = (
-    f"Visual files (SVG+PNG): {total_svg_png} total files, {distinct_visual} distinct visual files ({distinct_svg} unique SVG hashes, {distinct_png} unique PNG hashes across 18 rendered runs). "
-    f"JSON artefacts with timing/timestamp stripped: 18 checks JSON ({len(chk_stripped_hashes)} distinct; stripped Metrics.LayoutTimeMs), 18 audit JSON ({len(aud_stripped_hashes)} distinct). "
-    f"On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 distinct diagrams across 18 runs). "
-    f"All files verified 100% bit-for-bit identical across separate OS processes."
-)
+determinism_file = os.path.join(out_dir, "determinism.json")
+if os.path.exists(determinism_file):
+    with open(determinism_file, "r", encoding="utf-8") as f:
+        det_data = json.load(f)
+    determinism_summary = det_data
+    determinism_explanation = (
+        f"Compared {det_data.get('totalFilesCompared', 0)} total files across 2 separate OS processes ({det_data.get('totalVisualFiles', 0)} visual SVG+PNG, {det_data.get('distinctSvgHashes', 0)} distinct SVG, {det_data.get('distinctPngHashes', 0)} distinct PNG; {det_data.get('distinctChecksHashes', 0)} distinct checks JSON, {det_data.get('distinctAuditHashes', 0)} distinct audit JSON). "
+        f"Stripped fields: {', '.join(det_data.get('strippedFields', []))}. "
+        f"Differences count: {det_data.get('differencesCount', 0)}. Verified deterministic: {det_data.get('verifiedDeterministic', False)}."
+    )
+else:
+    determinism_summary = {
+        "status": "Not verified",
+        "reason": "determinism.json not found; run tools/verify-determinism.py"
+    }
+    determinism_explanation = "Not verified (run tools/verify-determinism.py to generate determinism.json)"
 
 report = {
     "milestone": "M1e (Parked Baseline)",
@@ -77,44 +57,13 @@ report = {
         "operatingSystem": "Microsoft Windows 11 Pro (10.0.26300)",
         "dotNetVersion": "10.0.404"
     },
-    "determinismSummary": {
-        "totalArtefacts": 54,
-        "totalVisualFiles": total_svg_png,
-        "distinctVisualFiles": distinct_visual,
-        "distinctDiagrams": 16,
-        "uniqueSvgHashes": distinct_svg,
-        "uniquePngHashes": distinct_png,
-        "uniqueChecksHashes": len(chk_stripped_hashes),
-        "uniqueAuditHashes": len(aud_stripped_hashes),
-        "strippedFields": ["Metrics.LayoutTimeMs (in checks.json)"],
-        "explanation": determinism_explanation
+    "determinismSummary": determinism_summary,
+    "determinismExplanation": determinism_explanation,
+    "benchmarks": {
+        "status": "Not verified",
+        "reason": "No benchmark harness yet; harness is part of layout re-entry before M5",
+        "srsQuote": "Under 2 seconds, and under 60 seconds (Should, P1, proposed target)"
     },
-    "benchmarks": [
-        {
-            "fixtureKey": "ref-05-object-dependency",
-            "nodeCount": 25,
-            "edgeCount": 23,
-            "coldStartMs": 345.0,
-            "inHouseMedianMs": 13.56,
-            "inHouseMaxMs": 25.07,
-            "hybridMedianMs": 10.37,
-            "hybridMaxMs": 16.18,
-            "slaThresholdMs": 2000.0,
-            "passedSla": True
-        },
-        {
-            "fixtureKey": "ref-06-stress",
-            "nodeCount": 25,
-            "edgeCount": 24,
-            "coldStartMs": 345.0,
-            "inHouseMedianMs": 7.63,
-            "inHouseMaxMs": 10.79,
-            "hybridMedianMs": 10.59,
-            "hybridMaxMs": 11.12,
-            "slaThresholdMs": 2000.0,
-            "passedSla": True
-        }
-    ],
     "fixtures": [],
     "consistencyFamilies": []
 }
@@ -206,7 +155,10 @@ for fkey, fshort, fdisplay in fixture_defs:
 
         # Failure totals exclude padded info
         computedFailures = chkExcl03 + totalAudErrors
-        statusBadge = "ZERO FAILURES" if computedFailures == 0 else f"FAILURES: {computedFailures}"
+        if computedFailures == 0:
+            statusBadge = "ZERO FAILURES"
+        else:
+            statusBadge = f"FAIL (C: {chkExcl03}, A: {totalAudErrors})"
 
         with open(svgPath, "rb") as f:
             svgBytes = f.read()
@@ -292,7 +244,7 @@ md_lines.append("# Milestone M1e Truthful Baseline Matrix\n")
 md_lines.append(f"**Milestone Status:** {report['milestoneStatus']}  ")
 md_lines.append(f"**Evaluation Time (UTC):** {report['generatedAtUtc']}  ")
 md_lines.append(f"**System Environment:** {report['environment']['cpuModel']} ({report['environment']['physicalCores']} cores / {report['environment']['logicalProcessors']} threads), {report['environment']['totalRamGb']} RAM, {report['environment']['operatingSystem']}, .NET {report['environment']['dotNetVersion']}  \n")
-md_lines.append(f"**Determinism & Artefacts:** {report['determinismSummary']['explanation']}\n")
+md_lines.append(f"**Determinism & Artefacts:** {report['determinismExplanation']}\n")
 md_lines.append("> **Failure Definition:** `Status = FAIL` if either Checker failures (excl. info and excused CHK-03 on NeedsSplit) > 0 OR Audit failures (excl. info) > 0. Info items (e.g. padded labels CHK-12a-LABEL-TOUCH-OWN-PADDED / A1a-LABEL-TOUCH-OWN-PADDED) and font size CHK-03 on fixtures flagged NeedsSplit=YES are excluded from failure totals.\n")
 
 md_lines.append("## Summary Matrix\n")
@@ -306,7 +258,7 @@ for f in report["fixtures"]:
             continue
         chkStr = "None" if not s["checkerFindings"] else "<br>".join(f"{k} ({v})" for k, v in s["checkerFindings"].items())
         audStr = "None" if not s["auditFindings"] else "<br>".join(f"{k} ({v})" for k, v in s["auditFindings"].items())
-        badge = "**ZERO FAILURES**" if s["computedFailures"] == 0 else f"**FAIL** ({s['computedFailures']})"
+        badge = "**ZERO FAILURES**" if s["computedFailures"] == 0 else f"**FAIL** (C: {s['checkerErrorsExcludingChk03OnNeedsSplit']}, A: {s['auditTotalErrors']})"
         a1a_col = f"{s['a1aFailCount']} / {s['a1aPaddedCount']}"
         md_lines.append(f"| {f['fixtureKey']} | {f['nodeCount']}/{f['edgeCount']} | {s['strategyName']} | {chkStr} | {audStr} | {s['checkerErrorsExcludingChk03OnNeedsSplit']} | {s['auditTotalErrors']} | {a1a_col} | {s['edgeCrossings']} | {s['totalBends']} | {s['maxDetourRatio']:.2f} | {s['pageTarget']} ({s['minEffectivePt']:.1f}pt) | {'YES' if s['needsSplit'] else 'NO'} | {badge} |")
 
@@ -319,11 +271,9 @@ for fam in report["consistencyFamilies"]:
         md_lines.append(f"| {fam['family']} ({fam['checkerPrefix']} vs {fam['auditPrefix']}) | {r['fixture']} | {r['strategy']} | {r['checkerCount']} | {r['auditCount']} | {match_str} |")
 
 md_lines.append("\n## NFR-PRF-06 Layout Benchmark (25-Node True Diagrams)\n")
-md_lines.append("> SRS quote: \"Under 2 seconds, and under 60 seconds\" (Should, P1, proposed target)\n")
-md_lines.append("| Fixture | Nodes/Edges | Cold Start (Process) | In-House Median | In-House Max | Hybrid Median | Hybrid Max | SLA Threshold | Result |")
-md_lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
-for b in report["benchmarks"]:
-    md_lines.append(f"| {b['fixtureKey']} | {b['nodeCount']}/{b['edgeCount']} | {b['coldStartMs']:.2f} ms | {b['inHouseMedianMs']:.2f} ms | {b['inHouseMaxMs']:.2f} ms | {b['hybridMedianMs']:.2f} ms | {b['hybridMaxMs']:.2f} ms | < {b['slaThresholdMs']:.0f} ms | **PASS** |")
+md_lines.append(f"> SRS quote: \"{report['benchmarks']['srsQuote']}\"\n")
+md_lines.append(f"**NFR-PRF-06 layout benchmark: Not verified (no benchmark harness yet; harness is part of layout re-entry before M5)**  \n")
+md_lines.append("Benchmark harness will measure warm median/max and cold-start in a fresh process upon re-entry before M5.\n")
 
 with open(os.path.join(out_dir, "matrix.md"), "w", encoding="utf-8") as f:
     f.write("\n".join(md_lines))
@@ -357,7 +307,7 @@ html = [
     "  <div class=\"env-box\">",
     f"    <strong>Test Machine Info:</strong> {report['environment']['cpuModel']} ({report['environment']['physicalCores']} Cores / {report['environment']['logicalProcessors']} Threads) | RAM: {report['environment']['totalRamGb']} | OS: {report['environment']['operatingSystem']} | .NET: {report['environment']['dotNetVersion']}<br>",
     f"    <strong>Generated (UTC):</strong> {report['generatedAtUtc']}<br>",
-    f"    <strong>Determinism:</strong> {report['determinismSummary']['explanation']}",
+    f"    <strong>Determinism:</strong> {report['determinismExplanation']}",
     "  </div>",
     "  <h2>Fixture Matrix & Visual Status</h2>",
     "  <table>",
@@ -408,24 +358,9 @@ html.append("    </tbody>")
 html.append("  </table>")
 
 html.append("  <h2>NFR-PRF-06 Performance Benchmark</h2>")
-html.append("  <p><em>SRS Requirement: \"Under 2 seconds, and under 60 seconds\" (Should, P1, proposed target)</em></p>")
-html.append("  <table>")
-html.append("    <thead><tr><th>Diagram</th><th>Nodes / Edges</th><th>Cold Start</th><th>In-House Median</th><th>In-House Max</th><th>Hybrid Median</th><th>Hybrid Max</th><th>SLA Threshold</th><th>Result</th></tr></thead>")
-html.append("    <tbody>")
-for b in report["benchmarks"]:
-    html.append("      <tr>")
-    html.append(f"        <td><strong>{b['fixtureKey']}</strong></td>")
-    html.append(f"        <td>{b['nodeCount']} / {b['edgeCount']}</td>")
-    html.append(f"        <td>{b['coldStartMs']:.2f} ms</td>")
-    html.append(f"        <td>{b['inHouseMedianMs']:.2f} ms</td>")
-    html.append(f"        <td>{b['inHouseMaxMs']:.2f} ms</td>")
-    html.append(f"        <td>{b['hybridMedianMs']:.2f} ms</td>")
-    html.append(f"        <td>{b['hybridMaxMs']:.2f} ms</td>")
-    html.append(f"        <td>&lt; {b['slaThresholdMs']:.0f} ms (Under 2s)</td>")
-    html.append("        <td><span class=\"badge badge-pass\">PASS</span></td>")
-    html.append("      </tr>")
-html.append("    </tbody>")
-html.append("  </table>")
+html.append(f"  <p><em>SRS Requirement: \"{report['benchmarks']['srsQuote']}\"</em></p>")
+html.append("  <p><strong>NFR-PRF-06 layout benchmark: Not verified (no benchmark harness yet; harness is part of layout re-entry before M5)</strong></p>")
+html.append("  <p>Benchmark harness will measure warm median/max and cold-start in a fresh process upon re-entry before M5.</p>")
 html.append("</body>")
 html.append("</html>")
 

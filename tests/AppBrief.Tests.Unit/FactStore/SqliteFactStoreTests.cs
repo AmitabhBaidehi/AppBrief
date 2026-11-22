@@ -96,7 +96,57 @@ public class SqliteFactStoreTests
     }
 
     [Test]
-    public void IdStability_AcrossSeparateProcesses_IsStrictlyIdentical()
+    public void DesignNote_ContainsCurrentSchemaDdl()
+    {
+        // Generates the real table DDL from sqlite_master via MigrationRunner
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        var runner = new MigrationRunner();
+        runner.Migrate(connection);
+
+        var tables = new List<string>();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                tables.Add(reader.GetString(0));
+            }
+        }
+
+        var sb = new System.Text.StringBuilder();
+        foreach (var table in tables)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT sql FROM sqlite_master WHERE type='table' AND name = @name;";
+            cmd.Parameters.AddWithValue("@name", table);
+            var sql = (string)cmd.ExecuteScalar()!;
+            sb.AppendLine(sql + ";");
+            sb.AppendLine();
+        }
+
+        var generatedDdl = sb.ToString();
+
+        // Read design note
+        var srcPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "docs", "architecture", "fact-precedence-design-note.md");
+        var noteContent = File.ReadAllText(srcPath);
+
+        // Normalize whitespace for robust comparison
+        static string Norm(string s) => System.Text.RegularExpressions.Regex.Replace(s.Replace("\r\n", "\n", StringComparison.Ordinal), @"\s+", " ").Trim();
+
+        foreach (var table in tables)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT sql FROM sqlite_master WHERE type='table' AND name = @name;";
+            cmd.Parameters.AddWithValue("@name", table);
+            var tableSql = (string)cmd.ExecuteScalar()!;
+            Assert.That(Norm(noteContent), Does.Contain(Norm(tableSql)), $"Design note missing DDL for table {table}");
+        }
+    }
+
+    [Test]
+    public void Ids_KnownAnswerVectors_AreStable()
     {
         // 6 hard-coded known-answer vectors verifying cross-process / cross-platform determinism
         var vectors = new (EntityType Type, string NaturalKey, string ExpectedId)[]
@@ -186,6 +236,37 @@ public class SqliteFactStoreTests
         cmd.Parameters.AddWithValue("@id", id.Value);
         var count = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
         Assert.That(count, Is.EqualTo(1), "fact_conflicts duplicated rows on repeated re-runs of same rejected payload!");
+    }
+
+    [Test]
+    public async Task ReRunIdempotency_AcrossDifferentRunVersions_DeduplicatesConflictRows_NFR_REL_04()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var id = EntityIdGenerator.Compute(EntityType.Table, "dbo.Invoices");
+
+        // 1. Establish UserCorrection (Layer 3)
+        var userFact = new Fact(id, EntityType.Table, "dbo.Invoices", "Invoices (Manual)", FactKind.UserCorrection, Confidence.Confirmed, new SourceLocation(), "UserUI", "v1.0", "h-user");
+        await store.SaveFactAsync(userFact);
+
+        // 2. Run the same Extracted payload with 3 DIFFERENT analysis run versions
+        var extracted1 = new Fact(id, EntityType.Table, "dbo.Invoices", "Invoices (Raw)", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("src/invoices.sql", 1, null, null), "DacFx", "run-101", "h-inv");
+        var extracted2 = new Fact(id, EntityType.Table, "dbo.Invoices", "Invoices (Raw)", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("src/invoices.sql", 1, null, null), "DacFx", "run-102", "h-inv");
+        var extracted3 = new Fact(id, EntityType.Table, "dbo.Invoices", "Invoices (Raw)", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("src/invoices.sql", 1, null, null), "DacFx", "run-103", "h-inv");
+
+        await store.SaveFactAsync(extracted1);
+        await store.SaveFactAsync(extracted2);
+        await store.SaveFactAsync(extracted3);
+
+        // 3. Assert fact_conflicts holds exactly 1 row
+        await using var conn = new SqliteConnection($"Data Source={_tempDbPath}");
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM fact_conflicts WHERE entity_id = @id;";
+        cmd.Parameters.AddWithValue("@id", id.Value);
+        var count = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+        Assert.That(count, Is.EqualTo(1), "fact_conflicts created multiple rows across different analysis run versions!");
     }
 
     [Test]
@@ -445,8 +526,9 @@ public class SqliteFactStoreTests
         await using var store = new SqliteFactStore(_tempDbPath);
         await store.InitializeAsync();
 
-        var id1 = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.MissingOrders", "MissingOrders");
-        var id2 = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.MissingOrders", "MissingOrders");
+        var refLoc = new SourceLocation("src/app.cs", 42, null, null);
+        var id1 = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.MissingOrders", "MissingOrders", refLoc, "Foreign key target table not in schema");
+        var id2 = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.MissingOrders", "MissingOrders", refLoc, "Foreign key target table not in schema");
 
         Assert.That(id1, Is.EqualTo(id2));
 
@@ -465,6 +547,7 @@ public class SqliteFactStoreTests
         Assert.That(placeholder.Kind, Is.EqualTo(FactKind.Extracted));
         Assert.That(placeholder.Confidence, Is.EqualTo(Confidence.NeedsReview));
         Assert.That(placeholder.DisplayDataJson, Does.Contain("Table"));
+        Assert.That(placeholder.DisplayDataJson, Does.Contain("Foreign key target table not in schema"));
     }
 
     [Test]
@@ -477,7 +560,8 @@ public class SqliteFactStoreTests
         var tableFact = new Fact(tableId, EntityType.Table, "dbo.Customers", "Customers", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1");
         await store.SaveFactAsync(tableFact);
 
-        var unresolvedId = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.Orders", "Orders");
+        var refLoc = new SourceLocation("dbo.Customers.sql", 10, "dbo.Customers", null);
+        var unresolvedId = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.Orders", "Orders", refLoc, "Referenced in FK definition");
 
         var rel = new Relationship(tableId, unresolvedId, "References", null);
         await store.SaveFactAsync(tableFact, new[] { rel });
@@ -498,9 +582,10 @@ public class SqliteFactStoreTests
         await using var store = new SqliteFactStore(_tempDbPath);
         await store.InitializeAsync();
 
-        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Zeta", "Zeta");
-        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Alpha", "Alpha");
-        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Beta", "Beta");
+        var dummyLoc = new SourceLocation("src/test.cs", 1, null, null);
+        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Zeta", "Zeta", dummyLoc, "Missing class definition");
+        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Alpha", "Alpha", dummyLoc, "Missing interface definition");
+        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Beta", "Beta", dummyLoc, "Missing struct definition");
 
         var unresolvedList = new List<Fact>();
         await foreach (var fact in store.QueryUnresolvedAsync())
@@ -511,6 +596,39 @@ public class SqliteFactStoreTests
         Assert.That(unresolvedList, Has.Count.EqualTo(3));
         string[] expectedOrder = ["Alpha", "Beta", "Zeta"];
         Assert.That(unresolvedList.Select(u => u.Name).ToArray(), Is.EqualTo(expectedOrder));
+    }
+
+    [Test]
+    public async Task EnsureUnresolvedAsync_StoresLocationAndReasonInProvenance()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var loc1 = new SourceLocation("src/Services/OrderService.cs", 125, null, null);
+        var id = await store.EnsureUnresolvedAsync(EntityType.Type, "Contoso.PaymentGateway", "PaymentGateway", loc1, "Assembly not found in solution");
+
+        // Second call from a different location should add provenance without duplicating entity
+        var loc2 = new SourceLocation("src/Controllers/CheckoutController.cs", 54, null, null);
+        var id2 = await store.EnsureUnresolvedAsync(EntityType.Type, "Contoso.PaymentGateway", "PaymentGateway", loc2, "DI registration references external interface");
+
+        Assert.That(id, Is.EqualTo(id2));
+
+        var fact = await store.GetFactByIdAsync(id);
+        Assert.That(fact, Is.Not.Null);
+        Assert.That(fact!.Type, Is.EqualTo(EntityType.UnresolvedReference));
+        Assert.That(fact.DisplayDataJson, Does.Contain("PaymentGateway"));
+
+        // Verify provenances count in database
+        await using var conn = new SqliteConnection($"Data Source={_tempDbPath}");
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*), file_path, extraction_method FROM provenances WHERE entity_id = @id ORDER BY id ASC;";
+        cmd.Parameters.AddWithValue("@id", id.Value);
+
+        using var reader = await cmd.ExecuteReaderAsync();
+        Assert.That(await reader.ReadAsync(), Is.True);
+        var count = reader.GetInt32(0);
+        Assert.That(count, Is.EqualTo(2), "Additional reference locations must add provenances without duplicating entities!");
     }
 
     [Test]

@@ -432,17 +432,21 @@ public sealed class SqliteFactStore : IFactStore
         EntityType expectedType,
         string naturalKey,
         string hintName,
+        SourceLocation referencedFrom,
+        string reason,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(naturalKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(hintName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
 
         var id = EntityIdGenerator.Compute(EntityType.UnresolvedReference, naturalKey);
         var maskedHint = SecretMasker.Mask(hintName);
         var displayDataJson = System.Text.Json.JsonSerializer.Serialize(new
         {
             expectedType = expectedType.ToString(),
-            hintName = maskedHint
+            hintName = maskedHint,
+            reason
         });
 
         await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
@@ -476,28 +480,35 @@ public sealed class SqliteFactStore : IFactStore
                             cmd.Parameters.AddWithValue("@name", maskedHint);
                             cmd.Parameters.AddWithValue("@displayData", displayDataJson);
                             await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-
-                            const string provSql = """
-                                INSERT INTO provenances (
-                                    entity_id, layer, confidence, extraction_method, run_version, source_hash,
-                                    file_path, line_number, database_object, document_location
-                                )
-                                VALUES (
-                                    @entityId, @layer, @confidence, @method, @runVersion, @sourceHash,
-                                    NULL, NULL, NULL, NULL
-                                );
-                                """;
-                            using var provCmd = _connection.CreateCommand();
-                            provCmd.Transaction = tx;
-                            provCmd.CommandText = provSql;
-                            provCmd.Parameters.AddWithValue("@entityId", id.Value);
-                            provCmd.Parameters.AddWithValue("@layer", (int)FactKind.Extracted); // Layer 2
-                            provCmd.Parameters.AddWithValue("@confidence", (int)Confidence.NeedsReview);
-                            provCmd.Parameters.AddWithValue("@method", "UnresolvedReferencePlaceholder");
-                            provCmd.Parameters.AddWithValue("@runVersion", "1.0.0");
-                            provCmd.Parameters.AddWithValue("@sourceHash", id.Value);
-                            await provCmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
                         }
+                    }
+
+                    // Always insert provenance for the reference location per FR-COD-18 / FR-COV-02
+                    const string provSql = """
+                        INSERT INTO provenances (
+                            entity_id, layer, confidence, extraction_method, run_version, source_hash,
+                            file_path, line_number, database_object, document_location
+                        )
+                        VALUES (
+                            @entityId, @layer, @confidence, @method, @runVersion, @sourceHash,
+                            @filePath, @line, @dbObj, @docLoc
+                        );
+                        """;
+                    using (var provCmd = _connection.CreateCommand())
+                    {
+                        provCmd.Transaction = tx;
+                        provCmd.CommandText = provSql;
+                        provCmd.Parameters.AddWithValue("@entityId", id.Value);
+                        provCmd.Parameters.AddWithValue("@layer", (int)FactKind.Extracted); // Layer 2
+                        provCmd.Parameters.AddWithValue("@confidence", (int)Confidence.NeedsReview);
+                        provCmd.Parameters.AddWithValue("@method", $"UnresolvedReference: {reason}");
+                        provCmd.Parameters.AddWithValue("@runVersion", "1.0.0");
+                        provCmd.Parameters.AddWithValue("@sourceHash", id.Value);
+                        provCmd.Parameters.AddWithValue("@filePath", (object?)referencedFrom.FilePath ?? DBNull.Value);
+                        provCmd.Parameters.AddWithValue("@line", (object?)referencedFrom.LineNumber ?? DBNull.Value);
+                        provCmd.Parameters.AddWithValue("@dbObj", (object?)referencedFrom.DatabaseObject ?? DBNull.Value);
+                        provCmd.Parameters.AddWithValue("@docLoc", (object?)referencedFrom.DocumentLocation ?? DBNull.Value);
+                        await provCmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
                     }
 
                     await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -741,7 +752,7 @@ public sealed class SqliteFactStore : IFactStore
             int winningLayer = Math.Max(currentHighestLayer.Value, incomingLayer);
             int losingLayer = Math.Min(currentHighestLayer.Value, incomingLayer);
 
-            var dedupePayload = $"{winningLayer}:{losingLayer}:{fact.ExtractionMethod}:{fact.RunVersion}:{fact.SourceHash}:{maskedName}";
+            var dedupePayload = $"{winningLayer}:{losingLayer}:{fact.ExtractionMethod}:{fact.SourceHash}:{maskedName}";
             var dedupeKey = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dedupePayload)))[..24];
 
             const string conflictSql = """

@@ -1,0 +1,14 @@
+{
+  "totalFilesCompared": 72,
+  "totalVisualFiles": 36,
+  "distinctSvgHashes": 16,
+  "distinctPngHashes": 16,
+  "distinctChecksHashes": 16,
+  "distinctAuditHashes": 16,
+  "strippedFields": [
+    "Metrics.LayoutTimeMs (in checks.json)"
+  ],
+  "differencesCount": 0,
+  "differences": [],
+  "verifiedDeterministic": true
+}

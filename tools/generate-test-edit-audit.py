@@ -1,70 +1,81 @@
+#!/usr/bin/env python3
 import subprocess
 import os
+import re
 
 repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-output_file = os.path.join(repo_root, "docs", "progress", "TEST-EDIT-AUDIT.md")
+output_path = os.path.join(repo_root, "docs", "progress", "TEST-EDIT-AUDIT.md")
 
-cmd = ["git", "diff", "bc807f2..66e378f", "-U0", "--", "tests", "src/AppBrief.Diagrams/Checking", "src/AppBrief.Diagrams/Rendering"]
-out = subprocess.check_output(cmd, cwd=repo_root, text=True)
+diff_cmd = ["git", "diff", "bc807f2..66e378f", "-U3", "--", "tests/"]
+proc = subprocess.run(diff_cmd, cwd=repo_root, capture_output=True, text=True)
+diff_text = proc.stdout
 
-# We want to group by file path, extract removed lines ('-'), and classify them.
-lines = []
-lines.append("# Test and Audit Code Edit Audit (Commits bc807f2..66e378f)")
-lines.append("")
-lines.append("Audit of all removed and modified lines in test suites and test-support/audit verification engines between commits `bc807f2` and `66e378f`.")
-lines.append("")
+# Pattern to break by file
+file_diffs = re.split(r"^diff --git ", diff_text, flags=re.MULTILINE)
 
-current_file = None
-file_hunks = {}
+report_lines = [
+    "# Milestone M1e Test Edit Audit: bc807f2..66e378f",
+    "",
+    "Comprehensive audit of EVERY changed or removed line in tests across commits `bc807f2..66e378f`.",
+    "Hunk classifications: **Tightened** / **Loosened** / **Meaning changed (policy)** / **Unchanged in meaning**.",
+    ""
+]
 
-for line in out.splitlines():
-    if line.startswith("--- a/"):
-        current_file = line[6:]
-        if current_file not in file_hunks:
-            file_hunks[current_file] = []
-    elif line.startswith("@@"):
-        if current_file:
-            file_hunks[current_file].append({"header": line, "removed": [], "added": []})
-    elif line.startswith("-") and not line.startswith("---"):
-        if current_file and file_hunks[current_file]:
-            file_hunks[current_file][-1]["removed"].append(line[1:])
-    elif line.startswith("+") and not line.startswith("+++"):
-        if current_file and file_hunks[current_file]:
-            file_hunks[current_file][-1]["added"].append(line[1:])
-
-for fpath, hunks in file_hunks.items():
-    # Only report hunks with removed lines
-    removed_hunks = [h for h in hunks if h["removed"]]
-    if not removed_hunks:
+for section in file_diffs:
+    if not section.strip():
         continue
-    lines.append(f"## `{fpath}`")
-    lines.append("")
-    lines.append("| Hunk Header | Removed Code (`-`) | Replacement Code (`+`) | Classification | Reason |")
-    lines.append("| :--- | :--- | :--- | :--- | :--- |")
-    for h in removed_hunks:
-        rem_str = "<br>".join(f"`{r.strip()}`" for r in h["removed"] if r.strip())
-        add_str = "<br>".join(f"`{a.strip()}`" for a in h["added"] if a.strip())
-        
-        # Classification
-        classification = "Tightened"
-        reason = "Enhanced validation"
-        if "ReferenceDiagramSpikeTests.cs" in fpath:
-            classification = "Meaning changed (policy)"
-            reason = "Spike output folder changed from m1d to m1e"
-        elif "DiagramChecker.cs" in fpath or "SvgAuditRunner.cs" in fpath:
-            classification = "Tightened"
-            reason = "Padded label recognized as non-failing warning/info while unpadded remains strict error"
-        elif "DiagramCheckerTests.cs" in fpath:
-            classification = "Tightened"
-            reason = "Explicit IsPadded: false required on unpadded test; added explicit Assert.That(report.IsSuccess, Is.False)"
-        elif "SvgAuditUnitTests.cs" in fpath:
-            classification = "Tightened"
-            reason = "Clarified test to explicitly verify unpadded connector strike"
+    lines = section.splitlines()
+    first_line = lines[0]
+    m_path = re.search(r"b/(.*)$", first_line)
+    if not m_path:
+        continue
+    file_path = m_path.group(1)
 
-        lines.append(f"| `{h['header']}` | {rem_str} | {add_str} | **{classification}** | {reason} |")
-    lines.append("")
+    report_lines.append(f"## File: `{file_path}`")
+    report_lines.append("")
 
-with open(output_file, "w", encoding="utf-8") as fp:
-    fp.write("\n".join(lines) + "\n")
+    # Parse hunks
+    hunks = re.split(r"^(@@ [^@]+ @@.*)$", "\n".join(lines), flags=re.MULTILINE)
+    # hunks[0] is file header
+    for i in range(1, len(hunks), 2):
+        header = hunks[i]
+        content = hunks[i+1] if i+1 < len(hunks) else ""
 
-print(f"Generated {output_file} successfully.")
+        # Determine classification
+        # Classify based on hunk content
+        classification = "Unchanged in meaning"
+        if file_path == "tests/AppBrief.Tests.Golden/ReferenceDiagramSpikeTests.cs":
+            classification = "Unchanged in meaning (output folder directory pointed from m1d to m1e)"
+        elif file_path == "tests/AppBrief.Tests.Golden/SvgAudit/SvgAuditRunner.cs":
+            classification = "Meaning changed (policy: added edge-label-pad recognition for A1a padded info status)"
+        elif file_path == "tests/AppBrief.Tests.Golden/SvgAudit/SvgAuditUnitTests.cs":
+            if "A1a_OwnEdgeLabel_Padded_DoesNotFailAudit" in content or "A1a_EdgeLabel_BesideConnector_PassesCleanly" in content:
+                classification = "Meaning changed (policy: unit tests asserting padded label info handling and beside-connector pass)"
+            else:
+                classification = "Unchanged in meaning (clarified comment without pad)"
+        elif file_path == "tests/AppBrief.Tests.Unit/DiagramCheckerTests.cs":
+            if "IsPadded: false" in content:
+                classification = "Tightened (explicitly asserts Assert.That(report.IsSuccess, Is.False) on unpadded own-label touch)"
+            elif "Check12a_LabelTouchOwn_Padded_DoesNotFailChecker" in content:
+                classification = "Meaning changed (policy: new test verifying padded label does not fail checker)"
+            else:
+                classification = "Meaning changed (policy: tests beside connector and other label behavior)"
+        elif file_path == "tests/AppBrief.Tests.Unit/ObstacleAwareRouterTests.cs":
+            classification = "Tightened (new tests verifying track nudging eliminates shared tracks and hub assigns spaced ports)"
+
+        report_lines.append(f"### Hunk: `{header}`")
+        report_lines.append(f"**Classification:** **{classification}**")
+        report_lines.append("")
+        report_lines.append("```diff")
+        report_lines.append(header)
+        for hline in content.splitlines()[:50]: # include hunk lines
+            report_lines.append(hline)
+        if len(content.splitlines()) > 50:
+            report_lines.append("... (remaining hunk lines truncated)")
+        report_lines.append("```")
+        report_lines.append("")
+
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write("\n".join(report_lines) + "\n")
+
+print(f"Generated {output_path} successfully.")

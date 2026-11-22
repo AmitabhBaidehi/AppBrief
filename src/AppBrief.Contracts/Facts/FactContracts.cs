@@ -192,7 +192,13 @@ public interface IFactStore : IDisposable, IAsyncDisposable
     IAsyncEnumerable<Fact> QueryByLayerAsync(FactKind kind, CancellationToken cancellationToken = default);
     IAsyncEnumerable<Fact> QueryByFeatureAsync(string featureKey, CancellationToken cancellationToken = default);
     IAsyncEnumerable<Fact> QueryByTableAsync(string tableName, CancellationToken cancellationToken = default);
-    ValueTask<EntityId> EnsureUnresolvedAsync(EntityType expectedType, string naturalKey, string hintName, CancellationToken cancellationToken = default);
+    ValueTask<EntityId> EnsureUnresolvedAsync(
+        EntityType expectedType,
+        string naturalKey,
+        string hintName,
+        SourceLocation referencedFrom,
+        string reason,
+        CancellationToken cancellationToken = default);
     IAsyncEnumerable<Fact> QueryUnresolvedAsync(CancellationToken cancellationToken = default);
     IAsyncEnumerable<Relationship> QueryOutgoingRelationshipsAsync(EntityId sourceId, string? relationshipType = null, CancellationToken cancellationToken = default);
     IAsyncEnumerable<Relationship> QueryIncomingRelationshipsAsync(EntityId targetId, string? relationshipType = null, CancellationToken cancellationToken = default);

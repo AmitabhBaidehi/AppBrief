@@ -182,5 +182,20 @@
   - `tools/licence-allowlist.json`
   - `docs/licence-report.md`
 - **Capabilities**:
-  - Validated all packages and transitive dependencies introduced for SQLite Fact Store: `Microsoft.Data.Sqlite` (MIT), `Microsoft.Data.Sqlite.Core` (MIT), `SQLitePCLRaw.bundle_e_sqlite3` (Apache-2.0), `SQLitePCLRaw.core` (Apache-2.0), `SQLitePCLRaw.provider.e_sqlite3` (Apache-2.0), `SQLitePCLRaw.config.e_sqlite3` (Apache-2.0), and native `SQLite` (Public Domain).
+  - Validated all packages and transitive dependencies introduced for SQLite Fact Store: `Microsoft.Data.Sqlite` (MIT), `Microsoft.Data.Sqlite.Core` (MIT), `SQLitePCLRaw.bundle_e_sqlite3` (Apache-2.0), `SQLitePCLRaw.core` (Apache-2.0), `SQLitePCLRaw.provider.e_sqlite3` (Apache-2.0), `SQLitePCLRaw.config.e_sqlite3` (Apache-2.0), and native `SQLite` (Public Domain, pending product owner approval).
   - Executed `tools/licence-report.ps1` and `tools/check-no-proprietary-fonts.ps1` with 100% compliance.
+
+### Step 7: Fact Store Closure Completed and Reports Made Truthful
+- **Commit**: `pending`
+- **Changes**:
+  - **Benchmark Truth (1.1)**: Removed hard-coded benchmark constants from `tools/generate-m1e-matrix.py`. Matrix now truthfully reflects NFR-PRF-06 as `Not verified (no benchmark harness yet; harness is part of layout re-entry before M5)`. Added benchmark harness requirement as item #5 in `tools/generate-layout-debt.py` and regenerated `docs/progress/LAYOUT-DEBT.md`.
+  - **Determinism Verification (1.2)**: Created `tools/verify-determinism.py` executing 2 independent `dotnet test` runs and hashing all 36 SVGs/PNGs and 36 JSON outputs. Verified 0 diffs across 72 generated files and recorded results in `docs/spikes/m1e/determinism.json`. Integrated dynamic reading into `tools/generate-m1e-matrix.py`.
+  - **Matrix Status Column (1.3)**: Updated matrix header and status column to explicitly report `Checker failures (excl. info and excused CHK-03 on NeedsSplit)` and `Audit failures (excl. info)`. Status renders `FAIL (C: {chk}, A: {aud})` or `ZERO FAILURES`.
+  - **Design Note vs Schema DDL (1.4)**: Added `DesignNote_ContainsCurrentSchemaDdl` unit test verifying `docs/architecture/fact-precedence-design-note.md` contains the exact normalized DDL for all SQLite tables (`entities`, `schema_version`, `fact_conflicts`, `provenances`, `relationships`).
+  - **dedupe_key & Re-runs (1.5)**: Fixed `dedupePayload` in `SqliteFactStore` to exclude `runVersion` (which varied between execution runs), ensuring repeated pipeline runs deduplicate conflict rows properly (NFR-REL-04). Added unit test `ReRunIdempotency_AcrossDifferentRunVersions_DeduplicatesConflictRows_NFR_REL_04`.
+  - **EnsureUnresolvedAsync (1.6)**: Extended `EnsureUnresolvedAsync` signature in `IFactStore` and `SqliteFactStore` with `SourceLocation referencedFrom` and `string reason`, persisting diagnostic location and reason in `provenances` without duplicating entity rows. Added unit test `EnsureUnresolvedAsync_StoresLocationAndReasonInProvenance`.
+  - **ID Vectors Investigation (1.7)**: Documented stable ID format `{CANONICAL_TYPE}_{sha256Hex[..24]}`. Verified format stability and named test `Ids_KnownAnswerVectors_AreStable`.
+  - **Test-Edit Audit Redone (1.8)**: Updated `tools/generate-test-edit-audit.py` to parse all diff hunks in `tests/` across `bc807f2..66e378f` and regenerated `docs/progress/TEST-EDIT-AUDIT.md`.
+  - **Licence Report (1.12)**: Updated `docs/licence-report.md` marking SQLite 3.53.4 as `"pending product owner approval"`.
+  - **Test verification**: 94 tests passed (55 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
