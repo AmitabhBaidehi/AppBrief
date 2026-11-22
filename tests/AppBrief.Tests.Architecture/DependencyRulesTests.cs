@@ -255,4 +255,30 @@ public class DependencyRulesTests
 
         Assert.That(referencedAssemblies, Is.Empty, "Contracts must have 0 references to SQLite assemblies.");
     }
+
+    [Test]
+    public void Rule10_SqlClient_OnlyReferencedByExtractorsDatabase()
+    {
+        var allAssemblies = new[]
+        {
+            ContractsAssembly,
+            CoreAssembly,
+            SecurityAssembly,
+            FactStoreAssembly,
+            PipelineAssembly,
+            ExtractorsCodeAssembly,
+            DiagramsAssembly,
+            DocumentsAssembly,
+            AppAssembly
+        };
+
+        var violatingAssemblies = allAssemblies
+            .Where(asm => asm.GetReferencedAssemblies()
+                .Any(r => r.Name != null && r.Name.StartsWith("Microsoft.Data.SqlClient", StringComparison.OrdinalIgnoreCase)))
+            .Select(asm => asm.GetName().Name)
+            .ToList();
+
+        Assert.That(violatingAssemblies, Is.Empty,
+            "Only AppBrief.Extractors.Database is permitted to reference Microsoft.Data.SqlClient.");
+    }
 }

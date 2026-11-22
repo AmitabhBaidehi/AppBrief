@@ -836,7 +836,34 @@ END;"""
         "at20_dynamic_sql_procedures": at20_procs,
         "fr_db04_external_reference_procedures": cross_db_procs,
         "fr_db12_encrypted_procedures": encrypted_procs,
-        "planted_secrets": FAKE_SECRETS
+        "planted_secrets": FAKE_SECRETS,
+        "limits": {
+            "linked_server_execution": "Live SQL Server fixture executes linked-server 4-part name query dynamically via sp_executesql to avoid compile-time remote endpoint network dependency. The direct static 4-part name statement is provided in static-samples/linked-server-direct.sql for offline T-SQL parser tests.",
+            "supported_sql_range": "SQL Server 2016 through 2025; 2012/2014 best effort. Catalog extraction queries aggregate in C# without STRING_AGG/STRING_SPLIT."
+        },
+        "static_samples": [
+            {
+                "file": "static-samples/linked-server-direct.sql",
+                "purpose": "Static T-SQL parser verification for direct 4-part linked-server statements (M3b)",
+                "expected_parse_facts": [
+                    {
+                        "operation": "SELECT",
+                        "linked_server": "LINKED_SRV_ORACLE",
+                        "remote_database": "RemoteCatalog",
+                        "remote_schema": "catalog",
+                        "remote_object": "PartMaster"
+                    },
+                    {
+                        "operation": "INSERT_SELECT",
+                        "target_table": "inventory.tbl_PartLocalCache",
+                        "linked_server": "LINKED_SRV_ORACLE",
+                        "remote_database": "RemoteCatalog",
+                        "remote_schema": "catalog",
+                        "remote_object": "PartMaster"
+                    }
+                ]
+            }
+        ]
     }
 
 def emit_tsql(model: Dict[str, Any]) -> str:
@@ -1086,6 +1113,12 @@ This fixture provides a realistic 500-table enterprise database schema designed 
 6. **FR-DB-12 Encrypted Procedure:** 1 procedure created `WITH ENCRYPTION`.
 7. **AT-07 Planted Fake Secrets:** 6 secrets prefixed with `FAKE_` planted in procedure connection strings, column defaults, extended properties, view literals, trigger bodies, and function constants.
 
+## Limits & Static Samples Note
+
+- **Linked-Server Execution Limit:** In the live SQL Server fixture (`schema.sql`), the 4-part linked-server reference in `catalog.usp_Products_Action_60` is executed dynamically via `sp_executesql`. SQL Server's query compiler resolves static 4-part table references at procedure creation time, which requires an active network connection to the remote linked server and fails in isolated test environments.
+- **Static Parser Sample:** The direct, unescaped 4-part linked-server statement is preserved in `static-samples/linked-server-direct.sql` for offline T-SQL parser verification in Milestone M3b. It is never executed in SQL Server and is not part of `schema.sql` or `apply-db500.ps1`.
+- **Supported SQL Server Range:** SQL Server 2016 through 2025; 2012/2014 best effort. All catalog queries use SQL Server 2012-compatible catalog views without `STRING_AGG` or `STRING_SPLIT`.
+
 ## Application Instructions
 
 To apply this fixture to a local SQL Server or LocalDB instance:
@@ -1144,7 +1177,35 @@ def main():
         f.write(emit_readme(model))
     print(f"Wrote {readme_path}")
 
-    total_dir_size_mb = sum(os.path.getsize(os.path.join(target_dir, fn)) for fn in os.listdir(target_dir)) / (1024 * 1024)
+    # 6. static-samples/linked-server-direct.sql
+    static_samples_dir = os.path.join(target_dir, "static-samples")
+    os.makedirs(static_samples_dir, exist_ok=True)
+    static_sample_path = os.path.join(static_samples_dir, "linked-server-direct.sql")
+    static_sql = """-- ===========================================================================
+-- Static T-SQL Sample: Direct 4-Part Linked-Server Statements (FR-DB-04 / M3b)
+-- NOTE: FOR OFFLINE T-SQL PARSER TESTING ONLY. DO NOT EXECUTE AGAINST SQL SERVER.
+-- ===========================================================================
+
+-- 1. Direct 4-part SELECT statement
+SELECT PartId, PartNumber, UnitPrice
+FROM [LINKED_SRV_ORACLE].[RemoteCatalog].[catalog].[PartMaster]
+WHERE IsActive = 1;
+
+-- 2. Direct 4-part INSERT INTO ... SELECT statement
+INSERT INTO inventory.tbl_PartLocalCache (PartId, PartNumber, UnitPrice)
+SELECT PartId, PartNumber, UnitPrice
+FROM [LINKED_SRV_ORACLE].[RemoteCatalog].[catalog].[PartMaster]
+WHERE LastUpdatedUtc >= DATEADD(day, -7, GETUTCDATE());
+"""
+    with open(static_sample_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(static_sql)
+    print(f"Wrote {static_sample_path}")
+
+    total_dir_size_mb = sum(
+        os.path.getsize(os.path.join(root, fn))
+        for root, _, files in os.walk(target_dir)
+        for fn in files
+    ) / (1024 * 1024)
     print(f"Total fixture directory size: {total_dir_size_mb:.2f} MB")
 
 if __name__ == "__main__":

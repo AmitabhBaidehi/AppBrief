@@ -268,6 +268,10 @@
       "type": "MultiStatementTVF"
     }
   ],
+  "limits": {
+    "linked_server_execution": "Live SQL Server fixture executes linked-server 4-part name query dynamically via sp_executesql to avoid compile-time remote endpoint network dependency. The direct static 4-part name statement is provided in static-samples/linked-server-direct.sql for offline T-SQL parser tests.",
+    "supported_sql_range": "SQL Server 2016 through 2025; 2012/2014 best effort. Catalog extraction queries aggregate in C# without STRING_AGG/STRING_SPLIT."
+  },
   "permissions": [
     {
       "permission": "SELECT",
@@ -2292,6 +2296,29 @@
     "support",
     "analytics",
     "compliance"
+  ],
+  "static_samples": [
+    {
+      "expected_parse_facts": [
+        {
+          "linked_server": "LINKED_SRV_ORACLE",
+          "operation": "SELECT",
+          "remote_database": "RemoteCatalog",
+          "remote_object": "PartMaster",
+          "remote_schema": "catalog"
+        },
+        {
+          "linked_server": "LINKED_SRV_ORACLE",
+          "operation": "INSERT_SELECT",
+          "remote_database": "RemoteCatalog",
+          "remote_object": "PartMaster",
+          "remote_schema": "catalog",
+          "target_table": "inventory.tbl_PartLocalCache"
+        }
+      ],
+      "file": "static-samples/linked-server-direct.sql",
+      "purpose": "Static T-SQL parser verification for direct 4-part linked-server statements (M3b)"
+    }
   ],
   "tables": [
     {

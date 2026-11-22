@@ -30,6 +30,12 @@ This fixture provides a realistic 500-table enterprise database schema designed 
 6. **FR-DB-12 Encrypted Procedure:** 1 procedure created `WITH ENCRYPTION`.
 7. **AT-07 Planted Fake Secrets:** 6 secrets prefixed with `FAKE_` planted in procedure connection strings, column defaults, extended properties, view literals, trigger bodies, and function constants.
 
+## Limits & Static Samples Note
+
+- **Linked-Server Execution Limit:** In the live SQL Server fixture (`schema.sql`), the 4-part linked-server reference in `catalog.usp_Products_Action_60` is executed dynamically via `sp_executesql`. SQL Server's query compiler resolves static 4-part table references at procedure creation time, which requires an active network connection to the remote linked server and fails in isolated test environments.
+- **Static Parser Sample:** The direct, unescaped 4-part linked-server statement is preserved in `static-samples/linked-server-direct.sql` for offline T-SQL parser verification in Milestone M3b. It is never executed in SQL Server and is not part of `schema.sql` or `apply-db500.ps1`.
+- **Supported SQL Server Range:** SQL Server 2016 through 2025; 2012/2014 best effort. All catalog queries use SQL Server 2012-compatible catalog views without `STRING_AGG` or `STRING_SPLIT`.
+
 ## Application Instructions
 
 To apply this fixture to a local SQL Server or LocalDB instance:

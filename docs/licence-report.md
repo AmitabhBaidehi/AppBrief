@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-22 21:37:17 +05:30
+Generated on: 2026-11-22 21:49:08 +05:30
 
 ## Package Licences
 
@@ -8,14 +8,31 @@ Generated on: 2026-11-22 21:37:17 +05:30
 | :--- | :--- | :--- | :--- |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | OK |
 | Microsoft.ApplicationInsights | 2.22.0 | MIT | OK |
+| Microsoft.Bcl.Cryptography | 9.0.21 | MIT | OK |
 | Microsoft.CodeCoverage | 17.13.0 | MIT | OK |
+| Microsoft.Data.SqlClient | 7.1.2 | MIT | OK |
+| Microsoft.Data.SqlClient.Extensions.Abstractions | 7.1.2 | MIT | OK |
+| Microsoft.Data.SqlClient.Internal.Logging | 7.1.2 | MIT | OK |
+| Microsoft.Data.SqlClient.SNI.runtime | 7.1.2 | LICENSE.txt | OK (Allow-listed: Redistributable native runtime dependency for Microsoft.Data.SqlClient under Microsoft Software License Terms with application redistribution rights. PO exception, 2026-11-22, formal sign-off pending) |
 | Microsoft.Data.Sqlite | 11.0.0 | MIT | OK |
 | Microsoft.Data.Sqlite.Core | 11.0.0 | MIT | OK |
+| Microsoft.Extensions.Caching.Abstractions | 9.0.21 | MIT | OK |
+| Microsoft.Extensions.Caching.Memory | 9.0.21 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection | 10.0.0 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0 | MIT | OK |
+| Microsoft.Extensions.Logging.Abstractions | 10.0.0 | MIT | OK |
+| Microsoft.Extensions.Options | 9.0.21 | MIT | OK |
+| Microsoft.Extensions.Primitives | 9.0.21 | MIT | OK |
+| Microsoft.IdentityModel.Abstractions | 8.16.0 | MIT | OK |
+| Microsoft.IdentityModel.JsonWebTokens | 8.16.0 | MIT | OK |
+| Microsoft.IdentityModel.Logging | 8.16.0 | MIT | OK |
+| Microsoft.IdentityModel.Protocols | 8.16.0 | MIT | OK |
+| Microsoft.IdentityModel.Protocols.OpenIdConnect | 8.16.0 | MIT | OK |
+| Microsoft.IdentityModel.Tokens | 8.16.0 | MIT | OK |
 | Microsoft.Msagl | 1.1.6 | MIT | OK |
 | Microsoft.Msagl.Drawing | 1.1.6 | MIT | OK |
 | Microsoft.NET.Test.Sdk | 17.13.0 | MIT | OK |
+| Microsoft.SqlServer.Server | 1.0.0 | MIT | OK |
 | Microsoft.Testing.Extensions.Telemetry | 1.5.3 | MIT | OK |
 | Microsoft.Testing.Extensions.TrxReport.Abstractions | 1.5.3 | MIT | OK |
 | Microsoft.Testing.Extensions.VSTestBridge | 1.5.3 | MIT | OK |
@@ -37,6 +54,12 @@ Generated on: 2026-11-22 21:37:17 +05:30
 | SQLitePCLRaw.config.e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
 | SQLitePCLRaw.core | 3.0.5 | Apache-2.0 | OK |
 | SQLitePCLRaw.provider.e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
+| System.Configuration.ConfigurationManager | 9.0.21 | MIT | OK |
+| System.Diagnostics.EventLog | 9.0.21 | MIT | OK |
+| System.IdentityModel.Tokens.Jwt | 8.16.0 | MIT | OK |
+| System.Security.Cryptography.Pkcs | 9.0.21 | MIT | OK |
+| System.Security.Cryptography.ProtectedData | 9.0.21 | MIT | OK |
+| System.Threading.RateLimiting | 9.0.21 | MIT | OK |
 
 ## Vulnerability Check Results
 

@@ -11,6 +11,10 @@
     {
       "package": "SQLite",
       "reason": "Public Domain (https://sqlite.org/copyright.html); native SQLite C library dependency for SQLitePCLRaw."
+    },
+    {
+      "package": "Microsoft.Data.SqlClient.SNI.runtime",
+      "reason": "Redistributable native runtime dependency for Microsoft.Data.SqlClient under Microsoft Software License Terms with application redistribution rights. PO exception, 2026-11-22, formal sign-off pending"
     }
   ]
 }

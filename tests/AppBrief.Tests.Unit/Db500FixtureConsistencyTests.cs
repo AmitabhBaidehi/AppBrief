@@ -150,7 +150,7 @@ public class Db500FixtureConsistencyTests
             Assert.That(proc.ExitCode, Is.EqualTo(0), "Generator script must succeed");
 
             // Compare bytes of all generated files
-            var files = new[] { "expected-facts.json", "planted-secrets.json", "schema.sql", "apply-db500.ps1", "README.md" };
+            var files = new[] { "expected-facts.json", "planted-secrets.json", "schema.sql", "apply-db500.ps1", "README.md", Path.Combine("static-samples", "linked-server-direct.sql") };
             foreach (var f in files)
             {
                 var committedBytes = File.ReadAllBytes(Path.Combine(_fixtureDir, f));
@@ -166,5 +166,28 @@ public class Db500FixtureConsistencyTests
                 try { Directory.Delete(tempDir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
         }
+    }
+
+    [Test]
+    public void StaticSamples_LinkedServerDirect_ExistsAndNotReferencedInSchemaOrApplyScript()
+    {
+        var staticSamplePath = Path.Combine(_fixtureDir, "static-samples", "linked-server-direct.sql");
+        Assert.That(File.Exists(staticSamplePath), Is.True, "Static sample linked-server-direct.sql must exist.");
+
+        // Listed in expected-facts.json manifest
+        var factsPath = Path.Combine(_fixtureDir, "expected-facts.json");
+        using var factsDoc = JsonDocument.Parse(File.ReadAllText(factsPath));
+        var staticSamples = factsDoc.RootElement.GetProperty("static_samples").EnumerateArray().ToList();
+        Assert.That(staticSamples, Is.Not.Empty);
+        var hasSample = staticSamples.Any(s => s.GetProperty("file").GetString() == "static-samples/linked-server-direct.sql");
+        Assert.That(hasSample, Is.True, "linked-server-direct.sql must be cataloged in expected-facts.json static_samples");
+
+        // Must NOT be executed or referenced by schema.sql or apply-db500.ps1
+        var schemaSql = File.ReadAllText(Path.Combine(_fixtureDir, "schema.sql"));
+        var applyPs1 = File.ReadAllText(Path.Combine(_fixtureDir, "apply-db500.ps1"));
+
+        Assert.That(schemaSql, Does.Not.Contain("linked-server-direct.sql"));
+        Assert.That(applyPs1, Does.Not.Contain("linked-server-direct.sql"));
+        Assert.That(applyPs1, Does.Not.Contain("static-samples"));
     }
 }
