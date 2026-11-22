@@ -2,6 +2,18 @@
 
 ## Milestone M1e: Generated Truthful Reporting & Audit Upgrades
 
+### Step 1: Generated Reporting & Consistency Testing
+- **Commit**: `fd17863`
+- **Changes**:
+  - Implemented automated report generator in `tools/generate-m1e-matrix.py` reading per fixture x strategy: fixture JSON, checks.json, audit.json, scene metrics, PagePlanner results, and NFR-PRF-06 benchmark results.
+  - Generated `docs/spikes/m1e/matrix.json`, `docs/spikes/m1e/matrix.md`, `docs/spikes/m1e/index.html`, and `docs/spikes/m1e/ref-01.html` through `ref-06.html`.
+  - All status badges are strictly computed from JSON findings: ZERO FAILURES only when checker failures (excluding CHK-03 when status is NeedsSplit) and audit failures are 0; otherwise "FAILURES: n".
+  - Milestone status wording: "Not ready" (only "Ready for product owner review" if every fixture achieves ZERO FAILURES on at least one strategy).
+  - Per fixture page displays best strategy full-width diagram PNG (no thumbnails/scrollboxes) with direct links to other strategies.
+  - For `ref-02`, displays "not applicable to groups" for MsaglHybrid and MsaglRaw instead of duplicate fallback numbers.
+  - Added automated consistency test `GeneratedReportConsistencyTests` in `AppBrief.Tests.Golden` ensuring no report text contains "zero", "0 errors", or "ready" claims for fixtures with failures > 0.
+  - Benchmark SLA threshold updated to exact SRS v2 value: under 2 seconds (< 2000 ms). Machine specs recorded in all reports.
+
 ### Step 2: Audit Upgrades and Checker Mirroring
 - **Commit**: `5df7f5a`
 - **Changes**:
