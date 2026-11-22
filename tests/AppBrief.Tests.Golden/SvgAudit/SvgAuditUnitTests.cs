@@ -188,4 +188,32 @@ public class SvgAuditUnitTests
         Assert.That(report.IsSuccess, Is.False);
         Assert.That(report.Findings.Any(f => f.CheckId == "A7-DETOUR-RATIO"), Is.True);
     }
+
+    [Test]
+    public void A7_DetourRatio_IgnoresSelfLoops()
+    {
+        // Self-loop on n1 with a detour path (would have ratio > 3.0 if treated as regular connector)
+        var insert = @"
+  <path data-role=""edge"" data-from=""n1"" data-to=""n1"" d=""M 150 75 L 180 75 L 180 90 L 150 90"" stroke=""#000"" />
+</svg>";
+        var svg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(svg);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "A7-DETOUR-RATIO"), Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A7s-SELF-LOOP-BOUNDS"), Is.False);
+    }
+
+    [Test]
+    public void A7s_SelfLoopBounds_IsDetectedWhenSelfLoopExceeds60Px()
+    {
+        // Self-loop on n1 (right=150) extending to X=220 (70px beyond border > 60px)
+        var insert = @"
+  <path data-role=""edge"" data-from=""n1"" data-to=""n1"" d=""M 150 75 L 220 75 L 220 90 L 150 90"" stroke=""#000"" />
+</svg>";
+        var badSvg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(badSvg);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A7s-SELF-LOOP-BOUNDS"), Is.True);
+    }
 }

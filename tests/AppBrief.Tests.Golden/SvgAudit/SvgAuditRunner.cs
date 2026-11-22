@@ -337,10 +337,38 @@ public sealed class SvgAuditRunner
             }
         }
 
-        // Check A7: Detour ratio (connector length / Manhattan distance between endpoints)
+        // Check A7 & A7s: Detour ratio and Self-loop bounds
         double maxDetour = 1.0;
         foreach (var conn in connectors)
         {
+            bool isSelfLoop = !string.IsNullOrEmpty(conn.From) && conn.From == conn.To;
+
+            if (isSelfLoop)
+            {
+                // Check A7s: Self-loop must be attached at both ends, orthogonal, and stay within 60 px of node border
+                var node = nodes.FirstOrDefault(n => n.Id == conn.From);
+                if (node != null)
+                {
+                    double allowedLeft = node.X - 60.0;
+                    double allowedRight = node.Right + 60.0;
+                    double allowedTop = node.Y - 60.0;
+                    double allowedBottom = node.Bottom + 60.0;
+
+                    foreach (var pt in conn.Points)
+                    {
+                        if (pt.X < allowedLeft || pt.X > allowedRight || pt.Y < allowedTop || pt.Y > allowedBottom)
+                        {
+                            findings.Add(new AuditFinding(
+                                "A7s-SELF-LOOP-BOUNDS",
+                                $"Self-loop '{conn.From}' point ({pt.X:F1},{pt.Y:F1}) exceeds 60px node bounding boundary.",
+                                new[] { $"{conn.From}->{conn.To}" }));
+                            break;
+                        }
+                    }
+                }
+                continue; // Self-loops are excluded from A7 detour ratio
+            }
+
             double actualLen = 0;
             for (int i = 0; i < conn.Points.Count - 1; i++)
             {

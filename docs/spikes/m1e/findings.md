@@ -12,7 +12,7 @@ Comprehensive inventory and spatial classification of all audit findings across 
 | A3-COLLINEAR-BORDER | 5 | 0 | 5 |
 | A4-SHARED-TRACK | 56 | 0 | 56 |
 | A6-TEXT-OVERFLOW | 0 | 18 | 18 |
-| A7-DETOUR-RATIO | 0 | 5 | 5 |
+| A7-DETOUR-RATIO | 0 | 3 | 3 |
 | A8-ORTHOGONALITY | 0 | 73 | 73 |
 
 ## Detailed Findings Log
@@ -152,7 +152,6 @@ Comprehensive inventory and spatial classification of all audit findings across 
 | ref-04-erd-subject-area | inhouse | A4-SHARED-TRACK | tbl_order_items->tbl_orders | tbl_order_notes->tbl_orders | at-port | 0.0 | conn1_len=5,conn2_len=5 |
 | ref-04-erd-subject-area | inhouse | A4-SHARED-TRACK | tbl_payments->tbl_orders | tbl_shipments->tbl_orders | at-port | 0.0 | conn1_len=5,conn2_len=5 |
 | ref-04-erd-subject-area | inhouse | A4-SHARED-TRACK | tbl_payments->tbl_orders | tbl_shipments->tbl_orders | at-port | 0.0 | conn1_len=5,conn2_len=5 |
-| ref-04-erd-subject-area | inhouse | A7-DETOUR-RATIO | tbl_categories->tbl_categories | none | mid-path | 0.0 |  |
 | ref-04-erd-subject-area | msagl_hybrid | A1a-LABEL-TOUCH-OWN | tbl_categories->tbl_categories | tbl_categories->tbl_categories:Self | mid-path | 4.0 | box=(1221.0,466.4,38.0,10.6) |
 | ref-04-erd-subject-area | msagl_hybrid | A1a-LABEL-TOUCH-OWN | tbl_categories->tbl_categories | tbl_categories->tbl_categories:Self | mid-path | 4.0 | box=(1221.0,466.4,38.0,10.6) |
 | ref-04-erd-subject-area | msagl_hybrid | A1c-NODE-TEXT-TOUCH | tbl_customers->tbl_addresses | tbl_addresses:PK AddressId (int, no | mid-path | 0.0 |  |
@@ -174,7 +173,6 @@ Comprehensive inventory and spatial classification of all audit findings across 
 | ref-04-erd-subject-area | msagl_hybrid | A1c-NODE-TEXT-TOUCH | tbl_shipments->tbl_orders | tbl_orders:   OrderNumber (varchar( | mid-path | 0.0 |  |
 | ref-04-erd-subject-area | msagl_hybrid | A1c-NODE-TEXT-TOUCH | tbl_shipments->tbl_orders | tbl_orders:   OrderDate (datetime2, | mid-path | 0.0 |  |
 | ref-04-erd-subject-area | msagl_hybrid | A1c-NODE-TEXT-TOUCH | tbl_shipments->tbl_orders | tbl_orders:   OrderDate (datetime2, | mid-path | 0.0 |  |
-| ref-04-erd-subject-area | msagl_hybrid | A7-DETOUR-RATIO | tbl_categories->tbl_categories | none | mid-path | 0.0 |  |
 | ref-04-erd-subject-area | msagl | A8-ORTHOGONALITY | tbl_categories->tbl_categories | none | mid-path | 0.0 |  |
 | ref-04-erd-subject-area | msagl | A8-ORTHOGONALITY | tbl_categories->tbl_categories | none | mid-path | 0.0 |  |
 | ref-04-erd-subject-area | msagl | A8-ORTHOGONALITY | tbl_order_audit->tbl_orders | none | mid-path | 0.0 |  |

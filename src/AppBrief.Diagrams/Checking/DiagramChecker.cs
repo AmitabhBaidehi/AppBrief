@@ -411,7 +411,58 @@ public sealed class DiagramChecker
             }
         }
 
-        // Check 13: Shared track overlap of connectors (CHK-13-SHARED-TRACK)
+        // Check 14: Detour ratio & Self-loop bounds (CHK-14-DETOUR-RATIO and CHK-14s-SELF-LOOP-BOUNDS)
+        foreach (var conn in scene.Connectors)
+        {
+            bool isSelfLoop = conn.SourceId == conn.TargetId;
+            if (isSelfLoop)
+            {
+                var shape = scene.Shapes.FirstOrDefault(s => s.Id == conn.SourceId);
+                if (shape != null)
+                {
+                    double allowedLeft = shape.X - 60.0;
+                    double allowedRight = shape.X + shape.Width + 60.0;
+                    double allowedTop = shape.Y - 60.0;
+                    double allowedBottom = shape.Y + shape.Height + 60.0;
+
+                    foreach (var pt in conn.Points)
+                    {
+                        if (pt.X < allowedLeft || pt.X > allowedRight || pt.Y < allowedTop || pt.Y > allowedBottom)
+                        {
+                            findings.Add(new CheckFinding(
+                                "CHK-14s-SELF-LOOP-BOUNDS",
+                                CheckSeverity.Error,
+                                new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}" },
+                                $"Self-loop '{conn.SourceId.Value}' point ({pt.X:F1},{pt.Y:F1}) exceeds 60px node bounding boundary."));
+                            break;
+                        }
+                    }
+                }
+                continue;
+            }
+
+            double actualLen = 0;
+            for (int i = 0; i < conn.Points.Count - 1; i++)
+            {
+                actualLen += Math.Abs(conn.Points[i].X - conn.Points[i + 1].X) +
+                             Math.Abs(conn.Points[i].Y - conn.Points[i + 1].Y);
+            }
+
+            var pStart = conn.Points[0];
+            var pEnd = conn.Points[^1];
+            double manhattan = Math.Abs(pStart.X - pEnd.X) + Math.Abs(pStart.Y - pEnd.Y);
+            if (manhattan < 5.0) manhattan = 5.0;
+
+            double ratio = actualLen / manhattan;
+            if (ratio > 3.0)
+            {
+                findings.Add(new CheckFinding(
+                    "CHK-14-DETOUR-RATIO",
+                    CheckSeverity.Error,
+                    new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}" },
+                    $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' has excessive detour ratio {ratio:F2} (> 3.0)."));
+            }
+        }
         var segments = new List<(string ConnId, (double X, double Y) P1, (double X, double Y) P2)>();
         foreach (var conn in scene.Connectors)
         {

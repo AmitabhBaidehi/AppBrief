@@ -8,10 +8,10 @@
     "A3-COLLINEAR-BORDER (at-port)": 5,
     "A4-SHARED-TRACK (at-port)": 56,
     "A6-TEXT-OVERFLOW (mid-path)": 18,
-    "A7-DETOUR-RATIO (mid-path)": 5,
+    "A7-DETOUR-RATIO (mid-path)": 3,
     "A8-ORTHOGONALITY (mid-path)": 73
   },
-  "totalFindings": 276,
+  "totalFindings": 274,
   "findings": [
     {
       "fixture": "ref-01-project-dependency",
@@ -1611,18 +1611,6 @@
     },
     {
       "fixture": "ref-04-erd-subject-area",
-      "strategy": "inhouse",
-      "checkId": "A7-DETOUR-RATIO",
-      "connectorId": "tbl_categories->tbl_categories",
-      "otherElementId": "none",
-      "otherRole": "unknown",
-      "penetrationDepthPx": 0.0,
-      "location": "mid-path",
-      "coordinates": "",
-      "message": "Connector 'tbl_categories->tbl_categories' has excessive detour ratio 4.20 (> 3.0)."
-    },
-    {
-      "fixture": "ref-04-erd-subject-area",
       "strategy": "msagl_hybrid",
       "checkId": "A1a-LABEL-TOUCH-OWN",
       "connectorId": "tbl_categories->tbl_categories",
@@ -1872,18 +1860,6 @@
       "location": "mid-path",
       "coordinates": "",
       "message": "Connector 'tbl_shipments->tbl_orders' collides with node text bounding box 'tbl_orders:   OrderDate (datetime2, not null)' (node-text)."
-    },
-    {
-      "fixture": "ref-04-erd-subject-area",
-      "strategy": "msagl_hybrid",
-      "checkId": "A7-DETOUR-RATIO",
-      "connectorId": "tbl_categories->tbl_categories",
-      "otherElementId": "none",
-      "otherRole": "unknown",
-      "penetrationDepthPx": 0.0,
-      "location": "mid-path",
-      "coordinates": "",
-      "message": "Connector 'tbl_categories->tbl_categories' has excessive detour ratio 4.20 (> 3.0)."
     },
     {
       "fixture": "ref-04-erd-subject-area",

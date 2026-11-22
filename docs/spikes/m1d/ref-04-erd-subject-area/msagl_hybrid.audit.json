@@ -168,15 +168,8 @@
         "tbl_shipments-\u003Etbl_orders",
         "tbl_orders:   OrderDate (datetime2, not null)"
       ]
-    },
-    {
-      "CheckId": "A7-DETOUR-RATIO",
-      "Message": "Connector \u0027tbl_categories-\u003Etbl_categories\u0027 has excessive detour ratio 4.20 (\u003E 3.0).",
-      "ElementIds": [
-        "tbl_categories-\u003Etbl_categories"
-      ]
     }
   ],
-  "MaxDetourRatio": 4.2,
+  "MaxDetourRatio": 1,
   "TotalConnectors": 12
 }

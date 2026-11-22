@@ -250,4 +250,36 @@ public class DiagramCheckerTests
 
         Assert.That(report.Findings.Any(f => f.CheckId == "CHK-13-SHARED-TRACK"), Is.True);
     }
+
+    [Test]
+    public void Check14_DetourRatio_FailsWhenConnectorExceedsRatio3()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 50, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 250, 50, 50, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Start (100, 75), End (250, 75). Manhattan = 150.
+        // Detour: (100, 75) -> (100, 400) -> (250, 400) -> (250, 75). Length = 325 + 150 + 325 = 800. Ratio = 5.33 > 3.0
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), new (double X, double Y)[] { (100, 75), (100, 400), (250, 400), (250, 75) }, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 500, 500, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-14-DETOUR-RATIO"), Is.True);
+    }
+
+    [Test]
+    public void Check14s_SelfLoopBounds_FailsWhenSelfLoopExceeds60Px()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Node right=150, bottom=100.
+        // Self-loop extends to X=220 (70px beyond right border > 60px)
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S1"), new (double X, double Y)[] { (150, 75), (220, 75), (220, 90), (150, 90) }, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 500, 500, new[] { shape1 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-14s-SELF-LOOP-BOUNDS"), Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-14-DETOUR-RATIO"), Is.False);
+    }
 }
