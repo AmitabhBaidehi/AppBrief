@@ -69,6 +69,107 @@ public class ObstacleAwareRouterTests
     }
 
     [Test]
+    public void Router_TrackNudging_ResolvesOverlappingConnectorsWithoutSharedTracks()
+    {
+        // Two parallel connectors sharing the same vertical corridor
+        var n1 = new RoutingBox(50, 50, 60, 40);
+        var n2 = new RoutingBox(50, 250, 60, 40);
+        var n3 = new RoutingBox(150, 50, 60, 40);
+        var n4 = new RoutingBox(150, 250, 60, 40);
+
+        var req1 = new RouteRequest(new EntityId("n1"), new EntityId("n4"), n1, n4);
+        var req2 = new RouteRequest(new EntityId("n3"), new EntityId("n2"), n3, n2);
+
+        var results = _router.Route(
+            new[] { req1, req2 },
+            new[] { n1, n2, n3, n4 },
+            Array.Empty<RoutingBox>(),
+            canvasWidth: 400,
+            canvasHeight: 400);
+
+        Assert.That(results.Count, Is.EqualTo(2));
+        Assert.That(results[0].RouteSucceeded && results[1].RouteSucceeded, Is.True);
+
+        // Assert no collinear shared tracks > 2.0px
+        var pts1 = results[0].Points;
+        var pts2 = results[1].Points;
+        for (int i = 0; i < pts1.Count - 1; i++)
+        {
+            for (int j = 0; j < pts2.Count - 1; j++)
+            {
+                var p1a = pts1[i];
+                var p1b = pts1[i + 1];
+                var p2a = pts2[j];
+                var p2b = pts2[j + 1];
+
+                bool v1 = Math.Abs(p1a.X - p1b.X) < 0.5;
+                bool v2 = Math.Abs(p2a.X - p2b.X) < 0.5;
+                if (v1 && v2)
+                {
+                    if (Math.Abs(p1a.X - p2a.X) < 0.5)
+                    {
+                        double min1 = Math.Min(p1a.Y, p1b.Y);
+                        double max1 = Math.Max(p1a.Y, p1b.Y);
+                        double min2 = Math.Min(p2a.Y, p2b.Y);
+                        double max2 = Math.Max(p2a.Y, p2b.Y);
+                        double overlap = Math.Min(max1, max2) - Math.Max(min1, min2);
+                        Assert.That(overlap, Is.LessThanOrEqualTo(2.0), "Vertical segments share track!");
+                    }
+                }
+                else if (!v1 && !v2)
+                {
+                    if (Math.Abs(p1a.Y - p2a.Y) < 0.5)
+                    {
+                        double min1 = Math.Min(p1a.X, p1b.X);
+                        double max1 = Math.Max(p1a.X, p1b.X);
+                        double min2 = Math.Min(p2a.X, p2b.X);
+                        double max2 = Math.Max(p2a.X, p2b.X);
+                        double overlap = Math.Min(max1, max2) - Math.Max(min1, min2);
+                        Assert.That(overlap, Is.LessThanOrEqualTo(2.0), "Horizontal segments share track!");
+                    }
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void Router_HubWithEightEdges_AssignsDistinctSpacedPorts()
+    {
+        // Hub node in center (200, 200, 150, 80)
+        var hub = new RoutingBox(200, 200, 150, 80);
+        var spokes = new List<RoutingBox>();
+        var requests = new List<RouteRequest>();
+
+        // 8 spokes entering hub
+        for (int i = 0; i < 8; i++)
+        {
+            var spoke = new RoutingBox(50, 40 + i * 50, 60, 30);
+            spokes.Add(spoke);
+            requests.Add(new RouteRequest(new EntityId($"src_{i}"), new EntityId("hub"), spoke, hub));
+        }
+
+        var allBoxes = spokes.Concat(new[] { hub }).ToList();
+        var results = _router.Route(requests, allBoxes, Array.Empty<RoutingBox>(), 500, 500);
+
+        Assert.That(results.Count, Is.EqualTo(8));
+
+        // Collect all entry points into hub
+        var entryPoints = results.Select(r => r.Points[^1]).ToList();
+
+        // Group entry points by side
+        for (int i = 0; i < entryPoints.Count; i++)
+        {
+            for (int j = i + 1; j < entryPoints.Count; j++)
+            {
+                var pt1 = entryPoints[i];
+                var pt2 = entryPoints[j];
+                double dist = Math.Sqrt(Math.Pow(pt1.X - pt2.X, 2) + Math.Pow(pt1.Y - pt2.Y, 2));
+                Assert.That(dist, Is.GreaterThanOrEqualTo(7.9), $"Hub ports {i} and {j} are too close: {dist:F1}px < 8px spacing!");
+            }
+        }
+    }
+
+    [Test]
     public void Router_RandomGraphPropertyTest_AllSegmentsOrthogonalAndWithinCanvas()
     {
         var rng = new Random(42);

@@ -127,7 +127,27 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             }
         }
 
-        // Phase C: Deterministic Edge Label Placement per Step 2 Policy
+        // Phase C: Deterministic Track Nudging (Step 3: A4 / CHK-13)
+        // Store pre-nudging state for Crossing Guard check
+        var preNudgeResults = results.Select(r => new RouteResult(r.SourceId, r.TargetId, r.Points.ToList(), r.LabelPosition, r.RouteSucceeded, r.IsLabelPadded)).ToList();
+        int preCrossings = CountCrossings(results);
+        int preBends = CountTotalBends(results);
+
+        var nudgedResults = ApplyTrackNudging(results, obstacles, groupTitleStrips, canvasWidth, canvasHeight);
+        int postCrossings = CountCrossings(nudgedResults);
+        int postBends = CountTotalBends(nudgedResults);
+
+        // Crossing guard: after nudging, total crossings and bends must not exceed pre-nudge values
+        if (postCrossings <= preCrossings && postBends <= preBends)
+        {
+            results = nudgedResults;
+        }
+        else
+        {
+            results = preNudgeResults;
+        }
+
+        // Phase D: Deterministic Edge Label Placement per Step 2 Policy
         var placedLabels = new List<RoutingBox>();
         var allConnectorSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
         foreach (var res in results)
@@ -299,14 +319,30 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         RoutingBox s, RoutingBox t, int sIdx, int sTotal, int tIdx, int tTotal)
     {
         // 0: North, 1: East, 2: South, 3: West
-        double sPortFrac = (sIdx + 1.0) / (sTotal + 1.0);
-        double tPortFrac = (tIdx + 1.0) / (tTotal + 1.0);
+        // Hub ports: spacing >= 8px with clearance from corners
+        double sPortFrac = CalculatePortFraction(s.Width, sIdx, sTotal, minSpacing: 8.0, cornerClearance: 12.0);
+        double tPortFrac = CalculatePortFraction(t.Width, tIdx, tTotal, minSpacing: 8.0, cornerClearance: 12.0);
 
         // Clamp fractions so East/West ports attach cleanly below the title text band (which occupies the top 24px)
-        double sSideFrac = Math.Min(0.85, Math.Max(0.55, sPortFrac));
-        double tSideFrac = Math.Min(0.85, Math.Max(0.55, tPortFrac));
+        // If side cannot hold all ports (available length / spacing), distribute remaining ports onto adjacent sides
+        double availableSideHeight = t.Height - 34.0; // 26px top clearance + 8px bottom clearance
+        int maxPortsOnWest = Math.Max(1, (int)(availableSideHeight / 8.0));
+        if (tTotal > maxPortsOnWest && tIdx >= maxPortsOnWest)
+        {
+            // Distribute onto North or South side
+            int overflowIdx = tIdx - maxPortsOnWest;
+            int overflowTotal = tTotal - maxPortsOnWest;
+            double topPortFrac = CalculatePortFraction(t.Width, overflowIdx, overflowTotal, minSpacing: 8.0, cornerClearance: 12.0);
+            double sSideFracOverflow = CalculateSidePortFraction(s.Height, sIdx, sTotal, minSpacing: 8.0, topClearance: 26.0, bottomClearance: 8.0);
+            var overflowStart = (s.Right, s.Y + (s.Height * sSideFracOverflow));
+            var overflowEnd = (t.X + (t.Width * topPortFrac), t.Y);
+            return (overflowStart, overflowEnd, 1, 0); // Enter North
+        }
 
-        // Determine dominant relative position
+        int westPortsCount = Math.Min(tTotal, maxPortsOnWest);
+        double sSideFrac = CalculateSidePortFraction(s.Height, sIdx, sTotal, minSpacing: 8.0, topClearance: 26.0, bottomClearance: 8.0);
+        double tSideFrac = CalculateSidePortFraction(t.Height, tIdx, westPortsCount, minSpacing: 8.0, topClearance: 26.0, bottomClearance: 8.0);
+
         double sMidX = s.X + s.Width / 2.0;
         double sMidY = s.Y + s.Height / 2.0;
         double tMidX = t.X + t.Width / 2.0;
@@ -367,6 +403,41 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                 return (start, end, 3, 1);
             }
         }
+    }
+
+    private static double CalculatePortFraction(double sideLength, int idx, int total, double minSpacing, double cornerClearance)
+    {
+        if (total <= 1) return 0.5;
+
+        double availableLength = sideLength - (2.0 * cornerClearance);
+        if (availableLength < minSpacing)
+        {
+            return (idx + 1.0) / (total + 1.0);
+        }
+
+        double step = Math.Max(minSpacing, availableLength / (total - 1));
+        if (step * (total - 1) > availableLength)
+        {
+            step = availableLength / (total - 1);
+        }
+
+        double offset = cornerClearance + (idx * step);
+        return Math.Clamp(offset / sideLength, 0.1, 0.9);
+    }
+
+    private static double CalculateSidePortFraction(double sideHeight, int idx, int total, double minSpacing, double topClearance, double bottomClearance)
+    {
+        if (total <= 1) return Math.Clamp((topClearance + (sideHeight - topClearance - bottomClearance) / 2.0) / sideHeight, 0.4, 0.85);
+
+        double availableHeight = sideHeight - topClearance - bottomClearance;
+        if (availableHeight < minSpacing)
+        {
+            return Math.Clamp((topClearance + ((idx + 1.0) / (total + 1.0)) * availableHeight) / sideHeight, 0.4, 0.85);
+        }
+
+        double step = availableHeight / Math.Max(1, total - 1);
+        double offset = topClearance + (idx * step);
+        return Math.Clamp(offset / sideHeight, 0.25, 0.9);
     }
 
     private static List<(double X, double Y)> RouteSelfLoop(RoutingBox b, double cw, double ch)
@@ -878,6 +949,233 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         var fallbackMid = ((pts[0].X + pts[1].X) / 2.0, (pts[0].Y + pts[1].Y) / 2.0 - 6.0);
         return fallbackMid;
     }
+
+    private static List<RouteResult> ApplyTrackNudging(
+        IReadOnlyList<RouteResult> results,
+        IReadOnlyList<RoutingBox> obstacles,
+        IReadOnlyList<RoutingBox> groupTitleStrips,
+        double canvasWidth,
+        double canvasHeight)
+    {
+        // 1. Collect straight segments
+        // SegmentRef: (ConnIdx, SegIdx, IsVertical, FixedCoord, MinCoord, MaxCoord, ConnId)
+        var segments = new List<TrackSegment>();
+        for (int r = 0; r < results.Count; r++)
+        {
+            var res = results[r];
+            for (int i = 0; i < res.Points.Count - 1; i++)
+            {
+                var p1 = res.Points[i];
+                var p2 = res.Points[i + 1];
+                bool isVert = Math.Abs(p1.X - p2.X) < 0.5;
+                bool isHoriz = Math.Abs(p1.Y - p2.Y) < 0.5;
+                if (!isVert && !isHoriz) continue;
+
+                double fixedCoord = isVert ? p1.X : p1.Y;
+                double minC = isVert ? Math.Min(p1.Y, p2.Y) : Math.Min(p1.X, p2.X);
+                double maxC = isVert ? Math.Max(p1.Y, p2.Y) : Math.Max(p1.X, p2.X);
+
+                if (maxC - minC > 2.0)
+                {
+                    segments.Add(new TrackSegment(r, i, isVert, fixedCoord, minC, maxC, $"{res.SourceId.Value}->{res.TargetId.Value}"));
+                }
+            }
+        }
+
+        // 2. Cluster segments with same fixed coordinate (tolerance 0.5 px) and overlapping range > 2 px
+        var clusters = new List<List<TrackSegment>>();
+        var visited = new HashSet<int>();
+
+        for (int i = 0; i < segments.Count; i++)
+        {
+            if (visited.Contains(i)) continue;
+            var cluster = new List<TrackSegment> { segments[i] };
+            visited.Add(i);
+
+            for (int j = i + 1; j < segments.Count; j++)
+            {
+                if (visited.Contains(j)) continue;
+                var s1 = segments[i];
+                var s2 = segments[j];
+
+                if (s1.IsVertical == s2.IsVertical && Math.Abs(s1.FixedCoord - s2.FixedCoord) <= 0.5)
+                {
+                    double overlap = Math.Min(s1.MaxCoord, s2.MaxCoord) - Math.Max(s1.MinCoord, s2.MinCoord);
+                    if (overlap > 2.0)
+                    {
+                        cluster.Add(s2);
+                        visited.Add(j);
+                    }
+                }
+            }
+
+            if (cluster.Count > 1)
+            {
+                clusters.Add(cluster);
+            }
+        }
+
+        if (clusters.Count == 0) return results.ToList();
+
+        // Prepare mutable copies of connector point lists
+        var pointCopies = results.Select(r => r.Points.ToList()).ToList();
+
+        // 3. Nudge each cluster into separate tracks
+        foreach (var cluster in clusters)
+        {
+            // Deterministic tie-break by connector id
+            var ordered = cluster.OrderBy(s => s.ConnId, StringComparer.Ordinal).ToList();
+            int n = ordered.Count;
+            double originalCoord = ordered[0].FixedCoord;
+
+            // Try gaps starting at 6 px down to 4 px
+            foreach (double gap in new[] { 6.0, 5.0, 4.0 })
+            {
+                // Offsets symmetric around original coordinate
+                // e.g. for n=2: -gap/2, +gap/2; for n=3: -gap, 0, +gap
+                var offsets = new double[n];
+                for (int idx = 0; idx < n; idx++)
+                {
+                    offsets[idx] = (idx - (n - 1) / 2.0) * gap;
+                }
+
+                // Test if this shift hits any obstacle or group title
+                bool allValid = true;
+                for (int idx = 0; idx < n; idx++)
+                {
+                    var seg = ordered[idx];
+                    double newFixed = originalCoord + offsets[idx];
+
+                    // Check bounds against canvas
+                    if (seg.IsVertical)
+                    {
+                        if (newFixed < 5.0 || newFixed > canvasWidth - 5.0) { allValid = false; break; }
+                        var segBox = new RoutingBox(newFixed - 1.0, seg.MinCoord + 1.0, 2.0, seg.MaxCoord - seg.MinCoord - 2.0);
+                        if (obstacles.Any(o => BoxesOverlap(segBox, o.Inflate(1.0))) ||
+                            groupTitleStrips.Any(g => BoxesOverlap(segBox, g)))
+                        {
+                            allValid = false;
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        if (newFixed < 5.0 || newFixed > canvasHeight - 5.0) { allValid = false; break; }
+                        var segBox = new RoutingBox(seg.MinCoord + 1.0, newFixed - 1.0, seg.MaxCoord - seg.MinCoord - 2.0, 2.0);
+                        if (obstacles.Any(o => BoxesOverlap(segBox, o.Inflate(1.0))) ||
+                            groupTitleStrips.Any(g => BoxesOverlap(segBox, g)))
+                        {
+                            allValid = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (allValid)
+                {
+                    // Apply shift
+                    for (int idx = 0; idx < n; idx++)
+                    {
+                        var seg = ordered[idx];
+                        double shift = offsets[idx];
+                        var pts = pointCopies[seg.ConnIdx];
+
+                        // When an internal segment moves, update its endpoints and adjacent perpendicular segments
+                        // If it's an end segment touching a port, only move if not breaking attachment, or insert bend
+                        if (seg.SegIdx == 0)
+                        {
+                            // Start segment: preserve port attachment by inserting orthogonal step
+                            if (seg.IsVertical)
+                            {
+                                pts[1] = (pts[1].X + shift, pts[1].Y);
+                            }
+                            else
+                            {
+                                pts[1] = (pts[1].X, pts[1].Y + shift);
+                            }
+                        }
+                        else if (seg.SegIdx == pts.Count - 2)
+                        {
+                            // End segment: preserve port attachment
+                            if (seg.IsVertical)
+                            {
+                                pts[^2] = (pts[^2].X + shift, pts[^2].Y);
+                            }
+                            else
+                            {
+                                pts[^2] = (pts[^2].X, pts[^2].Y + shift);
+                            }
+                        }
+                        else
+                        {
+                            // Middle segment: move both endpoints
+                            if (seg.IsVertical)
+                            {
+                                pts[seg.SegIdx] = (pts[seg.SegIdx].X + shift, pts[seg.SegIdx].Y);
+                                pts[seg.SegIdx + 1] = (pts[seg.SegIdx + 1].X + shift, pts[seg.SegIdx + 1].Y);
+                            }
+                            else
+                            {
+                                pts[seg.SegIdx] = (pts[seg.SegIdx].X, pts[seg.SegIdx].Y + shift);
+                                pts[seg.SegIdx + 1] = (pts[seg.SegIdx + 1].X, pts[seg.SegIdx + 1].Y + shift);
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        // Re-construct RouteResult with updated point paths
+        var finalResults = new List<RouteResult>();
+        for (int r = 0; r < results.Count; r++)
+        {
+            var res = results[r];
+            var simplified = SimplifyOrthogonalPath(pointCopies[r]);
+            finalResults.Add(new RouteResult(res.SourceId, res.TargetId, simplified, res.LabelPosition, res.RouteSucceeded, res.IsLabelPadded));
+        }
+
+        return finalResults;
+    }
+
+    private static int CountCrossings(IReadOnlyList<RouteResult> resList)
+    {
+        var segments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
+        foreach (var r in resList)
+        {
+            for (int i = 0; i < r.Points.Count - 1; i++)
+            {
+                segments.Add((r.Points[i], r.Points[i + 1]));
+            }
+        }
+
+        int count = 0;
+        for (int i = 0; i < segments.Count; i++)
+        {
+            for (int j = i + 1; j < segments.Count; j++)
+            {
+                if (SegmentsIntersect(segments[i].P1, segments[i].P2, segments[j].P1, segments[j].P2))
+                {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static int CountTotalBends(IReadOnlyList<RouteResult> resList)
+    {
+        return resList.Sum(r => Math.Max(0, r.Points.Count - 2));
+    }
+
+    private readonly record struct TrackSegment(
+        int ConnIdx,
+        int SegIdx,
+        bool IsVertical,
+        double FixedCoord,
+        double MinCoord,
+        double MaxCoord,
+        string ConnId);
 
     private static bool BoxesOverlap(RoutingBox a, RoutingBox b)
     {
