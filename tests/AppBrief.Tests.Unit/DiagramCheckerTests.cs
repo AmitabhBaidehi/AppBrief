@@ -152,7 +152,42 @@ public class DiagramCheckerTests
     }
 
     [Test]
-    public void Check12_TextTouch_FailsWhenConnectorCrossesTextBoundingBox()
+    public void Check12a_LabelTouchOwn_FailsWhenConnectorCrossesItsOwnLabel()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        var label = new SceneText("rel", 100, 150, 10.0, "#000", false, 40.0);
+        var points = new (double X, double Y)[] { (100, 100), (100, 250) };
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false, label);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12a-LABEL-TOUCH-OWN"), Is.True);
+    }
+
+    [Test]
+    public void Check12b_LabelTouchOther_FailsWhenConnectorCrossesAnotherEdgeLabel()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape3 = new SceneShape(new EntityId("S3"), 200, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape4 = new SceneShape(new EntityId("S4"), 200, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // other edge label is placed at (100, 150)
+        var label = new SceneText("other_rel", 100, 150, 10.0, "#000", false, 40.0);
+        var otherConn = new SceneConnector(new EntityId("S3"), new EntityId("S4"), new (double X, double Y)[] { (200, 100), (200, 250) }, "#000", false, label);
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), new (double X, double Y)[] { (100, 100), (100, 250) }, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2, shape3, shape4 }, new[] { conn, otherConn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12b-LABEL-TOUCH-OTHER"), Is.True);
+    }
+
+    [Test]
+    public void Check12c_NodeTextTouch_FailsWhenConnectorCrossesNodeTextBoundingBox()
     {
         var text = new SceneText("Important Label", 60, 75, 10.0, "#000", false, 60.0);
         var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, new[] { text });
@@ -165,7 +200,39 @@ public class DiagramCheckerTests
         var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
         var report = _checker.Check(scene);
 
-        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12-TEXT-TOUCH"), Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12c-NODE-TEXT-TOUCH"), Is.True);
+    }
+
+    [Test]
+    public void Check12d_GroupTitleTouch_FailsWhenConnectorCrossesGroupTitle()
+    {
+        var groupText = new SceneText("Group Title", 100, 150, 11.0, "#000", true, 80.0);
+        var group = new SceneShape(new EntityId("G1"), 40, 130, 200, 60, "#FFF", "#000", 8, new[] { groupText }, IsGroup: true);
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), new (double X, double Y)[] { (110, 50), (110, 250) }, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>(), new[] { group });
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12d-GROUP-TITLE-TOUCH"), Is.True);
+    }
+
+    [Test]
+    public void Check12e_LegendTextTouch_FailsWhenConnectorCrossesLegendText()
+    {
+        var legendText = new SceneText("Presentation", 100, 150, 9.0, "#000", false, 60.0);
+        var legend = new SceneShape(new EntityId("legend_Presentation"), 80, 140, 100, 30, "#FFF", "#000", 4, new[] { legendText });
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), new (double X, double Y)[] { (110, 50), (110, 250) }, "#000", false);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, new[] { legend });
+        var report = _checker.Check(scene);
+
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12e-LEGEND-TEXT-TOUCH"), Is.True);
     }
 
     [Test]

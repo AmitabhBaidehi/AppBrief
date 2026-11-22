@@ -29,14 +29,87 @@ public class SvgAuditUnitTests
     }
 
     [Test]
-    public void A1_TextCollision_IsDetectedWhenConnectorStrikesText()
+    public void A8_Orthogonality_IsDetectedWhenConnectorSegmentIsDiagonal()
     {
-        // Connector passes through (65, 75) which is right inside text bbox
+        // Connector with non-orthogonal diagonal segment (100, 100) -> (150, 150)
+        var badSvg = CleanSvg.Replace("M 100 100 L 100 250", "M 100 100 L 150 150 L 100 250", StringComparison.Ordinal);
+        var report = _runner.Audit(badSvg);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A8-ORTHOGONALITY"), Is.True);
+    }
+
+    [Test]
+    public void A1a_OwnEdgeLabel_IsDetectedWhenConnectorStrikesItsOwnLabel()
+    {
+        // Add edge-label for n1->n2 right in the connector's path at (100, 180)
+        var insert = @"
+  <text data-role=""edge-label"" data-from=""n1"" data-to=""n2"" x=""100"" y=""180"" font-size=""9pt"" textLength=""40"">rel</text>
+</svg>";
+        var badSvg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(badSvg);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1a-LABEL-TOUCH-OWN"), Is.True);
+    }
+
+    [Test]
+    public void A1b_OtherEdgeLabel_IsDetectedWhenConnectorStrikesAnotherEdgeLabel()
+    {
+        // Add edge-label for different edge other1->other2 right in n1->n2 path at (100, 180)
+        var insert = @"
+  <text data-role=""edge-label"" data-from=""other1"" data-to=""other2"" x=""100"" y=""180"" font-size=""9pt"" textLength=""40"">rel</text>
+</svg>";
+        var badSvg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(badSvg);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1b-LABEL-TOUCH-OTHER"), Is.True);
+    }
+
+    [Test]
+    public void A1c_NodeText_IsDetectedWhenConnectorStrikesNodeText()
+    {
+        // Connector passes through (65, 75) which is right inside n1 node text
         var badSvg = CleanSvg.Replace("M 100 100 L 100 250", "M 65 20 L 65 150", StringComparison.Ordinal);
         var report = _runner.Audit(badSvg);
 
         Assert.That(report.IsSuccess, Is.False);
-        Assert.That(report.Findings.Any(f => f.CheckId == "A1-TEXT-COLLISION"), Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1c-NODE-TEXT-TOUCH"), Is.True);
+    }
+
+    [Test]
+    public void A1d_GroupTitleText_IsDetectedWhenConnectorStrikesGroupTitle()
+    {
+        // Insert a group container with title right in connector's path at (100, 180)
+        var insert = @"
+  <g id=""group_g1"" data-role=""group"" data-id=""g1"">
+    <rect x=""40"" y=""160"" width=""200"" height=""60"" />
+    <text data-role=""group-title"" x=""100"" y=""180"" font-size=""11pt"" textLength=""80"">Group Title</text>
+  </g>
+</svg>";
+        var badSvg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(badSvg);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1d-GROUP-TITLE-TOUCH"), Is.True);
+    }
+
+    [Test]
+    public void A1e_LegendText_IsDetectedWhenConnectorStrikesLegendText()
+    {
+        // Insert a legend element right in connector's path at (100, 180)
+        var insert = @"
+  <g id=""shape_legend_Presentation"" data-role=""node"" data-id=""legend_Presentation"">
+    <rect x=""50"" y=""165"" width=""100"" height=""30"" />
+    <text data-role=""node-text"" x=""100"" y=""180"" font-size=""9pt"" textLength=""50"">Presentation</text>
+  </g>
+</svg>";
+        var badSvg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(badSvg);
+
+        Assert.That(report.IsSuccess, Is.False);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1e-LEGEND-TEXT-TOUCH"), Is.True);
     }
 
     [Test]

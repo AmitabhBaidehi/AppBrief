@@ -117,9 +117,20 @@ public sealed class SvgAuditRunner
             }
 
             var parentG = text.Ancestors(ns + "g").FirstOrDefault();
-            var parentId = parentG?.Attribute("data-id")?.Value ?? parentG?.Attribute("id")?.Value ?? "text";
+            var parentId = parentG?.Attribute("data-id")?.Value ?? parentG?.Attribute("id")?.Value;
+            var dataFrom = text.Attribute("data-from")?.Value;
+            var dataTo = text.Attribute("data-to")?.Value;
+            string boxId;
+            if (!string.IsNullOrEmpty(dataFrom) && !string.IsNullOrEmpty(dataTo))
+            {
+                boxId = $"{dataFrom}->{dataTo}:{text.Value}";
+            }
+            else
+            {
+                boxId = $"{parentId ?? "text"}:{text.Value}";
+            }
 
-            textBoxes.Add(new Box(textX, textY, textW, textH, $"{parentId}:{text.Value}", role));
+            textBoxes.Add(new Box(textX, textY, textW, textH, boxId, role));
         }
 
         // 4. Parse Connectors
@@ -142,6 +153,26 @@ public sealed class SvgAuditRunner
 
         // --- AUDIT CHECKS ---
 
+        // Check A8: ORTHOGONALITY (strictly horizontal or vertical, tolerance 0.01 px)
+        foreach (var conn in connectors)
+        {
+            for (int i = 0; i < conn.Points.Count - 1; i++)
+            {
+                var p1 = conn.Points[i];
+                var p2 = conn.Points[i + 1];
+                double dx = Math.Abs(p1.X - p2.X);
+                double dy = Math.Abs(p1.Y - p2.Y);
+
+                if (dx > 0.01 && dy > 0.01)
+                {
+                    findings.Add(new AuditFinding(
+                        "A8-ORTHOGONALITY",
+                        $"Connector '{conn.From}->{conn.To}' segment from ({p1.X:F2},{p1.Y:F2}) to ({p2.X:F2},{p2.Y:F2}) is non-orthogonal (dx={dx:F2}, dy={dy:F2}).",
+                        new[] { $"{conn.From}->{conn.To}" }));
+                }
+            }
+        }
+
         // Check A5: Any connector point outside canvas
         foreach (var conn in connectors)
         {
@@ -158,7 +189,7 @@ public sealed class SvgAuditRunner
             }
         }
 
-        // Check A1: Connector touches or crosses ANY text bounding box
+        // Check A1: Connector touches or crosses text bounding boxes (split into A1a..A1e)
         foreach (var conn in connectors)
         {
             for (int i = 0; i < conn.Points.Count - 1; i++)
@@ -170,9 +201,43 @@ public sealed class SvgAuditRunner
                 {
                     if (SegmentIntersectsBoxInterior(p1, p2, tb, padding: -1.0))
                     {
+                        string checkId;
+                        string kindDesc;
+
+                        if (tb.Role == "edge-label")
+                        {
+                            bool isOwnEdge = tb.Id.Contains(conn.From, StringComparison.Ordinal) &&
+                                             tb.Id.Contains(conn.To, StringComparison.Ordinal);
+                            if (isOwnEdge)
+                            {
+                                checkId = "A1a-LABEL-TOUCH-OWN";
+                                kindDesc = "own edge label";
+                            }
+                            else
+                            {
+                                checkId = "A1b-LABEL-TOUCH-OTHER";
+                                kindDesc = "another edge label";
+                            }
+                        }
+                        else if (tb.Role == "group-title")
+                        {
+                            checkId = "A1d-GROUP-TITLE-TOUCH";
+                            kindDesc = "group title text";
+                        }
+                        else if (tb.Role == "legend-text" || tb.Id.Contains("legend_", StringComparison.OrdinalIgnoreCase))
+                        {
+                            checkId = "A1e-LEGEND-TEXT-TOUCH";
+                            kindDesc = "legend text";
+                        }
+                        else
+                        {
+                            checkId = "A1c-NODE-TEXT-TOUCH";
+                            kindDesc = "node text";
+                        }
+
                         findings.Add(new AuditFinding(
-                            "A1-TEXT-COLLISION",
-                            $"Connector '{conn.From}->{conn.To}' collides with text bounding box '{tb.Id}' ({tb.Role}).",
+                            checkId,
+                            $"Connector '{conn.From}->{conn.To}' collides with {kindDesc} bounding box '{tb.Id}' ({tb.Role}).",
                             new[] { $"{conn.From}->{conn.To}", tb.Id }));
                     }
                 }

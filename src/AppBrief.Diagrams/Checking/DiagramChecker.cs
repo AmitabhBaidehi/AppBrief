@@ -309,7 +309,7 @@ public sealed class DiagramChecker
             }
         }
 
-        // Check 12: Connector touches any text bounding box (CHK-12-TEXT-TOUCH)
+        // Check 12: Connector touches any text bounding box (split into CHK-12a..CHK-12e)
         foreach (var conn in scene.Connectors)
         {
             for (int p = 0; p < conn.Points.Count - 1; p++)
@@ -317,23 +317,95 @@ public sealed class DiagramChecker
                 var p1 = conn.Points[p];
                 var p2 = conn.Points[p + 1];
 
-                var allTextRuns = scene.Shapes.SelectMany(s => s.TextRuns.Select(t => (t, s.Id.Value)))
-                    .Concat(scene.Groups?.SelectMany(g => g.TextRuns.Select(t => (t, g.Id.Value))) ?? Enumerable.Empty<(SceneText, string)>());
-
-                foreach (var (text, ownerId) in allTextRuns)
+                // Check edge label collisions (12a: own edge label, 12b: other edge label)
+                foreach (var otherConn in scene.Connectors)
                 {
-                    double textW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 6.5);
-                    double textH = text.FontSizePt * 1.25;
-                    double textY = text.Y - (text.FontSizePt * 0.9);
-                    double textX = text.X;
-
-                    if (SegmentIntersectsRectInterior(p1, p2, textX, textY, textW, textH, padding: -1.0))
+                    if (otherConn.Label != null)
                     {
-                        findings.Add(new CheckFinding(
-                            "CHK-12-TEXT-TOUCH",
-                            CheckSeverity.Error,
-                            new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", ownerId, text.Text },
-                            $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches text '{text.Text}' of '{ownerId}'."));
+                        var lbl = otherConn.Label;
+                        double lblW = lbl.MeasuredWidth > 0 ? lbl.MeasuredWidth : (lbl.Text.Length * 6.5);
+                        double lblH = lbl.FontSizePt * 1.25;
+                        double lblY = lbl.Y - (lbl.FontSizePt * 0.9);
+                        double lblX = lbl.X - (lblW / 2.0); // text-anchor="middle"
+
+                        if (SegmentIntersectsRectInterior(p1, p2, lblX, lblY, lblW, lblH, padding: -1.0))
+                        {
+                            bool isOwnEdge = conn.SourceId == otherConn.SourceId && conn.TargetId == otherConn.TargetId;
+                            string chkId = isOwnEdge ? "CHK-12a-LABEL-TOUCH-OWN" : "CHK-12b-LABEL-TOUCH-OTHER";
+                            string kindDesc = isOwnEdge ? "its own edge label" : $"edge label of '{otherConn.SourceId.Value}->{otherConn.TargetId.Value}'";
+
+                            findings.Add(new CheckFinding(
+                                chkId,
+                                CheckSeverity.Error,
+                                new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", $"{otherConn.SourceId.Value}->{otherConn.TargetId.Value}", lbl.Text },
+                                $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches {kindDesc} '{lbl.Text}'."));
+                        }
+                    }
+                }
+
+                // Check node text collisions (12c)
+                foreach (var shape in scene.Shapes)
+                {
+                    foreach (var text in shape.TextRuns)
+                    {
+                        double textW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 6.5);
+                        double textH = text.FontSizePt * 1.25;
+                        double textY = text.Y - (text.FontSizePt * 0.9);
+                        double textX = text.X;
+
+                        if (SegmentIntersectsRectInterior(p1, p2, textX, textY, textW, textH, padding: -1.0))
+                        {
+                            findings.Add(new CheckFinding(
+                                "CHK-12c-NODE-TEXT-TOUCH",
+                                CheckSeverity.Error,
+                                new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", shape.Id.Value, text.Text },
+                                $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches node text '{text.Text}' of '{shape.Id.Value}'."));
+                        }
+                    }
+                }
+
+                // Check group title text collisions (12d)
+                if (scene.Groups != null)
+                {
+                    foreach (var group in scene.Groups)
+                    {
+                        foreach (var text in group.TextRuns)
+                        {
+                            double textW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 7.5);
+                            double textH = text.FontSizePt * 1.25;
+                            double textY = text.Y - (text.FontSizePt * 0.9);
+                            double textX = text.X;
+
+                            if (SegmentIntersectsRectInterior(p1, p2, textX, textY, textW, textH, padding: -1.0))
+                            {
+                                findings.Add(new CheckFinding(
+                                    "CHK-12d-GROUP-TITLE-TOUCH",
+                                    CheckSeverity.Error,
+                                    new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", group.Id.Value, text.Text },
+                                    $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches group title text '{text.Text}' of '{group.Id.Value}'."));
+                            }
+                        }
+                    }
+                }
+
+                // Check legend text collisions (12e)
+                foreach (var legend in scene.LegendShapes)
+                {
+                    foreach (var text in legend.TextRuns)
+                    {
+                        double textW = text.MeasuredWidth > 0 ? text.MeasuredWidth : (text.Text.Length * 6.5);
+                        double textH = text.FontSizePt * 1.25;
+                        double textY = text.Y - (text.FontSizePt * 0.9);
+                        double textX = text.X;
+
+                        if (SegmentIntersectsRectInterior(p1, p2, textX, textY, textW, textH, padding: -1.0))
+                        {
+                            findings.Add(new CheckFinding(
+                                "CHK-12e-LEGEND-TEXT-TOUCH",
+                                CheckSeverity.Error,
+                                new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", legend.Id.Value, text.Text },
+                                $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches legend text '{text.Text}' of '{legend.Id.Value}'."));
+                        }
                     }
                 }
             }
