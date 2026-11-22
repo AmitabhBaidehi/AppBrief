@@ -30,3 +30,15 @@
   - Added test suite `CompactionMeasurementSpikeTests` in `AppBrief.Tests.Golden` to measure `ref-04-erd-subject-area` and `ref-06-stress` across InHouse, MsaglHybrid, and MsaglRaw strategies under 7 compaction options (Baseline, Option 1: Reduced node padding 16px, Option 2: Tighter column-line spacing 14px, Option 3: Label wrap width 180px, Option 4: Base font 11px, Option 5: Min node/layer spacing 18/35px, and Combined).
   - Recorded exact canvas dimensions, WIDE budget (1077.2 px), scaling factors, minimum effective font size, and percent over budget.
   - Determined that single-page WIDE can hold up to ~3-4 ERD tables side-by-side in a single rank at the 9 pt minimum floor (scale >= 0.90), making partitioning / sub-diagram splitting essential for domain diagrams with >= 5-6 tables in parallel ranks.
+
+## Milestone M2a: Workspace + SQLite Fact Store + Migrations
+
+### Step 1: Workspace and Project File
+- **Files Added**:
+  - `src/AppBrief.Contracts/Workspace/WorkspaceContracts.cs`
+  - `src/AppBrief.Core/Workspace/WorkspaceService.cs`
+  - `tests/AppBrief.Tests.Unit/Workspace/WorkspaceServiceTests.cs`
+- **Capabilities**:
+  - Implements versioned workspace layout (`appbrief.json`, `facts.db`, `inputs`, `cache`, `outputs`, `logs`) per SRS section 12.
+  - Implements atomic project file replacement via temporary flush and swap (NFR-REL-01).
+  - Enforces actionable diagnostics when workspace folder is missing or project file format is newer than supported runtime version.
