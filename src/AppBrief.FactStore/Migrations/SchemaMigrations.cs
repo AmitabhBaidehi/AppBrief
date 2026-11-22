@@ -89,8 +89,10 @@ public sealed class Migration001_InitialSchema : ISchemaMigration
                 winning_layer INTEGER NOT NULL,
                 losing_layer INTEGER NOT NULL,
                 conflict_reason TEXT NOT NULL,
+                dedupe_key TEXT,
                 created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-                FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
+                FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE,
+                CONSTRAINT uq_fact_conflicts_dedupe UNIQUE (entity_id, dedupe_key)
             );
 
             CREATE INDEX IF NOT EXISTS ix_fact_conflicts_entity ON fact_conflicts (entity_id);

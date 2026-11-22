@@ -608,9 +608,14 @@ public sealed class SqliteFactStore : IFactStore
             int winningLayer = Math.Max(currentHighestLayer.Value, incomingLayer);
             int losingLayer = Math.Min(currentHighestLayer.Value, incomingLayer);
 
+            var dedupePayload = $"{winningLayer}:{losingLayer}:{fact.ExtractionMethod}:{fact.RunVersion}:{fact.SourceHash}:{maskedName}";
+            var dedupeKey = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dedupePayload)))[..24];
+
             const string conflictSql = """
-                INSERT INTO fact_conflicts (entity_id, winning_layer, losing_layer, conflict_reason)
-                VALUES (@entityId, @winning, @losing, @reason);
+                INSERT INTO fact_conflicts (entity_id, winning_layer, losing_layer, conflict_reason, dedupe_key)
+                VALUES (@entityId, @winning, @losing, @reason, @dedupeKey)
+                ON CONFLICT(entity_id, dedupe_key) DO UPDATE SET
+                    conflict_reason = excluded.conflict_reason;
                 """;
 
             using var cmd = transaction.Connection!.CreateCommand();
@@ -620,6 +625,7 @@ public sealed class SqliteFactStore : IFactStore
             cmd.Parameters.AddWithValue("@winning", winningLayer);
             cmd.Parameters.AddWithValue("@losing", losingLayer);
             cmd.Parameters.AddWithValue("@reason", $"Precedence resolution: layer {winningLayer} wins over layer {losingLayer}");
+            cmd.Parameters.AddWithValue("@dedupeKey", dedupeKey);
             await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
     }

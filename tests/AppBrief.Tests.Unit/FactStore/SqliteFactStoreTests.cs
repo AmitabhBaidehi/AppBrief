@@ -75,13 +75,28 @@ public class SqliteFactStoreTests
     [Test]
     public void IdStability_AcrossSeparateProcesses_IsStrictlyIdentical()
     {
-        // Assert identical deterministic hash without clock, GUID, or culture variations
-        var idA = EntityIdGenerator.Compute(EntityType.Table, "dbo.Customers");
-        var idB = EntityIdGenerator.Compute("TABLE", " dbo.Customers ");
+        // 1. Compute in current process
+        var idLocal = EntityIdGenerator.Compute(EntityType.Table, "dbo.Customers");
 
-        Assert.That(idA.Value, Is.EqualTo(idB.Value));
-        Assert.That(idA.Value, Does.StartWith("TABLE_"));
-        Assert.That(idA.Value.Length, Is.EqualTo(6 + 24));
+        // 2. Compute in a truly separate OS process via Python CLI standard hashlib
+        var psi = new ProcessStartInfo
+        {
+            FileName = "python",
+            Arguments = "-c \"import hashlib; print(hashlib.sha256(b'TABLE:dbo.Customers').hexdigest()[:24])\"",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        using var process = Process.Start(psi);
+        Assert.That(process, Is.Not.Null);
+        var output = process!.StandardOutput.ReadToEnd().Trim();
+        process.WaitForExit(5000);
+
+        Assert.That(process.ExitCode, Is.EqualTo(0), "Separate OS process execution failed");
+        Assert.That(output, Is.EqualTo("8b4d54074303fe81082f3992"));
+        Assert.That(idLocal.Value, Is.EqualTo($"TABLE_{output}"));
     }
 
     [Test]
@@ -121,6 +136,84 @@ public class SqliteFactStoreTests
         }
 
         Assert.That(rels, Has.Count.EqualTo(1), "Re-run upsert duplicated relationship rows!");
+    }
+
+    [Test]
+    public async Task ReRunIdempotency_WithUserCorrection_DeduplicatesConflictRows_NFR_REL_04()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var id = EntityIdGenerator.Compute(EntityType.Table, "dbo.Orders");
+
+        // 1. Establish UserCorrection (Layer 3)
+        var userFact = new Fact(id, EntityType.Table, "dbo.Orders", "Orders (Manual Correction)", FactKind.UserCorrection, Confidence.Confirmed, new SourceLocation(), "UserUI", "v1.0", "h-user");
+        await store.SaveFactAsync(userFact);
+
+        // 2. Run the same Extracted upsert 3 times (e.g. repeated extraction runs)
+        var extractedFact = new Fact(id, EntityType.Table, "dbo.Orders", "Orders (Extracted Raw)", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("src/orders.sql", 1, null, null), "DacFx", "run-42", "h-extract");
+        await store.SaveFactAsync(extractedFact);
+        await store.SaveFactAsync(extractedFact);
+        await store.SaveFactAsync(extractedFact);
+
+        // 3. User correction must remain current
+        var current = await store.GetFactByIdAsync(id);
+        Assert.That(current!.Name, Is.EqualTo("Orders (Manual Correction)"));
+        Assert.That(current.Kind, Is.EqualTo(FactKind.UserCorrection));
+
+        // 4. Assert fact_conflicts holds exactly ONE row for this distinct rejected payload, not one per run
+        await using var conn = new SqliteConnection($"Data Source={_tempDbPath}");
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM fact_conflicts WHERE entity_id = @id;";
+        cmd.Parameters.AddWithValue("@id", id.Value);
+        var count = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+        Assert.That(count, Is.EqualTo(1), "fact_conflicts duplicated rows on repeated re-runs of same rejected payload!");
+    }
+
+    [Test]
+    public async Task Relationship_WithNonExistentTargetEntity_ThrowsForeignKeyConstraintException()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var sourceId = EntityIdGenerator.Compute(EntityType.Type, "AppBrief.Core.DiagramEngine");
+        var sourceFact = new Fact(sourceId, EntityType.Type, "AppBrief.Core.DiagramEngine", "DiagramEngine", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "Roslyn", "v1", "h");
+
+        // Target entity does not exist in store (unresolved or external reference, SRS FR-COD-18, FR-COV-02)
+        var missingTargetId = new EntityId("TYPE_NON_EXISTENT_EXTERNAL_REF");
+        var externalRel = new Relationship(sourceId, missingTargetId, "ReferencesExternal");
+
+        // Actual behavior characterisation: SQLite throws SqliteException with SQLite Error 19: 'FOREIGN KEY constraint failed'
+        var ex = Assert.ThrowsAsync<SqliteException>(async () =>
+        {
+            await store.SaveFactAsync(sourceFact, new[] { externalRel });
+        });
+
+        Assert.That(ex!.SqliteErrorCode, Is.EqualTo(19));
+    }
+
+    [Test]
+    public void IdNormalisation_CaseBracketsAndWhitespace_PolicyDocumentation()
+    {
+        // Policy: EntityIdGenerator trims leading/trailing whitespace and upper-cases entityType,
+        // but does NOT normalize SQL bracket identifiers or intra-key casing.
+        // Callers/Extractors are responsible for identifier casing and quote normalization.
+
+        var baseKey = "dbo.Customers";
+        var idBase = EntityIdGenerator.Compute(EntityType.Table, baseKey);
+
+        // 1. Whitespace: Leading/trailing whitespace is trimmed and maps to identical ID
+        var idWhitespace = EntityIdGenerator.Compute(EntityType.Table, "  dbo.Customers  ");
+        Assert.That(idWhitespace.Value, Is.EqualTo(idBase.Value));
+
+        // 2. Case: NaturalKey case is preserved in payload (case-sensitive hashing)
+        var idUpper = EntityIdGenerator.Compute(EntityType.Table, "DBO.customers");
+        Assert.That(idUpper.Value, Is.Not.EqualTo(idBase.Value), "Casing difference should produce distinct hashes unless extractor normalises");
+
+        // 3. Brackets: Delimiters ([dbo].[Customers]) are preserved in payload
+        var idBracketed = EntityIdGenerator.Compute(EntityType.Table, "[dbo].[Customers]");
+        Assert.That(idBracketed.Value, Is.Not.EqualTo(idBase.Value), "SQL brackets produce distinct hashes unless extractor strips brackets");
     }
 
     [Test]
