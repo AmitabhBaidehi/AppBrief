@@ -18,12 +18,12 @@ This fixture provides a realistic 500-table enterprise database schema designed 
 | **Triggers** | 40 | FR-DB-02 | DML triggers across multiple schemas |
 | **Database Roles** | 4 | FR-DB-02 | app_reader, app_writer, app_analyst, app_admin with explicit GRANT/DENY permissions |
 | **Foreign Keys** | 355 | FR-DB-01 | Single, composite, self-referencing, and cross-subject-area |
-| **Secondary Indexes** | 344 | FR-DB-01 | Supporting non-clustered indexes |
+| **Secondary Indexes** | 341 | FR-DB-01 | Supporting non-clustered indexes |
 
 ## Planted Design Observations & Limitation Cases
 
 1. **Tables Without Primary Key (Heaps):** 6 tables (e.g. `sales.Entries`).
-2. **Foreign Keys Without Supporting Index:** 11 FKs.
+2. **Foreign Keys Without Supporting Index:** 14 FKs.
 3. **Unreferenced Objects:** 15 tables never referenced by any view or procedure.
 4. **AT-20 Dynamic SQL Procedures:** 8 procedures with concatenated dynamic SQL strings.
 5. **FR-DB-04 External References:** 3 cross-database procedures (`RemoteErpDb.shared...`) and 1 linked-server procedure (`[LINKED_SRV_ORACLE]...`).

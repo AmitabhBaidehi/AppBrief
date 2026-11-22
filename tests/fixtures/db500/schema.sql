@@ -8393,7 +8393,7 @@ CREATE TABLE [billing].[tbl_CustomerIntegrationKeys] (
     [tbl_CustomerIntegrationKeysId] bigint NOT NULL,
     [StatusCode_0] int NOT NULL,
     [Col_2] bigint NULL,
-    [Name_2] nvarchar(100) NULL,
+    [ApiKeyDefault] nvarchar(100) NOT NULL DEFAULT ('FAKE_tok_live_998877665544332211'),
     [Col_4] nvarchar(255) NOT NULL,
     [Col_5] nvarchar(max) NULL,
     [Col_6] varchar(50) NULL,
@@ -9117,7 +9117,7 @@ CREATE TABLE [support].[tbl_PaymentGateways] (
     CONSTRAINT [CK_support_tbl_PaymentGateways_PositiveStatus] CHECK ([Flag_8] IS NULL OR [Name_0] >= 0)
 );
 GO
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Domain master entity for support.tbl_PaymentGateways', @level0type=N'SCHEMA', @level0name=N'support', @level1type=N'TABLE', @level1name=N'tbl_PaymentGateways';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary payment gateway registry. Production Secret: FAKE_sec_key_4433221100aabbccddeeff', @level0type=N'SCHEMA', @level0name=N'support', @level1type=N'TABLE', @level1name=N'tbl_PaymentGateways';
 GO
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key of tbl_PaymentGateways', @level0type=N'SCHEMA', @level0name=N'support', @level1type=N'TABLE', @level1name=N'tbl_PaymentGateways', @level2type=N'COLUMN', @level2name=N'tbl_PaymentGatewaysId';
 GO
@@ -12668,13 +12668,11 @@ ALTER TABLE [compliance].[Notifications] WITH CHECK ADD CONSTRAINT [FK_complianc
 GO
 
 -- 5. Secondary Indexes
-CREATE NONCLUSTERED INDEX [IX_sales_Transactions_ItemsId_FK] ON [sales].[Transactions] ([ItemsId_FK] ASC);
-GO
 CREATE NONCLUSTERED INDEX [IX_sales_Categories_TransactionsId_FK] ON [sales].[Categories] ([TransactionsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_sales_Events_BatchesId_FK] ON [sales].[Events] ([BatchesId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_sales_Contracts_BatchesId_FK] ON [sales].[Contracts] ([BatchesId_FK] ASC);
+CREATE NONCLUSTERED INDEX [IX_sales_Profiles_BatchesId_FK] ON [sales].[Profiles] ([BatchesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_sales_Contracts_ParentContractsId] ON [sales].[Contracts] ([ParentContractsId] ASC);
 GO
@@ -12687,6 +12685,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_sales_Metrics_BatchesId_FK] ON [sales].[Metrics] ([BatchesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_sales_Parameters_BatchesId_FK] ON [sales].[Parameters] ([BatchesId_FK] ASC);
+GO
+CREATE NONCLUSTERED INDEX [IX_sales_Snapshots_BatchesId_FK] ON [sales].[Snapshots] ([BatchesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_sales_Audits_BatchesId_FK] ON [sales].[Audits] ([BatchesId_FK] ASC);
 GO
@@ -12712,6 +12712,8 @@ CREATE NONCLUSTERED INDEX [IX_sales_Suppliers_CategoriesId_FK] ON [sales].[Suppl
 GO
 CREATE NONCLUSTERED INDEX [IX_sales_Customers_CategoriesId_FK] ON [sales].[Customers] ([CategoriesId_FK] ASC);
 GO
+CREATE NONCLUSTERED INDEX [IX_sales_Partners_CategoriesId_FK] ON [sales].[Partners] ([CategoriesId_FK] ASC);
+GO
 CREATE NONCLUSTERED INDEX [IX_sales_Notifications_CategoriesId_FK] ON [sales].[Notifications] ([CategoriesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_sales_Notifications_ParentNotificationsId] ON [sales].[Notifications] ([ParentNotificationsId] ASC);
@@ -12719,8 +12721,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_sales_Messages_CategoriesId_FK] ON [sales].[Messages] ([CategoriesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Items_OrdersId_FK] ON [inventory].[Items] ([OrdersId_FK] ASC);
-GO
-CREATE NONCLUSTERED INDEX [IX_inventory_Transactions_OrdersId_FK] ON [inventory].[Transactions] ([OrdersId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Categories_ItemsId_FK] ON [inventory].[Categories] ([ItemsId_FK] ASC);
 GO
@@ -12730,11 +12730,11 @@ CREATE NONCLUSTERED INDEX [IX_inventory_Events_ItemsId_FK] ON [inventory].[Event
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Profiles_ItemsId_FK] ON [inventory].[Profiles] ([ItemsId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_inventory_Contracts_EntriesId_FK] ON [inventory].[Contracts] ([EntriesId_FK] ASC);
-GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Shipments_ContractsId_FK] ON [inventory].[Shipments] ([ContractsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Adjustments_OrdersId_FK] ON [inventory].[Adjustments] ([OrdersId_FK] ASC);
+GO
+CREATE NONCLUSTERED INDEX [IX_inventory_Allocations_ContractsId_FK] ON [inventory].[Allocations] ([ContractsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Metrics_TransactionsId_FK] ON [inventory].[Metrics] ([TransactionsId_FK] ASC);
 GO
@@ -12760,6 +12760,8 @@ CREATE NONCLUSTERED INDEX [IX_inventory_Discounts_SnapshotsId_FK] ON [inventory]
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Promotions_ParametersId_FK] ON [inventory].[Promotions] ([ParametersId_FK] ASC);
 GO
+CREATE NONCLUSTERED INDEX [IX_inventory_Quotes_MetricsId_FK] ON [inventory].[Quotes] ([MetricsId_FK] ASC);
+GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Proposals_MetricsId_FK] ON [inventory].[Proposals] ([MetricsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_inventory_Suppliers_SchedulesId_FK] ON [inventory].[Suppliers] ([SchedulesId_FK] ASC);
@@ -12778,15 +12780,13 @@ CREATE NONCLUSTERED INDEX [IX_hr_Items_OrdersId_FK] ON [hr].[Items] ([OrdersId_F
 GO
 CREATE NONCLUSTERED INDEX [IX_hr_Transactions_OrdersId_FK] ON [hr].[Transactions] ([OrdersId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_hr_INVENTORY_STAGING_TEMP_OrdersId_FK] ON [hr].[INVENTORY_STAGING_TEMP] ([OrdersId_FK] ASC);
-GO
 CREATE NONCLUSTERED INDEX [IX_hr_Entries_INVENTORY_STAGING_TEMPId_FK] ON [hr].[Entries] ([INVENTORY_STAGING_TEMPId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_hr_Events_OrdersId_FK] ON [hr].[Events] ([OrdersId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_hr_Contracts_INVENTORY_STAGING_TEMPId_FK] ON [hr].[Contracts] ([INVENTORY_STAGING_TEMPId_FK] ASC);
+CREATE NONCLUSTERED INDEX [IX_hr_Profiles_INVENTORY_STAGING_TEMPId_FK] ON [hr].[Profiles] ([INVENTORY_STAGING_TEMPId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_hr_Shipments_EventsId_FK] ON [hr].[Shipments] ([EventsId_FK] ASC);
+CREATE NONCLUSTERED INDEX [IX_hr_Contracts_INVENTORY_STAGING_TEMPId_FK] ON [hr].[Contracts] ([INVENTORY_STAGING_TEMPId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_hr_Adjustments_RecordsId_FK] ON [hr].[Adjustments] ([RecordsId_FK] ASC);
 GO
@@ -12807,6 +12807,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_hr_Disputes_AdjustmentsId_FK] ON [hr].[Disputes] ([AdjustmentsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_hr_Invoices_ContractsId_FK] ON [hr].[Invoices] ([ContractsId_FK] ASC);
+GO
+CREATE NONCLUSTERED INDEX [IX_hr_Receipts_INVENTORY_STAGING_TEMPId_FK] ON [hr].[Receipts] ([INVENTORY_STAGING_TEMPId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_hr_Discounts_ItemsId_FK] ON [hr].[Discounts] ([ItemsId_FK] ASC);
 GO
@@ -12832,9 +12834,9 @@ CREATE NONCLUSTERED INDEX [IX_finance_Items_OrdersId_FK] ON [finance].[Items] ([
 GO
 CREATE NONCLUSTERED INDEX [IX_finance_Transactions_OrdersId_FK] ON [finance].[Transactions] ([OrdersId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_finance_Categories_ParentCategoriesId] ON [finance].[Categories] ([ParentCategoriesId] ASC);
+CREATE NONCLUSTERED INDEX [IX_finance_Categories_TransactionsId_FK] ON [finance].[Categories] ([TransactionsId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_finance_Entries_ItemsId_FK] ON [finance].[Entries] ([ItemsId_FK] ASC);
+CREATE NONCLUSTERED INDEX [IX_finance_Categories_ParentCategoriesId] ON [finance].[Categories] ([ParentCategoriesId] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_finance_Events_OrdersId_FK] ON [finance].[Events] ([OrdersId_FK] ASC);
 GO
@@ -12843,8 +12845,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_finance_Contracts_RecordsId_FK] ON [finance].[Contracts] ([RecordsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_finance_Shipments_EntriesId_FK] ON [finance].[Shipments] ([EntriesId_FK] ASC);
-GO
-CREATE NONCLUSTERED INDEX [IX_finance_Adjustments_DocumentsId_FK] ON [finance].[Adjustments] ([DocumentsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_finance_Allocations_OrdersId_FK] ON [finance].[Allocations] ([OrdersId_FK] ASC);
 GO
@@ -12882,21 +12882,19 @@ CREATE NONCLUSTERED INDEX [IX_finance_Suppliers_InvoicesId_FK] ON [finance].[Sup
 GO
 CREATE NONCLUSTERED INDEX [IX_finance_Customers_SnapshotsId_FK] ON [finance].[Customers] ([SnapshotsId_FK] ASC);
 GO
+CREATE NONCLUSTERED INDEX [IX_finance_Partners_MetricsId_FK] ON [finance].[Partners] ([MetricsId_FK] ASC);
+GO
 CREATE NONCLUSTERED INDEX [IX_finance_Notifications_ContractsId_FK] ON [finance].[Notifications] ([ContractsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_finance_Messages_EventsId_FK] ON [finance].[Messages] ([EventsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Items_OrdersId_FK] ON [logistics].[Items] ([OrdersId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_logistics_Transactions_OrdersId_FK] ON [logistics].[Transactions] ([OrdersId_FK] ASC);
-GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Categories_OrdersId_FK] ON [logistics].[Categories] ([OrdersId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Entries_BatchesId_FK] ON [logistics].[Entries] ([BatchesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Events_OrdersId_FK] ON [logistics].[Events] ([OrdersId_FK] ASC);
-GO
-CREATE NONCLUSTERED INDEX [IX_logistics_Profiles_ItemsId_FK] ON [logistics].[Profiles] ([ItemsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Contracts_ProfilesId_FK] ON [logistics].[Contracts] ([ProfilesId_FK] ASC);
 GO
@@ -12905,6 +12903,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Parcels_Cross_sales_SettlementsId] ON [logistics].[Parcels] ([Cross_sales_SettlementsId] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Adjustments_ItemsId_FK] ON [logistics].[Adjustments] ([ItemsId_FK] ASC);
+GO
+CREATE NONCLUSTERED INDEX [IX_logistics_Allocations_OrdersId_FK] ON [logistics].[Allocations] ([OrdersId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Metrics_CategoriesId_FK] ON [logistics].[Metrics] ([CategoriesId_FK] ASC);
 GO
@@ -12930,6 +12930,8 @@ CREATE NONCLUSTERED INDEX [IX_logistics_Discounts_ItemsId_FK] ON [logistics].[Di
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Promotions_AuditsId_FK] ON [logistics].[Promotions] ([AuditsId_FK] ASC);
 GO
+CREATE NONCLUSTERED INDEX [IX_logistics_Quotes_SchedulesId_FK] ON [logistics].[Quotes] ([SchedulesId_FK] ASC);
+GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Proposals_ShipmentsId_FK] ON [logistics].[Proposals] ([ShipmentsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_logistics_Suppliers_EntriesId_FK] ON [logistics].[Suppliers] ([EntriesId_FK] ASC);
@@ -12948,8 +12950,6 @@ CREATE NONCLUSTERED INDEX [IX_crm_Batches_Cross_sales_ParametersId] ON [crm].[Ba
 GO
 CREATE NONCLUSTERED INDEX [IX_crm_Categories_TransactionsId_FK] ON [crm].[Categories] ([TransactionsId_FK] ASC);
 GO
-CREATE NONCLUSTERED INDEX [IX_crm_Entries_CategoriesId_FK] ON [crm].[Entries] ([CategoriesId_FK] ASC);
-GO
 CREATE NONCLUSTERED INDEX [IX_crm_Events_TransactionsId_FK] ON [crm].[Events] ([TransactionsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_crm_Profiles_TransactionsId_FK] ON [crm].[Profiles] ([TransactionsId_FK] ASC);
@@ -12957,8 +12957,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_crm_Contracts_EntriesId_FK] ON [crm].[Contracts] ([EntriesId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_crm_Contracts_ParentContractsId] ON [crm].[Contracts] ([ParentContractsId] ASC);
-GO
-CREATE NONCLUSTERED INDEX [IX_crm_Shipments_TransactionsId_FK] ON [crm].[Shipments] ([TransactionsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_crm_Adjustments_ProfilesId_FK] ON [crm].[Adjustments] ([ProfilesId_FK] ASC);
 GO
@@ -13007,8 +13005,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_procurement_Transactions_OrdersId_FK] ON [procurement].[Transactions] ([OrdersId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_procurement_Categories_OrdersId_FK] ON [procurement].[Categories] ([OrdersId_FK] ASC);
-GO
-CREATE NONCLUSTERED INDEX [IX_procurement_Entries_TransactionsId_FK] ON [procurement].[Entries] ([TransactionsId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_procurement_Events_OrdersId_FK] ON [procurement].[Events] ([OrdersId_FK] ASC);
 GO
@@ -13131,8 +13127,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_billing_Categories_ParentCategoriesId] ON [billing].[Categories] ([ParentCategoriesId] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_billing_Entries_ItemsId_FK] ON [billing].[Entries] ([ItemsId_FK] ASC);
-GO
-CREATE NONCLUSTERED INDEX [IX_billing_Events_OrdersId_FK] ON [billing].[Events] ([OrdersId_FK] ASC);
 GO
 CREATE NONCLUSTERED INDEX [IX_billing_Profiles_OrdersId_FK] ON [billing].[Profiles] ([OrdersId_FK] ASC);
 GO
@@ -13931,16 +13925,15 @@ RETURN (
     FROM logistics.Categories t
 );
 GO
-IF OBJECT_ID('[crm].[fn_Entries_MultiStatementTVF_6]') IS NOT NULL DROP FUNCTION [crm].[fn_Entries_MultiStatementTVF_6];
+IF OBJECT_ID('[crm].[fn_HashCustomerPin]') IS NOT NULL DROP FUNCTION [crm].[fn_HashCustomerPin];
 GO
-CREATE FUNCTION crm.fn_Entries_MultiStatementTVF_6 (@MaxItems INT)
-RETURNS @Result TABLE (ItemId BIGINT, ItemName NVARCHAR(100))
+CREATE FUNCTION crm.fn_HashCustomerPin (@Pin INT)
+RETURNS VARCHAR(64)
 AS
 BEGIN
-    INSERT INTO @Result (ItemId, ItemName)
-    SELECT TOP (@MaxItems) t.EntriesId, CAST(t.Col_1 AS NVARCHAR(100))
-    FROM crm.Entries t;
-    RETURN;
+    -- Secret salt value for PIN hashing
+    DECLARE @Salt VARCHAR(32) = 'FAKE_salt_value_776655443322';
+    RETURN CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CAST(@Pin AS VARCHAR(10)) + @Salt), 2);
 END;
 GO
 IF OBJECT_ID('[procurement].[fn_Records_Scalar_7]') IS NOT NULL DROP FUNCTION [procurement].[fn_Records_Scalar_7];

@@ -61,13 +61,11 @@
       "type": "InlineTVF"
     },
     {
-      "definition": "CREATE FUNCTION crm.fn_Entries_MultiStatementTVF_6 (@MaxItems INT)\nRETURNS @Result TABLE (ItemId BIGINT, ItemName NVARCHAR(100))\nAS\nBEGIN\n    INSERT INTO @Result (ItemId, ItemName)\n    SELECT TOP (@MaxItems) t.EntriesId, CAST(t.Col_1 AS NVARCHAR(100))\n    FROM crm.Entries t;\n    RETURN;\nEND;",
-      "name": "fn_Entries_MultiStatementTVF_6",
-      "referenced_tables": [
-        "crm.Entries"
-      ],
+      "definition": "CREATE FUNCTION crm.fn_HashCustomerPin (@Pin INT)\nRETURNS VARCHAR(64)\nAS\nBEGIN\n    -- Secret salt value for PIN hashing\n    DECLARE @Salt VARCHAR(32) = 'FAKE_salt_value_776655443322';\n    RETURN CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CAST(@Pin AS VARCHAR(10)) + @Salt), 2);\nEND;",
+      "name": "fn_HashCustomerPin",
+      "referenced_tables": [],
       "schema": "crm",
-      "type": "MultiStatementTVF"
+      "type": "Scalar"
     },
     {
       "definition": "CREATE FUNCTION procurement.fn_Records_Scalar_7 (@InputVal INT)\nRETURNS INT\nAS\nBEGIN\n    RETURN ISNULL(@InputVal, 0) + 1;\nEND;",
@@ -303,17 +301,20 @@
     }
   ],
   "planted_fks_without_index": [
-    "sales.Profiles.FK_sales_Profiles_Batches",
-    "sales.Snapshots.FK_sales_Snapshots_Batches",
-    "sales.Partners.FK_sales_Partners_Categories",
-    "inventory.Allocations.FK_inventory_Allocations_Contracts",
-    "inventory.Quotes.FK_inventory_Quotes_Metrics",
-    "hr.Profiles.FK_hr_Profiles_INVENTORY_STAGING_TEMP",
-    "hr.Receipts.FK_hr_Receipts_INVENTORY_STAGING_TEMP",
-    "finance.Categories.FK_finance_Categories_Transactions",
-    "finance.Partners.FK_finance_Partners_Metrics",
-    "logistics.Allocations.FK_logistics_Allocations_Orders",
-    "logistics.Quotes.FK_logistics_Quotes_Schedules"
+    "sales.Transactions.FK_sales_Transactions_Items",
+    "sales.Contracts.FK_sales_Contracts_Batches",
+    "inventory.Transactions.FK_inventory_Transactions_Orders",
+    "inventory.Contracts.FK_inventory_Contracts_Entries",
+    "hr.INVENTORY_STAGING_TEMP.FK_hr_INVENTORY_STAGING_TEMP_Orders",
+    "hr.Shipments.FK_hr_Shipments_Events",
+    "finance.Entries.FK_finance_Entries_Items",
+    "finance.Adjustments.FK_finance_Adjustments_Documents",
+    "logistics.Transactions.FK_logistics_Transactions_Orders",
+    "logistics.Profiles.FK_logistics_Profiles_Items",
+    "crm.Entries.FK_crm_Entries_Categories",
+    "crm.Shipments.FK_crm_Shipments_Transactions",
+    "procurement.Entries.FK_procurement_Entries_Transactions",
+    "billing.Events.FK_billing_Events_Orders"
   ],
   "planted_no_pk_tables": [
     "sales.Entries",
@@ -334,7 +335,7 @@
     },
     {
       "category": "ApiTokenDefault",
-      "object_name": "sales.tbl_CustomerIntegrationKeys.ApiKeyDefault",
+      "object_name": "billing.tbl_CustomerIntegrationKeys.ApiKeyDefault",
       "object_type": "ColumnDefault",
       "planted_in": "Default constraint literal value",
       "secret_id": "SEC-02",
@@ -342,7 +343,7 @@
     },
     {
       "category": "ExtendedPropertyApiKey",
-      "object_name": "finance.tbl_PaymentGateways",
+      "object_name": "support.tbl_PaymentGateways",
       "object_type": "ExtendedProperty",
       "planted_in": "Extended property description on table",
       "secret_id": "SEC-03",
@@ -2601,7 +2602,7 @@
           "columns": [
             "ItemsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_sales_Transactions_Items",
           "target_columns": [
@@ -2613,15 +2614,7 @@
       ],
       "global_idx": 2,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "ItemsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_sales_Transactions_ItemsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Transactions",
       "schema": "sales",
@@ -3479,7 +3472,7 @@
           "columns": [
             "BatchesId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_sales_Profiles_Batches",
           "target_columns": [
@@ -3491,7 +3484,15 @@
       ],
       "global_idx": 8,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "BatchesId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_sales_Profiles_BatchesId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Profiles",
       "schema": "sales",
@@ -3708,7 +3709,7 @@
           "columns": [
             "BatchesId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_sales_Contracts_Batches",
           "target_columns": [
@@ -3734,13 +3735,6 @@
       "global_idx": 10,
       "has_pk": true,
       "indexes": [
-        {
-          "columns": [
-            "BatchesId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_sales_Contracts_BatchesId_FK"
-        },
         {
           "columns": [
             "ParentContractsId"
@@ -5030,7 +5024,7 @@
           "columns": [
             "BatchesId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_sales_Snapshots_Batches",
           "target_columns": [
@@ -5042,7 +5036,15 @@
       ],
       "global_idx": 19,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "BatchesId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_sales_Snapshots_BatchesId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Snapshots",
       "schema": "sales",
@@ -7845,7 +7847,7 @@
           "columns": [
             "CategoriesId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_sales_Partners_Categories",
           "target_columns": [
@@ -7857,7 +7859,15 @@
       ],
       "global_idx": 38,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "CategoriesId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_sales_Partners_CategoriesId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Partners",
       "schema": "sales",
@@ -8691,7 +8701,7 @@
           "columns": [
             "OrdersId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_inventory_Transactions_Orders",
           "target_columns": [
@@ -8703,15 +8713,7 @@
       ],
       "global_idx": 44,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "OrdersId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_inventory_Transactions_OrdersId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Transactions",
       "schema": "inventory",
@@ -9851,7 +9853,7 @@
           "columns": [
             "EntriesId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_inventory_Contracts_Entries",
           "target_columns": [
@@ -9863,15 +9865,7 @@
       ],
       "global_idx": 52,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "EntriesId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_inventory_Contracts_EntriesId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Contracts",
       "schema": "inventory",
@@ -10480,7 +10474,7 @@
           "columns": [
             "ContractsId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_inventory_Allocations_Contracts",
           "target_columns": [
@@ -10492,7 +10486,15 @@
       ],
       "global_idx": 56,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "ContractsId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_inventory_Allocations_ContractsId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Allocations",
       "schema": "inventory",
@@ -13072,7 +13074,7 @@
           "columns": [
             "MetricsId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_inventory_Quotes_Metrics",
           "target_columns": [
@@ -13084,7 +13086,15 @@
       ],
       "global_idx": 74,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "MetricsId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_inventory_Quotes_MetricsId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Quotes",
       "schema": "inventory",
@@ -15168,7 +15178,7 @@
           "columns": [
             "OrdersId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_hr_INVENTORY_STAGING_TEMP_Orders",
           "target_columns": [
@@ -15180,15 +15190,7 @@
       ],
       "global_idx": 88,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "OrdersId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_hr_INVENTORY_STAGING_TEMP_OrdersId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "INVENTORY_STAGING_TEMP",
       "schema": "hr",
@@ -15714,7 +15716,7 @@
           "columns": [
             "INVENTORY_STAGING_TEMPId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_hr_Profiles_INVENTORY_STAGING_TEMP",
           "target_columns": [
@@ -15726,7 +15728,15 @@
       ],
       "global_idx": 92,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "INVENTORY_STAGING_TEMPId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_hr_Profiles_INVENTORY_STAGING_TEMPId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Profiles",
       "schema": "hr",
@@ -16217,7 +16227,7 @@
           "columns": [
             "EventsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_hr_Shipments_Events",
           "target_columns": [
@@ -16229,15 +16239,7 @@
       ],
       "global_idx": 95,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "EventsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_hr_Shipments_EventsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Shipments",
       "schema": "hr",
@@ -18644,7 +18646,7 @@
           "columns": [
             "INVENTORY_STAGING_TEMPId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_hr_Receipts_INVENTORY_STAGING_TEMP",
           "target_columns": [
@@ -18656,7 +18658,15 @@
       ],
       "global_idx": 112,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "INVENTORY_STAGING_TEMPId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_hr_Receipts_INVENTORY_STAGING_TEMPId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Receipts",
       "schema": "hr",
@@ -21248,7 +21258,7 @@
           "columns": [
             "TransactionsId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_finance_Categories_Transactions",
           "target_columns": [
@@ -21274,6 +21284,13 @@
       "global_idx": 130,
       "has_pk": true,
       "indexes": [
+        {
+          "columns": [
+            "TransactionsId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_finance_Categories_TransactionsId_FK"
+        },
         {
           "columns": [
             "ParentCategoriesId"
@@ -21407,7 +21424,7 @@
           "columns": [
             "ItemsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_finance_Entries_Items",
           "target_columns": [
@@ -21419,15 +21436,7 @@
       ],
       "global_idx": 131,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "ItemsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_finance_Entries_ItemsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Entries",
       "schema": "finance",
@@ -22556,7 +22565,7 @@
           "columns": [
             "DocumentsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_finance_Adjustments_Documents",
           "target_columns": [
@@ -22568,15 +22577,7 @@
       ],
       "global_idx": 139,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "DocumentsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_finance_Adjustments_DocumentsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Adjustments",
       "schema": "finance",
@@ -26266,7 +26267,7 @@
           "columns": [
             "MetricsId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_finance_Partners_Metrics",
           "target_columns": [
@@ -26278,7 +26279,15 @@
       ],
       "global_idx": 164,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "MetricsId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_finance_Partners_MetricsId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Partners",
       "schema": "finance",
@@ -27125,7 +27134,7 @@
           "columns": [
             "OrdersId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_logistics_Transactions_Orders",
           "target_columns": [
@@ -27137,15 +27146,7 @@
       ],
       "global_idx": 170,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "OrdersId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_logistics_Transactions_OrdersId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Transactions",
       "schema": "logistics",
@@ -28047,7 +28048,7 @@
           "columns": [
             "ItemsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_logistics_Profiles_Items",
           "target_columns": [
@@ -28059,15 +28060,7 @@
       ],
       "global_idx": 176,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "ItemsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_logistics_Profiles_ItemsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Profiles",
       "schema": "logistics",
@@ -28959,7 +28952,7 @@
           "columns": [
             "OrdersId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_logistics_Allocations_Orders",
           "target_columns": [
@@ -28971,7 +28964,15 @@
       ],
       "global_idx": 182,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "OrdersId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_logistics_Allocations_OrdersId_FK"
+        }
+      ],
       "is_composite_pk": false,
       "name": "Allocations",
       "schema": "logistics",
@@ -31594,7 +31595,7 @@
           "columns": [
             "SchedulesId_FK"
           ],
-          "has_supporting_index": false,
+          "has_supporting_index": true,
           "is_cross_schema": false,
           "name": "FK_logistics_Quotes_Schedules",
           "target_columns": [
@@ -31606,7 +31607,15 @@
       ],
       "global_idx": 200,
       "has_pk": true,
-      "indexes": [],
+      "indexes": [
+        {
+          "columns": [
+            "SchedulesId_FK"
+          ],
+          "is_unique": false,
+          "name": "IX_logistics_Quotes_SchedulesId_FK"
+        }
+      ],
       "is_composite_pk": true,
       "name": "Quotes",
       "schema": "logistics",
@@ -33792,7 +33801,7 @@
           "columns": [
             "CategoriesId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_crm_Entries_Categories",
           "target_columns": [
@@ -33804,15 +33813,7 @@
       ],
       "global_idx": 215,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "CategoriesId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_crm_Entries_CategoriesId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Entries",
       "schema": "crm",
@@ -34624,7 +34625,7 @@
           "columns": [
             "TransactionsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_crm_Shipments_Transactions",
           "target_columns": [
@@ -34636,15 +34637,7 @@
       ],
       "global_idx": 221,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "TransactionsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_crm_Shipments_TransactionsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Shipments",
       "schema": "crm",
@@ -39898,7 +39891,7 @@
           "columns": [
             "TransactionsId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_procurement_Entries_Transactions",
           "target_columns": [
@@ -39910,15 +39903,7 @@
       ],
       "global_idx": 257,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "TransactionsId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_procurement_Entries_TransactionsId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Entries",
       "schema": "procurement",
@@ -52586,7 +52571,7 @@
           "columns": [
             "OrdersId_FK"
           ],
-          "has_supporting_index": true,
+          "has_supporting_index": false,
           "is_cross_schema": false,
           "name": "FK_billing_Events_Orders",
           "target_columns": [
@@ -52598,15 +52583,7 @@
       ],
       "global_idx": 343,
       "has_pk": true,
-      "indexes": [
-        {
-          "columns": [
-            "OrdersId_FK"
-          ],
-          "is_unique": false,
-          "name": "IX_billing_Events_OrdersId_FK"
-        }
-      ],
+      "indexes": [],
       "is_composite_pk": false,
       "name": "Events",
       "schema": "billing",
@@ -53499,13 +53476,13 @@
           "type_sql": "bigint"
         },
         {
-          "default": null,
+          "default": "('FAKE_tok_live_998877665544332211')",
           "description": null,
           "is_computed": false,
           "is_identity": false,
           "is_pk": false,
-          "name": "Name_2",
-          "nullable": true,
+          "name": "ApiKeyDefault",
+          "nullable": false,
           "type": "nvarchar",
           "type_sql": "nvarchar(100)"
         },
@@ -57947,7 +57924,7 @@
           "type_sql": "int"
         }
       ],
-      "description": "Domain master entity for support.tbl_PaymentGateways",
+      "description": "Primary payment gateway registry. Production Secret: FAKE_sec_key_4433221100aabbccddeeff",
       "foreign_keys": [
         {
           "columns": [

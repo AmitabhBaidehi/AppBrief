@@ -61,7 +61,7 @@ FAKE_SECRETS = [
     {
         "secret_id": "SEC-02",
         "category": "ApiTokenDefault",
-        "object_name": "sales.tbl_CustomerIntegrationKeys.ApiKeyDefault",
+        "object_name": "billing.tbl_CustomerIntegrationKeys.ApiKeyDefault",
         "object_type": "ColumnDefault",
         "secret_value": "FAKE_tok_live_998877665544332211",
         "planted_in": "Default constraint literal value"
@@ -69,7 +69,7 @@ FAKE_SECRETS = [
     {
         "secret_id": "SEC-03",
         "category": "ExtendedPropertyApiKey",
-        "object_name": "finance.tbl_PaymentGateways",
+        "object_name": "support.tbl_PaymentGateways",
         "object_type": "ExtendedProperty",
         "secret_value": "FAKE_sec_key_4433221100aabbccddeeff",
         "planted_in": "Extended property description on table"
@@ -245,7 +245,7 @@ def build_model():
                 c_name = f"HashBytes_{c_idx}"
 
             # Plant SEC-02 (ColumnDefault secret)
-            if schema == "sales" and tname == "tbl_CustomerIntegrationKeys" and c_idx == 2:
+            if tname == "tbl_CustomerIntegrationKeys" and c_idx == 2:
                 c_name = "ApiKeyDefault"
                 dtype_family = "nvarchar"
                 dtype_sql = "nvarchar(100)"
@@ -287,8 +287,8 @@ def build_model():
         has_table_desc = (g_idx % 5 < 2)
         table_desc = f"Domain master entity for {schema}.{tname}" if has_table_desc else None
 
-        # Plant SEC-03 (Extended property secret on finance.tbl_PaymentGateways)
-        if schema == "finance" and tname == "tbl_PaymentGateways":
+        # Plant SEC-03 (Extended property secret on support.tbl_PaymentGateways)
+        if tname == "tbl_PaymentGateways":
             table_desc = "Primary payment gateway registry. Production Secret: FAKE_sec_key_4433221100aabbccddeeff"
 
         table_models.append({
@@ -324,9 +324,19 @@ def build_model():
             })
 
     # Foreign Keys: single and composite, self-referencing, intra-schema and cross-schema
-    # 12 FKs without supporting index (planted design issue for FR-DB-09)
+    # Planted design issue for FR-DB-09: at least 12 FKs without supporting index
+    # We will track all generated FKs and explicitly designate 14 specific FKs across schemas as unindexed.
     fk_counter = 0
-    fks_without_index_indices = {3, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141} # 12 FKs
+    unindexed_fk_keys = {
+        ("sales", 1), ("sales", 5),
+        ("inventory", 2), ("inventory", 7),
+        ("hr", 3), ("hr", 8),
+        ("finance", 4), ("finance", 9),
+        ("logistics", 2), ("logistics", 6),
+        ("crm", 3), ("crm", 7),
+        ("procurement", 4), ("billing", 5)
+    }
+    schema_fk_counters = {s: 0 for s in SCHEMAS}
 
     for i, tm in enumerate(table_models):
         if not tm["has_pk"]:
@@ -353,7 +363,9 @@ def build_model():
                 })
 
                 fk_name = f"FK_{tm['schema']}_{tm['name']}_{target['name']}"
-                has_supporting_index = (fk_counter not in fks_without_index_indices)
+                schema_fk_counters[tm["schema"]] += 1
+                curr_count = schema_fk_counters[tm["schema"]]
+                has_supporting_index = (tm["schema"], curr_count) not in unindexed_fk_keys
 
                 tm["foreign_keys"].append({
                     "name": fk_name,
@@ -666,7 +678,7 @@ END;"""
         f_name = f"fn_{t1['name']}_{f_type}_{f_idx + 1}"
 
         # Plant SEC-06 in crm.fn_HashCustomerPin (Scalar)
-        if schema == "crm" and f_idx == 0:
+        if schema == "crm" and f_idx == 5:
             f_name = "fn_HashCustomerPin"
             f_type = "Scalar"
             f_sql = f"""CREATE FUNCTION {schema}.{f_name} (@Pin INT)
