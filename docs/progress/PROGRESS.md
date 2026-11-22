@@ -201,7 +201,7 @@
   - **Test verification**: 96 tests passed (57 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
 
 ### Step 8: Migration 002, Provenance Upsert, Winner Selection Tie-Break, and Relationship Metadata
-- **Commit**: `pending`
+- **Commit**: `deea39f`
 - **Changes**:
   - **Migration 002 Implementation**: Added `Migration002_ProvenanceAndRelationshipMetadata` preserving frozen Migration 001. Added composite unique index `uq_provenances_entity_layer_location` on `provenances (entity_id, layer, extraction_method, COALESCE(file_path, ''), COALESCE(line_number, -1), COALESCE(database_object, ''), COALESCE(document_location, ''))` and migrated `relationships` with provenance columns (`confidence`, `layer`, `extraction_method`, `run_version`, `source_hash`, `file_path`, `line_number`).
   - **MigrationRunner LatestVersion**: Updated `MigrationRunner.LatestVersion = 2;` and ensured migrations apply idempotently in order. Added `Migration002_SqlText_MatchesFrozenSha256` test and `Migration_V1_To_V2_PreservesDataAndCollapsesDuplicates`.
@@ -210,4 +210,59 @@
   - **Ported Legacy Tests**: Added `CorruptFileDiagnostics_ProducesActionablePlainEnglishMessage` and `SameInput_InsertedInDifferentOrder_GivesIdenticalQueryOutput` (mapping closed from Step 2 `TEST-EQUIVALENCE.md`).
   - **Relationship Metadata & Precedence**: Updated `Relationship` record with optional metadata/location parameters and implemented winner replacement logic where higher layer replaces lower layer, with content tie-break on equal layers. Added unit test `Relationship_ProvenanceAndPrecedence_WorksDeterministically`.
   - **Test verification**: 103 tests passed (64 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
+## Milestone M2b: Pipeline Engine Core (Prompt M2B-1)
+
+### Step 1: Run Plan, Topological Sorting, Wave Decomposition, and Subset Closure
+- **Commit**: `3416986`
+- **Files Added**:
+  - `docs/progress/M2B-design.md`
+  - `src/AppBrief.Contracts/Pipeline/PlanModels.cs`
+  - `src/AppBrief.Pipeline/Planning/RunPlanBuilder.cs`
+  - `tests/AppBrief.Tests.Unit/Pipeline/RunPlanBuilderTests.cs`
+- **Capabilities**:
+  - Strong value types: `RunId`, `StepId`, `StageId`, `PlanStep`, `RunPlan`, `StepStatus`, `RunStatus`.
+  - Deterministic topological sort with ordinal StepId tie-breaking.
+  - Cycle detection returning exact cycle paths (e.g. `step.1 -> step.2 -> ... -> step.1`).
+  - Missing dependency and duplicate step ID validation.
+  - Subset selection with transitive dependency closure (`IsDependencyOnly` tagging).
+  - Wave decomposition exposing parallel waves for concurrency.
+  - 5 unit tests added.
+
+### Step 2: Pipeline Executor with Concurrency and Failure Isolation
+- **Commit**: `73f21d5`
+- **Files Added**:
+  - `src/AppBrief.Contracts/Pipeline/ExecutionModels.cs`
+  - `src/AppBrief.Pipeline/Engine/PipelineEngine.cs`
+  - `tests/AppBrief.Tests.Unit/Pipeline/PipelineEngineTests.cs`
+- **Capabilities**:
+  - `IWorkUnitStage` execution abstraction with stable unit keys.
+  - Bounded concurrency with `SemaphoreSlim` (configurable `MaxDegreeOfParallelism`).
+  - Concurrency verified with `Barrier` ensuring true parallel stage execution without sleeps.
+  - Unit-level failure isolation: recoverable exceptions mark unit failed, stage warning, and execution continues.
+  - Step failure propagation: dependents of failed steps are skipped with reason `"dependency X failed"`; dependents of warning steps continue.
+  - Determinism across 20 repeated runs verified.
+  - Injected `TimeProvider` for all timing; zero static mutable state.
+  - 6 unit tests added.
+
+### Step 3: Progress Reporter, Run Log, and Placeholder Retirement
+- **Commit**: `6fddc67`
+- **Files Added/Modified/Deleted**:
+  - `src/AppBrief.Contracts/Pipeline/ProgressModels.cs`
+  - `src/AppBrief.Pipeline/Progress/RunLogger.cs`
+  - `src/AppBrief.Pipeline/Progress/PipelineProgressReporter.cs`
+  - `src/AppBrief.App/App.xaml.cs`
+  - `tests/AppBrief.Tests.Architecture/DependencyRulesTests.cs`
+  - `tests/AppBrief.Tests.Unit/PlaceholderContractTests.cs`
+  - `tests/AppBrief.Tests.Unit/Pipeline/ProgressReporterAndLogTests.cs`
+  - Deleted `src/AppBrief.Pipeline/Engine/PipelineEnginePlaceholder.cs`
+- **Capabilities**:
+  - Sliding-window throughput estimator for ETA calculation (`FR-PRG-02`).
+  - Live progress counters (`FR-PRG-03`) and 100ms coalesced UI snapshots (`NFR-PRF-03`).
+  - Artifact ready events (`FR-PRG-05`).
+  - Secret-masked append-only JSONL run logging with severity/stage filtering and plain text export (`FR-PRG-04`, `FR-SEC-05`).
+  - Retired `PipelineEnginePlaceholder` (`NotSupportedException` count reduced from 7 to 6).
+  - 5 unit tests added; 1 placeholder test retired (+14 net unit tests).
+  - Test verification: 118 tests passed (79 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
 
