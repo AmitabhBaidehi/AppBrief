@@ -1,6 +1,9 @@
 using AppBrief.Contracts.Pipeline;
 using AppBrief.FactStore.Migrations;
 using AppBrief.FactStore.Storage;
+using AppBrief.Pipeline.Engine;
+using AppBrief.Pipeline.Planning;
+using AppBrief.Pipeline.Progress;
 using Microsoft.Data.Sqlite;
 using NUnit.Framework;
 
@@ -145,6 +148,20 @@ public class RunStateStoreTests
         // 2. Second lock fails
         var lock2 = await store.TryAcquireWorkspaceLockAsync(runId2, _tempWorkspace);
         Assert.That(lock2, Is.Null, "Second concurrent run must be refused lock.");
+
+        // PipelineEngine throws InvalidOperationException with actionable diagnostic when lock is refused
+        var step = new PlanStep(new StepId("step.1"), new StageId("stage.1"), PipelineLayer.L0Inventory, Array.Empty<StepId>());
+        var plan = RunPlanBuilder.Build(runId2, new[] { step });
+        var engine = new PipelineEngine(Array.Empty<IPipelineStage>(), new PipelineEngineOptions(RunStateStore: store, WorkspaceRoot: _tempWorkspace));
+
+        var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await engine.ExecuteAsync(plan, new PipelineProgressReporter());
+        });
+
+        Assert.That(ex!.Message, Does.Contain("What happened:"));
+        Assert.That(ex.Message, Does.Contain("What to do:"));
+        Assert.That(ex.Message, Does.Contain("locked by another active run"));
 
         // 3. Release first lock
         await lock1!.DisposeAsync();

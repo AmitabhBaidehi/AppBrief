@@ -209,7 +209,32 @@ public class PipelineCrashAndDiagnosticsTests
             .Where(f => f.EndsWith(".lock", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        Assert.That(remainingFiles, Is.Empty, "Workspace must contain no temp or lock files after run.");
+        Assert.That(remainingFiles, Is.Empty, "Workspace must contain no temp or lock files after completed run.");
+
+        // 2. Cancelled run cleans up workspace lock and temp files
+        using var cts = new CancellationTokenSource();
+        stage.OnUnitExecuted = (unitKey) =>
+        {
+            if (unitKey == "f2")
+            {
+                cts.Cancel();
+            }
+        };
+        var cancelPlan = RunPlanBuilder.Build(new RunId("run.temp.cancel"), new[] { step });
+        var cancelResult = await engine.ExecuteAsync(cancelPlan, progress, cts.Token);
+        Assert.That(cancelResult.Status, Is.EqualTo(RunStatus.Cancelled));
+
+        var remainingAfterCancel = Directory.GetFiles(_tempWorkspace, "*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".lock", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        Assert.That(remainingAfterCancel, Is.Empty, "Workspace must contain no temp or lock files after cancelled run.");
+
+        // 3. Recovered run cleans up workspace lock and temp files
+        var recovered = await engine.RecoverInterruptedRunsAsync();
+        var remainingAfterRecovery = Directory.GetFiles(_tempWorkspace, "*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".lock", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        Assert.That(remainingAfterRecovery, Is.Empty, "Workspace must contain no temp or lock files after recovered run.");
     }
 
     private sealed class SimulatedCrashException : SimulatedCrashBaseException
