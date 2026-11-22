@@ -43,6 +43,29 @@
   - Recorded exact canvas dimensions, WIDE budget (1077.2 px), scaling factors, minimum effective font size, and percent over budget.
   - Determined that single-page WIDE can hold up to ~3-4 ERD tables side-by-side in a single rank at the 9 pt minimum floor (scale >= 0.90), making partitioning / sub-diagram splitting essential for domain diagrams with >= 5-6 tables in parallel ranks.
 
+## Milestone M1e (Part 2a): Findings Diagnosis, A7 Definition, Label Policy, Track Nudging
+
+### Step 1: Findings Diagnosis (Read-Only)
+- **Commit**: `4d6d98f`
+- **Total Failures (Computed / Audit)**: Before: 540 / 276. After: 540 / 276 (read-only diagnostic).
+- **Changes**:
+  - Implemented `tools/diagnose-findings.py` generating `docs/spikes/m1e/findings.json` and `findings.md`.
+  - Diagnosed all 276 audit findings across all 6 fixtures and 3 strategies with check id/kind, connector id, other element id/role, penetration depth in px, location (`at-port` vs `mid-path`), and exact coordinates.
+  - Determined that A1c (node text collision) is 100% `mid-path` (73 of 73 occurrences), caused by tight node bounds where text sits within 14 px of the border.
+  - Determined that A1a (own-label collision) is 84% `at-port` (31 of 37) due to fixed 8px offset near endpoints.
+
+### Step 2: A7 Detour Definition and Self-Loop A7s Exclusion
+- **Commit**: `5cc9818`
+- **Total Failures (Computed / Audit)**: Before: 540 / 276. After: 538 / 274.
+- **Changes**:
+  - Excluded self-loop connectors (`From == To`) from A7 detour ratio in both `SvgAuditRunner` and `DiagramChecker` (`CHK-14`).
+  - Added rule `A7s-SELF-LOOP-BOUNDS` (and checker `CHK-14s-SELF-LOOP-BOUNDS`): verifies self-loop path points stay within 60 px of the node border.
+  - Identified root cause of M1d vs M1e detour ratio discrepancies:
+    - M1d report had hand-typed numbers while JSON files already had `3.68` for ref-02 and `4.20` for ref-04.
+    - In ref-04, 4.20 was the self-loop `tbl_categories->tbl_categories`, which is now evaluated under `A7s` (passes at <60px).
+    - In ref-02, `t_roslyn->t_dacfx` has length 1363.1 px vs Manhattan distance 370.9 px (ratio 3.68) because it routes out the right gutter of the business band, down around the presentation band, and into the bottom of the data band.
+  - Added planted-defect unit tests for A7 and A7s in both `SvgAuditUnitTests` and `DiagramCheckerTests`.
+
 ## Milestone M2a: Workspace + SQLite Fact Store + Migrations
 
 ### Step 1: Workspace and Project File
