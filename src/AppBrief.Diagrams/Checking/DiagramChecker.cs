@@ -331,14 +331,25 @@ public sealed class DiagramChecker
                         if (SegmentIntersectsRectInterior(p1, p2, lblX, lblY, lblW, lblH, padding: -1.0))
                         {
                             bool isOwnEdge = conn.SourceId == otherConn.SourceId && conn.TargetId == otherConn.TargetId;
-                            string chkId = isOwnEdge ? "CHK-12a-LABEL-TOUCH-OWN" : "CHK-12b-LABEL-TOUCH-OTHER";
-                            string kindDesc = isOwnEdge ? "its own edge label" : $"edge label of '{otherConn.SourceId.Value}->{otherConn.TargetId.Value}'";
+                            if (isOwnEdge && lbl.IsPadded)
+                            {
+                                findings.Add(new CheckFinding(
+                                    "CHK-12a-LABEL-TOUCH-OWN-PADDED",
+                                    CheckSeverity.Warning,
+                                    new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", lbl.Text },
+                                    $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' sits on its own padded edge label '{lbl.Text}'."));
+                            }
+                            else
+                            {
+                                string chkId = isOwnEdge ? "CHK-12a-LABEL-TOUCH-OWN" : "CHK-12b-LABEL-TOUCH-OTHER";
+                                string kindDesc = isOwnEdge ? "its own edge label" : $"edge label of '{otherConn.SourceId.Value}->{otherConn.TargetId.Value}'";
 
-                            findings.Add(new CheckFinding(
-                                chkId,
-                                CheckSeverity.Error,
-                                new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", $"{otherConn.SourceId.Value}->{otherConn.TargetId.Value}", lbl.Text },
-                                $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches {kindDesc} '{lbl.Text}'."));
+                                findings.Add(new CheckFinding(
+                                    chkId,
+                                    CheckSeverity.Error,
+                                    new[] { $"{conn.SourceId.Value}->{conn.TargetId.Value}", $"{otherConn.SourceId.Value}->{otherConn.TargetId.Value}", lbl.Text },
+                                    $"Connector '{conn.SourceId.Value}->{conn.TargetId.Value}' touches {kindDesc} '{lbl.Text}'."));
+                            }
                         }
                     }
                 }

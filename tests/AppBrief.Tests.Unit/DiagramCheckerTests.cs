@@ -157,14 +157,51 @@ public class DiagramCheckerTests
         var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
         var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
 
-        var label = new SceneText("rel", 100, 150, 10.0, "#000", false, 40.0);
+        var label = new SceneText("rel", 100, 150, 10.0, "#000", false, 40.0, IsPadded: false);
         var points = new (double X, double Y)[] { (100, 100), (100, 250) };
         var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false, label);
 
         var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
         var report = _checker.Check(scene);
 
+        Assert.That(report.IsSuccess, Is.False);
         Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12a-LABEL-TOUCH-OWN"), Is.True);
+    }
+
+    [Test]
+    public void Check12a_LabelTouchOwn_Padded_DoesNotFailChecker()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        var label = new SceneText("rel", 100, 150, 10.0, "#000", false, 40.0, IsPadded: true);
+        var points = new (double X, double Y)[] { (100, 100), (100, 250) };
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false, label);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.IsSuccess, Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12a-LABEL-TOUCH-OWN-PADDED"), Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "CHK-12a-LABEL-TOUCH-OWN"), Is.False);
+    }
+
+    [Test]
+    public void Check12a_LabelBesideConnector_PassesCleanly()
+    {
+        var shape1 = new SceneShape(new EntityId("S1"), 50, 50, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+        var shape2 = new SceneShape(new EntityId("S2"), 50, 250, 100, 50, "#FFF", "#000", 8, Array.Empty<SceneText>());
+
+        // Beside connector (x=130 > connector at x=100)
+        var label = new SceneText("rel", 130, 150, 10.0, "#000", false, 40.0, IsPadded: false);
+        var points = new (double X, double Y)[] { (100, 100), (100, 250) };
+        var conn = new SceneConnector(new EntityId("S1"), new EntityId("S2"), points, "#000", false, label);
+
+        var scene = new DiagramScene("Title", "Cap", "Alt", 400, 400, new[] { shape1, shape2 }, new[] { conn }, Array.Empty<SceneShape>());
+        var report = _checker.Check(scene);
+
+        Assert.That(report.IsSuccess, Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId.StartsWith("CHK-12a", StringComparison.Ordinal)), Is.False);
     }
 
     [Test]

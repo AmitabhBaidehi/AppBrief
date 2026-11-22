@@ -42,7 +42,8 @@ public sealed record RouteResult(
     EntityId TargetId,
     IReadOnlyList<(double X, double Y)> Points,
     (double X, double Y)? LabelPosition = null,
-    bool RouteSucceeded = true);
+    bool RouteSucceeded = true,
+    bool IsLabelPadded = false);
 
 /// <summary>
 /// Contract for obstacle-aware pure 90° Manhattan edge routers (FR-DGM-02, AT-04).

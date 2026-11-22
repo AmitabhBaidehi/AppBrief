@@ -201,6 +201,25 @@ public sealed class PngRenderer
 
         if (conn.Label != null)
         {
+            if (conn.Label.IsPadded)
+            {
+                double measuredW = conn.Label.MeasuredWidth > 0 ? conn.Label.MeasuredWidth : (conn.Label.Text.Length * 6.5);
+                double padMarginX = 3.0;
+                double padMarginY = 2.0;
+                double padW = measuredW + (padMarginX * 2.0);
+                double padH = (conn.Label.FontSizePt * 1.25) + (padMarginY * 2.0);
+                double padX = conn.Label.X - (measuredW / 2.0) - padMarginX;
+                double padY = conn.Label.Y - (conn.Label.FontSizePt * 0.9) - padMarginY;
+
+                using var padPaint = new SKPaint
+                {
+                    Color = SKColor.Parse(_theme.PaperContent),
+                    Style = SKPaintStyle.Fill,
+                    IsAntialias = true
+                };
+                canvas.DrawRoundRect(new SKRect((float)padX, (float)padY, (float)(padX + padW), (float)(padY + padH)), 2.0f, 2.0f, padPaint);
+            }
+
             using var labelPaint = new SKPaint
             {
                 Color = SKColor.Parse(conn.Label.ColorHex),

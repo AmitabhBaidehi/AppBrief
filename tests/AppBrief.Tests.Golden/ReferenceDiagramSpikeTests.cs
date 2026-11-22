@@ -55,7 +55,7 @@ public class ReferenceDiagramSpikeTests
 
         var testDir = TestContext.CurrentContext.TestDirectory;
         var repoRoot = FindRepoRoot(testDir) ?? throw new InvalidOperationException("Cannot locate repo root.");
-        _spikeOutputDir = Path.Combine(repoRoot, "docs", "spikes", "m1d");
+        _spikeOutputDir = Path.Combine(repoRoot, "docs", "spikes", "m1e");
         Directory.CreateDirectory(_spikeOutputDir);
     }
 

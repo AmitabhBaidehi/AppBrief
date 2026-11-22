@@ -59,6 +59,22 @@ public sealed class SvgAuditRunner
         var nodes = new List<Box>();
         var groups = new List<Box>();
         var textBoxes = new List<Box>();
+        var edgeLabelPads = new List<Box>();
+
+        foreach (var rect in doc.Descendants(ns + "rect"))
+        {
+            var role = rect.Attribute("data-role")?.Value;
+            if (role == "edge-label-pad")
+            {
+                double px = double.Parse(rect.Attribute("x")?.Value ?? "0", inv);
+                double py = double.Parse(rect.Attribute("y")?.Value ?? "0", inv);
+                double pw = double.Parse(rect.Attribute("width")?.Value ?? "0", inv);
+                double ph = double.Parse(rect.Attribute("height")?.Value ?? "0", inv);
+                var pFrom = rect.Attribute("data-from")?.Value ?? "";
+                var pTo = rect.Attribute("data-to")?.Value ?? "";
+                edgeLabelPads.Add(new Box(px, py, pw, ph, $"{pFrom}->{pTo}", role));
+            }
+        }
 
         foreach (var g in doc.Descendants(ns + "g"))
         {
@@ -210,8 +226,18 @@ public sealed class SvgAuditRunner
                                              tb.Id.Contains(conn.To, StringComparison.Ordinal);
                             if (isOwnEdge)
                             {
-                                checkId = "A1a-LABEL-TOUCH-OWN";
-                                kindDesc = "own edge label";
+                                bool hasPad = edgeLabelPads.Any(pad => pad.Id.Contains(conn.From, StringComparison.Ordinal) &&
+                                                                      pad.Id.Contains(conn.To, StringComparison.Ordinal));
+                                if (hasPad)
+                                {
+                                    checkId = "A1a-LABEL-TOUCH-OWN-PADDED";
+                                    kindDesc = "own edge label (padded)";
+                                }
+                                else
+                                {
+                                    checkId = "A1a-LABEL-TOUCH-OWN";
+                                    kindDesc = "own edge label";
+                                }
                             }
                             else
                             {
@@ -393,7 +419,7 @@ public sealed class SvgAuditRunner
             }
         }
 
-        bool isSuccess = findings.Count == 0;
+        bool isSuccess = !findings.Any(f => f.CheckId != "A1a-LABEL-TOUCH-OWN-PADDED" && f.CheckId != "CHK-12a-LABEL-TOUCH-OWN-PADDED");
         return new SvgAuditReport(isSuccess, findings, maxDetour, connectors.Count);
     }
 

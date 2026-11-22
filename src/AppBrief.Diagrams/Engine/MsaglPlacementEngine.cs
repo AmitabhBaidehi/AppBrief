@@ -187,7 +187,8 @@ public sealed class MsaglPlacementEngine : ILayoutEngine
                     _theme.EdgeLabelFontSizePt,
                     _theme.InkPrimary,
                     false,
-                    lw);
+                    lw,
+                    IsPadded: rr.IsLabelPadded);
             }
 
             connectors.Add(new SceneConnector(

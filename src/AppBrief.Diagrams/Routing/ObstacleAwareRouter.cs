@@ -123,12 +123,176 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
 
             if (newScore < oldScore)
             {
-                var labelPt = PickLabelPosition(newWaypoints, obstacles);
-                results[r] = new RouteResult(req.SourceId, req.TargetId, newWaypoints, labelPt, true);
+                results[r] = new RouteResult(req.SourceId, req.TargetId, newWaypoints, curRes.LabelPosition, true);
             }
         }
 
+        // Phase C: Deterministic Edge Label Placement per Step 2 Policy
+        var placedLabels = new List<RoutingBox>();
+        var allConnectorSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
+        foreach (var res in results)
+        {
+            for (int k = 0; k < res.Points.Count - 1; k++)
+            {
+                allConnectorSegments.Add((res.Points[k], res.Points[k + 1]));
+            }
+        }
+
+        for (int r = 0; r < results.Count; r++)
+        {
+            var res = results[r];
+            var req = requests[r];
+            if (string.IsNullOrWhiteSpace(req.Label) || res.Points.Count < 2)
+            {
+                continue;
+            }
+
+            var (labelPos, isPadded, labelBox) = PlaceEdgeLabel(res.Points, req.Label, obstacles, groupTitleStrips, placedLabels, allConnectorSegments);
+            results[r] = new RouteResult(res.SourceId, res.TargetId, res.Points, labelPos, res.RouteSucceeded, isPadded);
+            placedLabels.Add(labelBox);
+        }
+
         return results;
+    }
+
+    private static ((double X, double Y) Pos, bool IsPadded, RoutingBox Box) PlaceEdgeLabel(
+        IReadOnlyList<(double X, double Y)> pts,
+        string labelText,
+        IReadOnlyList<RoutingBox> obstacles,
+        IReadOnlyList<RoutingBox> groupTitleStrips,
+        IReadOnlyList<RoutingBox> placedLabels,
+        IReadOnlyList<((double X, double Y) P1, (double X, double Y) P2)> allSegments)
+    {
+        double lblW = labelText.Length * 6.5;
+        double lblH = 14.0;
+        double minGap = 3.0; // Policy: gap >= 3 px from connector
+
+        // Longest segment index
+        int longestIdx = 0;
+        double maxLen = -1;
+        for (int i = 0; i < pts.Count - 1; i++)
+        {
+            double len = Math.Abs(pts[i].X - pts[i + 1].X) + Math.Abs(pts[i].Y - pts[i + 1].Y);
+            if (len > maxLen)
+            {
+                maxLen = len;
+                longestIdx = i;
+            }
+        }
+
+        // Ordered candidate anchor points along segments
+        // Fixed order:
+        // 1. Midpoint of longest segment (both sides)
+        // 2. Near source end (both sides)
+        // 3. Near target end (both sides)
+        var candidateList = new List<((double X, double Y) Pt, bool IsHoriz)>();
+
+        // Longest segment midpoint
+        var pLong1 = pts[longestIdx];
+        var pLong2 = pts[longestIdx + 1];
+        candidateList.Add((((pLong1.X + pLong2.X) / 2.0, (pLong1.Y + pLong2.Y) / 2.0), Math.Abs(pLong1.Y - pLong2.Y) < 0.5));
+
+        // Near source end (along first segment, fraction 0.3)
+        var pSrc1 = pts[0];
+        var pSrc2 = pts[1];
+        candidateList.Add(((pSrc1.X + (pSrc2.X - pSrc1.X) * 0.3, pSrc1.Y + (pSrc2.Y - pSrc1.Y) * 0.3), Math.Abs(pSrc1.Y - pSrc2.Y) < 0.5));
+
+        // Near target end (along last segment, fraction 0.7)
+        var pTgt1 = pts[^2];
+        var pTgt2 = pts[^1];
+        candidateList.Add(((pTgt1.X + (pTgt2.X - pTgt1.X) * 0.7, pTgt1.Y + (pTgt2.Y - pTgt1.Y) * 0.7), Math.Abs(pTgt1.Y - pTgt2.Y) < 0.5));
+
+        // Try candidate positions beside the connector (never touching any connector, node, group, legend, or label)
+        foreach (var (anchor, isHoriz) in candidateList)
+        {
+            // Each anchor has two sides:
+            // If horizontal: side 1 (above), side 2 (below)
+            // If vertical: side 1 (left), side 2 (right)
+            (double X, double Y)[] sideOffsets;
+            if (isHoriz)
+            {
+                // Label box top-left: X is anchor.X - lblW/2.
+                // Side 1 (above): box bottom = anchor.Y - minGap => Y = anchor.Y - minGap - lblH => text baseline = Y + lblH = anchor.Y - minGap
+                // Side 2 (below): box top = anchor.Y + minGap => text baseline = anchor.Y + minGap + lblH
+                sideOffsets = new (double X, double Y)[]
+                {
+                    (anchor.X, anchor.Y - minGap),
+                    (anchor.X, anchor.Y + minGap + lblH)
+                };
+            }
+            else
+            {
+                // Vertical segment:
+                // Side 1 (left): box right = anchor.X - minGap => box X = anchor.X - minGap - lblW => text center X = anchor.X - minGap - lblW/2
+                // Side 2 (right): box left = anchor.X + minGap => text center X = anchor.X + minGap + lblW/2
+                sideOffsets = new (double X, double Y)[]
+                {
+                    (anchor.X - minGap - (lblW / 2.0), anchor.Y + (lblH / 2.0)),
+                    (anchor.X + minGap + (lblW / 2.0), anchor.Y + (lblH / 2.0))
+                };
+            }
+
+            foreach (var candTextPos in sideOffsets)
+            {
+                var box = new RoutingBox(candTextPos.X - (lblW / 2.0), candTextPos.Y - lblH, lblW, lblH);
+
+                // Reject if overlapping nodes
+                if (obstacles.Any(obs => BoxesOverlap(box, obs))) continue;
+
+                // Reject if overlapping group titles
+                if (groupTitleStrips.Any(gt => BoxesOverlap(box, gt))) continue;
+
+                // Reject if overlapping other placed labels
+                if (placedLabels.Any(pl => BoxesOverlap(box, pl))) continue;
+
+                // Reject if intersecting ANY connector segment (including this connector)
+                bool hitsConnector = false;
+                foreach (var seg in allSegments)
+                {
+                    if (SegmentIntersectsRect(seg.P1, seg.P2, box))
+                    {
+                        hitsConnector = true;
+                        break;
+                    }
+                }
+                if (hitsConnector) continue;
+
+                // Free position found!
+                return (candTextPos, false, box);
+            }
+        }
+
+        // 2. Only if no free position exists may a label sit on its connector with an opaque pad
+        // Sit directly at the midpoint of the longest segment
+        var pMid1 = pts[longestIdx];
+        var pMid2 = pts[longestIdx + 1];
+        var midPt = ((pMid1.X + pMid2.X) / 2.0, (pMid1.Y + pMid2.Y) / 2.0);
+        var paddedTextPos = (midPt.Item1, midPt.Item2 + (lblH / 2.0) - 2.0);
+        var paddedBox = new RoutingBox(paddedTextPos.Item1 - (lblW / 2.0) - 3.0, paddedTextPos.Item2 - lblH - 2.0, lblW + 6.0, lblH + 4.0);
+
+        return (paddedTextPos, true, paddedBox);
+    }
+
+    private static bool SegmentIntersectsRect((double X, double Y) p1, (double X, double Y) p2, RoutingBox b)
+    {
+        double sMinX = Math.Min(p1.X, p2.X);
+        double sMaxX = Math.Max(p1.X, p2.X);
+        double sMinY = Math.Min(p1.Y, p2.Y);
+        double sMaxY = Math.Max(p1.Y, p2.Y);
+
+        if (sMaxX < b.X || sMinX > b.Right || sMaxY < b.Y || sMinY > b.Bottom)
+            return false;
+
+        if (Math.Abs(p1.X - p2.X) < 0.5) // Vertical
+        {
+            return p1.X >= b.X && p1.X <= b.Right && sMinY <= b.Bottom && sMaxY >= b.Y;
+        }
+        if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal
+        {
+            return p1.Y >= b.Y && p1.Y <= b.Bottom && sMinX <= b.Right && sMaxX >= b.X;
+        }
+
+        return false;
     }
 
     private static ( (double X, double Y) Start, (double X, double Y) End, int StartDir, int EndDir ) DeterminePorts(

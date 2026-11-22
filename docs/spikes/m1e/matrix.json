@@ -289,7 +289,7 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-03-erd-overview/inhouse.png",
           "svgFileName": "ref-03-erd-overview/inhouse.svg",
-          "sha256Svg": "1081bac7a4ec6f0fb57a12d08f6c036e750b8df7a431ad297e0f570d86a7b733",
+          "sha256Svg": "4b510756381dae1a9b4446b8789b03f5af56f78b7cadeabe14594944bc770b5e",
           "sha256Png": "9d82216c5935718435c3eccc125f625d450854feba3151b33d245732c2cce11b"
         },
         {
@@ -327,7 +327,7 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-03-erd-overview/msagl_hybrid.png",
           "svgFileName": "ref-03-erd-overview/msagl_hybrid.svg",
-          "sha256Svg": "eab2f485e5aa724a76cae6dac3141bd8235501bea91c928670a52ec98f52a002",
+          "sha256Svg": "988467a84ef9fad4b55b7413a136990111017156103ca6e3d9c9601f52192496",
           "sha256Png": "3486f574a48381bd26a0a1b4ba913de9ff16d4d87c0576d44a913dbd81587cc2"
         },
         {
@@ -409,7 +409,7 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-04-erd-subject-area/inhouse.png",
           "svgFileName": "ref-04-erd-subject-area/inhouse.svg",
-          "sha256Svg": "c6ccab80ca35c531ee94ce864ccab461f363899d22768292ffcfb49661eb2296",
+          "sha256Svg": "71095302dc89cb19f488dae0990ebea40c37c3fa74b0df2f9491b045042f30c5",
           "sha256Png": "05d93af70fc31f8e8424727b8cb52e58aa18307fa3dd4d6d7e5c25c9fbe34015"
         },
         {
@@ -443,7 +443,7 @@
           "computedStatus": "FAIL",
           "pngFileName": "ref-04-erd-subject-area/msagl_hybrid.png",
           "svgFileName": "ref-04-erd-subject-area/msagl_hybrid.svg",
-          "sha256Svg": "66fa1a17ba21159d207914a1098cd33e66b68ebb216b473abd83889be088c408",
+          "sha256Svg": "0f9376c0de2ffa30bd46a9a7818105852703b6d5153aeb926cedc7e687ebbbea",
           "sha256Png": "3e8e8d6b19008446954a36b44590f2af531e0f0c60c38bdd0f1e2bc6ee047668"
         },
         {

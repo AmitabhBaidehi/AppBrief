@@ -42,7 +42,7 @@ public class SvgAuditUnitTests
     [Test]
     public void A1a_OwnEdgeLabel_IsDetectedWhenConnectorStrikesItsOwnLabel()
     {
-        // Add edge-label for n1->n2 right in the connector's path at (100, 180)
+        // Add edge-label for n1->n2 right in the connector's path at (100, 180) without pad
         var insert = @"
   <text data-role=""edge-label"" data-from=""n1"" data-to=""n2"" x=""100"" y=""180"" font-size=""9pt"" textLength=""40"">rel</text>
 </svg>";
@@ -51,6 +51,36 @@ public class SvgAuditUnitTests
 
         Assert.That(report.IsSuccess, Is.False);
         Assert.That(report.Findings.Any(f => f.CheckId == "A1a-LABEL-TOUCH-OWN"), Is.True);
+    }
+
+    [Test]
+    public void A1a_OwnEdgeLabel_Padded_DoesNotFailAudit()
+    {
+        // Add edge-label for n1->n2 with edge-label-pad
+        var insert = @"
+  <rect data-role=""edge-label-pad"" data-from=""n1"" data-to=""n2"" x=""77"" y=""169"" width=""46"" height=""15"" fill=""#FFFDF8"" />
+  <text data-role=""edge-label"" data-from=""n1"" data-to=""n2"" x=""100"" y=""180"" font-size=""9pt"" textLength=""40"">rel</text>
+</svg>";
+        var svg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(svg);
+
+        Assert.That(report.IsSuccess, Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1a-LABEL-TOUCH-OWN-PADDED"), Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId == "A1a-LABEL-TOUCH-OWN"), Is.False);
+    }
+
+    [Test]
+    public void A1a_EdgeLabel_BesideConnector_PassesCleanly()
+    {
+        // Label placed beside connector (x=130 > connector at x=100)
+        var insert = @"
+  <text data-role=""edge-label"" data-from=""n1"" data-to=""n2"" x=""130"" y=""180"" font-size=""9pt"" textLength=""40"">rel</text>
+</svg>";
+        var svg = CleanSvg.Replace("</svg>", insert, StringComparison.Ordinal);
+        var report = _runner.Audit(svg);
+
+        Assert.That(report.IsSuccess, Is.True);
+        Assert.That(report.Findings.Any(f => f.CheckId.StartsWith("A1a", StringComparison.Ordinal)), Is.False);
     }
 
     [Test]

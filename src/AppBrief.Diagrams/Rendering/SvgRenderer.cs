@@ -138,6 +138,19 @@ public sealed class SvgRenderer
         if (conn.Label != null)
         {
             double measuredW = conn.Label.MeasuredWidth > 0 ? conn.Label.MeasuredWidth : (conn.Label.Text.Length * 6.5);
+            if (conn.Label.IsPadded)
+            {
+                double padMarginX = 3.0;
+                double padMarginY = 2.0;
+                double padW = measuredW + (padMarginX * 2.0);
+                double padH = (conn.Label.FontSizePt * 1.25) + (padMarginY * 2.0);
+                double padX = conn.Label.X - (measuredW / 2.0) - padMarginX;
+                double padY = conn.Label.Y - (conn.Label.FontSizePt * 0.9) - padMarginY;
+                sb.AppendFormat(inv, "  <rect data-role=\"edge-label-pad\" data-from=\"{0}\" data-to=\"{1}\" x=\"{2:F2}\" y=\"{3:F2}\" width=\"{4:F2}\" height=\"{5:F2}\" fill=\"{6}\" stroke=\"none\" rx=\"2.0\" ry=\"2.0\" />\n",
+                    SecurityElement.Escape(conn.SourceId.Value), SecurityElement.Escape(conn.TargetId.Value),
+                    padX, padY, padW, padH, _theme.PaperContent);
+            }
+
             var textLengthAttr = string.Format(inv, " textLength=\"{0:F2}\" lengthAdjust=\"spacingAndGlyphs\"", measuredW);
             sb.AppendFormat(inv, "  <text data-role=\"edge-label\" data-from=\"{0}\" data-to=\"{1}\" x=\"{2:F2}\" y=\"{3:F2}\" font-family=\"{4}\" font-size=\"{5:F2}pt\" fill=\"{6}\" text-anchor=\"middle\"{7}>{8}</text>\n",
                 SecurityElement.Escape(conn.SourceId.Value), SecurityElement.Escape(conn.TargetId.Value),

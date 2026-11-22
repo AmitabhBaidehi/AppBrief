@@ -19,7 +19,8 @@ public sealed record SceneText(
     double FontSizePt,
     string ColorHex,
     bool IsBold = false,
-    double MeasuredWidth = 0.0);
+    double MeasuredWidth = 0.0,
+    bool IsPadded = false);
 
 /// <summary>
 /// Fully positioned shape element in the diagram scene.
