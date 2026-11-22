@@ -3,7 +3,7 @@
 ## Milestone M1e: Generated Truthful Reporting & Audit Upgrades
 
 ### Step 2: Audit Upgrades and Checker Mirroring
-- **Commit**: (pending)
+- **Commit**: `5df7f5a`
 - **Changes**:
   - Upgraded independent SVG audit `SvgAuditRunner`:
     - Added rule `A8-ORTHOGONALITY`: checks every connector segment to ensure dx == 0 or dy == 0 within tolerance (0.01 px).
@@ -23,3 +23,10 @@
     - `AppBrief.Tests.Unit`: 27 passed (was 23).
     - `AppBrief.Tests.Architecture`: 8 passed (was 8).
     - Total: 58 passed (was 49), 0 warnings.
+
+### Step 4: NeedsSplit Numbers (Measurement Only)
+- **Commit**: `710f33f`
+- **Changes**:
+  - Added test suite `CompactionMeasurementSpikeTests` in `AppBrief.Tests.Golden` to measure `ref-04-erd-subject-area` and `ref-06-stress` across InHouse, MsaglHybrid, and MsaglRaw strategies under 7 compaction options (Baseline, Option 1: Reduced node padding 16px, Option 2: Tighter column-line spacing 14px, Option 3: Label wrap width 180px, Option 4: Base font 11px, Option 5: Min node/layer spacing 18/35px, and Combined).
+  - Recorded exact canvas dimensions, WIDE budget (1077.2 px), scaling factors, minimum effective font size, and percent over budget.
+  - Determined that single-page WIDE can hold up to ~3-4 ERD tables side-by-side in a single rank at the 9 pt minimum floor (scale >= 0.90), making partitioning / sub-diagram splitting essential for domain diagrams with >= 5-6 tables in parallel ranks.
