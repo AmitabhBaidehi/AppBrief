@@ -43,11 +43,13 @@ public class PipelineCrashAndDiagnosticsTests
     [Test]
     public async Task SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05()
     {
-        // Crash points:
-        // Point 1: Crash before unit 2 start
-        // Point 2: Crash mid-unit 2 execution
-        // Point 3: Crash after unit 2 execution
-        var crashPoints = new[] { 1, 2, 3 };
+        // Crash points (AT-05):
+        // Point 1: Before unit start (before unit 2 executes)
+        // Point 2: Mid-unit (during unit 2 execution)
+        // Point 3: After output write before Done mark (after unit 2 work before store save)
+        // Point 4: After Done mark (after unit 2 store save)
+        // Point 5: During status write (simulated crash during step completion)
+        var crashPoints = new[] { 1, 2, 3, 4, 5 };
 
         foreach (var crashPoint in crashPoints)
         {
@@ -258,8 +260,20 @@ public class PipelineCrashAndDiagnosticsTests
                 }
                 if (_crashPoint == 3)
                 {
-                    throw new SimulatedCrashException("SimulatedCrash after unit 2 execution.");
+                    throw new SimulatedCrashException("SimulatedCrash after unit 2 execution before Done mark.");
                 }
+            }
+
+            if (_currentUnitIndex == 3 && _crashPoint == 4)
+            {
+                // Unit 2 is already marked Done in the store, now crash before unit 3
+                throw new SimulatedCrashException("SimulatedCrash after unit 2 Done mark.");
+            }
+
+            if (_currentUnitIndex == 3 && _crashPoint == 5)
+            {
+                // After unit 3 completes, crash during final status write
+                throw new SimulatedCrashException("SimulatedCrash during status write.");
             }
 
             return ValueTask.FromResult(new WorkUnitResult(unitKey, WorkStatus.Done));

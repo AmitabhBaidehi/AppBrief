@@ -298,19 +298,44 @@
   - 4 unit tests added.
 
 ### Step 3: AT-05 Crash Simulation, Actionable Diagnostics, Cancellation Latency
-- **Commit**: `pending`
+- **Commit**: `161ec1b`
 - **Files Added/Modified**:
   - `src/AppBrief.Pipeline/Diagnostics/PipelineDiagnosticClassifier.cs`
   - `src/AppBrief.Pipeline/Engine/PipelineEngine.cs`
   - `src/AppBrief.FactStore/Storage/SqliteRunStateStore.cs`
   - `tests/AppBrief.Tests.Unit/Pipeline/PipelineCrashAndDiagnosticsTests.cs`
 - **Capabilities**:
-  - Simulated crash injection test verifying exact state recovery across multiple crash points (`AT-05`).
+  - Simulated crash injection test verifying exact state recovery across 5 crash points (`AT-05`).
   - Actionable diagnostic classifier for disk-full, corrupt state, store busy, and cancellation (`FR-REC-03`).
   - Measured cancellation latency under 1 second (`NFR-VAL-02`).
   - Temp/lock files deleted after run completion/cancellation (`NFR-SEC-02`).
   - 4 unit tests added.
   - Total test suite: 129 tests passed (90 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
+## Quality & Optimization Pass (Prompt Q1)
+
+### Phase 1: Test Bottleneck Profiling & Spike Output Isolation
+- **Commit**: `cf2ab58`
+- **Changes**:
+  - Tagged `BulkScaling_TenThousandEntities...` as `[Category("Slow")]` and added `BulkScaling_OneThousandEntities...` fast variant.
+  - Tagged `Benchmark_NfrPrf06_True25NodeDiagrams` and `MeasureCompactionOptions_Ref04_and_Ref06` as `[Category("Slow")]`.
+  - Gated `ReferenceDiagramSpikeTests` visual disk output behind `GENERATE_SPIKE_ARTIFACTS=1` env var, keeping normal dev test runs 100% clean in `git status`.
+  - Excluded `bin`/`obj` folders from `CentralizedBrandingTests` source scanning.
+
+### Phase 2: Fixture-Level Parallelism & How-to-Test Guide
+- **Commit**: `b36dfba`
+- **Changes**:
+  - Added `[assembly: Parallelizable(ParallelScope.Fixtures)]` to `AppBrief.Tests.Architecture` and `AppBrief.Tests.Unit`.
+  - Created `docs/progress/HOW-TO-TEST.md` documenting fast dev loop commands, full runs, and spike generation.
+
+### Phase 3: AT-05 Full Crash Points & Gap Closure
+- **Commit**: `pending`
+- **Changes**:
+  - Explicitly tested all 5 crash points in AT-05 (before unit, mid-unit, after output write before Done, after Done mark, during status write).
+  - Added test verifying failed units are not retried on resume unless `RetryFailedUnits` is explicitly true.
+  - Verified Migration001 and Migration002 are byte-identical to baseline `deea39f`.
+  - Total test suite: 131 tests passed (92 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
 
 
 
