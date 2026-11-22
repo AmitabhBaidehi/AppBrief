@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-22 22:32:08 +05:30
+Generated on: 2026-11-22 22:43:39 +05:30
 
 ## Package Licences
 
@@ -33,6 +33,7 @@ Generated on: 2026-11-22 22:32:08 +05:30
 | Microsoft.Msagl.Drawing | 1.1.6 | MIT | OK |
 | Microsoft.NET.Test.Sdk | 17.13.0 | MIT | OK |
 | Microsoft.SqlServer.Server | 1.0.0 | MIT | OK |
+| Microsoft.SqlServer.TransactSql.ScriptDom | 180.154.0 | MIT | OK |
 | Microsoft.Testing.Extensions.Telemetry | 1.5.3 | MIT | OK |
 | Microsoft.Testing.Extensions.TrxReport.Abstractions | 1.5.3 | MIT | OK |
 | Microsoft.Testing.Extensions.VSTestBridge | 1.5.3 | MIT | OK |

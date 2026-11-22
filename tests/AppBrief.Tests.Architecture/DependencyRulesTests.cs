@@ -257,7 +257,7 @@ public class DependencyRulesTests
     }
 
     [Test]
-    public void Rule10_SqlClient_OnlyReferencedByExtractorsDatabase()
+    public void Rule10_SqlClientAndScriptDom_OnlyReferencedByExtractorsDatabase()
     {
         var allAssemblies = new[]
         {
@@ -274,11 +274,13 @@ public class DependencyRulesTests
 
         var violatingAssemblies = allAssemblies
             .Where(asm => asm.GetReferencedAssemblies()
-                .Any(r => r.Name != null && r.Name.StartsWith("Microsoft.Data.SqlClient", StringComparison.OrdinalIgnoreCase)))
+                .Any(r => r.Name != null && (
+                    r.Name.StartsWith("Microsoft.Data.SqlClient", StringComparison.OrdinalIgnoreCase) ||
+                    r.Name.StartsWith("Microsoft.SqlServer.TransactSql.ScriptDom", StringComparison.OrdinalIgnoreCase))))
             .Select(asm => asm.GetName().Name)
             .ToList();
 
         Assert.That(violatingAssemblies, Is.Empty,
-            "Only AppBrief.Extractors.Database is permitted to reference Microsoft.Data.SqlClient.");
+            "Only AppBrief.Extractors.Database is permitted to reference Microsoft.Data.SqlClient or Microsoft.SqlServer.TransactSql.ScriptDom.");
     }
 }
