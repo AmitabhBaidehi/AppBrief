@@ -1,0 +1,150 @@
+id,priority,short text,status,evidence
+FR-INP-01,Must,"The user creates an analysis project with a name, an optional client or application label, and a workspace folder where all results are stored.",Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
+FR-INP-02,Must,The user selects a source-code root folder with a folder picker. The last folders are remembered.,Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
+FR-INP-03,Must,"The Platform detects solutions, projects, target frameworks and technologies, and shows counts of projects, files and lines of code before the run starts.",Not started,None
+FR-INP-04,Must,"The user connects to SQL Server with server discovery, Windows or SQL authentication, a trust-certificate option, a database list and a connection test.",Not started,None
+FR-INP-06,Must,"The user can add 0 to 15 supplied documents by drag and drop or picker. Accepted types: md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg. Files are stored in the workspace and parsed in Phase 3.",Not started,None
+FR-INP-08,Must,The Platform never writes to the source folder and never changes the database. Database access uses read-only queries.,Not started,None
+FR-INP-09,Must,"Default exclusions (bin, obj, .git, packages, generated and minified files) are editable. Every excluded item is counted and listed in the coverage report.",Not started,None
+FR-INP-11,Must,"An analysis project can be saved, reopened, duplicated and re-run. A re-run reprocesses only changed inputs.",Not started,None
+FR-INP-12,Must,"Before a run, inputs are validated. Unreadable files, missing permissions, bad credentials and encoding problems are reported with the fix.",Not started,None
+FR-COD-01,Must,Parse every C# file in parallel. A failing file is recorded and skipped without stopping the run. Results are cached by file hash.,Not started,None
+FR-COD-02,Must,"Read solution and project files (old and SDK style), package references, project references and target frameworks to build a project dependency graph.",Not started,None
+FR-COD-03,Must,"Extract namespaces, types, members, inheritance, interfaces, attributes, partial and nested types, each with file and line.",Not started,None
+FR-COD-04,Must,"ASP.NET WebForms: read aspx, ascx, master, ashx and asmx files, control trees, code-behind links, page directives, event handlers, data binding, user controls and navigation links.",Not started,None
+FR-COD-05,Must,"ASP.NET MVC and ASP.NET Core: controllers, actions, routes (attribute and conventional), areas, Razor views, models, filters, dependency-injection registrations and the middleware pipeline.",Not started,None
+FR-COD-06,Must,"Web services: ASMX web methods, WCF contracts and endpoints, Web API controllers, producing an interface catalogue with operations and message types.",Not started,None
+FR-COD-07,Must,"SharePoint 2016: solution packages, features, element manifests, web parts, event receivers, timer jobs, application pages, content types, lists, custom actions and workflows read from manifests and code.",Not started,None
+FR-COD-08,Must,"Configuration files: appSettings, connection strings, authentication and authorization sections, modules and handlers, WCF endpoints. Secret values are masked everywhere.",Not started,None
+FR-COD-18,Must,Missing assemblies do not stop analysis. Affected results get a lower confidence and every unresolved reference is listed in the Gaps document.,Not started,None
+FR-DB-01,Must,"Extract tables and columns (type, length, precision, nullability, default, identity, computed), primary and unique keys, indexes, check constraints and foreign keys including composite keys.",Not started,None
+FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with full definitions and parameters, plus schemas, roles and object permissions.",Not started,None
+FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Not started,None
+FR-DB-04,Must,Build a dependency graph from system dependency views plus parsed bodies. Cross-database and linked-server references are flagged.,Not started,None
+FR-DB-06,Must,"Generate ERDs deterministically, with no table limit. Large schemas are split into subject areas (by key connectivity, naming prefix or user grouping) plus one overview diagram.",Not started,None
+FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Not started,None
+FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Not started,None
+FR-DB-12,Must,"Connect with least privilege. If metadata is hidden by permissions, say which permission is missing and which results are affected.",Not started,None
+FR-DB-13,Must,Every query has a time limit and the user can cancel at any time.,Not started,None
+FR-FACT-01,Must,"All extractor output is stored in one local Fact Store inside the workspace. Each entity has a stable ID, relationships, source location, confidence and the hash of its source.",Done,SqliteFactStore.cs schema v2
+FR-FACT-02,Must,"Entity types include project, module, type, member, page, control, route, service operation, configuration setting, table, column, view, procedure, document, requirement, test case, feature, rule, role, integration and diagram.",Done,"EntityIdGeneratorTests, FactRepositoryTests"
+FR-FACT-03,Must,Entity IDs stay stable across re-runs so user corrections and references survive.,Not started,None
+FR-FACT-04,Must,"Generators read facts through deterministic queries (by module, layer, feature, table), never by free text search.",Done,SqliteFactStore explicit ORDER BY
+FR-FACT-05,Must,"A coverage ledger records, for every entity, the documents and sections that mention it. Entities mentioned nowhere are flagged.",Not started,None
+FR-GEN-01,Must,"A five-layer pipeline: L0 inventory, L1 fact extraction, L2 analysis, L3 writing, L4 verification.",Not started,None
+FR-GEN-02,Must,The document catalog (section 8) has a fixed dependency order. The user chooses which documents to produce; the default is every document the inputs can support.,Not started,None
+FR-GEN-03,Must,"Each document is defined by a template of sections. Each section declares its fact queries, whether it is deterministic or AI-written, and its output schema.",Not started,None
+FR-GEN-04,Must,"Deterministic sections (catalogs, tables, matrices, ERDs) are produced by code with no model involved.",Not started,None
+FR-GEN-07,Must,A run plan lists the steps and their dependencies before the run. Independent steps run in parallel.,Not started,None
+FR-GEN-08,Must,"The user can pause, resume, cancel, and re-run a single document or section.",Not started,None
+FR-GEN-10,Must,"Each export carries a revision table, generation date and the list of inputs used.",Not started,None
+FR-DGM-01,Must,"Diagrams are data (nodes, edges, groups, labels, styles). The model never writes diagram syntax, so syntax errors cannot occur.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-02,Must,Layout sits behind an interface. The default engine is MSAGL (MIT licence) with a documented fallback engine.,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-03,Must,"One in-house renderer produces SVG and high-resolution PNG with a single theme, used identically in the app, DOCX, PDF and Markdown exports.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-04,Must,"The diagram types in section 9 are supported, each in the phase stated there.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-05,Must,"A diagram above a node limit (default 25, configurable) is split automatically into an overview plus detail diagrams with cross-references.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-06,Must,"Layout rules: no overlapping labels, minimum spacing, minimised edge crossings, consistent direction, and a legend wherever colour carries meaning.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-08,Must,"The viewer supports pan, zoom, fit to window and node search. Clicking a node shows its source facts.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-11,Should,Every diagram has a title and alternative text in all exports.,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-DGM-12,Must,"Phase 1 begins with a layout spike: six reference diagrams must reach the agreed visual standard, or the fallback engine is adopted before further work.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+FR-QG-03,Must,"A coverage report counts, per entity type, how many were found, documented and excluded, and names the exclusion reason.",Not started,None
+FR-QG-04,Must,"Every generated statement and requirement carries a visible confidence label: Confirmed, Inferred or Needs review.",Not started,None
+FR-QG-05,Must,"Secret masking: connection strings, passwords, keys, tokens and private keys are masked in prompts, logs and every output. Hostnames and addresses can be masked by a switch.",Done,"SecretMasker.cs, BrandLiteral architecture tests"
+FR-QG-10,Must,"Every document ends with a Method and limitations note: inputs used, exclusions, confidence summary and what could not be determined.",Not started,None
+FR-PRG-01,Must,"Overall progress is computed from real work units (files parsed, tables extracted, sections written), never from timers.",Not started,None
+FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, failed, skipped), the current item, elapsed time and an estimate based on measured throughput.",Not started,None
+FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Not started,None
+FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Not started,None
+FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Not started,None
+FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Not started,None
+FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Not started,None
+FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,None
+FR-UI-03,Must,"The viewer shows documents as they will export, including diagrams, tables and cover.",Not started,None
+FR-UI-07,Must,"Full keyboard operation, high-DPI scaling and resizable panels.",Not started,None
+FR-EXP-01,Must,"Export any document as DOCX, PDF or Markdown, and any diagram as SVG, PNG or draw.io (draw.io in P2).",Not started,None
+FR-EXP-02,Must,"Export one pack or the whole set as a single ZIP in the chosen formats, organised in folders with an index file.",Not started,None
+FR-EXP-03,Must,"DOCX is generated without Microsoft Word installed. It has a cover page, document control table, table of contents, headers, footers, page numbers, banded tables, captions and embedded diagrams.",Not started,None
+FR-EXP-04,Must,"PDF has embedded fonts, bookmarks, a linked table of contents, a chosen page size (A4 or Letter) and landscape pages for wide diagrams.",Not started,None
+FR-EXP-05,Must,Markdown is UTF-8 with relative image links in an assets folder and tables that render on common platforms.,Not started,None
+FR-EXP-06,Should,"Excel export for catalogs in P1, and for the traceability matrix and test cases in P3.",Not started,None
+FR-EXP-07,Must,Export does not depend on a browser control and can run without a visible window.,Not started,None
+FR-EXP-08,Must,"Export validation: DOCX opens without repair prompts, PDF fonts are embedded and internal links work.",Not started,None
+FR-EXP-09,Should,"File names follow a configurable pattern with project, document, date and revision.",Not started,None
+FR-CUS-01,Must,"The product name is one configuration value used by the interface, installer and exports.",Not started,None
+FR-SET-02,Must,API keys and database passwords are stored encrypted with Windows user-scoped protection and a random per-installation secret. They are never stored in plain text and never exported.,Not started,None
+FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,None
+FR-SET-04,Must,"Connection tests for each provider and database, with a clear failure reason.",Not started,None
+FR-SET-06,Must,The Platform sends no telemetry off the machine.,Not started,None
+FR-SET-07,Should,The workspace location is configurable and cache and output cleanup tools are provided.,Not started,None
+FR-INT-01,Must,The Platform runs standalone with no ScanSharp installation.,Not started,None
+FR-INT-02,Should,"A ScanSharp menu item launches the separate executable. No code, process or settings are shared.",Not started,None
+UI-01,Must,"Every screen has a defined empty, loading, partial, error and success state with plain-English messages that say what happened and what to do.",Not started,None
+UI-02,Must,Status is never shown by colour alone. Each status has a label and an icon.,Not started,None
+UI-03,Must,The minimum supported window is 1280 by 720 at 100 to 200 percent display scaling.,Not started,None
+UI-04,Must,Long operations never block the interface. Every one shows progress and offers Cancel.,Not started,None
+UI-05,Must,"The user can reach any screen from the sidebar once its prerequisites are met, and unmet steps explain why they are unavailable.",Not started,None
+UI-06,Must,"Destructive actions (delete workspace, clear cache, overwrite edited text) ask for confirmation and name what will be lost.",Not started,None
+UI-07,Must,"The interface meets WCAG 2.1 level AA for contrast, keyboard operation, focus visibility and screen-reader names.",Not started,None
+UI-08,Must,Fonts are bundled with the installer so the interface and exports look identical with no internet access.,Not started,None
+NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Not started,None
+NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Not started,None
+NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Not started,None
+NFR-PRF-06,Should,"Layout of a 25-node diagram, and export of a 100-page DOCX",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+NFR-REL-01,Must,A crash or power loss leaves the workspace consistent. Writes are atomic and a run resumes from the last completed unit.,Done,WorkspaceService.SaveProjectAsync atomic swap
+NFR-REL-02,Must,"A failing file, table, provider or diagram never stops the whole run. It is recorded and skipped.",Not started,None
+NFR-REL-03,Must,"Deterministic sections are repeatable: the same inputs produce the same output, with stable ordering and IDs.",Not started,None
+NFR-REL-04,Must,Re-running is safe. It never duplicates results or corrupts earlier ones.,Done,SqliteFactStoreTests.ReRunIdempotency
+NFR-SEC-01,Must,The only outbound connections are to AI endpoints the user configured and to links the user clicks. A test proves that offline mode makes no external call.,Done,"SecretMasker.cs, BrandLiteral architecture tests"
+NFR-SEC-02,Must,Material derived from client code lives only in the user's workspace folder. Temporary files are deleted after each run.,Not started,None
+NFR-SEC-04,Must,Every build produces a dependency and licence report. Package versions are pinned and a new package needs review.,Not started,None
+NFR-SEC-05,Must,The Platform runs without administrator rights and installs per user when required.,Not started,None
+NFR-SEC-06,Must,Secrets handling as in FR-QG-05 and FR-SET-02 to FR-SET-03.,Not started,None
+NFR-USA-02,Must,"Every error message says what happened, what it affects and what to do next, in plain English.",Not started,None
+NFR-USA-03,Must,Accessibility follows UI-07.,Not started,None
+NFR-MNT-01,Must,"Each technology (WebForms, MVC, ASP.NET Core, ASMX and WCF, SharePoint, MVP) is a plug-in behind a stable contract. Adding one does not change the core.",Not started,None
+NFR-MNT-02,Must,"Layered solution with dependency rules enforced by automated architecture tests. Nullable reference checking and analysers on, build with zero warnings.",Not started,None
+NFR-MNT-03,Must,"Core engines (router, verifier, extractors, exporters, layout checks) have automated tests. A coverage target of 80 percent on these engines is proposed.",Not started,None
+NFR-MNT-04,Must,Structured logging with a run identifier on every line.,Not started,None
+NFR-MNT-05,Must,The workspace format is versioned and older workspaces migrate automatically.,Not started,None
+NFR-CMP-01,Must,"Windows 10 (current servicing versions) and Windows 11, 64-bit. Self-contained installation. Microsoft Office is not required.",Not started,None
+NFR-CMP-02,Must,"Analysis does not require the analysed application to build, and does not require its SDKs, vendor assemblies or runtime.",Not started,None
+NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
+NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
+AT-01,,"Every page, control, handler, project and reference matches the expected-facts file",Not started,None
+AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Not started,None
+AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
+AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
+AT-05,,The run resumes with no duplicate or corrupt output,Not started,None
+AT-06,,Run completes and no external connection is attempted,Done,"BrandLiteral_DoesNotAppearInSourceFiles, CloudGuardTests"
+AT-07,,"Plant fake secrets in code, configuration and database",Not started,None
+FR-MAS-01,Must,The application shall provide a centralized MascotService that controls the mascot state and contextual tooltip.,Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-02,Must,"The service shall support Idle, RandomIdle, Scanning, Generating, Success and Warning states with the behaviours defined in this section.",Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-03,Must,"The service shall respond to analysis start/progress/completion, generation start/progress/completion, warning, error and cancellation events.",Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-05,Must,The mascot shall display contextual messages based on actual application state and operation results.,Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-06,Must,The mascot shall not display Success until the relevant operation has completed successfully.,Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-07,Must,RandomIdle shall not interrupt active user interaction or an operation state that requires attention.,Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-08,Must,Mascot animation resources and event subscriptions shall be released when the widget or application is disposed.,Not started,"Mascot contracts present, 0 implementations"
+FR-MAS-09,Must,The mascot shall use vector geometry at runtime and shall not depend on external raster or animation assets.,Not started,"Mascot contracts present, 0 implementations"
+NFR-MAS-01,Must,Mascot rendering and animation shall not block the UI thread or materially degrade analysis and document-generation performance.,Not started,"Mascot contracts present, 0 implementations"
+NFR-MAS-03,Must,Reduced-motion settings shall suppress non-essential mascot animation.,Not started,"Mascot contracts present, 0 implementations"
+FR-SEC-01,Must,Cloud AI use shall be disabled by default for each project. Enabling a cloud provider requires explicit project-level opt-in and a clear disclosure of the information that may be transmitted.,Done,"SecretMasker.cs, BrandLiteral architecture tests"
+FR-SEC-02,Must,The application shall expose the active processing mode (offline/local or cloud) and enforce a project-level restriction that blocks cloud calls when enabled.,Not started,None
+FR-SEC-03,Must,Database analysis shall use documented minimum read-only permissions and shall not modify source database objects or data.,Not started,None
+FR-SEC-04,Must,Database connection settings shall support configurable connection and command timeouts and secure certificate validation.,Not started,None
+FR-SEC-05,Must,"Secrets and credentials shall not be written to logs, AI prompts, exports, crash reports or diagnostic bundles.",Not started,None
+FR-FAC-08,Must,"Each fact shall identify its origin, source location, extraction method, confidence/status and analysis-run version.",Not started,None
+FR-FAC-09,Must,"The Fact Store shall distinguish extracted facts, user corrections, AI inferences and human-approved facts.",Not started,None
+FR-FAC-10,Must,"The platform shall define and enforce precedence and conflict-resolution rules for extracted facts, user corrections, inferences and approved facts.",Done,FactRepositoryTests.PrecedenceResolver_HigherLayerWins
+FR-COV-01,Must,"The analysis shall identify unsupported or partially supported patterns including dynamic SQL, reflection, runtime-generated queries, late-bound references and unresolved dependencies.",Not started,None
+FR-COV-02,Must,"The platform shall report analyzed, skipped, failed, unsupported and unresolved items with reasons.",Not started,None
+FR-COV-03,Must,"The platform shall not describe analysis as complete when relevant inputs or patterns were skipped, unsupported or unresolved.",Not started,None
+FR-REC-03,Must,"Disk-full, export failure, provider failure, database disconnection, corrupt workspace and cancellation conditions shall produce actionable diagnostics without losing previously completed outputs.",Done,MigrationRunner corruption detection
+FR-INP-13,Must,"The accepted input-format list and all format-specific requirements shall be consistent, including an explicit decision on .drawio support.",Not started,None
+NFR-VAL-02,Must,"The project shall define resource benchmarks for CPU, memory, disk, concurrency and cancellation at the agreed reference scale.",Not started,None
+NFR-VAL-03,Must,"Security tests shall cover offline network behaviour, secret leakage and malformed or malicious input parsing.",Not started,None
+NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Not started,None
+AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Not started,None
+AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Not started,None
+AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Not started,None
+AT-24,,"PDF is searchable, DOCX is editable and diagrams remain consistent across formats.",Not started,None
+AT-25,,Secrets are not exposed and unsafe inputs fail safely with diagnostics.,Not started,None
