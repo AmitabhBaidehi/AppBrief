@@ -28,9 +28,11 @@ if (-not (Test-Path $schemaFile)) {
 
 Write-Host "Connecting to instance '$ServerInstance'..."
 
+$dropCondition = if ($DropIfExists) { "1 = 1" } else { "1 = 0" }
+
 # Create database if requested
 $createDbSql = @"
-IF DB_ID('$DatabaseName') IS NOT NULL AND $(${DropIfExists}.ToString().ToLowerInvariant()) = 1
+IF DB_ID('$DatabaseName') IS NOT NULL AND $dropCondition
 BEGIN
     ALTER DATABASE [$DatabaseName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
     DROP DATABASE [$DatabaseName];

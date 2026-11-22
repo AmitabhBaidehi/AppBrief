@@ -111,12 +111,12 @@ NFR-CMP-02,Must,"Analysis does not require the analysed application to build, an
 NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
 NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
 AT-01,,"Every page, control, handler, project and reference matches the expected-facts file",Not started,None
-AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Not started,None
+AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Not started,"Db500 fixture ready in tests/fixtures/db500; extractor pending in M3"
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified
 AT-06,,Run completes and no external connection is attempted,Done,"BrandLiteral_DoesNotAppearInSourceFiles, CloudGuardTests"
-AT-07,,"Plant fake secrets in code, configuration and database",Not started,None
+AT-07,,"Plant fake secrets in code, configuration and database",Not started,"Db500 planted-secrets.json ready (6 DB secrets); pipeline run log masks secrets; extractor pending in M3"
 FR-MAS-01,Must,The application shall provide a centralized MascotService that controls the mascot state and contextual tooltip.,Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-02,Must,"The service shall support Idle, RandomIdle, Scanning, Generating, Success and Warning states with the behaviours defined in this section.",Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-03,Must,"The service shall respond to analysis start/progress/completion, generation start/progress/completion, warning, error and cancellation events.",Not started,"Mascot contracts present, 0 implementations"
@@ -144,7 +144,7 @@ NFR-VAL-02,Must,"The project shall define resource benchmarks for CPU, memory, d
 NFR-VAL-03,Must,"Security tests shall cover offline network behaviour, secret leakage and malformed or malicious input parsing.",Not started,None
 NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Not started,None
 AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Not started,None
-AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Not started,None
-AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Not started,None
+AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Not started,"Db500 fixture ready; app_reader role created; extractor pending in M3"
+AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Not started,"Db500 dynamic SQL procs & encrypted proc ready; extractor pending in M3"
 AT-24,,"PDF is searchable, DOCX is editable and diagrams remain consistent across formats.",Not started,None
 AT-25,,Secrets are not exposed and unsafe inputs fail safely with diagnostics.,Not started,None

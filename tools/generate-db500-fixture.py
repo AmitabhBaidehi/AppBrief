@@ -270,10 +270,13 @@ def build_model():
         # Computed column in ~20% of tables
         if g_idx % 5 == 2:
             is_persisted = (g_idx % 10 == 2)
+            # Find a numeric column to compute from, or fallback to PK/RowIdentifier
+            numeric_cols = [c["name"] for c in columns if c["type"] in ("int", "bigint", "decimal") and not c["is_computed"]]
+            calc_col = numeric_cols[0] if numeric_cols else ("RowIdentifier" if not has_pk else f"{tname}Id")
             columns.append({
                 "name": "TotalWithTax",
                 "type": "decimal",
-                "type_sql": "AS (CONVERT([decimal](18,2),(1.15)*[RowIdentifier]))" if not has_pk else "AS (CONVERT([decimal](18,2),(1.15)*[Col_1]))" + (" PERSISTED" if is_persisted else ""),
+                "type_sql": f"AS (CONVERT([decimal](18,2),(1.15)*[{calc_col}]))" + (" PERSISTED" if is_persisted else ""),
                 "nullable": True,
                 "is_identity": False,
                 "is_pk": False,
@@ -573,7 +576,8 @@ END;"""
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT * FROM {linked_server_name};
+    -- FR-DB-04: 4-part linked-server reference executed dynamically to allow clean DDL creation without live network link
+    EXEC sp_executesql N'SELECT * FROM {linked_server_name}';
 END;"""
 
         # FR-DB-12: 1 WITH ENCRYPTION procedure
@@ -592,40 +596,55 @@ END;"""
         # Normal varied procedures (INSERT, UPDATE, DELETE, MERGE, temp tables, nested EXEC)
         else:
             mod = p_idx % 5
+            # Find a safe text or int column to update/insert
+            target_col = t1['columns'][1]
+            for c in t1['columns'][1:]:
+                if c['type'] in ('nvarchar', 'varchar'):
+                    target_col = c
+                    break
+
+            col_sql_literal = f"N'UpdatedVal'" if target_col['type'] in ('nvarchar', 'varchar') else ("1" if target_col['type'] in ('int', 'bigint', 'bit') else "NULL")
+            param_type = target_col['type_sql'] if target_col['type'] in ('nvarchar', 'varchar', 'int', 'bigint') else "NVARCHAR(100)"
+            param_val_expr = "@Val" if target_col['type'] in ('nvarchar', 'varchar', 'int', 'bigint') else "NULL"
+
+            pk_col = t1['columns'][0]
+            pk_param_type = pk_col['type'] if pk_col['type'] in ('int', 'bigint', 'uniqueidentifier') else "BIGINT"
+            pk_match_literal = "'00000000-0000-0000-0000-000000000000'" if pk_col['type'] == 'uniqueidentifier' else "-1"
+
             if mod == 0:
                 ops = ["SELECT"]
                 body = f"""CREATE PROCEDURE {schema}.{p_name}
-    @Id BIGINT = NULL
+    @Id {pk_param_type} = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.{t1['columns'][0]['name']}, t.{t1['columns'][1]['name']}
+    SELECT t.{pk_col['name']}
     FROM {schema}.{t1['name']} t
-    WHERE (@Id IS NULL OR t.{t1['columns'][0]['name']} = @Id);
+    WHERE (@Id IS NULL OR t.{pk_col['name']} = @Id);
 END;"""
             elif mod == 1:
                 ops = ["INSERT"]
                 body = f"""CREATE PROCEDURE {schema}.{p_name}
-    @Val NVARCHAR(100)
+    @Val {param_type} = {col_sql_literal}
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO {schema}.{t1['name']} ({t1['columns'][1]['name']})
-    VALUES (@Val);
+    INSERT INTO {schema}.{t1['name']} ({target_col['name']})
+    VALUES ({param_val_expr});
 END;"""
             elif mod == 2:
                 ops = ["UPDATE", "DELETE"]
                 body = f"""CREATE PROCEDURE {schema}.{p_name}
-    @TargetId BIGINT
+    @TargetId {pk_param_type}
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE {schema}.{t1['name']}
-    SET {t1['columns'][1]['name']} = N'Updated'
-    WHERE {t1['columns'][0]['name']} = @TargetId;
+    SET {target_col['name']} = {col_sql_literal}
+    WHERE {pk_col['name']} = @TargetId;
 
     DELETE FROM {schema}.{t1['name']}
-    WHERE {t1['columns'][0]['name']} = -1;
+    WHERE {pk_col['name']} = {pk_match_literal};
 END;"""
             elif mod == 3:
                 # Nested EXEC chain
@@ -828,7 +847,11 @@ def emit_tsql(model: Dict[str, Any]) -> str:
     lines.append("-- Strictly DDL: No data rows (no INSERT INTO ... VALUES)")
     lines.append("-- ===========================================================================")
     lines.append("")
-
+    lines.append("SET ANSI_NULLS ON;")
+    lines.append("GO")
+    lines.append("SET QUOTED_IDENTIFIER ON;")
+    lines.append("GO")
+    lines.append("")
     # 1. Schemas
     lines.append("-- 1. Schemas")
     for s in model["schemas"]:
@@ -998,9 +1021,11 @@ if (-not (Test-Path $schemaFile)) {
 
 Write-Host "Connecting to instance '$ServerInstance'..."
 
+$dropCondition = if ($DropIfExists) { "1 = 1" } else { "1 = 0" }
+
 # Create database if requested
 $createDbSql = @"
-IF DB_ID('$DatabaseName') IS NOT NULL AND $(${DropIfExists}.ToString().ToLowerInvariant()) = 1
+IF DB_ID('$DatabaseName') IS NOT NULL AND $dropCondition
 BEGIN
     ALTER DATABASE [$DatabaseName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
     DROP DATABASE [$DatabaseName];

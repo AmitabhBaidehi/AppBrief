@@ -329,12 +329,41 @@
   - Created `docs/progress/HOW-TO-TEST.md` documenting fast dev loop commands, full runs, and spike generation.
 
 ### Phase 3: AT-05 Full Crash Points & Gap Closure
-- **Commit**: `pending`
+- **Commit**: `cf9567b`
 - **Changes**:
   - Explicitly tested all 5 crash points in AT-05 (before unit, mid-unit, after output write before Done, after Done mark, during status write).
   - Added test verifying failed units are not retried on resume unless `RetryFailedUnits` is explicitly true.
   - Verified Migration001 and Migration002 are byte-identical to baseline `deea39f`.
   - Total test suite: 131 tests passed (92 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
+## Database Fixture for Acceptance Tests (Prompt F1)
+
+### Phase 1: 500-Table Database Fixture Model & Generator
+- **Commit**: `9809cb2`
+- **Changes**:
+  - Created standalone generator `tools/generate-db500-fixture.py` (deterministic seed=42) and generated `tests/fixtures/db500/`:
+    - `expected-facts.json`: 500 tables across 12 business domains (sales, inventory, hr, finance, logistics, crm, procurement, catalog, billing, support, analytics, compliance; each 41-42 tables), 60 views, 120 procs, 30 functions (11 scalar, 10 inline TVF, 9 multi-statement TVF), 40 triggers, 4 database roles, 6 tables without PK, 14 unindexed FKs, 15 unreferenced tables, 8 dynamic SQL procs (`AT-20`), 4 cross-db/linked-server procs (`FR-DB-04`), 1 `WITH ENCRYPTION` proc (`FR-DB-12`).
+    - `planted-secrets.json`: 6 fake secrets planted across procs, default constraints, extended properties, view literals, trigger bodies, and functions (`AT-07`).
+    - `schema.sql`: 0.91 MB idempotent DDL with `GO` batch separators, no row `INSERT` statements.
+    - `apply-db500.ps1` and `README.md`.
+    - Total fixture directory size: 2.98 MB (< 3 MB).
+
+### Phase 2: T-SQL Emission, Manifest Tests & Secret Plant Verification
+- **Commit**: `b1734e4`
+- **Changes**:
+  - Created `tests/AppBrief.Tests.Unit/Db500FixtureConsistencyTests.cs` (4 unit tests):
+    - `FixtureManifest_ObjectCounts_MatchExpectedFacts`: verifies all counts match expected specifications.
+    - `SchemaSql_MatchesModelCounts_AndContainsNoDataInserts`: regex checks ensuring DDL statements match counts and zero row INSERTs exist.
+    - `PlantedSecrets_ExistInSchemaSql_ExactlyAsListed_AT_07`: verifies presence and exact string matching of all 6 fake secrets in `schema.sql`.
+    - `Generator_Is100PercentDeterministic_ByteIdentical`: executes generator in temp directory and asserts byte-for-byte equality across all 5 generated files.
+
+### Phase 3: Live SQL Server Verification & Acceptance Documentation
+- **Commit**: `pending`
+- **Changes**:
+  - Verified `schema.sql` against local live instance `.` (`Microsoft SQL Server 2025 RTM-GDR Standard Developer Edition (64-bit)`, version 17.0.1155.3) using throwaway DB `AppBrief_Db500_Verify`.
+  - Executed catalog verification queries: confirmed 500 user tables across 12 schemas (each >= 41), 60 views, 120 procedures, 30 functions, 40 triggers, 4 custom roles, and 6 tables without primary key.
+  - Successfully dropped throwaway database with rollback immediate.
+  - Updated `docs/progress/p1-traceability.csv` for `AT-02`, `AT-07`, `AT-19`, `AT-20` (kept status `Not started` as extractors are scheduled for M3).
 
 
 

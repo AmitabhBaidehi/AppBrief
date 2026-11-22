@@ -4,6 +4,11 @@
 -- Strictly DDL: No data rows (no INSERT INTO ... VALUES)
 -- ===========================================================================
 
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- 1. Schemas
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'sales')
     EXEC('CREATE SCHEMA [sales];');
@@ -106,7 +111,7 @@ CREATE TABLE [sales].[Transactions] (
     [Col_5] varchar(max) NULL,
     [Amount_5] decimal(18,2) NULL,
     [Amount_6] decimal(10,4) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[TransactionsId])) PERSISTED,
     [ItemsId_FK] int NULL,
     CONSTRAINT [PK_sales_Transactions] PRIMARY KEY CLUSTERED ([TransactionsId] ASC),
     CONSTRAINT [CK_sales_Transactions_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Name_0] >= 0)
@@ -231,7 +236,7 @@ CREATE TABLE [sales].[Events] (
     [Name_9] nvarchar(100) NOT NULL,
     [Col_11] nvarchar(255) NULL,
     [Col_12] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EventsId])),
     [BatchesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_sales_Events] PRIMARY KEY CLUSTERED ([EventsId] ASC)
 );
@@ -343,7 +348,7 @@ CREATE TABLE [sales].[tbl_SalesAuditStaging] (
     [Col_7] nvarchar(max) NOT NULL,
     [Col_8] varchar(50) NULL,
     [Col_9] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[tbl_SalesAuditStagingId])) PERSISTED,
     CONSTRAINT [PK_sales_tbl_SalesAuditStaging] PRIMARY KEY CLUSTERED ([tbl_SalesAuditStagingId] ASC)
 );
 GO
@@ -465,7 +470,7 @@ CREATE TABLE [sales].[Parameters] (
     [Col_4] varchar(max) NOT NULL,
     [Amount_4] decimal(18,2) NULL,
     [Amount_5] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ParametersId])),
     [BatchesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_sales_Parameters] PRIMARY KEY CLUSTERED ([ParametersId] ASC),
     CONSTRAINT [UQ_sales_Parameters_Col_1] UNIQUE ([Col_1] ASC)
@@ -583,7 +588,7 @@ CREATE TABLE [sales].[Accounts] (
     [Name_8] nvarchar(100) NULL,
     [Col_10] nvarchar(255) NOT NULL,
     [Col_11] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AccountsId])) PERSISTED,
     [BatchesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_sales_Accounts] PRIMARY KEY CLUSTERED ([AccountsId] ASC)
 );
@@ -700,7 +705,7 @@ CREATE TABLE [sales].[Statements] (
     [Col_6] nvarchar(max) NULL,
     [Col_7] varchar(50) NOT NULL,
     [Col_8] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[StatementsId])),
     CONSTRAINT [PK_sales_Statements] PRIMARY KEY CLUSTERED ([StatementsId] ASC)
 );
 GO
@@ -823,7 +828,7 @@ CREATE TABLE [sales].[Quotes] (
     [Col_3] varchar(max) NULL,
     [Amount_3] decimal(18,2) NOT NULL,
     [Amount_4] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[QuotesId])) PERSISTED,
     [CategoriesId_FK] bigint NULL,
     CONSTRAINT [PK_sales_Quotes] PRIMARY KEY CLUSTERED ([QuotesId] ASC),
     CONSTRAINT [CK_sales_Quotes_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Col_1] >= 0)
@@ -935,7 +940,7 @@ CREATE TABLE [sales].[Customers] (
     [Name_7] nvarchar(100) NULL,
     [Col_9] nvarchar(255) NULL,
     [Col_10] nvarchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CustomersId])),
     [CategoriesId_FK] bigint NULL,
     CONSTRAINT [PK_sales_Customers] PRIMARY KEY CLUSTERED ([CustomersId] ASC)
 );
@@ -1057,7 +1062,7 @@ CREATE TABLE [inventory].[Orders] (
     [Col_5] nvarchar(max) NULL,
     [Col_6] varchar(50) NULL,
     [Col_7] varchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[OrdersId])) PERSISTED,
     CONSTRAINT [PK_inventory_Orders] PRIMARY KEY CLUSTERED ([OrdersId] ASC)
 );
 GO
@@ -1185,7 +1190,7 @@ CREATE TABLE [inventory].[Entries] (
     [StatusCode_9] int NOT NULL,
     [Col_11] bigint NULL,
     [Name_11] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EntriesId])),
     [CategoriesId_FK] int NULL,
     CONSTRAINT [PK_inventory_Entries] PRIMARY KEY CLUSTERED ([EntriesId] ASC)
 );
@@ -1293,7 +1298,7 @@ CREATE TABLE [inventory].[Contracts] (
     [Name_6] nvarchar(100) NOT NULL,
     [Col_8] nvarchar(255) NULL,
     [Col_9] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ContractsId])) PERSISTED,
     [EntriesId_FK] int NULL,
     CONSTRAINT [PK_inventory_Contracts] PRIMARY KEY CLUSTERED ([ContractsId] ASC),
     CONSTRAINT [UQ_inventory_Contracts_Flag_0] UNIQUE ([Flag_0] ASC)
@@ -1419,7 +1424,7 @@ CREATE TABLE [inventory].[Schedules] (
     [Col_4] nvarchar(max) NOT NULL,
     [Col_5] varchar(50) NULL,
     [Col_6] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SchedulesId])),
     CONSTRAINT [PK_inventory_Schedules] PRIMARY KEY CLUSTERED ([SchedulesId] ASC)
 );
 GO
@@ -1536,7 +1541,7 @@ CREATE TABLE [inventory].[Audits] (
     [StatusCode_8] int NULL,
     [Col_10] bigint NOT NULL,
     [Name_10] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AuditsId])) PERSISTED,
     [ContractsId_FK] bigint NULL,
     CONSTRAINT [PK_inventory_Audits] PRIMARY KEY CLUSTERED ([AuditsId] ASC),
     CONSTRAINT [CK_inventory_Audits_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Col_1] >= 0)
@@ -1649,7 +1654,7 @@ CREATE TABLE [inventory].[Disputes] (
     [Name_5] nvarchar(100) NULL,
     [Col_7] nvarchar(255) NOT NULL,
     [Col_8] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DisputesId])),
     [VouchersId_FK] int NULL,
     CONSTRAINT [PK_inventory_Disputes] PRIMARY KEY CLUSTERED ([DisputesId] ASC)
 );
@@ -1778,7 +1783,7 @@ CREATE TABLE [inventory].[Coupons] (
     [Col_3] nvarchar(max) NULL,
     [Col_4] varchar(50) NOT NULL,
     [Col_5] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CouponsId])) PERSISTED,
     CONSTRAINT [PK_inventory_Coupons] PRIMARY KEY CLUSTERED ([CouponsId] ASC)
 );
 GO
@@ -1892,7 +1897,7 @@ CREATE TABLE [inventory].[Suppliers] (
     [StatusCode_7] int NULL,
     [Col_9] bigint NULL,
     [Name_9] nvarchar(100) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SuppliersId])),
     [SchedulesId_FK] int NULL,
     CONSTRAINT [PK_inventory_Suppliers] PRIMARY KEY CLUSTERED ([SuppliersId] ASC)
 );
@@ -2011,7 +2016,7 @@ CREATE TABLE [inventory].[Notifications] (
     [Name_4] nvarchar(100) NULL,
     [Col_6] nvarchar(255) NULL,
     [Col_7] nvarchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[NotificationsId])) PERSISTED,
     [ContractsId_FK] bigint NULL,
     CONSTRAINT [PK_inventory_Notifications] PRIMARY KEY CLUSTERED ([NotificationsId] ASC)
 );
@@ -2140,7 +2145,7 @@ CREATE TABLE [hr].[Batches] (
     [HashBytes_9] varbinary(max) NOT NULL,
     [PayloadXml_10] xml NULL,
     [StatusCode_11] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[BatchesId])),
     CONSTRAINT [PK_hr_Batches] PRIMARY KEY CLUSTERED ([BatchesId] ASC),
     CONSTRAINT [UQ_hr_Batches_Col_1] UNIQUE ([Col_1] ASC)
 );
@@ -2245,7 +2250,7 @@ CREATE TABLE [hr].[Profiles] (
     [StatusCode_6] int NOT NULL,
     [Col_8] bigint NULL,
     [Name_8] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ProfilesId])) PERSISTED,
     [INVENTORY_STAGING_TEMPId_FK] bigint NULL,
     CONSTRAINT [PK_hr_Profiles] PRIMARY KEY CLUSTERED ([ProfilesId] ASC),
     CONSTRAINT [CK_hr_Profiles_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Amount_0] >= 0)
@@ -2368,7 +2373,7 @@ CREATE TABLE [hr].[Adjustments] (
     [Name_3] nvarchar(100) NOT NULL,
     [Col_5] nvarchar(255) NULL,
     [Col_6] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AdjustmentsId])),
     [RecordsId_FK] int NULL,
     CONSTRAINT [PK_hr_Adjustments] PRIMARY KEY CLUSTERED ([AdjustmentsId] ASC)
 );
@@ -2492,7 +2497,7 @@ CREATE TABLE [hr].[Settings] (
     [HashBytes_8] varbinary(max) NULL,
     [PayloadXml_9] xml NOT NULL,
     [StatusCode_10] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SettingsId])) PERSISTED,
     CONSTRAINT [PK_hr_Settings] PRIMARY KEY CLUSTERED ([SettingsId] ASC)
 );
 GO
@@ -2604,7 +2609,7 @@ CREATE TABLE [hr].[Vouchers] (
     [StatusCode_5] int NULL,
     [Col_7] bigint NOT NULL,
     [Name_7] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[VouchersId])),
     [AuditsId_FK] bigint NULL,
     CONSTRAINT [PK_hr_Vouchers] PRIMARY KEY CLUSTERED ([VouchersId] ASC)
 );
@@ -2728,7 +2733,7 @@ CREATE TABLE [hr].[Receipts] (
     [Name_2] nvarchar(100) NULL,
     [Col_4] nvarchar(255) NOT NULL,
     [Col_5] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ReceiptsId])) PERSISTED,
     [INVENTORY_STAGING_TEMPId_FK] bigint NULL,
     CONSTRAINT [PK_hr_Receipts] PRIMARY KEY CLUSTERED ([ReceiptsId] ASC)
 );
@@ -2847,7 +2852,7 @@ CREATE TABLE [hr].[Estimates] (
     [HashBytes_7] varbinary(max) NULL,
     [PayloadXml_8] xml NULL,
     [StatusCode_9] int NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EstimatesId])),
     CONSTRAINT [PK_hr_Estimates] PRIMARY KEY CLUSTERED ([EstimatesId] ASC)
 );
 GO
@@ -2960,7 +2965,7 @@ CREATE TABLE [hr].[Partners] (
     [StatusCode_4] int NULL,
     [Col_6] bigint NULL,
     [Name_6] nvarchar(100) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[PartnersId])) PERSISTED,
     [AllocationsId_FK] int NULL,
     CONSTRAINT [PK_hr_Partners] PRIMARY KEY CLUSTERED ([PartnersId] ASC),
     CONSTRAINT [UQ_hr_Partners_Flag_0] UNIQUE ([Flag_0] ASC),
@@ -3088,7 +3093,7 @@ CREATE TABLE [finance].[Items] (
     [Flag_9] bit NOT NULL DEFAULT ((0)),
     [CorrelationGuid_10] uniqueidentifier NULL,
     [HashBytes_11] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ItemsId])),
     [OrdersId_FK] int NULL,
     CONSTRAINT [PK_finance_Items] PRIMARY KEY CLUSTERED ([ItemsId] ASC)
 );
@@ -3200,7 +3205,7 @@ CREATE TABLE [finance].[Records] (
     [HashBytes_6] varbinary(max) NOT NULL,
     [PayloadXml_7] xml NULL,
     [StatusCode_8] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[RecordsId])) PERSISTED,
     CONSTRAINT [PK_finance_Records] PRIMARY KEY CLUSTERED ([RecordsId] ASC)
 );
 GO
@@ -3323,7 +3328,7 @@ CREATE TABLE [finance].[Shipments] (
     [StatusCode_3] int NOT NULL,
     [Col_5] bigint NULL,
     [Name_5] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ShipmentsId])),
     [EntriesId_FK] int NULL,
     CONSTRAINT [PK_finance_Shipments] PRIMARY KEY CLUSTERED ([ShipmentsId] ASC)
 );
@@ -3440,7 +3445,7 @@ CREATE TABLE [finance].[Metrics] (
     [Flag_8] bit NULL DEFAULT ((0)),
     [CorrelationGuid_9] uniqueidentifier NOT NULL,
     [HashBytes_10] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[MetricsId])) PERSISTED,
     [AllocationsId_FK] bigint NULL,
     CONSTRAINT [PK_finance_Metrics] PRIMARY KEY CLUSTERED ([MetricsId] ASC)
 );
@@ -3556,7 +3561,7 @@ CREATE TABLE [finance].[Ledgers] (
     [HashBytes_5] varbinary(max) NULL,
     [PayloadXml_6] xml NOT NULL,
     [StatusCode_7] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[LedgersId])),
     [Cross_sales_EstimatesId] uniqueidentifier NULL,
     CONSTRAINT [PK_finance_Ledgers] PRIMARY KEY CLUSTERED ([LedgersId] ASC)
 );
@@ -3685,7 +3690,7 @@ CREATE TABLE [finance].[Invoices] (
     [StatusCode_2] int NULL,
     [Col_4] bigint NOT NULL,
     [Name_4] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[InvoicesId])) PERSISTED,
     [TransactionsId_FK] bigint NULL,
     CONSTRAINT [PK_finance_Invoices] PRIMARY KEY CLUSTERED ([InvoicesId] ASC),
     CONSTRAINT [CK_finance_Invoices_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [HashBytes_0] >= 0)
@@ -3797,7 +3802,7 @@ CREATE TABLE [finance].[Promotions] (
     [Flag_7] bit NULL DEFAULT ((0)),
     [CorrelationGuid_8] uniqueidentifier NULL,
     [HashBytes_9] varbinary(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[PromotionsId])),
     [EventsId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_finance_Promotions] PRIMARY KEY CLUSTERED ([PromotionsId] ASC),
     CONSTRAINT [UQ_finance_Promotions_Col_1] UNIQUE ([Col_1] ASC)
@@ -3919,7 +3924,7 @@ CREATE TABLE [finance].[Vendors] (
     [HashBytes_4] varbinary(max) NULL,
     [PayloadXml_5] xml NULL,
     [StatusCode_6] int NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[VendorsId])) PERSISTED,
     CONSTRAINT [PK_finance_Vendors] PRIMARY KEY CLUSTERED ([VendorsId] ASC)
 );
 GO
@@ -4046,7 +4051,7 @@ CREATE TABLE [finance].[Messages] (
     [Amount_9] decimal(10,4) NOT NULL,
     [EventTimestamp_10] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_11] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[MessagesId])),
     [EventsId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_finance_Messages] PRIMARY KEY CLUSTERED ([MessagesId] ASC)
 );
@@ -4152,7 +4157,7 @@ CREATE TABLE [logistics].[Categories] (
     [Flag_6] bit NOT NULL DEFAULT ((0)),
     [CorrelationGuid_7] uniqueidentifier NULL,
     [HashBytes_8] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CategoriesId])) PERSISTED,
     [OrdersId_FK] bigint NULL,
     CONSTRAINT [PK_logistics_Categories] PRIMARY KEY CLUSTERED ([CategoriesId] ASC)
 );
@@ -4278,7 +4283,7 @@ CREATE TABLE [logistics].[Documents] (
     [HashBytes_3] varbinary(max) NOT NULL,
     [PayloadXml_4] xml NULL,
     [StatusCode_5] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DocumentsId])),
     CONSTRAINT [PK_logistics_Documents] PRIMARY KEY CLUSTERED ([DocumentsId] ASC)
 );
 GO
@@ -4398,7 +4403,7 @@ CREATE TABLE [logistics].[Allocations] (
     [Amount_8] decimal(10,4) NULL,
     [EventTimestamp_9] datetime2 NOT NULL DEFAULT (sysutcdatetime()),
     [Flag_10] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AllocationsId])) PERSISTED,
     [OrdersId_FK] bigint NULL,
     CONSTRAINT [PK_logistics_Allocations] PRIMARY KEY CLUSTERED ([AllocationsId] ASC),
     CONSTRAINT [CK_logistics_Allocations_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [StatusCode_0] >= 0)
@@ -4511,7 +4516,7 @@ CREATE TABLE [logistics].[Snapshots] (
     [Flag_5] bit NULL DEFAULT ((0)),
     [CorrelationGuid_6] uniqueidentifier NOT NULL,
     [HashBytes_7] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SnapshotsId])),
     [ProfilesId_FK] bigint NULL,
     CONSTRAINT [PK_logistics_Snapshots] PRIMARY KEY CLUSTERED ([SnapshotsId] ASC)
 );
@@ -4640,7 +4645,7 @@ CREATE TABLE [logistics].[Settlements] (
     [HashBytes_2] varbinary(max) NULL,
     [PayloadXml_3] xml NOT NULL,
     [StatusCode_4] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SettlementsId])) PERSISTED,
     CONSTRAINT [PK_logistics_Settlements] PRIMARY KEY CLUSTERED ([SettlementsId] ASC),
     CONSTRAINT [UQ_logistics_Settlements_Flag_0] UNIQUE ([Flag_0] ASC)
 );
@@ -4753,7 +4758,7 @@ CREATE TABLE [logistics].[Discounts] (
     [Amount_7] decimal(10,4) NULL,
     [EventTimestamp_8] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_9] bit NOT NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DiscountsId])),
     [ItemsId_FK] int NULL,
     CONSTRAINT [PK_logistics_Discounts] PRIMARY KEY CLUSTERED ([DiscountsId] ASC)
 );
@@ -4872,7 +4877,7 @@ CREATE TABLE [logistics].[Proposals] (
     [Flag_4] bit NULL DEFAULT ((0)),
     [CorrelationGuid_5] uniqueidentifier NULL,
     [HashBytes_6] varbinary(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ProposalsId])) PERSISTED,
     [ShipmentsId_FK] int NULL,
     CONSTRAINT [PK_logistics_Proposals] PRIMARY KEY CLUSTERED ([ProposalsId] ASC)
 );
@@ -5002,7 +5007,7 @@ CREATE TABLE [logistics].[Agents] (
     [Col_10] varchar(max) NOT NULL,
     [Amount_10] decimal(18,2) NULL,
     [Amount_11] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AgentsId])),
     CONSTRAINT [PK_logistics_Agents] PRIMARY KEY CLUSTERED ([AgentsId] ASC)
 );
 GO
@@ -5102,7 +5107,7 @@ CREATE TABLE [crm].[Transactions] (
     [Amount_6] decimal(10,4) NOT NULL,
     [EventTimestamp_7] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_8] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[TransactionsId])) PERSISTED,
     [ItemsId_FK] int NULL,
     CONSTRAINT [PK_crm_Transactions] PRIMARY KEY CLUSTERED ([TransactionsId] ASC),
     CONSTRAINT [CK_crm_Transactions_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Name_0] >= 0)
@@ -5228,7 +5233,7 @@ CREATE TABLE [crm].[Events] (
     [Flag_3] bit NOT NULL DEFAULT ((0)),
     [CorrelationGuid_4] uniqueidentifier NULL,
     [HashBytes_5] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EventsId])),
     [TransactionsId_FK] bigint NULL,
     CONSTRAINT [PK_crm_Events] PRIMARY KEY CLUSTERED ([EventsId] ASC)
 );
@@ -5352,7 +5357,7 @@ CREATE TABLE [crm].[Parcels] (
     [Col_9] varchar(max) NULL,
     [Amount_9] decimal(18,2) NOT NULL,
     [Amount_10] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ParcelsId])) PERSISTED,
     CONSTRAINT [PK_crm_Parcels] PRIMARY KEY CLUSTERED ([ParcelsId] ASC)
 );
 GO
@@ -5465,7 +5470,7 @@ CREATE TABLE [crm].[Parameters] (
     [Amount_5] decimal(10,4) NULL,
     [EventTimestamp_6] datetime2 NOT NULL DEFAULT (sysutcdatetime()),
     [Flag_7] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ParametersId])),
     [BatchesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_crm_Parameters] PRIMARY KEY CLUSTERED ([ParametersId] ASC),
     CONSTRAINT [UQ_crm_Parameters_Col_1] UNIQUE ([Col_1] ASC)
@@ -5589,7 +5594,7 @@ CREATE TABLE [crm].[Accounts] (
     [Flag_2] bit NULL DEFAULT ((0)),
     [CorrelationGuid_3] uniqueidentifier NOT NULL,
     [HashBytes_4] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AccountsId])) PERSISTED,
     [AdjustmentsId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_crm_Accounts] PRIMARY KEY CLUSTERED ([AccountsId] ASC)
 );
@@ -5705,7 +5710,7 @@ CREATE TABLE [crm].[Statements] (
     [Col_8] varchar(max) NULL,
     [Amount_8] decimal(18,2) NULL,
     [Amount_9] decimal(10,4) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[StatementsId])),
     CONSTRAINT [PK_crm_Statements] PRIMARY KEY CLUSTERED ([StatementsId] ASC)
 );
 GO
@@ -5820,7 +5825,7 @@ CREATE TABLE [crm].[Quotes] (
     [Amount_4] decimal(10,4) NULL,
     [EventTimestamp_5] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_6] bit NOT NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[QuotesId])) PERSISTED,
     [BatchesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_crm_Quotes] PRIMARY KEY CLUSTERED ([QuotesId] ASC),
     CONSTRAINT [CK_crm_Quotes_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Col_1] >= 0)
@@ -5949,7 +5954,7 @@ CREATE TABLE [crm].[Customers] (
     [Col_10] nvarchar(max) NOT NULL,
     [Col_11] varchar(50) NULL,
     [Col_12] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CustomersId])),
     [BatchesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_crm_Customers] PRIMARY KEY CLUSTERED ([CustomersId] ASC)
 );
@@ -6061,7 +6066,7 @@ CREATE TABLE [procurement].[Orders] (
     [Col_7] varchar(max) NOT NULL,
     [Amount_7] decimal(18,2) NULL,
     [Amount_8] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[OrdersId])) PERSISTED,
     CONSTRAINT [PK_procurement_Orders] PRIMARY KEY CLUSTERED ([OrdersId] ASC)
 );
 GO
@@ -6184,7 +6189,7 @@ CREATE TABLE [procurement].[Entries] (
     [Amount_3] decimal(10,4) NOT NULL,
     [EventTimestamp_4] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_5] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EntriesId])),
     [TransactionsId_FK] int NULL,
     CONSTRAINT [PK_procurement_Entries] PRIMARY KEY CLUSTERED ([EntriesId] ASC)
 );
@@ -6301,7 +6306,7 @@ CREATE TABLE [procurement].[Contracts] (
     [Col_9] nvarchar(max) NULL,
     [Col_10] varchar(50) NOT NULL,
     [Col_11] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ContractsId])) PERSISTED,
     [TransactionsId_FK] int NULL,
     CONSTRAINT [PK_procurement_Contracts] PRIMARY KEY CLUSTERED ([ContractsId] ASC),
     CONSTRAINT [UQ_procurement_Contracts_Flag_0] UNIQUE ([Flag_0] ASC)
@@ -6417,7 +6422,7 @@ CREATE TABLE [procurement].[Schedules] (
     [Col_6] varchar(max) NULL,
     [Amount_6] decimal(18,2) NOT NULL,
     [Amount_7] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SchedulesId])),
     CONSTRAINT [PK_procurement_Schedules] PRIMARY KEY CLUSTERED ([SchedulesId] ASC)
 );
 GO
@@ -6540,7 +6545,7 @@ CREATE TABLE [procurement].[Audits] (
     [Amount_2] decimal(10,4) NULL,
     [EventTimestamp_3] datetime2 NOT NULL DEFAULT (sysutcdatetime()),
     [Flag_4] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AuditsId])) PERSISTED,
     [ParcelsId_FK] bigint NULL,
     CONSTRAINT [PK_procurement_Audits] PRIMARY KEY CLUSTERED ([AuditsId] ASC),
     CONSTRAINT [CK_procurement_Audits_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Col_1] >= 0)
@@ -6654,7 +6659,7 @@ CREATE TABLE [procurement].[Disputes] (
     [Col_8] nvarchar(max) NULL,
     [Col_9] varchar(50) NULL,
     [Col_10] varchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DisputesId])),
     [AdjustmentsId_FK] int NULL,
     CONSTRAINT [PK_procurement_Disputes] PRIMARY KEY CLUSTERED ([DisputesId] ASC)
 );
@@ -6778,7 +6783,7 @@ CREATE TABLE [procurement].[Coupons] (
     [Col_5] varchar(max) NULL,
     [Amount_5] decimal(18,2) NULL,
     [Amount_6] decimal(10,4) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CouponsId])) PERSISTED,
     CONSTRAINT [PK_procurement_Coupons] PRIMARY KEY CLUSTERED ([CouponsId] ASC)
 );
 GO
@@ -6905,7 +6910,7 @@ CREATE TABLE [procurement].[Suppliers] (
     [Name_9] nvarchar(100) NOT NULL,
     [Col_11] nvarchar(255) NULL,
     [Col_12] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SuppliersId])),
     [SchedulesId_FK] int NULL,
     CONSTRAINT [PK_procurement_Suppliers] PRIMARY KEY CLUSTERED ([SuppliersId] ASC)
 );
@@ -7011,7 +7016,7 @@ CREATE TABLE [procurement].[Notifications] (
     [Col_7] nvarchar(max) NOT NULL,
     [Col_8] varchar(50) NULL,
     [Col_9] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[NotificationsId])) PERSISTED,
     [SnapshotsId_FK] int NULL,
     CONSTRAINT [PK_procurement_Notifications] PRIMARY KEY CLUSTERED ([NotificationsId] ASC)
 );
@@ -7136,7 +7141,7 @@ CREATE TABLE [catalog].[Batches] (
     [Col_4] varchar(max) NOT NULL,
     [Amount_4] decimal(18,2) NULL,
     [Amount_5] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[BatchesId])),
     CONSTRAINT [PK_catalog_Batches] PRIMARY KEY CLUSTERED ([BatchesId] ASC),
     CONSTRAINT [UQ_catalog_Batches_Col_1] UNIQUE ([Col_1] ASC)
 );
@@ -7256,7 +7261,7 @@ CREATE TABLE [catalog].[Profiles] (
     [Name_8] nvarchar(100) NULL,
     [Col_10] nvarchar(255) NOT NULL,
     [Col_11] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ProfilesId])) PERSISTED,
     [ItemsId_FK] int NULL,
     CONSTRAINT [PK_catalog_Profiles] PRIMARY KEY CLUSTERED ([ProfilesId] ASC),
     CONSTRAINT [CK_catalog_Profiles_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Amount_0] >= 0)
@@ -7369,7 +7374,7 @@ CREATE TABLE [catalog].[Adjustments] (
     [Col_6] nvarchar(max) NULL,
     [Col_7] varchar(50) NOT NULL,
     [Col_8] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AdjustmentsId])),
     [ProfilesId_FK] int NULL,
     CONSTRAINT [PK_catalog_Adjustments] PRIMARY KEY CLUSTERED ([AdjustmentsId] ASC)
 );
@@ -7499,7 +7504,7 @@ CREATE TABLE [catalog].[Settings] (
     [Col_3] varchar(max) NULL,
     [Amount_3] decimal(18,2) NOT NULL,
     [Amount_4] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SettingsId])) PERSISTED,
     [Cross_sales_CustomersId] int NULL,
     CONSTRAINT [PK_catalog_Settings] PRIMARY KEY CLUSTERED ([SettingsId] ASC)
 );
@@ -7615,7 +7620,7 @@ CREATE TABLE [catalog].[Vouchers] (
     [Name_7] nvarchar(100) NULL,
     [Col_9] nvarchar(255) NULL,
     [Col_10] nvarchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[VouchersId])),
     [TransactionsId_FK] bigint NULL,
     CONSTRAINT [PK_catalog_Vouchers] PRIMARY KEY CLUSTERED ([VouchersId] ASC)
 );
@@ -7731,7 +7736,7 @@ CREATE TABLE [catalog].[Receipts] (
     [Col_5] nvarchar(max) NULL,
     [Col_6] varchar(50) NULL,
     [Col_7] varchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ReceiptsId])) PERSISTED,
     [ShipmentsId_FK] int NULL,
     CONSTRAINT [PK_catalog_Receipts] PRIMARY KEY CLUSTERED ([ReceiptsId] ASC)
 );
@@ -7862,7 +7867,7 @@ CREATE TABLE [catalog].[Estimates] (
     [StatusCode_9] int NOT NULL,
     [Col_11] bigint NULL,
     [Name_11] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EstimatesId])),
     CONSTRAINT [PK_catalog_Estimates] PRIMARY KEY CLUSTERED ([EstimatesId] ASC)
 );
 GO
@@ -7966,7 +7971,7 @@ CREATE TABLE [catalog].[Partners] (
     [Name_6] nvarchar(100) NOT NULL,
     [Col_8] nvarchar(255) NULL,
     [Col_9] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[PartnersId])) PERSISTED,
     [SettingsId_FK] bigint NULL,
     CONSTRAINT [PK_catalog_Partners] PRIMARY KEY CLUSTERED ([PartnersId] ASC),
     CONSTRAINT [UQ_catalog_Partners_Flag_0] UNIQUE ([Flag_0] ASC),
@@ -8089,7 +8094,7 @@ CREATE TABLE [billing].[Items] (
     [Col_4] nvarchar(max) NOT NULL,
     [Col_5] varchar(50) NULL,
     [Col_6] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ItemsId])),
     [OrdersId_FK] bigint NULL,
     CONSTRAINT [PK_billing_Items] PRIMARY KEY CLUSTERED ([ItemsId] ASC)
 );
@@ -8213,7 +8218,7 @@ CREATE TABLE [billing].[Records] (
     [StatusCode_8] int NULL,
     [Col_10] bigint NOT NULL,
     [Name_10] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[RecordsId])) PERSISTED,
     CONSTRAINT [PK_billing_Records] PRIMARY KEY CLUSTERED ([RecordsId] ASC)
 );
 GO
@@ -8329,7 +8334,7 @@ CREATE TABLE [billing].[Shipments] (
     [Name_5] nvarchar(100) NULL,
     [Col_7] nvarchar(255) NOT NULL,
     [Col_8] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ShipmentsId])),
     [RecordsId_FK] int NULL,
     CONSTRAINT [PK_billing_Shipments] PRIMARY KEY CLUSTERED ([ShipmentsId] ASC)
 );
@@ -8455,7 +8460,7 @@ CREATE TABLE [billing].[Metrics] (
     [Col_3] nvarchar(max) NULL,
     [Col_4] varchar(50) NOT NULL,
     [Col_5] varchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[MetricsId])) PERSISTED,
     [EventsId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_billing_Metrics] PRIMARY KEY CLUSTERED ([MetricsId] ASC)
 );
@@ -8571,7 +8576,7 @@ CREATE TABLE [billing].[Ledgers] (
     [StatusCode_7] int NULL,
     [Col_9] bigint NULL,
     [Name_9] nvarchar(100) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[LedgersId])),
     CONSTRAINT [PK_billing_Ledgers] PRIMARY KEY CLUSTERED ([LedgersId] ASC)
 );
 GO
@@ -8686,7 +8691,7 @@ CREATE TABLE [billing].[Invoices] (
     [Name_4] nvarchar(100) NULL,
     [Col_6] nvarchar(255) NULL,
     [Col_7] nvarchar(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[InvoicesId])) PERSISTED,
     [ParcelsId_FK] bigint NULL,
     CONSTRAINT [PK_billing_Invoices] PRIMARY KEY CLUSTERED ([InvoicesId] ASC),
     CONSTRAINT [CK_billing_Invoices_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [HashBytes_0] >= 0)
@@ -8812,7 +8817,7 @@ CREATE TABLE [billing].[Promotions] (
     [HashBytes_9] varbinary(max) NOT NULL,
     [PayloadXml_10] xml NULL,
     [StatusCode_11] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[PromotionsId])),
     [EventsId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_billing_Promotions] PRIMARY KEY CLUSTERED ([PromotionsId] ASC),
     CONSTRAINT [UQ_billing_Promotions_Col_1] UNIQUE ([Col_1] ASC)
@@ -8924,7 +8929,7 @@ CREATE TABLE [billing].[Vendors] (
     [StatusCode_6] int NOT NULL,
     [Col_8] bigint NULL,
     [Name_8] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[VendorsId])) PERSISTED,
     CONSTRAINT [PK_billing_Vendors] PRIMARY KEY CLUSTERED ([VendorsId] ASC)
 );
 GO
@@ -9048,7 +9053,7 @@ CREATE TABLE [support].[Orders] (
     [Name_3] nvarchar(100) NOT NULL,
     [Col_5] nvarchar(255) NULL,
     [Col_6] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[OrdersId])),
     CONSTRAINT [PK_support_Orders] PRIMARY KEY CLUSTERED ([OrdersId] ASC)
 );
 GO
@@ -9166,7 +9171,7 @@ CREATE TABLE [support].[Entries] (
     [HashBytes_8] varbinary(max) NULL,
     [PayloadXml_9] xml NOT NULL,
     [StatusCode_10] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EntriesId])) PERSISTED,
     [TransactionsId_FK] int NULL,
     CONSTRAINT [PK_support_Entries] PRIMARY KEY CLUSTERED ([EntriesId] ASC)
 );
@@ -9281,7 +9286,7 @@ CREATE TABLE [support].[Contracts] (
     [StatusCode_5] int NULL,
     [Col_7] bigint NOT NULL,
     [Name_7] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ContractsId])),
     CONSTRAINT [PK_support_Contracts] PRIMARY KEY CLUSTERED ([ContractsId] ASC)
 );
 GO
@@ -9404,7 +9409,7 @@ CREATE TABLE [support].[Schedules] (
     [Name_2] nvarchar(100) NULL,
     [Col_4] nvarchar(255) NOT NULL,
     [Col_5] nvarchar(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SchedulesId])) PERSISTED,
     [TransactionsId_FK] int NULL,
     CONSTRAINT [PK_support_Schedules] PRIMARY KEY CLUSTERED ([SchedulesId] ASC),
     CONSTRAINT [CK_support_Schedules_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [StatusCode_0] >= 0)
@@ -9517,7 +9522,7 @@ CREATE TABLE [support].[Audits] (
     [HashBytes_7] varbinary(max) NULL,
     [PayloadXml_8] xml NULL,
     [StatusCode_9] int NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AuditsId])),
     [ParametersId_FK] int NULL,
     CONSTRAINT [PK_support_Audits] PRIMARY KEY CLUSTERED ([AuditsId] ASC)
 );
@@ -9638,7 +9643,7 @@ CREATE TABLE [support].[Disputes] (
     [StatusCode_4] int NULL,
     [Col_6] bigint NULL,
     [Name_6] nvarchar(100) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DisputesId])) PERSISTED,
     CONSTRAINT [PK_support_Disputes] PRIMARY KEY CLUSTERED ([DisputesId] ASC),
     CONSTRAINT [UQ_support_Disputes_Flag_0] UNIQUE ([Flag_0] ASC)
 );
@@ -9765,7 +9770,7 @@ CREATE TABLE [support].[Coupons] (
     [Flag_9] bit NOT NULL DEFAULT ((0)),
     [CorrelationGuid_10] uniqueidentifier NULL,
     [HashBytes_11] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CouponsId])),
     [ItemsId_FK] int NULL,
     CONSTRAINT [PK_support_Coupons] PRIMARY KEY CLUSTERED ([CouponsId] ASC)
 );
@@ -9874,7 +9879,7 @@ CREATE TABLE [support].[Suppliers] (
     [HashBytes_6] varbinary(max) NOT NULL,
     [PayloadXml_7] xml NULL,
     [StatusCode_8] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SuppliersId])) PERSISTED,
     [CategoriesId_FK] int NULL,
     CONSTRAINT [PK_support_Suppliers] PRIMARY KEY CLUSTERED ([SuppliersId] ASC)
 );
@@ -10000,7 +10005,7 @@ CREATE TABLE [support].[Notifications] (
     [StatusCode_3] int NOT NULL,
     [Col_5] bigint NULL,
     [Name_5] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[NotificationsId])),
     CONSTRAINT [PK_support_Notifications] PRIMARY KEY CLUSTERED ([NotificationsId] ASC)
 );
 GO
@@ -10112,7 +10117,7 @@ CREATE TABLE [analytics].[Categories] (
     [Flag_8] bit NULL DEFAULT ((0)),
     [CorrelationGuid_9] uniqueidentifier NOT NULL,
     [HashBytes_10] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[CategoriesId])) PERSISTED,
     [BatchesId_FK] int NULL,
     CONSTRAINT [PK_analytics_Categories] PRIMARY KEY CLUSTERED ([CategoriesId] ASC),
     CONSTRAINT [CK_analytics_Categories_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Name_0] >= 0)
@@ -10226,7 +10231,7 @@ CREATE TABLE [analytics].[Documents] (
     [HashBytes_5] varbinary(max) NULL,
     [PayloadXml_6] xml NOT NULL,
     [StatusCode_7] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DocumentsId])),
     [OrdersId_FK] int NULL,
     CONSTRAINT [PK_analytics_Documents] PRIMARY KEY CLUSTERED ([DocumentsId] ASC)
 );
@@ -10356,7 +10361,7 @@ CREATE TABLE [analytics].[Allocations] (
     [StatusCode_2] int NULL,
     [Col_4] bigint NOT NULL,
     [Name_4] nvarchar(100) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AllocationsId])) PERSISTED,
     CONSTRAINT [PK_analytics_Allocations] PRIMARY KEY CLUSTERED ([AllocationsId] ASC)
 );
 GO
@@ -10468,7 +10473,7 @@ CREATE TABLE [analytics].[Snapshots] (
     [Flag_7] bit NULL DEFAULT ((0)),
     [CorrelationGuid_8] uniqueidentifier NULL,
     [HashBytes_9] varbinary(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SnapshotsId])),
     [AllocationsId_FK] bigint NULL,
     CONSTRAINT [PK_analytics_Snapshots] PRIMARY KEY CLUSTERED ([SnapshotsId] ASC),
     CONSTRAINT [UQ_analytics_Snapshots_Col_1] UNIQUE ([Col_1] ASC)
@@ -10584,7 +10589,7 @@ CREATE TABLE [analytics].[Settlements] (
     [HashBytes_4] varbinary(max) NULL,
     [PayloadXml_5] xml NULL,
     [StatusCode_6] int NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SettlementsId])) PERSISTED,
     [BatchesId_FK] int NULL,
     CONSTRAINT [PK_analytics_Settlements] PRIMARY KEY CLUSTERED ([SettlementsId] ASC)
 );
@@ -10717,7 +10722,7 @@ CREATE TABLE [analytics].[Discounts] (
     [Amount_9] decimal(10,4) NOT NULL,
     [EventTimestamp_10] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_11] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[DiscountsId])),
     CONSTRAINT [PK_analytics_Discounts] PRIMARY KEY CLUSTERED ([DiscountsId] ASC)
 );
 GO
@@ -10825,7 +10830,7 @@ CREATE TABLE [analytics].[Proposals] (
     [Flag_6] bit NOT NULL DEFAULT ((0)),
     [CorrelationGuid_7] uniqueidentifier NULL,
     [HashBytes_8] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ProposalsId])) PERSISTED,
     [AuditsId_FK] int NULL,
     CONSTRAINT [PK_analytics_Proposals] PRIMARY KEY CLUSTERED ([ProposalsId] ASC),
     CONSTRAINT [CK_analytics_Proposals_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Col_1] >= 0)
@@ -10947,7 +10952,7 @@ CREATE TABLE [analytics].[Agents] (
     [HashBytes_3] varbinary(max) NOT NULL,
     [PayloadXml_4] xml NULL,
     [StatusCode_5] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AgentsId])),
     [StatementsId_FK] int NULL,
     CONSTRAINT [PK_analytics_Agents] PRIMARY KEY CLUSTERED ([AgentsId] ASC)
 );
@@ -11071,7 +11076,7 @@ CREATE TABLE [compliance].[Batches] (
     [Amount_8] decimal(10,4) NULL,
     [EventTimestamp_9] datetime2 NOT NULL DEFAULT (sysutcdatetime()),
     [Flag_10] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[BatchesId])) PERSISTED,
     CONSTRAINT [PK_compliance_Batches] PRIMARY KEY CLUSTERED ([BatchesId] ASC)
 );
 GO
@@ -11184,7 +11189,7 @@ CREATE TABLE [compliance].[Profiles] (
     [Flag_5] bit NULL DEFAULT ((0)),
     [CorrelationGuid_6] uniqueidentifier NOT NULL,
     [HashBytes_7] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ProfilesId])),
     [BatchesId_FK] int NULL,
     CONSTRAINT [PK_compliance_Profiles] PRIMARY KEY CLUSTERED ([ProfilesId] ASC)
 );
@@ -11307,7 +11312,7 @@ CREATE TABLE [compliance].[Adjustments] (
     [HashBytes_2] varbinary(max) NULL,
     [PayloadXml_3] xml NOT NULL,
     [StatusCode_4] int NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[AdjustmentsId])) PERSISTED,
     [CategoriesId_FK] uniqueidentifier NULL,
     CONSTRAINT [PK_compliance_Adjustments] PRIMARY KEY CLUSTERED ([AdjustmentsId] ASC),
     CONSTRAINT [UQ_compliance_Adjustments_Flag_0] UNIQUE ([Flag_0] ASC)
@@ -11424,7 +11429,7 @@ CREATE TABLE [compliance].[Settings] (
     [Amount_7] decimal(10,4) NULL,
     [EventTimestamp_8] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_9] bit NOT NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[SettingsId])),
     [Cross_inventory_EntriesId] int NULL,
     CONSTRAINT [PK_compliance_Settings] PRIMARY KEY CLUSTERED ([SettingsId] ASC)
 );
@@ -11542,7 +11547,7 @@ CREATE TABLE [compliance].[Vouchers] (
     [Flag_4] bit NULL DEFAULT ((0)),
     [CorrelationGuid_5] uniqueidentifier NULL,
     [HashBytes_6] varbinary(max) NOT NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[VouchersId])) PERSISTED,
     [LedgersId_FK] bigint NULL,
     CONSTRAINT [PK_compliance_Vouchers] PRIMARY KEY CLUSTERED ([VouchersId] ASC),
     CONSTRAINT [CK_compliance_Vouchers_PositiveStatus] CHECK ([TotalWithTax] IS NULL OR [Col_1] >= 0)
@@ -11669,7 +11674,7 @@ CREATE TABLE [compliance].[Receipts] (
     [Col_10] varchar(max) NOT NULL,
     [Amount_10] decimal(18,2) NULL,
     [Amount_11] decimal(10,4) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[ReceiptsId])),
     [ItemsId_FK] bigint NULL,
     CONSTRAINT [PK_compliance_Receipts] PRIMARY KEY CLUSTERED ([ReceiptsId] ASC)
 );
@@ -11780,7 +11785,7 @@ CREATE TABLE [compliance].[Estimates] (
     [Amount_6] decimal(10,4) NOT NULL,
     [EventTimestamp_7] datetime2 NULL DEFAULT (sysutcdatetime()),
     [Flag_8] bit NULL DEFAULT ((0)),
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])) PERSISTED,
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[EstimatesId])) PERSISTED,
     CONSTRAINT [PK_compliance_Estimates] PRIMARY KEY CLUSTERED ([EstimatesId] ASC)
 );
 GO
@@ -11903,7 +11908,7 @@ CREATE TABLE [compliance].[Partners] (
     [Flag_3] bit NOT NULL DEFAULT ((0)),
     [CorrelationGuid_4] uniqueidentifier NULL,
     [HashBytes_5] varbinary(max) NULL,
-    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[Col_1])),
+    [TotalWithTax] AS (CONVERT([decimal](18,2),(1.15)*[PartnersId])),
     [ParametersId_FK] bigint NULL,
     CONSTRAINT [PK_compliance_Partners] PRIMARY KEY CLUSTERED ([PartnersId] ASC)
 );
@@ -14189,11 +14194,11 @@ GO
 IF OBJECT_ID('[sales].[usp_Orders_Action_1]', 'P') IS NOT NULL DROP PROCEDURE [sales].[usp_Orders_Action_1];
 GO
 CREATE PROCEDURE sales.usp_Orders_Action_1
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.OrdersTenantId, t.OrdersId
+    SELECT t.OrdersTenantId
     FROM sales.Orders t
     WHERE (@Id IS NULL OR t.OrdersTenantId = @Id);
 END;
@@ -14201,23 +14206,23 @@ GO
 IF OBJECT_ID('[inventory].[usp_Items_Action_2]', 'P') IS NOT NULL DROP PROCEDURE [inventory].[usp_Items_Action_2];
 GO
 CREATE PROCEDURE inventory.usp_Items_Action_2
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO inventory.Items (Col_1)
+    INSERT INTO inventory.Items (Name_1)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[hr].[usp_Transactions_Action_3]', 'P') IS NOT NULL DROP PROCEDURE [hr].[usp_Transactions_Action_3];
 GO
 CREATE PROCEDURE hr.usp_Transactions_Action_3
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE hr.Transactions
-    SET Name_0 = N'Updated'
+    SET Name_0 = N'UpdatedVal'
     WHERE TransactionsId = @TargetId;
 
     DELETE FROM hr.Transactions
@@ -14252,11 +14257,11 @@ GO
 IF OBJECT_ID('[crm].[usp_Entries_Action_6]', 'P') IS NOT NULL DROP PROCEDURE [crm].[usp_Entries_Action_6];
 GO
 CREATE PROCEDURE crm.usp_Entries_Action_6
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.EntriesId, t.Col_1
+    SELECT t.EntriesId
     FROM crm.Entries t
     WHERE (@Id IS NULL OR t.EntriesId = @Id);
 END;
@@ -14278,12 +14283,12 @@ GO
 IF OBJECT_ID('[catalog].[usp_Events_Action_8]', 'P') IS NOT NULL DROP PROCEDURE [catalog].[usp_Events_Action_8];
 GO
 CREATE PROCEDURE catalog.usp_Events_Action_8
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE catalog.Events
-    SET Amount_0 = N'Updated'
+    SET Name_9 = N'UpdatedVal'
     WHERE EventsId = @TargetId;
 
     DELETE FROM catalog.Events
@@ -14330,23 +14335,23 @@ GO
 IF OBJECT_ID('[compliance].[usp_Shipments_Action_12]', 'P') IS NOT NULL DROP PROCEDURE [compliance].[usp_Shipments_Action_12];
 GO
 CREATE PROCEDURE compliance.usp_Shipments_Action_12
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO compliance.Shipments (Amount_0)
+    INSERT INTO compliance.Shipments (Name_8)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[sales].[usp_tbl_SalesAuditStaging_Action_13]', 'P') IS NOT NULL DROP PROCEDURE [sales].[usp_tbl_SalesAuditStaging_Action_13];
 GO
 CREATE PROCEDURE sales.usp_tbl_SalesAuditStaging_Action_13
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE sales.tbl_SalesAuditStaging
-    SET HashBytes_0 = N'Updated'
+    SET Name_4 = N'UpdatedVal'
     WHERE tbl_SalesAuditStagingId = @TargetId;
 
     DELETE FROM sales.tbl_SalesAuditStaging
@@ -14390,7 +14395,7 @@ GO
 IF OBJECT_ID('[logistics].[usp_Metrics_Action_17]', 'P') IS NOT NULL DROP PROCEDURE [logistics].[usp_Metrics_Action_17];
 GO
 CREATE PROCEDURE logistics.usp_Metrics_Action_17
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -14401,12 +14406,12 @@ GO
 IF OBJECT_ID('[crm].[usp_Parameters_Action_18]', 'P') IS NOT NULL DROP PROCEDURE [crm].[usp_Parameters_Action_18];
 GO
 CREATE PROCEDURE crm.usp_Parameters_Action_18
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE crm.Parameters
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE ParametersId = @TargetId;
 
     DELETE FROM crm.Parameters
@@ -14441,11 +14446,11 @@ GO
 IF OBJECT_ID('[billing].[usp_Audits_Action_21]', 'P') IS NOT NULL DROP PROCEDURE [billing].[usp_Audits_Action_21];
 GO
 CREATE PROCEDURE billing.usp_Audits_Action_21
-    @Id BIGINT = NULL
+    @Id bigint = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.AuditsId, t.Col_1
+    SELECT t.AuditsId
     FROM billing.Audits t
     WHERE (@Id IS NULL OR t.AuditsId = @Id);
 END;
@@ -14453,7 +14458,7 @@ GO
 IF OBJECT_ID('[support].[usp_Ledgers_Action_22]', 'P') IS NOT NULL DROP PROCEDURE [support].[usp_Ledgers_Action_22];
 GO
 CREATE PROCEDURE support.usp_Ledgers_Action_22
-    @Val NVARCHAR(100)
+    @Val varchar(max) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -14464,12 +14469,12 @@ GO
 IF OBJECT_ID('[analytics].[usp_Accounts_Action_23]', 'P') IS NOT NULL DROP PROCEDURE [analytics].[usp_Accounts_Action_23];
 GO
 CREATE PROCEDURE analytics.usp_Accounts_Action_23
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE analytics.Accounts
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE AccountsId = @TargetId;
 
     DELETE FROM analytics.Accounts
@@ -14516,27 +14521,27 @@ GO
 IF OBJECT_ID('[hr].[usp_Invoices_Action_27]', 'P') IS NOT NULL DROP PROCEDURE [hr].[usp_Invoices_Action_27];
 GO
 CREATE PROCEDURE hr.usp_Invoices_Action_27
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO hr.Invoices (HashBytes_0)
+    INSERT INTO hr.Invoices (Name_4)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[finance].[usp_Statements_Action_28]', 'P') IS NOT NULL DROP PROCEDURE [finance].[usp_Statements_Action_28];
 GO
 CREATE PROCEDURE finance.usp_Statements_Action_28
-    @TargetId BIGINT
+    @TargetId uniqueidentifier
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE finance.Statements
-    SET PayloadXml_0 = N'Updated'
+    SET Name_3 = N'UpdatedVal'
     WHERE StatementsId = @TargetId;
 
     DELETE FROM finance.Statements
-    WHERE StatementsId = -1;
+    WHERE StatementsId = '00000000-0000-0000-0000-000000000000';
 END;
 GO
 IF OBJECT_ID('[logistics].[usp_Receipts_Action_29]', 'P') IS NOT NULL DROP PROCEDURE [logistics].[usp_Receipts_Action_29];
@@ -14576,23 +14581,23 @@ GO
 IF OBJECT_ID('[catalog].[usp_Promotions_Action_32]', 'P') IS NOT NULL DROP PROCEDURE [catalog].[usp_Promotions_Action_32];
 GO
 CREATE PROCEDURE catalog.usp_Promotions_Action_32
-    @Val NVARCHAR(100)
+    @Val nvarchar(255) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO catalog.Promotions (PromotionsId)
+    INSERT INTO catalog.Promotions (Col_1)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[billing].[usp_Quotes_Action_33]', 'P') IS NOT NULL DROP PROCEDURE [billing].[usp_Quotes_Action_33];
 GO
 CREATE PROCEDURE billing.usp_Quotes_Action_33
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE billing.Quotes
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE QuotesId = @TargetId;
 
     DELETE FROM billing.Quotes
@@ -14627,11 +14632,11 @@ GO
 IF OBJECT_ID('[compliance].[usp_Suppliers_Action_36]', 'P') IS NOT NULL DROP PROCEDURE [compliance].[usp_Suppliers_Action_36];
 GO
 CREATE PROCEDURE compliance.usp_Suppliers_Action_36
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.SuppliersId, t.Col_1
+    SELECT t.SuppliersId
     FROM compliance.Suppliers t
     WHERE (@Id IS NULL OR t.SuppliersId = @Id);
 END;
@@ -14639,23 +14644,23 @@ GO
 IF OBJECT_ID('[sales].[usp_Vendors_Action_37]', 'P') IS NOT NULL DROP PROCEDURE [sales].[usp_Vendors_Action_37];
 GO
 CREATE PROCEDURE sales.usp_Vendors_Action_37
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO sales.Vendors (Amount_0)
+    INSERT INTO sales.Vendors (Name_8)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[inventory].[usp_Customers_Action_38]', 'P') IS NOT NULL DROP PROCEDURE [inventory].[usp_Customers_Action_38];
 GO
 CREATE PROCEDURE inventory.usp_Customers_Action_38
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE inventory.Customers
-    SET CreatedAtUtc = N'Updated'
+    SET Name_7 = N'UpdatedVal'
     WHERE CustomersId = @TargetId;
 
     DELETE FROM inventory.Customers
@@ -14702,23 +14707,23 @@ GO
 IF OBJECT_ID('[crm].[usp_Messages_Action_42]', 'P') IS NOT NULL DROP PROCEDURE [crm].[usp_Messages_Action_42];
 GO
 CREATE PROCEDURE crm.usp_Messages_Action_42
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO crm.Messages (PayloadXml_0)
+    INSERT INTO crm.Messages (Name_3)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[procurement].[usp_Orders_Action_43]', 'P') IS NOT NULL DROP PROCEDURE [procurement].[usp_Orders_Action_43];
 GO
 CREATE PROCEDURE procurement.usp_Orders_Action_43
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE procurement.Orders
-    SET StatusCode_0 = N'Updated'
+    SET Name_2 = N'UpdatedVal'
     WHERE OrdersId = @TargetId;
 
     DELETE FROM procurement.Orders
@@ -14762,7 +14767,7 @@ GO
 IF OBJECT_ID('[analytics].[usp_Entries_Action_47]', 'P') IS NOT NULL DROP PROCEDURE [analytics].[usp_Entries_Action_47];
 GO
 CREATE PROCEDURE analytics.usp_Entries_Action_47
-    @Val NVARCHAR(100)
+    @Val nvarchar(255) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -14773,12 +14778,12 @@ GO
 IF OBJECT_ID('[compliance].[usp_Records_Action_48]', 'P') IS NOT NULL DROP PROCEDURE [compliance].[usp_Records_Action_48];
 GO
 CREATE PROCEDURE compliance.usp_Records_Action_48
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE compliance.Records
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE RecordsId = @TargetId;
 
     DELETE FROM compliance.Records
@@ -14813,11 +14818,11 @@ GO
 IF OBJECT_ID('[hr].[usp_Profiles_Action_51]', 'P') IS NOT NULL DROP PROCEDURE [hr].[usp_Profiles_Action_51];
 GO
 CREATE PROCEDURE hr.usp_Profiles_Action_51
-    @Id BIGINT = NULL
+    @Id bigint = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.ProfilesId, t.Amount_0
+    SELECT t.ProfilesId
     FROM hr.Profiles t
     WHERE (@Id IS NULL OR t.ProfilesId = @Id);
 END;
@@ -14825,23 +14830,23 @@ GO
 IF OBJECT_ID('[finance].[usp_Documents_Action_52]', 'P') IS NOT NULL DROP PROCEDURE [finance].[usp_Documents_Action_52];
 GO
 CREATE PROCEDURE finance.usp_Documents_Action_52
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO finance.Documents (CreatedAtUtc)
+    INSERT INTO finance.Documents (Name_7)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[logistics].[usp_Contracts_Action_53]', 'P') IS NOT NULL DROP PROCEDURE [logistics].[usp_Contracts_Action_53];
 GO
 CREATE PROCEDURE logistics.usp_Contracts_Action_53
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE logistics.Contracts
-    SET Flag_0 = N'Updated'
+    SET Name_6 = N'UpdatedVal'
     WHERE ContractsId = @TargetId;
 
     DELETE FROM logistics.Contracts
@@ -14888,27 +14893,27 @@ GO
 IF OBJECT_ID('[billing].[usp_Schedules_Action_57]', 'P') IS NOT NULL DROP PROCEDURE [billing].[usp_Schedules_Action_57];
 GO
 CREATE PROCEDURE billing.usp_Schedules_Action_57
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO billing.Schedules (Col_1)
+    INSERT INTO billing.Schedules (Name_1)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[support].[usp_Metrics_Action_58]', 'P') IS NOT NULL DROP PROCEDURE [support].[usp_Metrics_Action_58];
 GO
 CREATE PROCEDURE support.usp_Metrics_Action_58
-    @TargetId BIGINT
+    @TargetId uniqueidentifier
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE support.Metrics
-    SET Col_1 = N'Updated'
+    SET Name_1 = N'UpdatedVal'
     WHERE MetricsId = @TargetId;
 
     DELETE FROM support.Metrics
-    WHERE MetricsId = -1;
+    WHERE MetricsId = '00000000-0000-0000-0000-000000000000';
 END;
 GO
 IF OBJECT_ID('[analytics].[usp_Parameters_Action_59]', 'P') IS NOT NULL DROP PROCEDURE [analytics].[usp_Parameters_Action_59];
@@ -14942,13 +14947,14 @@ CREATE PROCEDURE sales.usp_Settings_Action_61
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT * FROM [LINKED_SRV_ORACLE].[RemoteCatalog].[catalog].[PartMaster];
+    -- FR-DB-04: 4-part linked-server reference executed dynamically to allow clean DDL creation without live network link
+    EXEC sp_executesql N'SELECT * FROM [LINKED_SRV_ORACLE].[RemoteCatalog].[catalog].[PartMaster]';
 END;
 GO
 IF OBJECT_ID('[inventory].[usp_Snapshots_Action_62]', 'P') IS NOT NULL DROP PROCEDURE [inventory].[usp_Snapshots_Action_62];
 GO
 CREATE PROCEDURE inventory.usp_Snapshots_Action_62
-    @Val NVARCHAR(100)
+    @Val varchar(50) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -14959,12 +14965,12 @@ GO
 IF OBJECT_ID('[hr].[usp_Audits_Action_63]', 'P') IS NOT NULL DROP PROCEDURE [hr].[usp_Audits_Action_63];
 GO
 CREATE PROCEDURE hr.usp_Audits_Action_63
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE hr.Audits
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE AuditsId = @TargetId;
 
     DELETE FROM hr.Audits
@@ -14999,11 +15005,11 @@ GO
 IF OBJECT_ID('[crm].[usp_Vouchers_Action_66]', 'P') IS NOT NULL DROP PROCEDURE [crm].[usp_Vouchers_Action_66];
 GO
 CREATE PROCEDURE crm.usp_Vouchers_Action_66
-    @Id BIGINT = NULL
+    @Id uniqueidentifier = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.VouchersId, t.CreatedAtUtc
+    SELECT t.VouchersId
     FROM crm.Vouchers t
     WHERE (@Id IS NULL OR t.VouchersId = @Id);
 END;
@@ -15011,23 +15017,23 @@ GO
 IF OBJECT_ID('[procurement].[usp_Settlements_Action_67]', 'P') IS NOT NULL DROP PROCEDURE [procurement].[usp_Settlements_Action_67];
 GO
 CREATE PROCEDURE procurement.usp_Settlements_Action_67
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO procurement.Settlements (Flag_0)
+    INSERT INTO procurement.Settlements (Name_6)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[catalog].[usp_Disputes_Action_68]', 'P') IS NOT NULL DROP PROCEDURE [catalog].[usp_Disputes_Action_68];
 GO
 CREATE PROCEDURE catalog.usp_Disputes_Action_68
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE catalog.Disputes
-    SET CorrelationGuid_0 = N'Updated'
+    SET Name_5 = N'UpdatedVal'
     WHERE DisputesId = @TargetId;
 
     DELETE FROM catalog.Disputes
@@ -15074,23 +15080,23 @@ GO
 IF OBJECT_ID('[compliance].[usp_Coupons_Action_72]', 'P') IS NOT NULL DROP PROCEDURE [compliance].[usp_Coupons_Action_72];
 GO
 CREATE PROCEDURE compliance.usp_Coupons_Action_72
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO compliance.Coupons (PayloadXml_0)
+    INSERT INTO compliance.Coupons (Name_3)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[sales].[usp_Coupons_Action_73]', 'P') IS NOT NULL DROP PROCEDURE [sales].[usp_Coupons_Action_73];
 GO
 CREATE PROCEDURE sales.usp_Coupons_Action_73
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE sales.Coupons
-    SET Name_0 = N'Updated'
+    SET Name_0 = N'UpdatedVal'
     WHERE CouponsId = @TargetId;
 
     DELETE FROM sales.Coupons
@@ -15135,7 +15141,7 @@ GO
 IF OBJECT_ID('[logistics].[usp_Proposals_Action_77]', 'P') IS NOT NULL DROP PROCEDURE [logistics].[usp_Proposals_Action_77];
 GO
 CREATE PROCEDURE logistics.usp_Proposals_Action_77
-    @Val NVARCHAR(100)
+    @Val varchar(max) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -15146,12 +15152,12 @@ GO
 IF OBJECT_ID('[crm].[usp_Suppliers_Action_78]', 'P') IS NOT NULL DROP PROCEDURE [crm].[usp_Suppliers_Action_78];
 GO
 CREATE PROCEDURE crm.usp_Suppliers_Action_78
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE crm.Suppliers
-    SET Amount_0 = N'Updated'
+    SET Name_9 = N'UpdatedVal'
     WHERE SuppliersId = @TargetId;
 
     DELETE FROM crm.Suppliers
@@ -15186,11 +15192,11 @@ GO
 IF OBJECT_ID('[billing].[usp_Agents_Action_81]', 'P') IS NOT NULL DROP PROCEDURE [billing].[usp_Agents_Action_81];
 GO
 CREATE PROCEDURE billing.usp_Agents_Action_81
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.AgentsTenantId, t.AgentsId
+    SELECT t.AgentsTenantId
     FROM billing.Agents t
     WHERE (@Id IS NULL OR t.AgentsTenantId = @Id);
 END;
@@ -15198,23 +15204,23 @@ GO
 IF OBJECT_ID('[support].[usp_Notifications_Action_82]', 'P') IS NOT NULL DROP PROCEDURE [support].[usp_Notifications_Action_82];
 GO
 CREATE PROCEDURE support.usp_Notifications_Action_82
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO support.Notifications (CorrelationGuid_0)
+    INSERT INTO support.Notifications (Name_5)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[analytics].[usp_Orders_Action_83]', 'P') IS NOT NULL DROP PROCEDURE [analytics].[usp_Orders_Action_83];
 GO
 CREATE PROCEDURE analytics.usp_Orders_Action_83
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE analytics.Orders
-    SET HashBytes_0 = N'Updated'
+    SET Name_4 = N'UpdatedVal'
     WHERE OrdersId = @TargetId;
 
     DELETE FROM analytics.Orders
@@ -15261,7 +15267,7 @@ GO
 IF OBJECT_ID('[hr].[usp_Transactions_Action_87]', 'P') IS NOT NULL DROP PROCEDURE [hr].[usp_Transactions_Action_87];
 GO
 CREATE PROCEDURE hr.usp_Transactions_Action_87
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -15272,12 +15278,12 @@ GO
 IF OBJECT_ID('[finance].[usp_Batches_Action_88]', 'P') IS NOT NULL DROP PROCEDURE [finance].[usp_Batches_Action_88];
 GO
 CREATE PROCEDURE finance.usp_Batches_Action_88
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE finance.Batches
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE BatchesId = @TargetId;
 
     DELETE FROM finance.Batches
@@ -15312,11 +15318,11 @@ GO
 IF OBJECT_ID('[procurement].[usp_Records_Action_91]', 'P') IS NOT NULL DROP PROCEDURE [procurement].[usp_Records_Action_91];
 GO
 CREATE PROCEDURE procurement.usp_Records_Action_91
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.RecordsId, t.Col_1
+    SELECT t.RecordsId
     FROM procurement.Records t
     WHERE (@Id IS NULL OR t.RecordsId = @Id);
 END;
@@ -15324,23 +15330,23 @@ GO
 IF OBJECT_ID('[catalog].[usp_Events_Action_92]', 'P') IS NOT NULL DROP PROCEDURE [catalog].[usp_Events_Action_92];
 GO
 CREATE PROCEDURE catalog.usp_Events_Action_92
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO catalog.Events (Amount_0)
+    INSERT INTO catalog.Events (Name_9)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[billing].[usp_Contracts_Action_93]', 'P') IS NOT NULL DROP PROCEDURE [billing].[usp_Contracts_Action_93];
 GO
 CREATE PROCEDURE billing.usp_Contracts_Action_93
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE billing.Contracts
-    SET Flag_0 = N'Updated'
+    SET Name_6 = N'UpdatedVal'
     WHERE ContractsId = @TargetId;
 
     DELETE FROM billing.Contracts
@@ -15375,11 +15381,11 @@ GO
 IF OBJECT_ID('[compliance].[usp_Adjustments_Action_96]', 'P') IS NOT NULL DROP PROCEDURE [compliance].[usp_Adjustments_Action_96];
 GO
 CREATE PROCEDURE compliance.usp_Adjustments_Action_96
-    @Id BIGINT = NULL
+    @Id bigint = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.AdjustmentsId, t.Flag_0
+    SELECT t.AdjustmentsId
     FROM compliance.Adjustments t
     WHERE (@Id IS NULL OR t.AdjustmentsId = @Id);
 END;
@@ -15387,23 +15393,23 @@ GO
 IF OBJECT_ID('[sales].[usp_tbl_SalesAuditStaging_Action_97]', 'P') IS NOT NULL DROP PROCEDURE [sales].[usp_tbl_SalesAuditStaging_Action_97];
 GO
 CREATE PROCEDURE sales.usp_tbl_SalesAuditStaging_Action_97
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO sales.tbl_SalesAuditStaging (HashBytes_0)
+    INSERT INTO sales.tbl_SalesAuditStaging (Name_4)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[inventory].[usp_Adjustments_Action_98]', 'P') IS NOT NULL DROP PROCEDURE [inventory].[usp_Adjustments_Action_98];
 GO
 CREATE PROCEDURE inventory.usp_Adjustments_Action_98
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE inventory.Adjustments
-    SET PayloadXml_0 = N'Updated'
+    SET Name_3 = N'UpdatedVal'
     WHERE AdjustmentsId = @TargetId;
 
     DELETE FROM inventory.Adjustments
@@ -15450,7 +15456,7 @@ GO
 IF OBJECT_ID('[crm].[usp_Parameters_Action_102]', 'P') IS NOT NULL DROP PROCEDURE [crm].[usp_Parameters_Action_102];
 GO
 CREATE PROCEDURE crm.usp_Parameters_Action_102
-    @Val NVARCHAR(100)
+    @Val nvarchar(255) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -15461,12 +15467,12 @@ GO
 IF OBJECT_ID('[procurement].[usp_Settings_Action_103]', 'P') IS NOT NULL DROP PROCEDURE [procurement].[usp_Settings_Action_103];
 GO
 CREATE PROCEDURE procurement.usp_Settings_Action_103
-    @TargetId BIGINT
+    @TargetId int
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE procurement.Settings
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE SettingsId = @TargetId;
 
     DELETE FROM procurement.Settings
@@ -15501,11 +15507,11 @@ GO
 IF OBJECT_ID('[support].[usp_Vouchers_Action_106]', 'P') IS NOT NULL DROP PROCEDURE [support].[usp_Vouchers_Action_106];
 GO
 CREATE PROCEDURE support.usp_Vouchers_Action_106
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.VouchersTenantId, t.VouchersId
+    SELECT t.VouchersTenantId
     FROM support.Vouchers t
     WHERE (@Id IS NULL OR t.VouchersTenantId = @Id);
 END;
@@ -15513,23 +15519,23 @@ GO
 IF OBJECT_ID('[analytics].[usp_Settlements_Action_107]', 'P') IS NOT NULL DROP PROCEDURE [analytics].[usp_Settlements_Action_107];
 GO
 CREATE PROCEDURE analytics.usp_Settlements_Action_107
-    @Val NVARCHAR(100)
+    @Val NVARCHAR(100) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     INSERT INTO analytics.Settlements (Amount_0)
-    VALUES (@Val);
+    VALUES (NULL);
 END;
 GO
 IF OBJECT_ID('[compliance].[usp_Disputes_Action_108]', 'P') IS NOT NULL DROP PROCEDURE [compliance].[usp_Disputes_Action_108];
 GO
 CREATE PROCEDURE compliance.usp_Disputes_Action_108
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE compliance.Disputes
-    SET Amount_0 = N'Updated'
+    SET Name_8 = N'UpdatedVal'
     WHERE DisputesId = @TargetId;
 
     DELETE FROM compliance.Disputes
@@ -15564,11 +15570,11 @@ GO
 IF OBJECT_ID('[hr].[usp_Invoices_Action_111]', 'P') IS NOT NULL DROP PROCEDURE [hr].[usp_Invoices_Action_111];
 GO
 CREATE PROCEDURE hr.usp_Invoices_Action_111
-    @Id BIGINT = NULL
+    @Id int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT t.InvoicesId, t.HashBytes_0
+    SELECT t.InvoicesId
     FROM hr.Invoices t
     WHERE (@Id IS NULL OR t.InvoicesId = @Id);
 END;
@@ -15576,23 +15582,23 @@ GO
 IF OBJECT_ID('[finance].[usp_Statements_Action_112]', 'P') IS NOT NULL DROP PROCEDURE [finance].[usp_Statements_Action_112];
 GO
 CREATE PROCEDURE finance.usp_Statements_Action_112
-    @Val NVARCHAR(100)
+    @Val nvarchar(100) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO finance.Statements (PayloadXml_0)
+    INSERT INTO finance.Statements (Name_3)
     VALUES (@Val);
 END;
 GO
 IF OBJECT_ID('[logistics].[usp_Receipts_Action_113]', 'P') IS NOT NULL DROP PROCEDURE [logistics].[usp_Receipts_Action_113];
 GO
 CREATE PROCEDURE logistics.usp_Receipts_Action_113
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE logistics.Receipts
-    SET StatusCode_0 = N'Updated'
+    SET Name_2 = N'UpdatedVal'
     WHERE ReceiptsId = @TargetId;
 
     DELETE FROM logistics.Receipts
@@ -15639,7 +15645,7 @@ GO
 IF OBJECT_ID('[billing].[usp_Proposals_Action_117]', 'P') IS NOT NULL DROP PROCEDURE [billing].[usp_Proposals_Action_117];
 GO
 CREATE PROCEDURE billing.usp_Proposals_Action_117
-    @Val NVARCHAR(100)
+    @Val varchar(max) = N'UpdatedVal'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -15650,12 +15656,12 @@ GO
 IF OBJECT_ID('[support].[usp_Suppliers_Action_118]', 'P') IS NOT NULL DROP PROCEDURE [support].[usp_Suppliers_Action_118];
 GO
 CREATE PROCEDURE support.usp_Suppliers_Action_118
-    @TargetId BIGINT
+    @TargetId bigint
 AS
 BEGIN
     SET NOCOUNT ON;
     UPDATE support.Suppliers
-    SET Col_1 = N'Updated'
+    SET Col_1 = N'UpdatedVal'
     WHERE SuppliersId = @TargetId;
 
     DELETE FROM support.Suppliers
