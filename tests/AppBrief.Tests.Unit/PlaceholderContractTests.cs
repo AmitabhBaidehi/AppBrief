@@ -6,8 +6,6 @@ using AppBrief.Diagrams.Engine;
 using AppBrief.Documents.Exporters;
 using AppBrief.Extractors.Code.Analyzers;
 using AppBrief.Extractors.Database.Analyzers;
-using AppBrief.FactStore.Storage;
-using AppBrief.Pipeline.Engine;
 using NUnit.Framework;
 
 namespace AppBrief.Tests.Unit;
@@ -15,14 +13,6 @@ namespace AppBrief.Tests.Unit;
 [TestFixture]
 public class PlaceholderContractTests
 {
-    [Test]
-    public void PipelineEnginePlaceholder_ThrowsNotSupportedExceptionWithMilestone()
-    {
-        var placeholder = new PipelineEnginePlaceholder();
-        var ex = Assert.Throws<NotSupportedException>(() => placeholder.Execute());
-        Assert.That(ex!.Message, Does.Contain("Milestone M2"));
-    }
-
     [Test]
     public void CodeExtractorPlaceholder_ThrowsNotSupportedExceptionWithMilestone()
     {

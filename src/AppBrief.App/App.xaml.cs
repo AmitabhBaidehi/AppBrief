@@ -30,7 +30,7 @@ public partial class App : Application
         // Reference types from all src projects to guarantee runtime assembly loading in composition root
         var security = new AppBrief.Security.Guards.CloudGuard();
         using var factStore = new AppBrief.FactStore.Storage.SqliteFactStore("Data Source=:memory:");
-        var pipeline = new AppBrief.Pipeline.Engine.PipelineEnginePlaceholder();
+        var pipeline = new AppBrief.Pipeline.Engine.PipelineEngine(Array.Empty<AppBrief.Contracts.Pipeline.IPipelineStage>());
         var codeExtractor = new AppBrief.Extractors.Code.Analyzers.CodeExtractorPlaceholder();
         var dbExtractor = new AppBrief.Extractors.Database.Analyzers.DatabaseExtractorPlaceholder();
         var diagrams = new AppBrief.Diagrams.Engine.DiagramLayoutPlaceholder();

@@ -11,7 +11,7 @@ public class DependencyRulesTests
     private static readonly Assembly CoreAssembly = typeof(Core.Identity.ProductIdentity).Assembly;
     private static readonly Assembly SecurityAssembly = typeof(Security.Guards.CloudGuard).Assembly;
     private static readonly Assembly FactStoreAssembly = typeof(FactStore.Storage.SqliteFactStore).Assembly;
-    private static readonly Assembly PipelineAssembly = typeof(Pipeline.Engine.PipelineEnginePlaceholder).Assembly;
+    private static readonly Assembly PipelineAssembly = typeof(Pipeline.Engine.PipelineEngine).Assembly;
     private static readonly Assembly ExtractorsCodeAssembly = typeof(Extractors.Code.Analyzers.CodeExtractorPlaceholder).Assembly;
     private static readonly Assembly ExtractorsDatabaseAssembly = typeof(Extractors.Database.Analyzers.DatabaseExtractorPlaceholder).Assembly;
     private static readonly Assembly DiagramsAssembly = typeof(Diagrams.Engine.DiagramLayoutPlaceholder).Assembly;
