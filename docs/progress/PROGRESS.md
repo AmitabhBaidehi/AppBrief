@@ -54,3 +54,17 @@
   - Implements versioned workspace layout (`appbrief.json`, `facts.db`, `inputs`, `cache`, `outputs`, `logs`) per SRS section 12.
   - Implements atomic project file replacement via temporary flush and swap (NFR-REL-01).
   - Enforces actionable diagnostics when workspace folder is missing or project file format is newer than supported runtime version.
+
+### Step 2: Fact Store Schema v1
+- **Files Added/Modified**:
+  - `src/AppBrief.Contracts/Facts/FactModels.cs`
+  - `src/AppBrief.Core/Security/SecretMasker.cs`
+  - `src/AppBrief.FactStore/Migrations/SchemaMigrations.cs`
+  - `src/AppBrief.FactStore/AppBrief.FactStore.csproj`
+  - `Directory.Packages.props`
+- **Capabilities**:
+  - Defined relational tables: `entities`, `provenances`, `relationships`, and `schema_version`.
+  - Implemented deterministic SHA-256 EntityId generation (`{entityType}_{sha256Hex[..24]}`) invariant across runs, platforms, and insertion order.
+  - Added FactLayer distinguishing `AiInference`, `Extracted`, `UserCorrection`, and `HumanApproved`.
+  - Integrated `SecretMasker` preventing passwords, tokens, API keys, and connection strings from entering store columns or metadata.
+  - Configured rollback journal with `synchronous=FULL` keeping Fact Store as a single crash-safe file (`facts.db`).
