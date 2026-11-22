@@ -94,6 +94,22 @@ for req_id, pri, desc in extracted:
     elif req_id in ['FR-INP-01', 'FR-INP-02', 'FR-SET-01']:
         status = 'Partial'
         evidence = 'WorkspaceService.cs, WorkspaceContracts.cs'
+    elif req_id in ['FR-GEN-01', 'FR-GEN-02', 'NFR-PRF-03', 'FR-SEC-05']:
+        status = 'Partial'
+        if req_id == 'FR-GEN-01': evidence = 'PipelineEngine & Layer enum exist; L0-L4 stages pending'
+        elif req_id == 'FR-GEN-02': evidence = 'Subset closure & dependency resolution exist; catalog pending in M5'
+        elif req_id == 'NFR-PRF-03': evidence = 'PipelineProgressReporter throttled snapshotting verified via fake clock; UI pending'
+        elif req_id == 'FR-SEC-05': evidence = 'RunLogger masks secrets on write; prompts/exports/crash reports pending'
+    elif req_id in ['FR-GEN-07', 'FR-PRG-01', 'FR-PRG-02', 'FR-PRG-03', 'FR-PRG-04', 'FR-PRG-05', 'NFR-REL-02', 'NFR-REL-03']:
+        status = 'Done'
+        if req_id == 'FR-GEN-07': evidence = 'RunPlanBuilderTests'
+        elif req_id == 'FR-PRG-01': evidence = 'PipelineProgressReporterTests'
+        elif req_id == 'FR-PRG-02': evidence = 'ProgressReporterAndLogTests'
+        elif req_id == 'FR-PRG-03': evidence = 'ProgressReporterAndLogTests'
+        elif req_id == 'FR-PRG-04': evidence = 'ProgressReporterAndLogTests'
+        elif req_id == 'FR-PRG-05': evidence = 'ProgressReporterAndLogTests'
+        elif req_id == 'NFR-REL-02': evidence = 'PipelineEngineTests.UnitFailureIsolation'
+        elif req_id == 'NFR-REL-03': evidence = 'PipelineEngineTests.RepeatedRuns_AreDeterministic'
     elif req_id.startswith('FR-MAS') or req_id.startswith('NFR-MAS'):
         status = 'Not started'
         evidence = 'Mascot contracts present, 0 implementations'

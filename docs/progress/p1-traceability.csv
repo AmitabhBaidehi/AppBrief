@@ -31,11 +31,11 @@ FR-FACT-02,Must,"Entity types include project, module, type, member, page, contr
 FR-FACT-03,Must,Entity IDs stay stable across re-runs so user corrections and references survive.,Not started,None
 FR-FACT-04,Must,"Generators read facts through deterministic queries (by module, layer, feature, table), never by free text search.",Done,SqliteFactStore explicit ORDER BY
 FR-FACT-05,Must,"A coverage ledger records, for every entity, the documents and sections that mention it. Entities mentioned nowhere are flagged.",Not started,None
-FR-GEN-01,Must,"A five-layer pipeline: L0 inventory, L1 fact extraction, L2 analysis, L3 writing, L4 verification.",Not started,None
-FR-GEN-02,Must,The document catalog (section 8) has a fixed dependency order. The user chooses which documents to produce; the default is every document the inputs can support.,Not started,None
+FR-GEN-01,Must,"A five-layer pipeline: L0 inventory, L1 fact extraction, L2 analysis, L3 writing, L4 verification.",Partial,PipelineEngine & Layer enum exist; L0-L4 stages pending
+FR-GEN-02,Must,The document catalog (section 8) has a fixed dependency order. The user chooses which documents to produce; the default is every document the inputs can support.,Partial,Subset closure & dependency resolution exist; catalog pending in M5
 FR-GEN-03,Must,"Each document is defined by a template of sections. Each section declares its fact queries, whether it is deterministic or AI-written, and its output schema.",Not started,None
 FR-GEN-04,Must,"Deterministic sections (catalogs, tables, matrices, ERDs) are produced by code with no model involved.",Not started,None
-FR-GEN-07,Must,A run plan lists the steps and their dependencies before the run. Independent steps run in parallel.,Not started,None
+FR-GEN-07,Must,A run plan lists the steps and their dependencies before the run. Independent steps run in parallel.,Done,RunPlanBuilderTests
 FR-GEN-08,Must,"The user can pause, resume, cancel, and re-run a single document or section.",Not started,None
 FR-GEN-10,Must,"Each export carries a revision table, generation date and the list of inputs used.",Not started,None
 FR-DGM-01,Must,"Diagrams are data (nodes, edges, groups, labels, styles). The model never writes diagram syntax, so syntax errors cannot occur.",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
@@ -51,11 +51,11 @@ FR-QG-03,Must,"A coverage report counts, per entity type, how many were found, d
 FR-QG-04,Must,"Every generated statement and requirement carries a visible confidence label: Confirmed, Inferred or Needs review.",Not started,None
 FR-QG-05,Must,"Secret masking: connection strings, passwords, keys, tokens and private keys are masked in prompts, logs and every output. Hostnames and addresses can be masked by a switch.",Done,"SecretMasker.cs, BrandLiteral architecture tests"
 FR-QG-10,Must,"Every document ends with a Method and limitations note: inputs used, exclusions, confidence summary and what could not be determined.",Not started,None
-FR-PRG-01,Must,"Overall progress is computed from real work units (files parsed, tables extracted, sections written), never from timers.",Not started,None
-FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, failed, skipped), the current item, elapsed time and an estimate based on measured throughput.",Not started,None
-FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Not started,None
-FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Not started,None
-FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Not started,None
+FR-PRG-01,Must,"Overall progress is computed from real work units (files parsed, tables extracted, sections written), never from timers.",Done,PipelineProgressReporterTests
+FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, failed, skipped), the current item, elapsed time and an estimate based on measured throughput.",Done,ProgressReporterAndLogTests
+FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Done,ProgressReporterAndLogTests
+FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Done,ProgressReporterAndLogTests
+FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Done,ProgressReporterAndLogTests
 FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Not started,None
 FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Not started,None
 FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,None
@@ -87,12 +87,12 @@ UI-06,Must,"Destructive actions (delete workspace, clear cache, overwrite edited
 UI-07,Must,"The interface meets WCAG 2.1 level AA for contrast, keyboard operation, focus visibility and screen-reader names.",Not started,None
 UI-08,Must,Fonts are bundled with the installer so the interface and exports look identical with no internet access.,Not started,None
 NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Not started,None
-NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Not started,None
+NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Partial,PipelineProgressReporter throttled snapshotting verified via fake clock; UI pending
 NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Not started,None
 NFR-PRF-06,Should,"Layout of a 25-node diagram, and export of a 100-page DOCX",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 NFR-REL-01,Must,A crash or power loss leaves the workspace consistent. Writes are atomic and a run resumes from the last completed unit.,Done,WorkspaceService.SaveProjectAsync atomic swap
-NFR-REL-02,Must,"A failing file, table, provider or diagram never stops the whole run. It is recorded and skipped.",Not started,None
-NFR-REL-03,Must,"Deterministic sections are repeatable: the same inputs produce the same output, with stable ordering and IDs.",Not started,None
+NFR-REL-02,Must,"A failing file, table, provider or diagram never stops the whole run. It is recorded and skipped.",Done,PipelineEngineTests.UnitFailureIsolation
+NFR-REL-03,Must,"Deterministic sections are repeatable: the same inputs produce the same output, with stable ordering and IDs.",Done,PipelineEngineTests.RepeatedRuns_AreDeterministic
 NFR-REL-04,Must,Re-running is safe. It never duplicates results or corrupts earlier ones.,Done,SqliteFactStoreTests.ReRunIdempotency
 NFR-SEC-01,Must,The only outbound connections are to AI endpoints the user configured and to links the user clicks. A test proves that offline mode makes no external call.,Done,"SecretMasker.cs, BrandLiteral architecture tests"
 NFR-SEC-02,Must,Material derived from client code lives only in the user's workspace folder. Temporary files are deleted after each run.,Not started,None
@@ -131,7 +131,7 @@ FR-SEC-01,Must,Cloud AI use shall be disabled by default for each project. Enabl
 FR-SEC-02,Must,The application shall expose the active processing mode (offline/local or cloud) and enforce a project-level restriction that blocks cloud calls when enabled.,Not started,None
 FR-SEC-03,Must,Database analysis shall use documented minimum read-only permissions and shall not modify source database objects or data.,Not started,None
 FR-SEC-04,Must,Database connection settings shall support configurable connection and command timeouts and secure certificate validation.,Not started,None
-FR-SEC-05,Must,"Secrets and credentials shall not be written to logs, AI prompts, exports, crash reports or diagnostic bundles.",Not started,None
+FR-SEC-05,Must,"Secrets and credentials shall not be written to logs, AI prompts, exports, crash reports or diagnostic bundles.",Partial,RunLogger masks secrets on write; prompts/exports/crash reports pending
 FR-FAC-08,Must,"Each fact shall identify its origin, source location, extraction method, confidence/status and analysis-run version.",Not started,None
 FR-FAC-09,Must,"The Fact Store shall distinguish extracted facts, user corrections, AI inferences and human-approved facts.",Not started,None
 FR-FAC-10,Must,"The platform shall define and enforce precedence and conflict-resolution rules for extracted facts, user corrections, inferences and approved facts.",Done,FactRepositoryTests.PrecedenceResolver_HigherLayerWins
