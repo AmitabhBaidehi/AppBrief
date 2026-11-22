@@ -94,3 +94,11 @@
 - **Capabilities**:
   - Implemented 8 comprehensive unit tests covering ID stability, query repeatability under insertion re-ordering, non-duplication upon re-runs (NFR-REL-04), v0 -> v1 schema migration preservation, corrupt SQLite file actionable diagnostics (FR-REC-03), precedence resolver layer ordering (FR-FAC-10), secret masking enforcement across public APIs (FR-QG-05), and crash recovery (aborted uncommitted transaction leaving zero partial writes).
   - Added Rule 8 architecture test: `FactStore` may depend only on `Contracts` and `Core`, never on `App`, `Pipeline`, `Extractors`, `Diagrams`, or `Documents`.
+
+### Step 6: Licensing and Compliance Verification
+- **Files Modified**:
+  - `tools/licence-allowlist.json`
+  - `docs/licence-report.md`
+- **Capabilities**:
+  - Validated all packages and transitive dependencies introduced for SQLite Fact Store: `Microsoft.Data.Sqlite` (MIT), `Microsoft.Data.Sqlite.Core` (MIT), `SQLitePCLRaw.bundle_e_sqlite3` (Apache-2.0), `SQLitePCLRaw.core` (Apache-2.0), `SQLitePCLRaw.provider.e_sqlite3` (Apache-2.0), `SQLitePCLRaw.config.e_sqlite3` (Apache-2.0), and native `SQLite` (Public Domain).
+  - Executed `tools/licence-report.ps1` and `tools/check-no-proprietary-fonts.ps1` with 100% compliance.

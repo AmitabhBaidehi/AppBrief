@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-22 00:02:13 +05:30
+Generated on: 2026-11-22 11:16:15 +05:30
 
 ## Package Licences
 
@@ -9,6 +9,8 @@ Generated on: 2026-11-22 00:02:13 +05:30
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | OK |
 | Microsoft.ApplicationInsights | 2.22.0 | MIT | OK |
 | Microsoft.CodeCoverage | 17.13.0 | MIT | OK |
+| Microsoft.Data.Sqlite | 11.0.0 | MIT | OK |
+| Microsoft.Data.Sqlite.Core | 11.0.0 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection | 10.0.0 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0 | MIT | OK |
 | Microsoft.Msagl | 1.1.6 | MIT | OK |
@@ -30,6 +32,11 @@ Generated on: 2026-11-22 00:02:13 +05:30
 | SkiaSharp | 2.88.9 | MIT | OK |
 | SkiaSharp.NativeAssets.macOS | 2.88.9 | MIT | OK |
 | SkiaSharp.NativeAssets.Win32 | 2.88.9 | MIT | OK |
+| SQLite | 3.53.4 | LICENSE.txt | OK (Allow-listed: Public Domain (https://sqlite.org/copyright.html); native SQLite C library dependency for SQLitePCLRaw.) |
+| SQLitePCLRaw.bundle_e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
+| SQLitePCLRaw.config.e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
+| SQLitePCLRaw.core | 3.0.5 | Apache-2.0 | OK |
+| SQLitePCLRaw.provider.e_sqlite3 | 3.0.5 | Apache-2.0 | OK |
 
 ## Vulnerability Check Results
 
