@@ -1,6 +1,55 @@
 namespace AppBrief.Contracts.Facts;
 
 /// <summary>
+/// Domain entity types per FR-FACT-02.
+/// </summary>
+public enum EntityType
+{
+    Project,
+    Module,
+    Type,
+    Member,
+    Page,
+    Control,
+    Route,
+    ServiceOperation,
+    ConfigurationSetting,
+    Table,
+    Column,
+    View,
+    Procedure,
+    Document,
+    Requirement,
+    TestCase,
+    Feature,
+    Rule,
+    Role,
+    Integration,
+    Diagram
+}
+
+/// <summary>
+/// Classification of fact kind per FR-FAC-09.
+/// </summary>
+public enum FactKind
+{
+    Extracted,
+    UserCorrection,
+    AiInference,
+    Approved
+}
+
+/// <summary>
+/// Alias for Confidence rating per FR-FACT-01 / FR-FAC-08.
+/// </summary>
+public enum Confidence
+{
+    Confirmed,
+    Inferred,
+    NeedsReview
+}
+
+/// <summary>
 /// Indicates the verification confidence of an extracted or inferred fact or requirement.
 /// </summary>
 public enum ConfidenceLabel
@@ -94,8 +143,47 @@ public sealed record FactRecord(
     string RunVersion);
 
 /// <summary>
-/// Writer interface for registering facts in the Fact Store.
+/// Domain model for an extracted or asserted fact.
 /// </summary>
+public sealed record Fact(
+    EntityId Id,
+    EntityType Type,
+    string NaturalKey,
+    string Name,
+    FactKind Kind,
+    Confidence Confidence,
+    SourceLocation Location,
+    string ExtractionMethod,
+    string RunVersion,
+    string SourceHash,
+    string? DisplayDataJson = null);
+
+/// <summary>
+/// Domain model for a relationship between two entities.
+/// </summary>
+public sealed record Relationship(
+    EntityId SourceId,
+    EntityId TargetId,
+    string RelationshipType,
+    string? MetadataJson = null);
+
+/// <summary>
+/// High-level Fact Store contract for persisting and querying facts deterministically.
+/// </summary>
+public interface IFactStore : IDisposable, IAsyncDisposable
+{
+    ValueTask InitializeAsync(CancellationToken cancellationToken = default);
+    ValueTask SaveFactAsync(Fact fact, IEnumerable<Relationship>? relationships = null, CancellationToken cancellationToken = default);
+    ValueTask SaveBatchAsync(IEnumerable<(Fact Fact, IEnumerable<Relationship>? Relationships)> facts, CancellationToken cancellationToken = default);
+    ValueTask<Fact?> GetFactByIdAsync(EntityId id, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Fact> QueryByTypeAsync(EntityType type, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Fact> QueryByModuleAsync(string moduleName, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Fact> QueryByLayerAsync(FactKind kind, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Fact> QueryByFeatureAsync(string featureKey, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Fact> QueryByTableAsync(string tableName, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Relationship> QueryOutgoingRelationshipsAsync(EntityId sourceId, string? relationshipType = null, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Relationship> QueryIncomingRelationshipsAsync(EntityId targetId, string? relationshipType = null, CancellationToken cancellationToken = default);
+}
 public interface IFactWriter
 {
     /// <summary>

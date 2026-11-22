@@ -59,6 +59,14 @@ public static class EntityIdGenerator
         var hex = Convert.ToHexStringLower(hashBytes);
         return new EntityId($"{canonicalType}_{hex[..24]}");
     }
+
+    /// <summary>
+    /// Computes a stable, deterministic SHA-256 identifier for an entity based on its strongly-typed EntityType enum and natural key.
+    /// </summary>
+    public static EntityId Compute(EntityType entityType, string naturalKey)
+    {
+        return Compute(entityType.ToString(), naturalKey);
+    }
 }
 
 /// <summary>

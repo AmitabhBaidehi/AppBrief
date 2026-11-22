@@ -81,6 +81,19 @@ public sealed class Migration001_InitialSchema : ISchemaMigration
             );
 
             CREATE INDEX IF NOT EXISTS ix_relationships_target ON relationships (target_id, relationship_type, source_id);
+
+            -- Fact conflicts table for preserving losing facts per FR-FAC-10
+            CREATE TABLE IF NOT EXISTS fact_conflicts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_id TEXT NOT NULL,
+                winning_layer INTEGER NOT NULL,
+                losing_layer INTEGER NOT NULL,
+                conflict_reason TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS ix_fact_conflicts_entity ON fact_conflicts (entity_id);
             """;
 
         using var cmd = connection.CreateCommand();
