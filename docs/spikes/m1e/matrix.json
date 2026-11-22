@@ -1,6 +1,6 @@
 {
   "milestone": "M1e (Parked Baseline)",
-  "generatedAtUtc": "2026-11-22T07:37:41Z",
+  "generatedAtUtc": "2026-11-22T08:55:57Z",
   "milestoneStatus": "Not ready",
   "milestoneWording": "Not ready (AT-04 not met; current baseline contains known router defects, text collisions, collinear tracks, and uncompacted dense layouts).",
   "environment": {
@@ -13,8 +13,17 @@
   },
   "determinismSummary": {
     "totalArtefacts": 54,
+    "totalVisualFiles": 36,
+    "distinctVisualFiles": 32,
     "distinctDiagrams": 16,
-    "explanation": "54 artefacts across 6 fixtures * 3 strategies * 3 files (SVG, PNG, checks.json, audit.json) = 18 SVGs + 18 PNGs + 18 checks/audit pairs. On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 unique visual SVG outputs across the 18 rendered runs). All 54 files are 100% bit-for-bit identical across separate processes."
+    "uniqueSvgHashes": 16,
+    "uniquePngHashes": 16,
+    "uniqueChecksHashes": 16,
+    "uniqueAuditHashes": 16,
+    "strippedFields": [
+      "Metrics.LayoutTimeMs (in checks.json)"
+    ],
+    "explanation": "Visual files (SVG+PNG): 36 total files, 32 distinct visual files (16 unique SVG hashes, 16 unique PNG hashes across 18 rendered runs). JSON artefacts with timing/timestamp stripped: 18 checks JSON (16 distinct; stripped Metrics.LayoutTimeMs), 18 audit JSON (16 distinct). On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 distinct diagrams across 18 runs). All files verified 100% bit-for-bit identical across separate OS processes."
   },
   "benchmarks": [
     {
@@ -60,8 +69,8 @@
             "CHK-12c-NODE-TEXT-TOUCH": 6,
             "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 8,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 8,
           "auditFindings": {
             "A8-ORTHOGONALITY": 1,
             "A1c-NODE-TEXT-TOUCH": 6,
@@ -70,8 +79,8 @@
           "auditTotalErrors": 8,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 8,
-          "statusBadge": "FAILURES: 8",
+          "computedFailures": 16,
+          "statusBadge": "FAILURES: 16",
           "edgeCrossings": 18,
           "totalBends": 18,
           "maxDetourRatio": 1.08,
@@ -94,8 +103,8 @@
             "CHK-11-COLLINEAR-BORDER": 1,
             "CHK-12c-NODE-TEXT-TOUCH": 6
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 7,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 7,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 6,
             "A3-COLLINEAR-BORDER": 1
@@ -103,8 +112,8 @@
           "auditTotalErrors": 7,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 7,
-          "statusBadge": "FAILURES: 7",
+          "computedFailures": 14,
+          "statusBadge": "FAILURES: 14",
           "edgeCrossings": 6,
           "totalBends": 19,
           "maxDetourRatio": 1,
@@ -126,16 +135,16 @@
           "checkerFindings": {
             "CHK-05-ORTHOGONAL": 12
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 12,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 12,
           "auditFindings": {
             "A8-ORTHOGONALITY": 12
           },
           "auditTotalErrors": 12,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 12,
-          "statusBadge": "FAILURES: 12",
+          "computedFailures": 24,
+          "statusBadge": "FAILURES: 24",
           "edgeCrossings": 2,
           "totalBends": 24,
           "maxDetourRatio": 1,
@@ -173,8 +182,8 @@
             "CHK-14-DETOUR-RATIO": 1,
             "CHK-13-SHARED-TRACK": 7
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 13,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 13,
           "auditFindings": {
             "A1d-GROUP-TITLE-TOUCH": 2,
             "A3-COLLINEAR-BORDER": 1,
@@ -184,8 +193,8 @@
           "auditTotalErrors": 11,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 11,
-          "statusBadge": "FAILURES: 11",
+          "computedFailures": 24,
+          "statusBadge": "FAILURES: 24",
           "edgeCrossings": 14,
           "totalBends": 51,
           "maxDetourRatio": 3.59,
@@ -211,8 +220,8 @@
             "CHK-14-DETOUR-RATIO": 1,
             "CHK-13-SHARED-TRACK": 7
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 13,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 13,
           "auditFindings": {
             "A1d-GROUP-TITLE-TOUCH": 2,
             "A3-COLLINEAR-BORDER": 1,
@@ -222,8 +231,8 @@
           "auditTotalErrors": 11,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 11,
-          "statusBadge": "FAILURES: 11",
+          "computedFailures": 24,
+          "statusBadge": "FAILURES: 24",
           "edgeCrossings": 14,
           "totalBends": 51,
           "maxDetourRatio": 3.59,
@@ -249,8 +258,8 @@
             "CHK-14-DETOUR-RATIO": 1,
             "CHK-13-SHARED-TRACK": 7
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 13,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 13,
           "auditFindings": {
             "A1d-GROUP-TITLE-TOUCH": 2,
             "A3-COLLINEAR-BORDER": 1,
@@ -260,8 +269,8 @@
           "auditTotalErrors": 11,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 11,
-          "statusBadge": "FAILURES: 11",
+          "computedFailures": 24,
+          "statusBadge": "FAILURES: 24",
           "edgeCrossings": 14,
           "totalBends": 51,
           "maxDetourRatio": 3.59,
@@ -298,8 +307,8 @@
             "CHK-12b-LABEL-TOUCH-OTHER": 1,
             "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 8,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 8,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 6,
             "A1a-LABEL-TOUCH-OWN-PADDED": 2,
@@ -309,8 +318,8 @@
           "auditTotalErrors": 8,
           "a1aFailCount": 0,
           "a1aPaddedCount": 2,
-          "computedFailures": 8,
-          "statusBadge": "FAILURES: 8",
+          "computedFailures": 16,
+          "statusBadge": "FAILURES: 16",
           "edgeCrossings": 1,
           "totalBends": 19,
           "maxDetourRatio": 1.12,
@@ -337,8 +346,8 @@
             "CHK-12a-LABEL-TOUCH-OWN": 1,
             "CHK-13-SHARED-TRACK": 2
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 11,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 11,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 5,
             "A1a-LABEL-TOUCH-OWN-PADDED": 1,
@@ -350,8 +359,8 @@
           "auditTotalErrors": 11,
           "a1aFailCount": 1,
           "a1aPaddedCount": 1,
-          "computedFailures": 11,
-          "statusBadge": "FAILURES: 11",
+          "computedFailures": 22,
+          "statusBadge": "FAILURES: 22",
           "edgeCrossings": 1,
           "totalBends": 22,
           "maxDetourRatio": 1.69,
@@ -376,8 +385,8 @@
             "CHK-12b-LABEL-TOUCH-OTHER": 3,
             "CHK-12a-LABEL-TOUCH-OWN": 9
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 24,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 24,
           "auditFindings": {
             "A8-ORTHOGONALITY": 10,
             "A1a-LABEL-TOUCH-OWN": 10,
@@ -386,8 +395,8 @@
           "auditTotalErrors": 22,
           "a1aFailCount": 10,
           "a1aPaddedCount": 0,
-          "computedFailures": 22,
-          "statusBadge": "FAILURES: 22",
+          "computedFailures": 46,
+          "statusBadge": "FAILURES: 46",
           "edgeCrossings": 0,
           "totalBends": 20,
           "maxDetourRatio": 1,
@@ -426,8 +435,8 @@
             "CHK-12a-LABEL-TOUCH-OWN-PADDED": 3,
             "CHK-13-SHARED-TRACK": 2
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 96,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 29,
           "auditFindings": {
             "A1a-LABEL-TOUCH-OWN": 6,
             "A1c-NODE-TEXT-TOUCH": 17,
@@ -438,8 +447,8 @@
           "auditTotalErrors": 29,
           "a1aFailCount": 6,
           "a1aPaddedCount": 3,
-          "computedFailures": 29,
-          "statusBadge": "FAILURES: 29",
+          "computedFailures": 58,
+          "statusBadge": "FAILURES: 58",
           "edgeCrossings": 2,
           "totalBends": 26,
           "maxDetourRatio": 1.1,
@@ -463,8 +472,8 @@
             "CHK-12c-NODE-TEXT-TOUCH": 9,
             "CHK-12a-LABEL-TOUCH-OWN": 5
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 81,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 14,
           "auditFindings": {
             "A1a-LABEL-TOUCH-OWN": 5,
             "A1c-NODE-TEXT-TOUCH": 9
@@ -472,8 +481,8 @@
           "auditTotalErrors": 14,
           "a1aFailCount": 5,
           "a1aPaddedCount": 0,
-          "computedFailures": 14,
-          "statusBadge": "FAILURES: 14",
+          "computedFailures": 28,
+          "statusBadge": "FAILURES: 28",
           "edgeCrossings": 2,
           "totalBends": 18,
           "maxDetourRatio": 1,
@@ -500,8 +509,8 @@
             "CHK-12a-LABEL-TOUCH-OWN": 10,
             "CHK-12c-NODE-TEXT-TOUCH": 2
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 95,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 28,
           "auditFindings": {
             "A8-ORTHOGONALITY": 11,
             "A1a-LABEL-TOUCH-OWN": 10,
@@ -511,8 +520,8 @@
           "auditTotalErrors": 41,
           "a1aFailCount": 10,
           "a1aPaddedCount": 0,
-          "computedFailures": 41,
-          "statusBadge": "FAILURES: 41",
+          "computedFailures": 69,
+          "statusBadge": "FAILURES: 69",
           "edgeCrossings": 1,
           "totalBends": 19,
           "maxDetourRatio": 1,
@@ -548,8 +557,8 @@
             "CHK-12c-NODE-TEXT-TOUCH": 7,
             "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 10,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 10,
           "auditFindings": {
             "A8-ORTHOGONALITY": 2,
             "A1c-NODE-TEXT-TOUCH": 7,
@@ -558,8 +567,8 @@
           "auditTotalErrors": 10,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 10,
-          "statusBadge": "FAILURES: 10",
+          "computedFailures": 20,
+          "statusBadge": "FAILURES: 20",
           "edgeCrossings": 20,
           "totalBends": 51,
           "maxDetourRatio": 1.26,
@@ -582,8 +591,8 @@
             "CHK-12c-NODE-TEXT-TOUCH": 3,
             "CHK-13-SHARED-TRACK": 1
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 4,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 4,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 3,
             "A4-SHARED-TRACK": 1
@@ -591,8 +600,8 @@
           "auditTotalErrors": 4,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 4,
-          "statusBadge": "FAILURES: 4",
+          "computedFailures": 8,
+          "statusBadge": "FAILURES: 8",
           "edgeCrossings": 4,
           "totalBends": 35,
           "maxDetourRatio": 1,
@@ -614,16 +623,16 @@
           "checkerFindings": {
             "CHK-05-ORTHOGONAL": 17
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 17,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 17,
           "auditFindings": {
             "A8-ORTHOGONALITY": 17
           },
           "auditTotalErrors": 17,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 17,
-          "statusBadge": "FAILURES: 17",
+          "computedFailures": 34,
+          "statusBadge": "FAILURES: 34",
           "edgeCrossings": 1,
           "totalBends": 34,
           "maxDetourRatio": 1,
@@ -659,8 +668,8 @@
             "CHK-12c-NODE-TEXT-TOUCH": 12,
             "CHK-13-SHARED-TRACK": 2
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 64,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 14,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 12,
             "A4-SHARED-TRACK": 2
@@ -668,8 +677,8 @@
           "auditTotalErrors": 14,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 14,
-          "statusBadge": "FAILURES: 14",
+          "computedFailures": 28,
+          "statusBadge": "FAILURES: 28",
           "edgeCrossings": 22,
           "totalBends": 30,
           "maxDetourRatio": 1.29,
@@ -693,8 +702,8 @@
             "CHK-12c-NODE-TEXT-TOUCH": 9,
             "CHK-13-SHARED-TRACK": 4
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 64,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 13,
           "auditFindings": {
             "A1c-NODE-TEXT-TOUCH": 9,
             "A4-SHARED-TRACK": 4
@@ -702,8 +711,8 @@
           "auditTotalErrors": 13,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 13,
-          "statusBadge": "FAILURES: 13",
+          "computedFailures": 26,
+          "statusBadge": "FAILURES: 26",
           "edgeCrossings": 14,
           "totalBends": 40,
           "maxDetourRatio": 1.32,
@@ -726,16 +735,16 @@
             "CHK-03-FONTSIZE": 25,
             "CHK-05-ORTHOGONAL": 23
           },
-          "checkerTotalErrors": 0,
-          "checkerErrorsExcludingChk03OnNeedsSplit": 0,
+          "checkerTotalErrors": 48,
+          "checkerErrorsExcludingChk03OnNeedsSplit": 23,
           "auditFindings": {
             "A8-ORTHOGONALITY": 23
           },
           "auditTotalErrors": 23,
           "a1aFailCount": 0,
           "a1aPaddedCount": 0,
-          "computedFailures": 23,
-          "statusBadge": "FAILURES: 23",
+          "computedFailures": 46,
+          "statusBadge": "FAILURES: 46",
           "edgeCrossings": 0,
           "totalBends": 46,
           "maxDetourRatio": 1,

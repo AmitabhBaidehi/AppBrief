@@ -1,7 +1,7 @@
 # Milestone M1: Layout Technical Debt Record
 
 **Status Line:** M1: Parked, Not ready, AT-04 not met
-**Generated Time (UTC):** 2026-11-22T07:37:41Z
+**Generated Time (UTC):** 2026-11-22T08:55:57Z
 **Target Milestone for Re-entry:** Before M5
 
 ## 1. Executive Summary & Re-entry Criteria
@@ -23,12 +23,12 @@ Work on layout engines, routing, and checkers is paused to allow Milestone M2 (F
 
 | Fixture | Best Strategy | Checker Errors | Audit Failures | A1a (Fail/Pad) | Crossings | Bends | Max Detour | NeedsSplit | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `ref-01-project-dependency` | MsaglHybrid | 0 | 7 | 0 / 0 | 6 | 19 | 1.00 | NO | FAILURES: 7 |
-| `ref-02-technology-stack` | InHouse | 0 | 11 | 0 / 0 | 14 | 51 | 3.59 | NO | FAILURES: 11 |
-| `ref-03-erd-overview` | InHouse | 0 | 8 | 0 / 2 | 1 | 19 | 1.12 | NO | FAILURES: 8 |
-| `ref-04-erd-subject-area` | MsaglHybrid | 0 | 14 | 5 / 0 | 2 | 18 | 1.00 | YES | FAILURES: 14 |
-| `ref-05-object-dependency` | MsaglHybrid | 0 | 4 | 0 / 0 | 4 | 35 | 1.00 | NO | FAILURES: 4 |
-| `ref-06-stress` | MsaglHybrid | 0 | 13 | 0 / 0 | 14 | 40 | 1.32 | YES | FAILURES: 13 |
+| `ref-01-project-dependency` | MsaglHybrid | 7 | 7 | 0 / 0 | 6 | 19 | 1.00 | NO | FAILURES: 14 |
+| `ref-02-technology-stack` | InHouse | 13 | 11 | 0 / 0 | 14 | 51 | 3.59 | NO | FAILURES: 24 |
+| `ref-03-erd-overview` | InHouse | 8 | 8 | 0 / 2 | 1 | 19 | 1.12 | NO | FAILURES: 16 |
+| `ref-04-erd-subject-area` | MsaglHybrid | 14 | 14 | 5 / 0 | 2 | 18 | 1.00 | YES | FAILURES: 28 |
+| `ref-05-object-dependency` | MsaglHybrid | 4 | 4 | 0 / 0 | 4 | 35 | 1.00 | NO | FAILURES: 8 |
+| `ref-06-stress` | MsaglHybrid | 13 | 13 | 0 / 0 | 14 | 40 | 1.32 | YES | FAILURES: 26 |
 
 ---
 
@@ -112,3 +112,27 @@ Work on layout engines, routing, and checkers is paused to allow Milestone M2 (F
 3. **CHK-03 Font Size on NeedsSplit Fixtures**:
    - High-density diagrams (`ref-04` with 12 wide ERD tables and `ref-06` with 25 nodes) exceed single-page WIDE width budgets when uncompacted, dropping minimum text size below the 9.0 pt readability threshold.
    - *Remediation when unparked*: Implement multi-page partitioning / sub-diagram clustering before rendering.
+
+---
+
+## 5. Possible Regressions from Step 3 (Track Nudging & Hub Port Distribution)
+
+Comparison between commit `151038e` (Step 2) and `HEAD` (recorded in `M1E-REGRESSION.md`):
+- **A1c / CHK-12c Node Text Touches**:
+  - `ref-01` InHouse and MsaglHybrid increased by +6 (from 0 to 6) due to nudged segments shifting into node text regions.
+  - `ref-05` InHouse increased by +6 (from 1 to 7) and MsaglHybrid by +1 (from 2 to 3).
+  - `ref-06` InHouse increased by +6 (from 6 to 12).
+- **Edge Crossings**:
+  - `ref-01` InHouse increased by +6 (12 -> 18) and MsaglHybrid by +3 (3 -> 6).
+  - `ref-02` InHouse increased by +2 (12 -> 14).
+  - `ref-03` InHouse increased by +1 (0 -> 1).
+  - `ref-06` MsaglHybrid increased by +9 (5 -> 14) as nudging diverged parallel routes.
+- **Total Bends & Max Detour**:
+  - `ref-03` MsaglHybrid bends increased by +2 (20 -> 22).
+  - `ref-05` InHouse bends increased by +2 (49 -> 51) and Max Detour ratio increased by +0.13 (1.13 -> 1.26).
+  - `ref-05` MsaglHybrid bends increased by +2 (33 -> 35).
+- **Border / Label Touches**:
+  - `ref-01` InHouse A8 increased by +1 (0 -> 1); MsaglHybrid A3 increased by +1 (0 -> 1).
+  - `ref-03` MsaglHybrid A1b increased by +1 (1 -> 2).
+  - `ref-04` InHouse A1a (fail) increased by +1 (5 -> 6) and A1b increased by +1 (3 -> 4).
+  - `ref-05` InHouse A8 increased by +2 (0 -> 2).

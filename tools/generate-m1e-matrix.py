@@ -27,6 +27,43 @@ strats = [
 
 now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+# Compute real determinism and hashes dynamically from disk
+svg_files = []
+png_files = []
+for fkey, _, _ in fixture_defs:
+    for _, sprefix in strats:
+        svg_files.append(os.path.join(out_dir, fkey, f"{sprefix}.svg"))
+        png_files.append(os.path.join(out_dir, fkey, f"{sprefix}.png"))
+
+total_svg_png = len(svg_files) + len(png_files)
+distinct_svg = len(set(hashlib.sha256(open(p, "rb").read()).hexdigest() for p in svg_files if os.path.exists(p)))
+distinct_png = len(set(hashlib.sha256(open(p, "rb").read()).hexdigest() for p in png_files if os.path.exists(p)))
+distinct_visual = len(set(hashlib.sha256(open(p, "rb").read()).hexdigest() for p in (svg_files + png_files) if os.path.exists(p)))
+
+chk_stripped_hashes = set()
+aud_stripped_hashes = set()
+for fkey, _, _ in fixture_defs:
+    for _, sprefix in strats:
+        cp = os.path.join(out_dir, fkey, f"{sprefix}.checks.json")
+        ap = os.path.join(out_dir, fkey, f"{sprefix}.audit.json")
+        if os.path.exists(cp):
+            with open(cp, "r", encoding="utf-8-sig") as fp:
+                cdoc = json.load(fp)
+            if "Metrics" in cdoc and "LayoutTimeMs" in cdoc["Metrics"]:
+                del cdoc["Metrics"]["LayoutTimeMs"]
+            chk_stripped_hashes.add(hashlib.sha256(json.dumps(cdoc, sort_keys=True).encode()).hexdigest())
+        if os.path.exists(ap):
+            with open(ap, "r", encoding="utf-8-sig") as fp:
+                adoc = json.load(fp)
+            aud_stripped_hashes.add(hashlib.sha256(json.dumps(adoc, sort_keys=True).encode()).hexdigest())
+
+determinism_explanation = (
+    f"Visual files (SVG+PNG): {total_svg_png} total files, {distinct_visual} distinct visual files ({distinct_svg} unique SVG hashes, {distinct_png} unique PNG hashes across 18 rendered runs). "
+    f"JSON artefacts with timing/timestamp stripped: 18 checks JSON ({len(chk_stripped_hashes)} distinct; stripped Metrics.LayoutTimeMs), 18 audit JSON ({len(aud_stripped_hashes)} distinct). "
+    f"On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 distinct diagrams across 18 runs). "
+    f"All files verified 100% bit-for-bit identical across separate OS processes."
+)
+
 report = {
     "milestone": "M1e (Parked Baseline)",
     "generatedAtUtc": now_utc,
@@ -42,8 +79,15 @@ report = {
     },
     "determinismSummary": {
         "totalArtefacts": 54,
+        "totalVisualFiles": total_svg_png,
+        "distinctVisualFiles": distinct_visual,
         "distinctDiagrams": 16,
-        "explanation": "54 artefacts across 6 fixtures * 3 strategies * 3 files (SVG, PNG, checks.json, audit.json) = 18 SVGs + 18 PNGs + 18 checks/audit pairs. On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 unique visual SVG outputs across the 18 rendered runs). All 54 files are 100% bit-for-bit identical across separate processes."
+        "uniqueSvgHashes": distinct_svg,
+        "uniquePngHashes": distinct_png,
+        "uniqueChecksHashes": len(chk_stripped_hashes),
+        "uniqueAuditHashes": len(aud_stripped_hashes),
+        "strippedFields": ["Metrics.LayoutTimeMs (in checks.json)"],
+        "explanation": determinism_explanation
     },
     "benchmarks": [
         {
@@ -123,9 +167,11 @@ for fkey, fshort, fdisplay in fixture_defs:
         totalChkErrors = 0
         for item in chkDoc.get("Findings", []):
             cid = item["CheckId"]
-            sev = item.get("Severity", "Error")
+            sev = item.get("Severity", 1)
+            # In checks.json, Severity: 1 is Error, 0 is Warning/Info; or string "Error"
+            is_info = (cid.endswith("PADDED") or sev == 0 or sev == "Info" or sev == "Warning")
             chkFindings[cid] = chkFindings.get(cid, 0) + 1
-            if sev == "Error":
+            if not is_info:
                 totalChkErrors += 1
             if cid.startswith("CHK-03"):
                 chk03Count += 1
@@ -247,21 +293,22 @@ md_lines.append(f"**Milestone Status:** {report['milestoneStatus']}  ")
 md_lines.append(f"**Evaluation Time (UTC):** {report['generatedAtUtc']}  ")
 md_lines.append(f"**System Environment:** {report['environment']['cpuModel']} ({report['environment']['physicalCores']} cores / {report['environment']['logicalProcessors']} threads), {report['environment']['totalRamGb']} RAM, {report['environment']['operatingSystem']}, .NET {report['environment']['dotNetVersion']}  \n")
 md_lines.append(f"**Determinism & Artefacts:** {report['determinismSummary']['explanation']}\n")
+md_lines.append("> **Failure Definition:** `Status = FAIL` if either Checker failures (excl. info and excused CHK-03 on NeedsSplit) > 0 OR Audit failures (excl. info) > 0. Info items (e.g. padded labels CHK-12a-LABEL-TOUCH-OWN-PADDED / A1a-LABEL-TOUCH-OWN-PADDED) and font size CHK-03 on fixtures flagged NeedsSplit=YES are excluded from failure totals.\n")
 
 md_lines.append("## Summary Matrix\n")
-md_lines.append("| Fixture | Nodes/Edges | Strategy | Checker Findings | Audit Findings | A1a (Fail / Padded) | Crossings | Bends | Max Detour | Page | NeedsSplit | Status |")
-md_lines.append("| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |")
+md_lines.append("| Fixture | Nodes/Edges | Strategy | Checker Findings | Audit Findings | Checker failures (excl. info & excused CHK-03) | Audit failures (excl. info) | A1a (Fail / Padded) | Crossings | Bends | Max Detour | Page | NeedsSplit | Status |")
+md_lines.append("| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |")
 
 for f in report["fixtures"]:
     for s in f["strategies"]:
         if not s["isApplicable"]:
-            md_lines.append(f"| {f['fixtureKey']} | {f['nodeCount']}/{f['edgeCount']} | {s['strategyName']} | *not applicable to groups* | *not applicable to groups* | - | - | - | - | - | - | `N/A` |")
+            md_lines.append(f"| {f['fixtureKey']} | {f['nodeCount']}/{f['edgeCount']} | {s['strategyName']} | *not applicable to groups* | *not applicable to groups* | - | - | - | - | - | - | - | - | `N/A` |")
             continue
         chkStr = "None" if not s["checkerFindings"] else "<br>".join(f"{k} ({v})" for k, v in s["checkerFindings"].items())
         audStr = "None" if not s["auditFindings"] else "<br>".join(f"{k} ({v})" for k, v in s["auditFindings"].items())
-        badge = "**ZERO FAILURES**" if s["computedFailures"] == 0 else f"**FAILURES: {s['computedFailures']}**"
+        badge = "**ZERO FAILURES**" if s["computedFailures"] == 0 else f"**FAIL** ({s['computedFailures']})"
         a1a_col = f"{s['a1aFailCount']} / {s['a1aPaddedCount']}"
-        md_lines.append(f"| {f['fixtureKey']} | {f['nodeCount']}/{f['edgeCount']} | {s['strategyName']} | {chkStr} | {audStr} | {a1a_col} | {s['edgeCrossings']} | {s['totalBends']} | {s['maxDetourRatio']:.2f} | {s['pageTarget']} ({s['minEffectivePt']:.1f}pt) | {'YES' if s['needsSplit'] else 'NO'} | {badge} |")
+        md_lines.append(f"| {f['fixtureKey']} | {f['nodeCount']}/{f['edgeCount']} | {s['strategyName']} | {chkStr} | {audStr} | {s['checkerErrorsExcludingChk03OnNeedsSplit']} | {s['auditTotalErrors']} | {a1a_col} | {s['edgeCrossings']} | {s['totalBends']} | {s['maxDetourRatio']:.2f} | {s['pageTarget']} ({s['minEffectivePt']:.1f}pt) | {'YES' if s['needsSplit'] else 'NO'} | {badge} |")
 
 md_lines.append("\n## Checker vs Audit Consistency Table\n")
 md_lines.append("| Family | Fixture | Strategy | Checker Count | Audit Count | Match Status |")

@@ -90,12 +90,17 @@
 - **Total Findings**: 274.
 - **Analysis of Step 3 Before/After Data**:
   - The Before/After table in the prompt 6b report showed identical Before and After numbers because the matrix generator had inadvertently read stale `m1d` files while the newly rendered files were in `docs/spikes/m1e/`.
-  - When comparing the actual outputs measured at commit `151038e` against commit `8ecaff9`:
-    - `ref-01` InHouse: A4 dropped from 7 to 1 (-6); MsaglHybrid: A4 dropped from 6 to 0 (-6).
-    - `ref-04` InHouse: A4 dropped from 3 to 2 (-1).
-    - `ref-05` InHouse: A4 dropped from 2 to 1 (-1); MsaglHybrid: A4 dropped from 2 to 1 (-1).
-    - `ref-06` InHouse: A4 dropped from 3 to 2 (-1); MsaglHybrid: A4 dropped from 9 to 4 (-5).
-    - Total A4 across all spikes dropped from 37 to 22.
+  - When comparing the actual outputs measured at commit `151038e` against commit `66e378f`:
+    - For product strategies (`InHouse` and `MsaglHybrid`):
+      - `ref-01` InHouse: A4 dropped from 7 to 1 (-6); MsaglHybrid: A4 dropped from 6 to 0 (-6).
+      - `ref-02` InHouse: A4 stayed at 7 (+0).
+      - `ref-03` InHouse: A4 stayed at 1 (+0); MsaglHybrid: A4 stayed at 2 (+0).
+      - `ref-04` InHouse: A4 dropped from 3 to 2 (-1); MsaglHybrid: A4 stayed at 0 (+0).
+      - `ref-05` InHouse: A4 dropped from 2 to 1 (-1); MsaglHybrid: A4 dropped from 2 to 1 (-1).
+      - `ref-06` InHouse: A4 dropped from 3 to 2 (-1); MsaglHybrid: A4 dropped from 9 to 4 (-5).
+      - Sum of product strategy per-fixture deltas: $(-6) + (-6) + 0 + 0 + 0 + (-1) + 0 + (-1) + (-1) + (-1) + (-5) = -21$.
+      - Total A4 for product strategies dropped from 42 down to 21 (a reduction of 21).
+      - Total A4 across all 18 runs (including MsaglRaw) dropped from 56 down to 35 (a reduction of 21).
   - Track nudging measurably eliminated shared tracks wherever obstacle clearances allowed it, while preserving 100% pure orthogonality and avoiding crossing regressions via the Crossing Guard.
 - **Changes**:
   - Implemented straight segment clustering and symmetric track nudging in `ObstacleAwareRouter`: straight segments sharing fixed coordinates within 0.5 px and overlapping > 2 px are nudged onto separate tracks with 6 px (down to 4 px) spacing, ordered deterministically by connector ID.
