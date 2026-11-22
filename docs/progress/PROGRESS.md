@@ -68,3 +68,11 @@
   - Added FactLayer distinguishing `AiInference`, `Extracted`, `UserCorrection`, and `HumanApproved`.
   - Integrated `SecretMasker` preventing passwords, tokens, API keys, and connection strings from entering store columns or metadata.
   - Configured rollback journal with `synchronous=FULL` keeping Fact Store as a single crash-safe file (`facts.db`).
+
+### Step 3: Migration Runner
+- **Files Added**:
+  - `src/AppBrief.FactStore/Migrations/MigrationRunner.cs`
+- **Capabilities**:
+  - Forward-only, transactional migrations tracking `schema_version`.
+  - Integrity verification running `PRAGMA integrity_check` before applying schema migrations.
+  - Actionable diagnostics for corrupted or truncated database files (FR-REC-03).
