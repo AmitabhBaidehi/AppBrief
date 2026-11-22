@@ -86,3 +86,11 @@
   - All read queries enforce explicit `ORDER BY` on deterministic keys (no free-text search per FR-FACT-04).
   - Precedence resolver enforces FR-FAC-10: `HumanApproved` (4) > `UserCorrection` (3) > `Extracted` (2) > `AiInference` (1).
   - Secret masking strictly enforced on write paths (names, display JSON, relationship metadata).
+
+### Step 5: Unit Tests and Architecture Rule 8
+- **Files Added/Modified**:
+  - `tests/AppBrief.Tests.Unit/FactStore/FactRepositoryTests.cs`
+  - `tests/AppBrief.Tests.Architecture/DependencyRulesTests.cs`
+- **Capabilities**:
+  - Implemented 8 comprehensive unit tests covering ID stability, query repeatability under insertion re-ordering, non-duplication upon re-runs (NFR-REL-04), v0 -> v1 schema migration preservation, corrupt SQLite file actionable diagnostics (FR-REC-03), precedence resolver layer ordering (FR-FAC-10), secret masking enforcement across public APIs (FR-QG-05), and crash recovery (aborted uncommitted transaction leaving zero partial writes).
+  - Added Rule 8 architecture test: `FactStore` may depend only on `Contracts` and `Core`, never on `App`, `Pipeline`, `Extractors`, `Diagrams`, or `Documents`.

@@ -227,4 +227,21 @@ public class DependencyRulesTests
             }
         }
     }
+
+    [Test]
+    public void Rule8_FactStore_DependsOnlyOnContractsAndCore()
+    {
+        var result = Types.InAssembly(FactStoreAssembly)
+            .ShouldNot()
+            .HaveDependencyOnAny(
+                "AppBrief.App",
+                "AppBrief.Pipeline",
+                "AppBrief.Extractors.Code",
+                "AppBrief.Extractors.Database",
+                "AppBrief.Diagrams",
+                "AppBrief.Documents")
+            .GetResult();
+
+        Assert.That(result.IsSuccessful, Is.True, "FactStore may depend only on Contracts and Core, never on App, Pipeline, Extractors, Diagrams, or Documents.");
+    }
 }
