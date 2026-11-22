@@ -1,0 +1,145 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1180.00" height="875.00" viewBox="0 0 1180.00 875.00">
+  <title>Technology Stack Map</title>
+  <desc>Multi-tier layered representation of application framework stack.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Technology Stack Map</text>
+  <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Observed platforms, packages, and frameworks grouped by architectural layer.</text>
+  <g id="group_group_Presentation" data-role="group" data-id="group_Presentation">
+    <rect x="40.00" y="85.00" width="1100.00" height="102.00" rx="12.00" ry="12.00" fill="#F0F5FA" stroke="#B8D2EB" stroke-width="1.5" />
+    <text data-role="group-title" x="60.00" y="107.00" font-family="Inter, -apple-system, sans-serif" font-size="11.50pt" font-weight="bold" fill="#12372A" textLength="135.00" lengthAdjust="spacingAndGlyphs">Presentation Layer</text>
+  </g>
+  <g id="group_group_BusinessAndServices" data-role="group" data-id="group_BusinessAndServices">
+    <rect x="40.00" y="232.00" width="1100.00" height="102.00" rx="12.00" ry="12.00" fill="#F2F7F0" stroke="#B2D3B8" stroke-width="1.5" />
+    <text data-role="group-title" x="60.00" y="254.00" font-family="Inter, -apple-system, sans-serif" font-size="11.50pt" font-weight="bold" fill="#12372A" textLength="187.50" lengthAdjust="spacingAndGlyphs">Business &amp; Services Layer</text>
+  </g>
+  <g id="group_group_Data" data-role="group" data-id="group_Data">
+    <rect x="40.00" y="379.00" width="1100.00" height="102.00" rx="12.00" ry="12.00" fill="#FAF6EF" stroke="#DFCA9B" stroke-width="1.5" />
+    <text data-role="group-title" x="60.00" y="401.00" font-family="Inter, -apple-system, sans-serif" font-size="11.50pt" font-weight="bold" fill="#12372A" textLength="75.00" lengthAdjust="spacingAndGlyphs">Data Layer</text>
+  </g>
+  <g id="group_group_Integration" data-role="group" data-id="group_Integration">
+    <rect x="40.00" y="526.00" width="1100.00" height="102.00" rx="12.00" ry="12.00" fill="#F6F3FB" stroke="#C8BFDE" stroke-width="1.5" />
+    <text data-role="group-title" x="60.00" y="548.00" font-family="Inter, -apple-system, sans-serif" font-size="11.50pt" font-weight="bold" fill="#12372A" textLength="232.50" lengthAdjust="spacingAndGlyphs">Integration &amp; External Services</text>
+  </g>
+  <g id="group_group_Infrastructure" data-role="group" data-id="group_Infrastructure">
+    <rect x="40.00" y="673.00" width="1100.00" height="102.00" rx="12.00" ry="12.00" fill="#F8F8F8" stroke="#C4C4C4" stroke-width="1.5" />
+    <text data-role="group-title" x="60.00" y="695.00" font-family="Inter, -apple-system, sans-serif" font-size="11.50pt" font-weight="bold" fill="#12372A" textLength="225.00" lengthAdjust="spacingAndGlyphs">Infrastructure &amp; Cross-Cutting</text>
+  </g>
+  <g id="shape_t_mvc" data-role="node" data-id="t_mvc">
+    <rect x="64.00" y="125.00" width="144.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="76.00" y="141.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="116.00" lengthAdjust="spacingAndGlyphs">ASP.NET MVC 5.2</text>
+  </g>
+  <g id="shape_t_mvvm" data-role="node" data-id="t_mvvm">
+    <rect x="252.00" y="125.00" width="193.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="264.00" y="141.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="165.00" lengthAdjust="spacingAndGlyphs">CommunityToolkit.Mvvm</text>
+  </g>
+  <g id="shape_t_webforms" data-role="node" data-id="t_webforms">
+    <rect x="489.00" y="125.00" width="182.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="501.00" y="141.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="154.00" lengthAdjust="spacingAndGlyphs">ASP.NET WebForms 4.8</text>
+  </g>
+  <g id="shape_t_wpf" data-role="node" data-id="t_wpf">
+    <rect x="715.00" y="125.00" width="119.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="727.00" y="141.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="91.00" lengthAdjust="spacingAndGlyphs">WPF (.NET 10)</text>
+  </g>
+  <g id="shape_t_core_pipeline" data-role="node" data-id="t_core_pipeline">
+    <rect x="64.00" y="272.00" width="127.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="76.00" y="288.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="99.00" lengthAdjust="spacingAndGlyphs">Pipeline Engine</text>
+  </g>
+  <g id="shape_t_di" data-role="node" data-id="t_di">
+    <rect x="235.00" y="272.00" width="182.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="247.00" y="288.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="154.00" lengthAdjust="spacingAndGlyphs">Microsoft.Extensions.DI</text>
+  </g>
+  <g id="shape_t_msagl" data-role="node" data-id="t_msagl">
+    <rect x="461.00" y="272.00" width="143.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="473.00" y="288.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">MSAGL Geometry</text>
+  </g>
+  <g id="shape_t_roslyn" data-role="node" data-id="t_roslyn">
+    <rect x="648.00" y="272.00" width="164.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="660.00" y="288.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="136.00" lengthAdjust="spacingAndGlyphs">Roslyn Compiler SDK</text>
+  </g>
+  <g id="shape_t_adonet" data-role="node" data-id="t_adonet">
+    <rect x="64.00" y="419.00" width="197.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="76.00" y="435.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="169.00" lengthAdjust="spacingAndGlyphs">ADO.NET Connection Pool</text>
+  </g>
+  <g id="shape_t_dacfx" data-role="node" data-id="t_dacfx">
+    <rect x="305.00" y="419.00" width="184.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="317.00" y="435.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="156.00" lengthAdjust="spacingAndGlyphs">ScriptDom T-SQL Parser</text>
+  </g>
+  <g id="shape_t_sql" data-role="node" data-id="t_sql">
+    <rect x="533.00" y="419.00" width="134.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="545.00" y="435.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="106.00" lengthAdjust="spacingAndGlyphs">SQL Server 2019</text>
+  </g>
+  <g id="shape_t_sqlite" data-role="node" data-id="t_sqlite">
+    <rect x="711.00" y="419.00" width="166.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="723.00" y="435.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="138.00" lengthAdjust="spacingAndGlyphs">Microsoft.Data.Sqlite</text>
+  </g>
+  <g id="shape_t_http" data-role="node" data-id="t_http">
+    <rect x="64.00" y="566.00" width="141.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="76.00" y="582.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="113.00" lengthAdjust="spacingAndGlyphs">HttpClient / REST</text>
+  </g>
+  <g id="shape_t_smtp" data-role="node" data-id="t_smtp">
+    <rect x="249.00" y="566.00" width="136.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="261.00" y="582.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="108.00" lengthAdjust="spacingAndGlyphs">System.Net.Mail</text>
+  </g>
+  <g id="shape_t_sp" data-role="node" data-id="t_sp">
+    <rect x="429.00" y="566.00" width="158.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="441.00" y="582.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="130.00" lengthAdjust="spacingAndGlyphs">SharePoint 2016 API</text>
+  </g>
+  <g id="shape_t_wcf" data-role="node" data-id="t_wcf">
+    <rect x="631.00" y="566.00" width="155.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="643.00" y="582.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="127.00" lengthAdjust="spacingAndGlyphs">WCF Service Model</text>
+  </g>
+  <g id="shape_t_nunit" data-role="node" data-id="t_nunit">
+    <rect x="64.00" y="713.00" width="153.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="76.00" y="729.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="125.00" lengthAdjust="spacingAndGlyphs">NUnit Test Harness</text>
+  </g>
+  <g id="shape_t_openxml" data-role="node" data-id="t_openxml">
+    <rect x="261.00" y="713.00" width="204.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="273.00" y="729.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="176.00" lengthAdjust="spacingAndGlyphs">DocumentFormat.OpenXml</text>
+  </g>
+  <g id="shape_t_pdf" data-role="node" data-id="t_pdf">
+    <rect x="509.00" y="713.00" width="160.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="521.00" y="729.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="132.00" lengthAdjust="spacingAndGlyphs">PdfSharp / MigraDoc</text>
+  </g>
+  <g id="shape_t_skia" data-role="node" data-id="t_skia">
+    <rect x="713.00" y="713.00" width="141.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="725.00" y="729.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="113.00" lengthAdjust="spacingAndGlyphs">SkiaSharp Native</text>
+  </g>
+  <path data-role="edge" data-from="t_core_pipeline" data-to="t_msagl" d="M 191.00 292.90 L 223.00 292.90 L 223.00 371.00 L 445.00 371.00 L 445.00 292.90 L 461.00 292.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_core_pipeline" data-to="t_openxml" d="M 172.86 310.00 L 172.86 371.00 L 32.00 371.00 L 32.00 566.00 L 20.00 566.00 L 20.00 769.00 L 245.00 769.00 L 245.00 733.90 L 261.00 733.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_core_pipeline" data-to="t_roslyn" d="M 191.00 292.90 L 207.00 292.90 L 207.00 328.00 L 632.00 328.00 L 632.00 292.90 L 648.00 292.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_core_pipeline" data-to="t_sp" d="M 154.71 310.00 L 20.00 310.00 L 20.00 419.00 L 46.00 419.00 L 46.00 518.00 L 32.00 518.00 L 32.00 665.00 L 413.00 665.00 L 413.00 586.90 L 429.00 586.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_core_pipeline" data-to="t_sqlite" d="M 118.43 310.00 L 118.43 326.00 L 32.00 326.00 L 32.00 475.00 L 695.00 475.00 L 695.00 439.90 L 711.00 439.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_core_pipeline" data-to="t_wcf" d="M 136.57 310.00 L 136.57 371.00 L 20.00 371.00 L 20.00 622.00 L 615.00 622.00 L 615.00 586.90 L 631.00 586.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_dacfx" data-to="t_sql" d="M 489.00 439.90 L 533.00 439.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_msagl" data-to="t_skia" d="M 532.50 310.00 L 532.50 371.00 L 1160.00 371.00 L 1160.00 733.90 L 713.00 733.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_mvc" data-to="t_core_pipeline" d="M 136.00 163.00 L 136.00 179.00 L 20.00 179.00 L 20.00 297.33 L 191.00 297.33" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_openxml" data-to="t_pdf" d="M 465.00 733.90 L 509.00 733.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_roslyn" data-to="t_dacfx" d="M 730.00 310.00 L 730.00 326.00 L 1148.00 326.00 L 1148.00 518.00 L 505.00 518.00 L 505.00 439.90 L 489.00 439.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_webforms" data-to="t_core_pipeline" d="M 580.00 163.00 L 580.00 224.00 L 32.00 224.00 L 32.00 292.90 L 191.00 292.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_wpf" data-to="t_mvvm" d="M 715.00 145.90 L 699.00 145.90 L 699.00 181.00 L 461.00 181.00 L 461.00 145.90 L 445.00 145.90" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <g id="shape_legend_Presentation" data-role="node" data-id="legend_Presentation">
+    <rect x="35.00" y="822.00" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="59.00" y="833.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>
+  </g>
+  <g id="shape_legend_BusinessAndServices" data-role="node" data-id="legend_BusinessAndServices">
+    <rect x="165.00" y="822.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="189.00" y="833.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
+  </g>
+  <g id="shape_legend_Data" data-role="node" data-id="legend_Data">
+    <rect x="337.00" y="822.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="361.00" y="833.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+  </g>
+  <g id="shape_legend_Integration" data-role="node" data-id="legend_Integration">
+    <rect x="422.00" y="822.00" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="446.00" y="833.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
+  </g>
+  <g id="shape_legend_Infrastructure" data-role="node" data-id="legend_Infrastructure">
+    <rect x="541.00" y="822.00" width="122.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="565.00" y="833.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="78.00" lengthAdjust="spacingAndGlyphs">Infrastructure</text>
+  </g>
+</svg>

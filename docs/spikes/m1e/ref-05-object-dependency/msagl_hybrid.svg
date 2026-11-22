@@ -1,0 +1,143 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1157.00" height="937.00" viewBox="0 0 1157.00 937.00">
+  <title>Database Object Dependency Graph</title>
+  <desc>Object dependency graph with 25 nodes showing stored procedure to table CRUD mappings.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C2B24" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#FAF6EC" />
+  <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Database Object Dependency Graph</text>
+  <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Direct dependencies between stored procedures, views, and underlying database tables.</text>
+  <g id="shape_sp_GetCustomerOrders" data-role="node" data-id="sp_GetCustomerOrders">
+    <rect x="35.00" y="85.00" width="186.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="158.00" lengthAdjust="spacingAndGlyphs">usp_GetCustomerOrders</text>
+  </g>
+  <g id="shape_vw_ActiveCustomerOrders" data-role="node" data-id="vw_ActiveCustomerOrders">
+    <rect x="272.50" y="85.00" width="202.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="284.50" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="174.00" lengthAdjust="spacingAndGlyphs">vw_ActiveCustomerOrders</text>
+  </g>
+  <g id="shape_t_Customers" data-role="node" data-id="t_Customers">
+    <rect x="557.50" y="85.00" width="121.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="569.50" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="93.00" lengthAdjust="spacingAndGlyphs">tbl_Customers</text>
+  </g>
+  <g id="shape_sp_CreateShipment" data-role="node" data-id="sp_CreateShipment">
+    <rect x="292.00" y="166.00" width="163.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="304.00" y="182.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="135.00" lengthAdjust="spacingAndGlyphs">usp_CreateShipment</text>
+  </g>
+  <g id="shape_t_Shipments" data-role="node" data-id="t_Shipments">
+    <rect x="558.00" y="166.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="570.00" y="182.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="92.00" lengthAdjust="spacingAndGlyphs">tbl_Shipments</text>
+  </g>
+  <g id="shape_sp_ArchiveOldOrders" data-role="node" data-id="sp_ArchiveOldOrders">
+    <rect x="287.00" y="247.00" width="173.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="299.00" y="263.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="145.00" lengthAdjust="spacingAndGlyphs">usp_ArchiveOldOrders</text>
+  </g>
+  <g id="shape_t_Orders" data-role="node" data-id="t_Orders">
+    <rect x="558.00" y="247.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="570.00" y="263.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="66.00" lengthAdjust="spacingAndGlyphs">tbl_Orders</text>
+  </g>
+  <g id="shape_t_OrderItems" data-role="node" data-id="t_OrderItems">
+    <rect x="794.50" y="247.00" width="123.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="806.50" y="263.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="95.00" lengthAdjust="spacingAndGlyphs">tbl_OrderItems</text>
+  </g>
+  <g id="shape_sp_ProcessPayment" data-role="node" data-id="sp_ProcessPayment">
+    <rect x="291.00" y="328.00" width="165.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="303.00" y="344.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="137.00" lengthAdjust="spacingAndGlyphs">usp_ProcessPayment</text>
+  </g>
+  <g id="shape_sp_LogAuditEntry" data-role="node" data-id="sp_LogAuditEntry">
+    <rect x="543.50" y="328.00" width="149.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="555.50" y="344.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="121.00" lengthAdjust="spacingAndGlyphs">usp_LogAuditEntry</text>
+  </g>
+  <g id="shape_t_AuditLog" data-role="node" data-id="t_AuditLog">
+    <rect x="796.00" y="328.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="808.00" y="344.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="81.00" lengthAdjust="spacingAndGlyphs">tbl_AuditLog</text>
+  </g>
+  <g id="shape_t_Payments" data-role="node" data-id="t_Payments">
+    <rect x="558.00" y="409.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="570.00" y="425.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="87.00" lengthAdjust="spacingAndGlyphs">tbl_Payments</text>
+  </g>
+  <g id="shape_vw_DailyRevenueSummary" data-role="node" data-id="vw_DailyRevenueSummary">
+    <rect x="271.00" y="490.00" width="205.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="283.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="177.00" lengthAdjust="spacingAndGlyphs">vw_DailyRevenueSummary</text>
+  </g>
+  <g id="shape_sp_ReconcileInventory" data-role="node" data-id="sp_ReconcileInventory">
+    <rect x="526.00" y="490.00" width="184.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="538.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="156.00" lengthAdjust="spacingAndGlyphs">usp_ReconcileInventory</text>
+  </g>
+  <g id="shape_vw_LowStockProducts" data-role="node" data-id="vw_LowStockProducts">
+    <rect x="769.00" y="490.00" width="174.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="781.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="146.00" lengthAdjust="spacingAndGlyphs">vw_LowStockProducts</text>
+  </g>
+  <g id="shape_t_Products" data-role="node" data-id="t_Products">
+    <rect x="1002.00" y="490.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="1014.00" y="506.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="80.00" lengthAdjust="spacingAndGlyphs">tbl_Products</text>
+  </g>
+  <g id="shape_sp_GenerateInvoice" data-role="node" data-id="sp_GenerateInvoice">
+    <rect x="291.00" y="571.00" width="165.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="303.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="137.00" lengthAdjust="spacingAndGlyphs">usp_GenerateInvoice</text>
+  </g>
+  <g id="shape_t_Invoices" data-role="node" data-id="t_Invoices">
+    <rect x="558.00" y="571.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="570.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="78.00" lengthAdjust="spacingAndGlyphs">tbl_Invoices</text>
+  </g>
+  <g id="shape_t_Users" data-role="node" data-id="t_Users">
+    <rect x="796.00" y="571.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="808.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="60.00" lengthAdjust="spacingAndGlyphs">tbl_Users</text>
+  </g>
+  <g id="shape_t_Inventory" data-role="node" data-id="t_Inventory">
+    <rect x="1002.00" y="571.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="1014.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="85.00" lengthAdjust="spacingAndGlyphs">tbl_Inventory</text>
+  </g>
+  <g id="shape_sp_ValidateUserRole" data-role="node" data-id="sp_ValidateUserRole">
+    <rect x="532.50" y="652.00" width="171.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="544.50" y="668.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="143.00" lengthAdjust="spacingAndGlyphs">usp_ValidateUserRole</text>
+  </g>
+  <g id="shape_t_Roles" data-role="node" data-id="t_Roles">
+    <rect x="796.00" y="652.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="808.00" y="668.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="59.00" lengthAdjust="spacingAndGlyphs">tbl_Roles</text>
+  </g>
+  <g id="shape_sp_CalculateTax" data-role="node" data-id="sp_CalculateTax">
+    <rect x="545.50" y="733.00" width="145.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="557.50" y="749.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="117.00" lengthAdjust="spacingAndGlyphs">usp_CalculateTax</text>
+  </g>
+  <g id="shape_t_TaxRates" data-role="node" data-id="t_TaxRates">
+    <rect x="796.00" y="733.00" width="120.00" height="48.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="808.00" y="749.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="85.00" lengthAdjust="spacingAndGlyphs">tbl_TaxRates</text>
+  </g>
+  <g id="shape_sp_UpdateProductStock" data-role="node" data-id="sp_UpdateProductStock">
+    <rect x="760.00" y="814.00" width="192.00" height="48.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="772.00" y="830.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="164.00" lengthAdjust="spacingAndGlyphs">usp_UpdateProductStock</text>
+  </g>
+  <path data-role="edge" data-from="sp_ArchiveOldOrders" data-to="t_Orders" d="M 460.00 273.40 L 542.00 273.40 L 542.00 285.40 L 558.00 285.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_CalculateTax" data-to="t_TaxRates" d="M 690.50 759.40 L 796.00 759.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_CreateShipment" data-to="t_Orders" d="M 400.67 214.00 L 400.67 230.00 L 574.00 230.00 L 574.00 275.80 L 558.00 275.80" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_CreateShipment" data-to="t_Shipments" d="M 455.00 192.40 L 558.00 192.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_GenerateInvoice" data-to="sp_CalculateTax" d="M 346.00 619.00 L 346.00 759.40 L 545.50 759.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_GenerateInvoice" data-to="t_Invoices" d="M 456.00 603.00 L 542.00 603.00 L 542.00 597.40 L 558.00 597.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_GetCustomerOrders" data-to="vw_ActiveCustomerOrders" d="M 221.00 111.40 L 272.50 111.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_LogAuditEntry" data-to="t_AuditLog" d="M 692.50 354.40 L 796.00 354.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_ProcessPayment" data-to="sp_LogAuditEntry" d="M 456.00 354.40 L 543.50 354.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_ProcessPayment" data-to="t_Orders" d="M 456.00 364.00 L 472.00 364.00 L 472.00 273.40 L 558.00 273.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_ProcessPayment" data-to="t_Payments" d="M 373.50 376.00 L 373.50 435.40 L 558.00 435.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_ReconcileInventory" data-to="vw_LowStockProducts" d="M 710.00 516.40 L 769.00 516.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_UpdateProductStock" data-to="t_Inventory" d="M 856.00 814.00 L 856.00 798.00 L 1082.00 798.00 L 1082.00 619.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_ValidateUserRole" data-to="t_Roles" d="M 703.50 684.00 L 780.00 684.00 L 780.00 678.40 L 796.00 678.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="sp_ValidateUserRole" data-to="t_Users" d="M 703.50 678.40 L 780.00 678.40 L 780.00 597.40 L 796.00 597.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_OrderItems" data-to="t_Products" d="M 856.00 295.00 L 856.00 311.00 L 986.00 311.00 L 986.00 522.00 L 1002.00 522.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="t_Orders" data-to="t_OrderItems" d="M 678.00 273.40 L 794.50 273.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="vw_ActiveCustomerOrders" data-to="t_Customers" d="M 474.50 117.00 L 541.50 117.00 L 541.50 111.40 L 557.50 111.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="vw_ActiveCustomerOrders" data-to="t_Orders" d="M 339.83 133.00 L 339.83 149.00 L 542.00 149.00 L 542.00 273.40 L 558.00 273.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="vw_DailyRevenueSummary" data-to="t_Invoices" d="M 407.67 538.00 L 407.67 554.00 L 574.00 554.00 L 574.00 603.00 L 558.00 603.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="vw_DailyRevenueSummary" data-to="t_Payments" d="M 476.00 516.40 L 492.00 516.40 L 492.00 441.00 L 558.00 441.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="vw_LowStockProducts" data-to="t_Inventory" d="M 885.00 538.00 L 885.00 554.00 L 986.00 554.00 L 986.00 597.40 L 1002.00 597.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="vw_LowStockProducts" data-to="t_Products" d="M 943.00 516.40 L 1002.00 516.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <g id="shape_legend_BusinessAndServices" data-role="node" data-id="legend_BusinessAndServices">
+    <rect x="35.00" y="884.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="59.00" y="895.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
+  </g>
+  <g id="shape_legend_Data" data-role="node" data-id="legend_Data">
+    <rect x="207.00" y="884.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="231.00" y="895.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+  </g>
+</svg>

@@ -1,0 +1,168 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_cyc_1-\u003En_cyc_2\u0027 segment from (699.50,554.50) to (707.00,547.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_cyc_1-\u003En_cyc_2"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_cyc_2-\u003En_cyc_3\u0027 segment from (1151.00,586.94) to (1158.50,594.44) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_cyc_2-\u003En_cyc_3"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_in-\u003En_mid_a\u0027 segment from (732.50,446.50) to (740.00,439.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_in-\u003En_mid_a"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_1\u0027 segment from (2006.75,115.50) to (2014.25,108.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_1"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_2\u0027 segment from (2023.25,192.50) to (2030.75,185.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_2"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_3\u0027 segment from (2039.75,269.50) to (2047.25,262.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_3"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_4\u0027 segment from (2056.25,346.50) to (2063.75,339.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_4"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_6\u0027 segment from (2048.00,485.50) to (2055.50,493.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_6"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_7\u0027 segment from (2031.50,562.50) to (2039.00,570.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_7"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_hub_out-\u003En_dst_8\u0027 segment from (2015.00,639.50) to (2022.50,647.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_hub_out-\u003En_dst_8"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_b\u0027 segment from (1344.00,439.00) to (1351.50,431.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_mid_a-\u003En_mid_b"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_b\u0027 segment from (1351.50,423.50) to (1359.00,416.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_mid_a-\u003En_mid_b"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_mid_a-\u003En_mid_c\u0027 segment from (1151.00,478.28) to (1158.50,485.78) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_mid_a-\u003En_mid_c"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_1-\u003En_hub_in\u0027 segment from (708.50,185.00) to (716.00,192.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_1-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_2-\u003En_hub_in\u0027 segment from (692.00,262.00) to (699.50,269.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_2-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 segment from (675.50,339.00) to (683.00,346.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_3-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_4-\u003En_hub_in\u0027 segment from (659.00,416.00) to (666.50,423.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_4-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_6-\u003En_hub_in\u0027 segment from (429.69,570.00) to (437.19,562.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_6-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_6-\u003En_hub_in\u0027 segment from (437.19,495.81) to (444.69,488.31) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_6-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_7-\u003En_hub_in\u0027 segment from (437.75,647.00) to (445.25,639.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_7-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_7-\u003En_hub_in\u0027 segment from (445.25,505.19) to (452.75,497.69) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_7-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_8-\u003En_hub_in\u0027 segment from (445.81,724.00) to (453.31,716.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_8-\u003En_hub_in"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027n_src_8-\u003En_hub_in\u0027 segment from (453.31,514.56) to (460.81,507.06) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "n_src_8-\u003En_hub_in"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 1,
+  "TotalConnectors": 24
+}

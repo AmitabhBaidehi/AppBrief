@@ -1,0 +1,140 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders",
+        "sa_orders",
+        "Sales Order Fulfillment \u0026 Shipping"
+      ],
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 touches node text \u0027Sales Order Fulfillment \u0026 Shipping\u0027 of \u0027sa_orders\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_catalog",
+        "sa_catalog",
+        "Product Catalog \u0026 Pricing Tiers"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 touches node text \u0027Product Catalog \u0026 Pricing Tiers\u0027 of \u0027sa_catalog\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory",
+        "sa_inventory",
+        "Warehouse Inventory \u0026 Stock"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 touches node text \u0027Warehouse Inventory \u0026 Stock\u0027 of \u0027sa_inventory\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory",
+        "sa_inventory",
+        "Control"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 touches node text \u0027Control\u0027 of \u0027sa_inventory\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_orders-\u003Esa_customers",
+        "Refunds Cycle"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 touches its own edge label \u0027Refunds Cycle\u0027."
+    },
+    {
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_customers-\u003Esa_orders",
+        "1:N"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 touches edge label of \u0027sa_customers-\u003Esa_orders\u0027 \u00271:N\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_orders-\u003Esa_customers",
+        "Refunds Cycle"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 touches its own edge label \u0027Refunds Cycle\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications",
+        "sa_billing-\u003Esa_notifications",
+        "Emits"
+      ],
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 touches its own edge label \u0027Emits\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications",
+        "sa_notifications",
+        "Notification Dispatch Queue"
+      ],
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 touches node text \u0027Notification Dispatch Queue\u0027 of \u0027sa_notifications\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_auth-\u003Esa_audit",
+        "sa_auth-\u003Esa_audit",
+        "Logs"
+      ],
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 touches its own edge label \u0027Logs\u0027."
+    },
+    {
+      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_auth-\u003Esa_audit",
+        "sa_audit",
+        "System Audit \u0026 Compliance Log"
+      ],
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 touches node text \u0027System Audit \u0026 Compliance Log\u0027 of \u0027sa_audit\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_integrations-\u003Esa_orders",
+        "sa_integrations-\u003Esa_orders",
+        "Webhooks"
+      ],
+      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 touches its own edge label \u0027Webhooks\u0027."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders",
+        "sa_orders-\u003Esa_customers"
+      ],
+      "Message": "Connectors \u0027sa_customers-\u003Esa_orders\u0027 and \u0027sa_orders-\u003Esa_customers\u0027 share overlapping collinear track."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 0,
+    "TotalBends": 19,
+    "AspectRatio": 1.71,
+    "LayoutTimeMs": 21.5423
+  }
+}

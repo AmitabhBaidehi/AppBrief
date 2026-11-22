@@ -1,0 +1,126 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_CreateShipment-\u003Et_Orders\u0027 segment from (499.62,192.91) to (507.12,200.41) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_CreateShipment-\u003Et_Orders\u0027 segment from (507.12,249.81) to (514.62,257.31) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_CreateShipment-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_GenerateInvoice-\u003Esp_CalculateTax\u0027 segment from (374.50,716.50) to (382.00,724.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_GenerateInvoice-\u003Esp_CalculateTax"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_ProcessPayment-\u003Et_Orders\u0027 segment from (503.50,331.09) to (511.00,323.59) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_ProcessPayment-\u003Et_Orders\u0027 segment from (511.00,283.56) to (518.50,276.06) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_ProcessPayment-\u003Et_Payments\u0027 segment from (374.50,400.59) to (382.00,408.09) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_ProcessPayment-\u003Et_Payments"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_UpdateProductStock-\u003Et_Inventory\u0027 segment from (1049.00,801.00) to (1056.50,793.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_UpdateProductStock-\u003Et_Inventory"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_ValidateUserRole-\u003Et_Users\u0027 segment from (745.25,639.09) to (752.75,631.59) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_ValidateUserRole-\u003Et_Users"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027sp_ValidateUserRole-\u003Et_Users\u0027 segment from (752.75,577.50) to (760.25,570.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "sp_ValidateUserRole-\u003Et_Users"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027t_OrderItems-\u003Et_Products\u0027 segment from (1049.00,262.00) to (1056.50,269.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "t_OrderItems-\u003Et_Products"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 segment from (516.12,115.91) to (523.62,123.41) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 segment from (523.62,240.44) to (531.12,247.94) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_ActiveCustomerOrders-\u003Et_Orders"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Invoices\u0027 segment from (494.00,493.00) to (501.50,500.50) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Invoices\u0027 segment from (501.50,554.59) to (509.00,562.09) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Invoices"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 segment from (374.50,431.41) to (382.00,423.91) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_DailyRevenueSummary-\u003Et_Payments"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_LowStockProducts-\u003Et_Inventory\u0027 segment from (963.50,500.91) to (971.00,508.41) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_LowStockProducts-\u003Et_Inventory"
+      ]
+    },
+    {
+      "CheckId": "A8-ORTHOGONALITY",
+      "Message": "Connector \u0027vw_LowStockProducts-\u003Et_Inventory\u0027 segment from (971.00,562.50) to (978.50,570.00) is non-orthogonal (dx=7.50, dy=7.50).",
+      "ElementIds": [
+        "vw_LowStockProducts-\u003Et_Inventory"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 1,
+  "TotalConnectors": 23
+}

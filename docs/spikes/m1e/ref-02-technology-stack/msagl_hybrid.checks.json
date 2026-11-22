@@ -1,0 +1,83 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-11-COLLINEAR-BORDER",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp",
+        "t_core_pipeline"
+      ],
+      "Message": "Connector \u0027t_core_pipeline-\u003Et_sp\u0027 runs collinear along border of \u0027t_core_pipeline\u0027."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_roslyn",
+        "t_core_pipeline-\u003Et_msagl"
+      ],
+      "Message": "Connectors \u0027t_core_pipeline-\u003Et_roslyn\u0027 and \u0027t_core_pipeline-\u003Et_msagl\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sqlite",
+        "t_core_pipeline-\u003Et_openxml"
+      ],
+      "Message": "Connectors \u0027t_core_pipeline-\u003Et_sqlite\u0027 and \u0027t_core_pipeline-\u003Et_openxml\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_roslyn-\u003Et_dacfx",
+        "t_dacfx-\u003Et_sql"
+      ],
+      "Message": "Connectors \u0027t_roslyn-\u003Et_dacfx\u0027 and \u0027t_dacfx-\u003Et_sql\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_core_pipeline-\u003Et_openxml"
+      ],
+      "Message": "Connectors \u0027t_core_pipeline-\u003Et_wcf\u0027 and \u0027t_core_pipeline-\u003Et_openxml\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_core_pipeline-\u003Et_sp"
+      ],
+      "Message": "Connectors \u0027t_core_pipeline-\u003Et_wcf\u0027 and \u0027t_core_pipeline-\u003Et_sp\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_wcf",
+        "t_core_pipeline-\u003Et_openxml"
+      ],
+      "Message": "Connectors \u0027t_core_pipeline-\u003Et_wcf\u0027 and \u0027t_core_pipeline-\u003Et_openxml\u0027 share overlapping collinear track."
+    },
+    {
+      "CheckId": "CHK-13-SHARED-TRACK",
+      "Severity": 1,
+      "ElementIds": [
+        "t_core_pipeline-\u003Et_sp",
+        "t_core_pipeline-\u003Et_openxml"
+      ],
+      "Message": "Connectors \u0027t_core_pipeline-\u003Et_sp\u0027 and \u0027t_core_pipeline-\u003Et_openxml\u0027 share overlapping collinear track."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 12,
+    "TotalBends": 51,
+    "AspectRatio": 1.35,
+    "LayoutTimeMs": 93.0217
+  }
+}

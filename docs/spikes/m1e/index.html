@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AppBrief M1e Baseline Truth Matrix</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 30px; background: #faf6ec; color: #1c2b24; }
+    h1, h2, h3 { color: #12372a; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; }
+    .badge-fail { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+    .badge-pass { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-na { background: #eee; color: #666; border: 1px solid #ccc; }
+    table { border-collapse: collapse; width: 100%; background: #fffdf8; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 20px 0; }
+    th, td { border: 1px solid #e3dcc8; padding: 10px 12px; text-align: left; vertical-align: top; font-size: 13px; }
+    th { background: #f0ebe1; color: #12372a; font-weight: 600; }
+    tr:hover { background: #f7f3ea; }
+    .env-box { background: #fffdf8; padding: 15px 20px; border: 1px solid #e3dcc8; border-radius: 6px; margin-bottom: 25px; font-size: 14px; }
+    a { color: #1f6b4a; font-weight: 600; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>AppBrief - Milestone M1e Truthful Baseline Matrix</h1>
+  <p><strong>Milestone Status:</strong> <span class="badge badge-fail">Not ready</span> &mdash; <em>Not ready (Current baseline contains known router defects, text collisions, collinear tracks, and uncompacted dense layouts).</em></p>
+  <div class="env-box">
+    <strong>Test Machine Info:</strong> Intel(R) Core(TM) i3-10105F CPU @ 3.70GHz (4 Cores / 8 Threads) | RAM: 15.9 GB | OS: Microsoft Windows 11 Pro (10.0.26300) | .NET: 10.0.404<br>
+    <strong>Generated (UTC):</strong> 2026-11-22T05:30:00Z
+  </div>
+  <h2>Fixture Matrix & Visual Status</h2>
+  <table>
+    <thead><tr><th>Fixture</th><th>Nodes / Edges</th><th>Strategy</th><th>Checker Findings</th><th>Audit Findings</th><th>Crossings</th><th>Bends</th><th>Max Detour</th><th>Page & Min Pt</th><th>NeedsSplit</th><th>Computed Status</th><th>Link</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Project Dependency Diagram</strong><br><code>ref-01-project-dependency</code></td>
+        <td>12 nodes<br>13 edges</td>
+        <td>InHouse</td>
+        <td>CHK-11-COLLINEAR-BORDER: 1<br>CHK-13-SHARED-TRACK: 7</td>
+        <td>A3-COLLINEAR-BORDER: 1<br>A4-SHARED-TRACK: 7</td>
+        <td>12</td>
+        <td>25</td>
+        <td>1.32</td>
+        <td>WIDE<br>(10.0 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 16</span></td>
+        <td><a href="ref-01.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Project Dependency Diagram</strong><br><code>ref-01-project-dependency</code></td>
+        <td>12 nodes<br>13 edges</td>
+        <td>MsaglHybrid</td>
+        <td>CHK-13-SHARED-TRACK: 6</td>
+        <td>A4-SHARED-TRACK: 6</td>
+        <td>3</td>
+        <td>19</td>
+        <td>1.10</td>
+        <td>WIDE<br>(10.0 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 12</span></td>
+        <td><a href="ref-01.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Project Dependency Diagram</strong><br><code>ref-01-project-dependency</code></td>
+        <td>12 nodes<br>13 edges</td>
+        <td>MsaglRaw</td>
+        <td>CHK-05-ORTHOGONAL: 12</td>
+        <td>A8-ORTHOGONALITY: 12</td>
+        <td>2</td>
+        <td>24</td>
+        <td>1.00</td>
+        <td>WIDE<br>(10.0 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 24</span></td>
+        <td><a href="ref-01.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Technology Stack (Banded)</strong><br><code>ref-02-technology-stack</code></td>
+        <td>20 nodes<br>13 edges</td>
+        <td>InHouse</td>
+        <td>CHK-11-COLLINEAR-BORDER: 1<br>CHK-13-SHARED-TRACK: 7</td>
+        <td>A3-COLLINEAR-BORDER: 1<br>A4-SHARED-TRACK: 7<br>A7-DETOUR-RATIO: 1</td>
+        <td>12</td>
+        <td>51</td>
+        <td>3.68</td>
+        <td>WIDE<br>(9.1 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 17</span></td>
+        <td><a href="ref-02.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Technology Stack (Banded)</strong><br><code>ref-02-technology-stack</code></td>
+        <td>20 nodes<br>13 edges</td>
+        <td>MsaglHybrid</td>
+        <td colspan="7"><em>not applicable to groups</em></td>
+        <td><span class="badge badge-na">N/A</span></td>
+        <td><a href="ref-02.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Technology Stack (Banded)</strong><br><code>ref-02-technology-stack</code></td>
+        <td>20 nodes<br>13 edges</td>
+        <td>MsaglRaw</td>
+        <td colspan="7"><em>not applicable to groups</em></td>
+        <td><span class="badge badge-na">N/A</span></td>
+        <td><a href="ref-02.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>ERD Overview Diagram</strong><br><code>ref-03-erd-overview</code></td>
+        <td>10 nodes<br>10 edges</td>
+        <td>InHouse</td>
+        <td>CHK-12c-NODE-TEXT-TOUCH: 6<br>CHK-12a-LABEL-TOUCH-OWN: 5<br>CHK-12b-LABEL-TOUCH-OTHER: 1<br>CHK-13-SHARED-TRACK: 1</td>
+        <td>A1c-NODE-TEXT-TOUCH: 6<br>A1a-LABEL-TOUCH-OWN: 6<br>A4-SHARED-TRACK: 1</td>
+        <td>0</td>
+        <td>19</td>
+        <td>1.12</td>
+        <td>WIDE<br>(10.0 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 26</span></td>
+        <td><a href="ref-03.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>ERD Overview Diagram</strong><br><code>ref-03-erd-overview</code></td>
+        <td>10 nodes<br>10 edges</td>
+        <td>MsaglHybrid</td>
+        <td>CHK-06-LABELCROSS: 1<br>CHK-11-COLLINEAR-BORDER: 1<br>CHK-12b-LABEL-TOUCH-OTHER: 3<br>CHK-12c-NODE-TEXT-TOUCH: 5<br>CHK-12a-LABEL-TOUCH-OWN: 6<br>CHK-13-SHARED-TRACK: 2</td>
+        <td>A1c-NODE-TEXT-TOUCH: 5<br>A1a-LABEL-TOUCH-OWN: 7<br>A1b-LABEL-TOUCH-OTHER: 2<br>A3-COLLINEAR-BORDER: 1<br>A4-SHARED-TRACK: 2</td>
+        <td>1</td>
+        <td>20</td>
+        <td>1.75</td>
+        <td>WIDE<br>(10.0 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 35</span></td>
+        <td><a href="ref-03.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>ERD Overview Diagram</strong><br><code>ref-03-erd-overview</code></td>
+        <td>10 nodes<br>10 edges</td>
+        <td>MsaglRaw</td>
+        <td>CHK-05-ORTHOGONAL: 10<br>CHK-06-LABELCROSS: 2<br>CHK-12b-LABEL-TOUCH-OTHER: 3<br>CHK-12a-LABEL-TOUCH-OWN: 9</td>
+        <td>A8-ORTHOGONALITY: 10<br>A1a-LABEL-TOUCH-OWN: 10<br>A1b-LABEL-TOUCH-OTHER: 2</td>
+        <td>0</td>
+        <td>20</td>
+        <td>1.00</td>
+        <td>WIDE<br>(9.1 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 46</span></td>
+        <td><a href="ref-03.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Orders Subject Area ERD</strong><br><code>ref-04-erd-subject-area</code></td>
+        <td>12 nodes<br>12 edges</td>
+        <td>InHouse</td>
+        <td>CHK-03-FONTSIZE: 67<br>CHK-12c-NODE-TEXT-TOUCH: 19<br>CHK-12b-LABEL-TOUCH-OTHER: 4<br>CHK-12a-LABEL-TOUCH-OWN: 2<br>CHK-13-SHARED-TRACK: 3</td>
+        <td>A1a-LABEL-TOUCH-OWN: 2<br>A1c-NODE-TEXT-TOUCH: 19<br>A1b-LABEL-TOUCH-OTHER: 4<br>A4-SHARED-TRACK: 3<br>A7-DETOUR-RATIO: 1</td>
+        <td>2</td>
+        <td>26</td>
+        <td>4.20</td>
+        <td>WIDE<br>(7.5 pt)</td>
+        <td><strong>YES</strong></td>
+        <td><span class="badge badge-fail">FAILURES: 57</span></td>
+        <td><a href="ref-04.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Orders Subject Area ERD</strong><br><code>ref-04-erd-subject-area</code></td>
+        <td>12 nodes<br>12 edges</td>
+        <td>MsaglHybrid</td>
+        <td>CHK-03-FONTSIZE: 67<br>CHK-12c-NODE-TEXT-TOUCH: 18<br>CHK-12a-LABEL-TOUCH-OWN: 2<br>CHK-12b-LABEL-TOUCH-OTHER: 1</td>
+        <td>A1a-LABEL-TOUCH-OWN: 2<br>A1c-NODE-TEXT-TOUCH: 18<br>A1b-LABEL-TOUCH-OTHER: 1<br>A7-DETOUR-RATIO: 1</td>
+        <td>2</td>
+        <td>18</td>
+        <td>4.20</td>
+        <td>WIDE<br>(7.4 pt)</td>
+        <td><strong>YES</strong></td>
+        <td><span class="badge badge-fail">FAILURES: 43</span></td>
+        <td><a href="ref-04.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Orders Subject Area ERD</strong><br><code>ref-04-erd-subject-area</code></td>
+        <td>12 nodes<br>12 edges</td>
+        <td>MsaglRaw</td>
+        <td>CHK-03-FONTSIZE: 67<br>CHK-05-ORTHOGONAL: 11<br>CHK-06-LABELCROSS: 1<br>CHK-07-LABEL-OVERFLOW: 4<br>CHK-12a-LABEL-TOUCH-OWN: 10<br>CHK-12c-NODE-TEXT-TOUCH: 2</td>
+        <td>A8-ORTHOGONALITY: 11<br>A1a-LABEL-TOUCH-OWN: 10<br>A1c-NODE-TEXT-TOUCH: 2<br>A6-TEXT-OVERFLOW: 18</td>
+        <td>1</td>
+        <td>19</td>
+        <td>1.23</td>
+        <td>WIDE<br>(7.4 pt)</td>
+        <td><strong>YES</strong></td>
+        <td><span class="badge badge-fail">FAILURES: 69</span></td>
+        <td><a href="ref-04.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Object Dependency Diagram</strong><br><code>ref-05-object-dependency</code></td>
+        <td>25 nodes<br>23 edges</td>
+        <td>InHouse</td>
+        <td>CHK-12c-NODE-TEXT-TOUCH: 1<br>CHK-13-SHARED-TRACK: 2</td>
+        <td>A1c-NODE-TEXT-TOUCH: 1<br>A4-SHARED-TRACK: 2</td>
+        <td>20</td>
+        <td>49</td>
+        <td>1.13</td>
+        <td>WIDE<br>(10.0 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 6</span></td>
+        <td><a href="ref-05.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Object Dependency Diagram</strong><br><code>ref-05-object-dependency</code></td>
+        <td>25 nodes<br>23 edges</td>
+        <td>MsaglHybrid</td>
+        <td>CHK-12c-NODE-TEXT-TOUCH: 2<br>CHK-13-SHARED-TRACK: 2</td>
+        <td>A1c-NODE-TEXT-TOUCH: 2<br>A4-SHARED-TRACK: 2</td>
+        <td>4</td>
+        <td>33</td>
+        <td>1.15</td>
+        <td>WIDE<br>(9.3 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 8</span></td>
+        <td><a href="ref-05.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Object Dependency Diagram</strong><br><code>ref-05-object-dependency</code></td>
+        <td>25 nodes<br>23 edges</td>
+        <td>MsaglRaw</td>
+        <td>CHK-05-ORTHOGONAL: 17</td>
+        <td>A8-ORTHOGONALITY: 17</td>
+        <td>1</td>
+        <td>34</td>
+        <td>1.00</td>
+        <td>WIDE<br>(9.4 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 34</span></td>
+        <td><a href="ref-05.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Stress / Dense Reference Diagram</strong><br><code>ref-06-stress</code></td>
+        <td>25 nodes<br>24 edges</td>
+        <td>InHouse</td>
+        <td>CHK-03-FONTSIZE: 50<br>CHK-12c-NODE-TEXT-TOUCH: 6<br>CHK-13-SHARED-TRACK: 3</td>
+        <td>A1c-NODE-TEXT-TOUCH: 6<br>A4-SHARED-TRACK: 3</td>
+        <td>22</td>
+        <td>35</td>
+        <td>1.64</td>
+        <td>WIDE<br>(5.6 pt)</td>
+        <td><strong>YES</strong></td>
+        <td><span class="badge badge-fail">FAILURES: 18</span></td>
+        <td><a href="ref-06.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Stress / Dense Reference Diagram</strong><br><code>ref-06-stress</code></td>
+        <td>25 nodes<br>24 edges</td>
+        <td>MsaglHybrid</td>
+        <td>CHK-03-FONTSIZE: 51<br>CHK-12c-NODE-TEXT-TOUCH: 14<br>CHK-13-SHARED-TRACK: 9</td>
+        <td>A1c-NODE-TEXT-TOUCH: 14<br>A4-SHARED-TRACK: 9</td>
+        <td>5</td>
+        <td>43</td>
+        <td>1.53</td>
+        <td>WIDE<br>(6.2 pt)</td>
+        <td><strong>YES</strong></td>
+        <td><span class="badge badge-fail">FAILURES: 46</span></td>
+        <td><a href="ref-06.html">View Fixture</a></td>
+      </tr>
+      <tr>
+        <td><strong>Stress / Dense Reference Diagram</strong><br><code>ref-06-stress</code></td>
+        <td>25 nodes<br>24 edges</td>
+        <td>MsaglRaw</td>
+        <td>CHK-03-FONTSIZE: 25<br>CHK-05-ORTHOGONAL: 23</td>
+        <td>A8-ORTHOGONALITY: 23</td>
+        <td>0</td>
+        <td>46</td>
+        <td>1.00</td>
+        <td>WIDE<br>(3.9 pt)</td>
+        <td><strong>YES</strong></td>
+        <td><span class="badge badge-fail">FAILURES: 46</span></td>
+        <td><a href="ref-06.html">View Fixture</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>NFR-PRF-06 Performance Benchmark</h2>
+  <table>
+    <thead><tr><th>Diagram</th><th>Nodes / Edges</th><th>In-House Median</th><th>In-House Max</th><th>Hybrid Median</th><th>Hybrid Max</th><th>SLA Threshold</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>ref-05-object-dependency</strong></td>
+        <td>25 / 23</td>
+        <td>13.56 ms</td>
+        <td>25.07 ms</td>
+        <td>10.37 ms</td>
+        <td>16.18 ms</td>
+        <td>&lt; 2000 ms (Under 2s)</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>ref-06-stress</strong></td>
+        <td>25 / 24</td>
+        <td>7.63 ms</td>
+        <td>10.79 ms</td>
+        <td>10.59 ms</td>
+        <td>11.12 ms</td>
+        <td>&lt; 2000 ms (Under 2s)</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Documented Checker Gaps</h2>
+  <h3>CHK-05 vs A8-ORTHOGONALITY &mdash; <em>Chamfer / Orthogonality Check</em></h3>
+  <p>MSAGL Raw produces 45° diagonal chamfers on corners. DiagramChecker CHK-05-ORTHOGONAL flags them as internal errors; upgraded independent audit A8-ORTHOGONALITY now independently flags every non-horizontal/vertical segment.</p>
+  <p><strong>Occurrences:</strong> Occurs across all MSAGL Raw runs (ref-01: 12, ref-03: 10, ref-04: 11, ref-05: 17, ref-06: 23). Zero occurrences on InHouse and MsaglHybrid.</p>
+  <h3>A7-DETOUR-RATIO &mdash; <em>Audit-Only Metric</em></h3>
+  <p>Audit flags connectors whose actual length exceeds 3x the Manhattan bounding box distance (A7-DETOUR-RATIO). DiagramChecker currently only tracks total bends and crossings, without computing individual connector detour ratios.</p>
+  <p><strong>Occurrences:</strong> ref-02 (ratio 3.68 on InHouse, MsaglHybrid, MsaglRaw), ref-04 (ratio 4.20 on InHouse, MsaglHybrid).</p>
+  <h3>CHK-03-FONTSIZE vs Audit &mdash; <em>Checker-Only Target Budget Check</em></h3>
+  <p>DiagramChecker CHK-03 evaluates minimum font size against target page print budget (9 pt threshold). SvgAudit inspects static geometric element properties and text boxes, leaving page budget planning to PagePlanner.</p>
+  <p><strong>Occurrences:</strong> ref-04 (67 node text labels) and ref-06 (25-51 labels) flagged in DiagramChecker when uncompacted diagram width exceeds WIDE budget.</p>
+  <h3>CHK-06-LABELCROSS / CHK-07-LABEL-OVERFLOW vs A1/A6 &mdash; <em>Label Collisions & Overflow</em></h3>
+  <p>DiagramChecker CHK-06 detects connectors crossing edge label shapes, while SvgAudit A1a/A1b checks exact connector segments intersecting text bounding boxes. SvgAudit A6 detects text overflowing shape bounding boxes (e.g. MSAGL Raw on ref-04 where text extends outside unpadded MSAGL node bounds).</p>
+  <p><strong>Occurrences:</strong> ref-03 (CHK-06 in MsaglHybrid/Raw), ref-04 (CHK-07 x4 and A6 x18 in MsaglRaw).</p>
+</body>
+</html>

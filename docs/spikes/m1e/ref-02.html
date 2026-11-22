@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Technology Stack (Banded) - Detailed Truth Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 30px; background: #faf6ec; color: #1c2b24; }
+    h1, h2, h3 { color: #12372a; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; }
+    .badge-fail { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+    .badge-pass { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-na { background: #eee; color: #666; border: 1px solid #ccc; }
+    .image-container { background: #fffdf8; padding: 20px; border: 1px solid #e3dcc8; border-radius: 8px; margin: 20px 0; text-align: center; }
+    img.full-diagram { width: 100%; height: auto; max-width: 100%; display: block; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    table { border-collapse: collapse; width: 100%; background: #fffdf8; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 20px 0; }
+    th, td { border: 1px solid #e3dcc8; padding: 10px 12px; text-align: left; vertical-align: top; font-size: 13px; }
+    th { background: #f0ebe1; color: #12372a; font-weight: 600; }
+    a { color: #1f6b4a; font-weight: 600; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { margin-bottom: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="index.html">&larr; Back to Index Matrix</a></div>
+  <h1>Technology Stack (Banded)</h1>
+  <p><strong>Fixture:</strong> <code>ref-02-technology-stack</code> | <strong>Nodes:</strong> 20 | <strong>Edges:</strong> 13 | <strong>Mode:</strong> Bands</p>
+  <p><strong>Best Strategy:</strong> <code>InHouse</code> &mdash; Status: <span class="badge badge-fail">FAILURES: 17</span></p>
+  <h2>Best Strategy Full Diagram Rendering (Full Width)</h2>
+  <div class="image-container">
+    <img class="full-diagram" src="ref-02-technology-stack/inhouse.png" alt="Technology Stack (Banded) InHouse Render">
+    <p style="font-size:12px; color:#5f6b62; margin-top:10px;">Rendered via InHouse | Canvas: 1180.0 x 875.0 px | SHA-256: <code>2830b31ceab13c3138e1ffb3b05a4f4b6ba69bbc04b1ec49b144ae5ba2c50608</code></p>
+  </div>
+  <h2>Strategy Comparison Matrix</h2>
+  <table>
+    <thead><tr><th>Strategy</th><th>Checker Findings</th><th>Audit Findings</th><th>Crossings</th><th>Bends</th><th>Max Detour</th><th>Page Budget</th><th>NeedsSplit</th><th>Status</th><th>Direct Links</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>InHouse</strong></td>
+        <td>CHK-11-COLLINEAR-BORDER: 1<br>CHK-13-SHARED-TRACK: 7</td>
+        <td>A3-COLLINEAR-BORDER: 1<br>A4-SHARED-TRACK: 7<br>A7-DETOUR-RATIO: 1</td>
+        <td>12</td>
+        <td>51</td>
+        <td>3.68</td>
+        <td>WIDE (9.1 pt)</td>
+        <td>NO</td>
+        <td><span class="badge badge-fail">FAILURES: 17</span></td>
+        <td><a href="ref-02-technology-stack/inhouse.png" target="_blank">PNG</a> | <a href="ref-02-technology-stack/inhouse.svg" target="_blank">SVG</a></td>
+      </tr>
+      <tr>
+        <td><strong>MsaglHybrid</strong></td>
+        <td colspan="7"><em>not applicable to groups</em></td>
+        <td><span class="badge badge-na">N/A</span></td>
+        <td>-</td>
+      </tr>
+      <tr>
+        <td><strong>MsaglRaw</strong></td>
+        <td colspan="7"><em>not applicable to groups</em></td>
+        <td><span class="badge badge-na">N/A</span></td>
+        <td>-</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

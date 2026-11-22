@@ -1,0 +1,229 @@
+﻿{
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders"
+      ],
+      "Message": "Connector between \u0027sa_customers\u0027 and \u0027sa_orders\u0027 has non-orthogonal segment (442.2,142.3)-\u003E(434.8,149.8)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders"
+      ],
+      "Message": "Connector between \u0027sa_customers\u0027 and \u0027sa_orders\u0027 has non-orthogonal segment (371.8,149.8)-\u003E(364.2,157.3)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_billing"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_billing\u0027 has non-orthogonal segment (638.0,200.7)-\u003E(645.5,208.2)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_catalog-\u003Esa_inventory"
+      ],
+      "Message": "Connector between \u0027sa_catalog\u0027 and \u0027sa_inventory\u0027 has non-orthogonal segment (238.2,293.4)-\u003E(230.8,300.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_inventory\u0027 has non-orthogonal segment (221.8,208.6)-\u003E(214.2,216.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_customers\u0027 has non-orthogonal segment (380.8,166.4)-\u003E(388.2,158.9)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers"
+      ],
+      "Message": "Connector between \u0027sa_orders\u0027 and \u0027sa_customers\u0027 has non-orthogonal segment (451.2,158.9)-\u003E(458.8,151.4)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications"
+      ],
+      "Message": "Connector between \u0027sa_billing\u0027 and \u0027sa_notifications\u0027 has non-orthogonal segment (649.3,378.6)-\u003E(656.8,386.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports"
+      ],
+      "Message": "Connector between \u0027sa_billing\u0027 and \u0027sa_reports\u0027 has non-orthogonal segment (644.7,378.6)-\u003E(637.2,386.1)."
+    },
+    {
+      "CheckId": "CHK-05-ORTHOGONAL",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_integrations-\u003Esa_orders"
+      ],
+      "Message": "Connector between \u0027sa_integrations\u0027 and \u0027sa_orders\u0027 has non-orthogonal segment (162.5,185.3)-\u003E(170.0,192.8)."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_notifications",
+        "Emits"
+      ],
+      "Message": "Edge label \u0027Emits\u0027 crosses over shape \u0027sa_notifications\u0027."
+    },
+    {
+      "CheckId": "CHK-06-LABELCROSS",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_reports",
+        "Feeds"
+      ],
+      "Message": "Edge label \u0027Feeds\u0027 crosses over shape \u0027sa_reports\u0027."
+    },
+    {
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_customers-\u003Esa_orders",
+        "sa_orders-\u003Esa_customers",
+        "Refunds Cycle"
+      ],
+      "Message": "Connector \u0027sa_customers-\u003Esa_orders\u0027 touches edge label of \u0027sa_orders-\u003Esa_customers\u0027 \u0027Refunds Cycle\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_billing",
+        "sa_orders-\u003Esa_billing",
+        "1:1"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_billing\u0027 touches its own edge label \u00271:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_catalog",
+        "sa_orders-\u003Esa_catalog",
+        "N:M"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_catalog\u0027 touches its own edge label \u0027N:M\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_catalog-\u003Esa_inventory",
+        "sa_catalog-\u003Esa_inventory",
+        "1:1"
+      ],
+      "Message": "Connector \u0027sa_catalog-\u003Esa_inventory\u0027 touches its own edge label \u00271:1\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_inventory",
+        "sa_orders-\u003Esa_inventory",
+        "Allocates"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_inventory\u0027 touches its own edge label \u0027Allocates\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "sa_orders-\u003Esa_customers",
+        "Refunds Cycle"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 touches its own edge label \u0027Refunds Cycle\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications",
+        "sa_billing-\u003Esa_notifications",
+        "Emits"
+      ],
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 touches its own edge label \u0027Emits\u0027."
+    },
+    {
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_notifications",
+        "sa_billing-\u003Esa_reports",
+        "Feeds"
+      ],
+      "Message": "Connector \u0027sa_billing-\u003Esa_notifications\u0027 touches edge label of \u0027sa_billing-\u003Esa_reports\u0027 \u0027Feeds\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_auth-\u003Esa_audit",
+        "sa_auth-\u003Esa_audit",
+        "Logs"
+      ],
+      "Message": "Connector \u0027sa_auth-\u003Esa_audit\u0027 touches its own edge label \u0027Logs\u0027."
+    },
+    {
+      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports",
+        "sa_billing-\u003Esa_notifications",
+        "Emits"
+      ],
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 touches edge label of \u0027sa_billing-\u003Esa_notifications\u0027 \u0027Emits\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_billing-\u003Esa_reports",
+        "sa_billing-\u003Esa_reports",
+        "Feeds"
+      ],
+      "Message": "Connector \u0027sa_billing-\u003Esa_reports\u0027 touches its own edge label \u0027Feeds\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN",
+      "Severity": 1,
+      "ElementIds": [
+        "sa_integrations-\u003Esa_orders",
+        "sa_integrations-\u003Esa_orders",
+        "Webhooks"
+      ],
+      "Message": "Connector \u0027sa_integrations-\u003Esa_orders\u0027 touches its own edge label \u0027Webhooks\u0027."
+    }
+  ],
+  "Metrics": {
+    "EdgeCrossings": 0,
+    "TotalBends": 20,
+    "AspectRatio": 2.44,
+    "LayoutTimeMs": 21.6704
+  }
+}
