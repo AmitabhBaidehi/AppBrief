@@ -11,7 +11,7 @@ public sealed class MigrationRunner
     /// <summary>
     /// Current latest schema version supported by this runner.
     /// </summary>
-    public const int LatestVersion = 2;
+    public const int LatestVersion = 3;
 
     private readonly IReadOnlyList<ISchemaMigration> _migrations;
 
@@ -21,7 +21,8 @@ public sealed class MigrationRunner
                       ?? new List<ISchemaMigration>
                       {
                           new Migration001_InitialSchema(),
-                          new Migration002_ProvenanceAndRelationshipMetadata()
+                          new Migration002_ProvenanceAndRelationshipMetadata(),
+                          new Migration003_RunStateStore()
                       };
     }
 

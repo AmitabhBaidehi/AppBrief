@@ -155,3 +155,63 @@ public sealed class Migration002_ProvenanceAndRelationshipMetadata : ISchemaMigr
         cmd.ExecuteNonQuery();
     }
 }
+
+/// <summary>
+/// Applies Migration v3 creating run state persistence tables: runs, run_steps, and run_units (NFR-REL-01, FR-REC-02, SRS 18.8).
+/// </summary>
+public sealed class Migration003_RunStateStore : ISchemaMigration
+{
+    public int Version => 3;
+    public string Description => "Create run state tables (runs, run_steps, run_units)";
+
+    public void Upgrade(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        const string ddl = """
+            -- Runs table
+            CREATE TABLE IF NOT EXISTS runs (
+                id TEXT NOT NULL PRIMARY KEY,
+                plan_hash TEXT NOT NULL,
+                plan_json TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            );
+
+            CREATE INDEX IF NOT EXISTS ix_runs_status ON runs (status, updated_at DESC);
+
+            -- Run steps table
+            CREATE TABLE IF NOT EXISTS run_steps (
+                run_id TEXT NOT NULL,
+                step_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                started_at TEXT,
+                finished_at TEXT,
+                diagnostic TEXT,
+                PRIMARY KEY (run_id, step_id),
+                FOREIGN KEY (run_id) REFERENCES runs(id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS ix_run_steps_status ON run_steps (run_id, status);
+
+            -- Run units table
+            CREATE TABLE IF NOT EXISTS run_units (
+                run_id TEXT NOT NULL,
+                step_id TEXT NOT NULL,
+                unit_key TEXT NOT NULL,
+                status TEXT NOT NULL,
+                attempt INTEGER NOT NULL DEFAULT 1,
+                diagnostic TEXT,
+                completed_at TEXT,
+                PRIMARY KEY (run_id, step_id, unit_key),
+                FOREIGN KEY (run_id) REFERENCES runs(id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS ix_run_units_status ON run_units (run_id, step_id, status);
+            """;
+
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
+        cmd.CommandText = ddl;
+        cmd.ExecuteNonQuery();
+    }
+}

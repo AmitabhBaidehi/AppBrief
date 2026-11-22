@@ -47,6 +47,38 @@ CREATE TABLE relationships (
     FOREIGN KEY (target_id) REFERENCES entities(id) ON DELETE CASCADE
 );
 
+CREATE TABLE run_steps (
+    run_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT,
+    diagnostic TEXT,
+    PRIMARY KEY (run_id, step_id),
+    FOREIGN KEY (run_id) REFERENCES runs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE run_units (
+    run_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    unit_key TEXT NOT NULL,
+    status TEXT NOT NULL,
+    attempt INTEGER NOT NULL DEFAULT 1,
+    diagnostic TEXT,
+    completed_at TEXT,
+    PRIMARY KEY (run_id, step_id, unit_key),
+    FOREIGN KEY (run_id) REFERENCES runs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE runs (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_hash TEXT NOT NULL,
+    plan_json TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 CREATE TABLE schema_version (
     version INTEGER PRIMARY KEY,
     description TEXT NOT NULL,
