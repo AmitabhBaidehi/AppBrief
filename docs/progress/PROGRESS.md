@@ -76,3 +76,13 @@
   - Forward-only, transactional migrations tracking `schema_version`.
   - Integrity verification running `PRAGMA integrity_check` before applying schema migrations.
   - Actionable diagnostics for corrupted or truncated database files (FR-REC-03).
+
+### Step 4: Repository and Deterministic Query API
+- **Files Added**:
+  - `src/AppBrief.Contracts/Facts/IFactRepository.cs`
+  - `src/AppBrief.FactStore/Storage/SqliteFactRepository.cs`
+- **Capabilities**:
+  - Implements atomic batch and single-fact writes behind `IFactRepository`.
+  - All read queries enforce explicit `ORDER BY` on deterministic keys (no free-text search per FR-FACT-04).
+  - Precedence resolver enforces FR-FAC-10: `HumanApproved` (4) > `UserCorrection` (3) > `Extracted` (2) > `AiInference` (1).
+  - Secret masking strictly enforced on write paths (names, display JSON, relationship metadata).
