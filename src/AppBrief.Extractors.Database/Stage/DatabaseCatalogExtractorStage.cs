@@ -63,10 +63,23 @@ public sealed class DatabaseCatalogExtractorStage : IWorkUnitStage, IDisposable
         // Global unit for server/database roles and permissions
         unitKeys.Add("catalog.roles_and_permissions");
 
-        // Per-schema units
-        foreach (var schema in snapshot.Schemas.OrderBy(s => s.SchemaName, StringComparer.Ordinal))
+        var schemas = snapshot.Schemas.OrderBy(s => s.SchemaName, StringComparer.Ordinal).ToList();
+
+        // 1. All tables across all schemas first so all table entities exist in the Fact Store before relationships
+        foreach (var schema in schemas)
         {
             unitKeys.Add($"schema.{schema.SchemaName}.tables");
+        }
+
+        // 2. Table relationships (foreign keys) after all tables have been stored
+        foreach (var schema in schemas)
+        {
+            unitKeys.Add($"schema.{schema.SchemaName}.foreign_keys");
+        }
+
+        // 3. Views, procedures, functions, triggers
+        foreach (var schema in schemas)
+        {
             unitKeys.Add($"schema.{schema.SchemaName}.views");
             unitKeys.Add($"schema.{schema.SchemaName}.procedures");
             unitKeys.Add($"schema.{schema.SchemaName}.functions");
@@ -103,6 +116,9 @@ public sealed class DatabaseCatalogExtractorStage : IWorkUnitStage, IDisposable
                 {
                     case "tables":
                         await ExtractTablesAsync(snapshot, schemaName, progress, cancellationToken).ConfigureAwait(false);
+                        break;
+                    case "foreign_keys":
+                        await ExtractForeignKeysAsync(snapshot, schemaName, progress, cancellationToken).ConfigureAwait(false);
                         break;
                     case "views":
                         await ExtractProgrammableObjectsAsync(snapshot, schemaName, "VIEW", progress, cancellationToken).ConfigureAwait(false);
@@ -374,7 +390,54 @@ public sealed class DatabaseCatalogExtractorStage : IWorkUnitStage, IDisposable
                 SourceHash: string.Empty,
                 DisplayDataJson: displayData);
 
-            // Build relationships to referenced tables
+            facts.Add((tableFact, null));
+        }
+
+        if (facts.Count > 0)
+        {
+            await _factStore.SaveBatchAsync(facts, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask ExtractForeignKeysAsync(
+        DatabaseCatalogSnapshot snapshot,
+        string schemaName,
+        IRunProgressReporter progress,
+        CancellationToken cancellationToken)
+    {
+        var tables = snapshot.Tables
+            .Where(t => string.Equals(t.SchemaName, schemaName, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(t => t.TableName, StringComparer.Ordinal)
+            .ToList();
+
+        var batch = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>();
+
+        foreach (var tbl in tables)
+        {
+            var fullName = $"{tbl.SchemaName}.{tbl.TableName}";
+            var naturalKey = $"{_databaseName}:{fullName}";
+            var tableId = EntityIdGenerator.Compute("Table", naturalKey);
+
+            var tblFks = snapshot.ForeignKeys
+                .Where(fk => string.Equals(fk.ParentSchema, tbl.SchemaName, StringComparison.OrdinalIgnoreCase) &&
+                             string.Equals(fk.ParentTable, tbl.TableName, StringComparison.OrdinalIgnoreCase))
+                .GroupBy(fk => fk.ForeignKeyId)
+                .OrderBy(g => g.Key)
+                .Select(g =>
+                {
+                    var first = g.First();
+                    return new
+                    {
+                        first.ForeignKeyName,
+                        ReferencedTable = $"{first.ReferencedSchema}.{first.ReferencedTable}",
+                        Columns = g.OrderBy(c => c.Ordinal).Select(c => c.ParentColumn).ToList(),
+                        ReferencedColumns = g.OrderBy(c => c.Ordinal).Select(c => c.ReferencedColumn).ToList(),
+                        first.DeleteAction,
+                        first.UpdateAction
+                    };
+                })
+                .ToList();
+
             var relationships = new List<Relationship>();
             foreach (var fk in tblFks)
             {
@@ -393,12 +456,19 @@ public sealed class DatabaseCatalogExtractorStage : IWorkUnitStage, IDisposable
                     Location: new SourceLocation(DatabaseObject: $"{_databaseName}.{fullName}.{fk.ForeignKeyName}")));
             }
 
-            facts.Add((tableFact, relationships.Count > 0 ? relationships : null));
+            if (relationships.Count > 0)
+            {
+                var existingFact = await _factStore.GetFactByIdAsync(tableId, cancellationToken).ConfigureAwait(false);
+                if (existingFact != null)
+                {
+                    batch.Add((existingFact, relationships));
+                }
+            }
         }
 
-        if (facts.Count > 0)
+        if (batch.Count > 0)
         {
-            await _factStore.SaveBatchAsync(facts, cancellationToken).ConfigureAwait(false);
+            await _factStore.SaveBatchAsync(batch, cancellationToken).ConfigureAwait(false);
         }
     }
 

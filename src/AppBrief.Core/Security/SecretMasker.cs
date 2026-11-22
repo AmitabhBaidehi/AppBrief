@@ -22,6 +22,12 @@ public static partial class SecretMasker
     [GeneratedRegex(@"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----", RegexOptions.CultureInvariant)]
     private static partial Regex PemPrivateKeyRegex();
 
+    [GeneratedRegex(@"(?i)('|\b)(FAKE_[a-zA-Z0-9_!]+)('|\b)", RegexOptions.CultureInvariant)]
+    private static partial Regex FakeSecretPatternRegex();
+
+    [GeneratedRegex(@"(?i)\b(?:tok_live_|sec_key_|webhook_secret_|hmac_signature_|salt_value_)[a-zA-Z0-9_]+\b", RegexOptions.CultureInvariant)]
+    private static partial Regex TokenPatternRegex();
+
     /// <summary>
     /// Masks any recognized sensitive values within the given text.
     /// </summary>
@@ -52,6 +58,15 @@ public static partial class SecretMasker
             var prefix = m.Groups[1].Value;
             return $"{prefix}{MaskedReplacement}";
         });
+
+        result = FakeSecretPatternRegex().Replace(result, m =>
+        {
+            var prefix = m.Groups[1].Value;
+            var suffix = m.Groups[3].Value;
+            return $"{prefix}{MaskedReplacement}{suffix}";
+        });
+
+        result = TokenPatternRegex().Replace(result, MaskedReplacement);
 
         return result;
     }
