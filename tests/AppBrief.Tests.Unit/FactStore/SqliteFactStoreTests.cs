@@ -817,6 +817,7 @@ public class SqliteFactStoreTests
     }
 
     [Test]
+    [Category("Slow")]
     public async Task BulkScaling_TenThousandEntities_AcrossThreeRuns_MaintainsConstantRowCount()
     {
         await using var store = new SqliteFactStore(_tempDbPath);
@@ -876,6 +877,60 @@ public class SqliteFactStoreTests
 
         Assert.That(entityRows, Is.EqualTo(entityCount), "Entity row count must match exactly 10,000");
         Assert.That(provRows, Is.EqualTo(entityCount), "Provenance row count must stay exactly 10,000 across 3 runs due to upsert");
+    }
+
+    [Test]
+    public async Task BulkScaling_OneThousandEntities_AcrossThreeRuns_FastVariant()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        const int entityCount = 1_000;
+        var facts = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>(entityCount);
+
+        for (int i = 0; i < entityCount; i++)
+        {
+            var id = EntityIdGenerator.Compute(EntityType.Member, $"App.Services.Service_{i}:Method_{i}()");
+            var fact = new Fact(
+                Id: id,
+                Type: EntityType.Member,
+                NaturalKey: $"App.Services.Service_{i}:Method_{i}()",
+                Name: $"Method_{i}",
+                Kind: FactKind.Extracted,
+                Confidence: Confidence.Confirmed,
+                Location: new SourceLocation($"src/Services/Service_{i}.cs", i + 1, null, null),
+                ExtractionMethod: "RoslynCodeExtractor",
+                RunVersion: "run-1",
+                SourceHash: $"hash_{i}_run1");
+            facts.Add((fact, null));
+        }
+
+        // Run 1
+        await store.SaveBatchAsync(facts);
+
+        // Run 2: re-run with run-2 version and updated source hashes
+        var factsRun2 = facts.Select(f =>
+            (f.Fact with { RunVersion = "run-2", SourceHash = f.Fact.SourceHash + "_run2" }, (IEnumerable<Relationship>?)null)).ToList();
+        await store.SaveBatchAsync(factsRun2);
+
+        // Run 3: re-run with run-3 version
+        var factsRun3 = facts.Select(f =>
+            (f.Fact with { RunVersion = "run-3", SourceHash = f.Fact.SourceHash + "_run3" }, (IEnumerable<Relationship>?)null)).ToList();
+        await store.SaveBatchAsync(factsRun3);
+
+        // Inspect row counts in SQLite
+        await using var conn = new SqliteConnection($"Data Source={_tempDbPath}");
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+
+        cmd.CommandText = "SELECT COUNT(*) FROM entities;";
+        var entityRows = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+
+        cmd.CommandText = "SELECT COUNT(*) FROM provenances;";
+        var provRows = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+
+        Assert.That(entityRows, Is.EqualTo(entityCount), "Entity row count must match exactly 1,000");
+        Assert.That(provRows, Is.EqualTo(entityCount), "Provenance row count must stay exactly 1,000 across 3 runs due to upsert");
     }
 
     [Test]

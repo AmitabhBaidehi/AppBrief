@@ -22,6 +22,8 @@ public class CentralizedBrandingTests
 
         var sourceFiles = Directory.GetFiles(srcDir, "*.cs", SearchOption.AllDirectories)
             .Concat(Directory.GetFiles(srcDir, "*.xaml", SearchOption.AllDirectories))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase) &&
+                        !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         var violations = new List<string>();

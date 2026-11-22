@@ -54,9 +54,38 @@ public class ReferenceDiagramSpikeTests
         _auditRunner = new SvgAuditRunner();
 
         var testDir = TestContext.CurrentContext.TestDirectory;
-        var repoRoot = FindRepoRoot(testDir) ?? throw new InvalidOperationException("Cannot locate repo root.");
-        _spikeOutputDir = Path.Combine(repoRoot, "docs", "spikes", "m1e");
+        if (Environment.GetEnvironmentVariable("GENERATE_SPIKE_ARTIFACTS") == "1")
+        {
+            var repoRoot = FindRepoRoot(testDir) ?? throw new InvalidOperationException("Cannot locate repo root.");
+            _spikeOutputDir = Path.Combine(repoRoot, "docs", "spikes", "m1e");
+        }
+        else
+        {
+            _spikeOutputDir = Path.Combine(Path.GetTempPath(), "AppBrief_Spike_M1e_" + Guid.NewGuid().ToString("N"));
+        }
         Directory.CreateDirectory(_spikeOutputDir);
+    }
+
+    [OneTimeTearDown]
+    public void TearDown()
+    {
+        if (Environment.GetEnvironmentVariable("GENERATE_SPIKE_ARTIFACTS") != "1" &&
+            !string.IsNullOrEmpty(_spikeOutputDir) &&
+            Directory.Exists(_spikeOutputDir))
+        {
+            try
+            {
+                Directory.Delete(_spikeOutputDir, recursive: true);
+            }
+            catch (IOException)
+            {
+                // Best effort cleanup in temp
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Best effort cleanup in temp
+            }
+        }
     }
 
     [Test]
@@ -170,6 +199,7 @@ public class ReferenceDiagramSpikeTests
     }
 
     [Test]
+    [Category("Slow")]
     public void Benchmark_NfrPrf06_True25NodeDiagrams()
     {
         var testDir = TestContext.CurrentContext.TestDirectory;

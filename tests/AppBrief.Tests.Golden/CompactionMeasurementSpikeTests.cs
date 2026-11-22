@@ -39,6 +39,7 @@ public class CompactionMeasurementSpikeTests
     };
 
     [Test]
+    [Category("Slow")]
     public void MeasureCompactionOptions_Ref04_and_Ref06()
     {
         var testDir = TestContext.CurrentContext.TestDirectory;
