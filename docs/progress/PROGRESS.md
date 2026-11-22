@@ -358,12 +358,51 @@
     - `Generator_Is100PercentDeterministic_ByteIdentical`: executes generator in temp directory and asserts byte-for-byte equality across all 5 generated files.
 
 ### Phase 3: Live SQL Server Verification & Acceptance Documentation
-- **Commit**: `pending`
+- **Commit**: `66da349`
 - **Changes**:
   - Verified `schema.sql` against local live instance `.` (`Microsoft SQL Server 2025 RTM-GDR Standard Developer Edition (64-bit)`, version 17.0.1155.3) using throwaway DB `AppBrief_Db500_Verify`.
   - Executed catalog verification queries: confirmed 500 user tables across 12 schemas (each >= 41), 60 views, 120 procedures, 30 functions, 40 triggers, 4 custom roles, and 6 tables without primary key.
   - Successfully dropped throwaway database with rollback immediate.
   - Updated `docs/progress/p1-traceability.csv` for `AT-02`, `AT-07`, `AT-19`, `AT-20` (kept status `Not started` as extractors are scheduled for M3).
+
+## Milestone M3a: SQL Server Connection Layer & Catalog Extraction
+
+### Step 0: Decisions & Setup
+- **Commit**: `5f13a0e`
+- **Changes**:
+  - Added `tests/fixtures/db500/static-samples/linked-server-direct.sql` for linked server direct statement parse tests (never executed against live fixture).
+  - Updated `expected-facts.json` and fixture `README.md` documenting dynamic SQL vs static sample separation.
+  - Pinned `Microsoft.Data.SqlClient` 7.1.2 in `Directory.Packages.props` and added allowlist exception for `Microsoft.Data.SqlClient.SNI.runtime` in `tools/licence-allowlist.json`.
+  - Added Architecture Rule 10 in `DependencyRulesTests.cs` verifying SqlClient is referenced solely by `AppBrief.Extractors.Database`.
+
+### Phase 1: Connection Layer, Read-Only Gateway & Permissions
+- **Commit**: `3183e23`
+- **Changes**:
+  - Authored `docs/DB-PERMISSIONS.md` detailing minimum read-only permissions (`CONNECT`, `VIEW DEFINITION`, `VIEW DATABASE PERFORMANCE STATE`).
+  - Created `SqlConnectionOptions`, `ConnectionTestResult`, `SqlErrorClassifier`, and `SqlConnectionTester`.
+  - Created `RegisteredSqlStatements` with 12 constant catalog extraction queries and implemented `ReadOnlyQueryGateway` validating queries against mutation keywords.
+  - Added unit test suite `ReadOnlyGatewayAndConnectionTests.cs` covering options, gateways, error classification, and connection testing.
+
+### Phase 2: Catalog Extraction Stage into Fact Store
+- **Commit**: `ede9388`
+- **Changes**:
+  - Implemented `ICatalogDataSource` and `SqlServerCatalogDataSource` with async data reader extraction.
+  - Implemented `DatabaseCatalogExtractorStage` with deterministic work units across all 12 schemas.
+  - Stored database objects into `IFactStore` (Tables, Views, Procedures/Functions/Triggers, Roles, Permissions, Relationships).
+  - Masked secrets in definitions, defaults, and descriptions; flagged unreadable encrypted objects with `NeedsReview` confidence.
+  - Added unit test suite `DatabaseCatalogExtractorUnitTests.cs`.
+
+### Phase 3: Live SQL Server Integration Tests, AT-19 & Timeouts
+- **Commit**: `848ae21`
+- **Changes**:
+  - Created `tests/AppBrief.Tests.Unit/Extractors/SqlServerLiveIntegrationTests.cs` (tagged `[Category("Integration")]`).
+  - Validated live extraction against 500-table fixture on local SQL Server instance:
+    - Tables: 500, Views: 60, Procs/Funcs/Triggers: 190, Roles: 4, No-PK tables: 6, Encrypted proc: 1.
+    - All 6 planted fake secrets completely masked with `***MASKED***` across tables, defaults, procs, triggers, and extended properties.
+    - Measured live extraction time for 500 tables: **3.81 seconds**.
+  - Verified least-privilege read-only extraction (**AT-19**): temporary user with only `CONNECT` + `VIEW DEFINITION` successfully extracted catalog; source database `sys.objects` count, modify date, and definitions checksum remained byte-for-byte identical; table row SELECT was denied with error 229.
+  - Verified command timeout and cancellation latency (< 1.5 seconds) on `WAITFOR DELAY`.
+
 
 
 

@@ -2,7 +2,7 @@ id,priority,short text,status,evidence
 FR-INP-01,Must,"The user creates an analysis project with a name, an optional client or application label, and a workspace folder where all results are stored.",Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
 FR-INP-02,Must,The user selects a source-code root folder with a folder picker. The last folders are remembered.,Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
 FR-INP-03,Must,"The Platform detects solutions, projects, target frameworks and technologies, and shows counts of projects, files and lines of code before the run starts.",Not started,None
-FR-INP-04,Must,"The user connects to SQL Server with server discovery, Windows or SQL authentication, a trust-certificate option, a database list and a connection test.",Not started,None
+FR-INP-04,Must,"The user connects to SQL Server with server discovery, Windows or SQL authentication, a trust-certificate option, a database list and a connection test.",Done,"SqlConnectionTester.cs, SqlServerLiveIntegrationTests.cs"
 FR-INP-06,Must,"The user can add 0 to 15 supplied documents by drag and drop or picker. Accepted types: md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg. Files are stored in the workspace and parsed in Phase 3.",Not started,None
 FR-INP-08,Must,The Platform never writes to the source folder and never changes the database. Database access uses read-only queries.,Not started,None
 FR-INP-09,Must,"Default exclusions (bin, obj, .git, packages, generated and minified files) are editable. Every excluded item is counted and listed in the coverage report.",Not started,None
@@ -17,15 +17,15 @@ FR-COD-06,Must,"Web services: ASMX web methods, WCF contracts and endpoints, Web
 FR-COD-07,Must,"SharePoint 2016: solution packages, features, element manifests, web parts, event receivers, timer jobs, application pages, content types, lists, custom actions and workflows read from manifests and code.",Not started,None
 FR-COD-08,Must,"Configuration files: appSettings, connection strings, authentication and authorization sections, modules and handlers, WCF endpoints. Secret values are masked everywhere.",Not started,None
 FR-COD-18,Must,Missing assemblies do not stop analysis. Affected results get a lower confidence and every unresolved reference is listed in the Gaps document.,Not started,None
-FR-DB-01,Must,"Extract tables and columns (type, length, precision, nullability, default, identity, computed), primary and unique keys, indexes, check constraints and foreign keys including composite keys.",Not started,None
-FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with full definitions and parameters, plus schemas, roles and object permissions.",Not started,None
+FR-DB-01,Must,"Extract tables and columns (type, length, precision, nullability, default, identity, computed), primary and unique keys, indexes, check constraints and foreign keys including composite keys.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
+FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with full definitions and parameters, plus schemas, roles and object permissions.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
 FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Not started,None
 FR-DB-04,Must,Build a dependency graph from system dependency views plus parsed bodies. Cross-database and linked-server references are flagged.,Not started,None
 FR-DB-06,Must,"Generate ERDs deterministically, with no table limit. Large schemas are split into subject areas (by key connectivity, naming prefix or user grouping) plus one overview diagram.",Not started,None
-FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Not started,None
-FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Not started,None
-FR-DB-12,Must,"Connect with least privilege. If metadata is hidden by permissions, say which permission is missing and which results are affected.",Not started,None
-FR-DB-13,Must,Every query has a time limit and the user can cancel at any time.,Not started,None
+FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Partial,"DatabaseCatalogExtractorStage.cs (extended properties extracted to facts)"
+FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Done,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs"
+FR-DB-12,Must,"Connect with least privilege. If metadata is hidden by permissions, say which permission is missing and which results are affected.",Done,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs"
+FR-DB-13,Must,Every query has a time limit and the user can cancel at any time.,Done,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs"
 FR-FACT-01,Must,"All extractor output is stored in one local Fact Store inside the workspace. Each entity has a stable ID, relationships, source location, confidence and the hash of its source.",Done,SqliteFactStore.cs schema v2
 FR-FACT-02,Must,"Entity types include project, module, type, member, page, control, route, service operation, configuration setting, table, column, view, procedure, document, requirement, test case, feature, rule, role, integration and diagram.",Done,"EntityIdGeneratorTests, FactRepositoryTests"
 FR-FACT-03,Must,Entity IDs stay stable across re-runs so user corrections and references survive.,Not started,None
@@ -73,7 +73,7 @@ FR-EXP-09,Should,"File names follow a configurable pattern with project, documen
 FR-CUS-01,Must,"The product name is one configuration value used by the interface, installer and exports.",Not started,None
 FR-SET-02,Must,API keys and database passwords are stored encrypted with Windows user-scoped protection and a random per-installation secret. They are never stored in plain text and never exported.,Not started,None
 FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,None
-FR-SET-04,Must,"Connection tests for each provider and database, with a clear failure reason.",Not started,None
+FR-SET-04,Must,"Connection tests for each provider and database, with a clear failure reason.",Done,"SqlConnectionTester.cs, ReadOnlyGatewayAndConnectionTests.cs"
 FR-SET-06,Must,The Platform sends no telemetry off the machine.,Not started,None
 FR-SET-07,Should,The workspace location is configurable and cache and output cleanup tools are provided.,Not started,None
 FR-INT-01,Must,The Platform runs standalone with no ScanSharp installation.,Not started,None
@@ -129,8 +129,8 @@ NFR-MAS-01,Must,Mascot rendering and animation shall not block the UI thread or 
 NFR-MAS-03,Must,Reduced-motion settings shall suppress non-essential mascot animation.,Not started,"Mascot contracts present, 0 implementations"
 FR-SEC-01,Must,Cloud AI use shall be disabled by default for each project. Enabling a cloud provider requires explicit project-level opt-in and a clear disclosure of the information that may be transmitted.,Done,"SecretMasker.cs, BrandLiteral architecture tests"
 FR-SEC-02,Must,The application shall expose the active processing mode (offline/local or cloud) and enforce a project-level restriction that blocks cloud calls when enabled.,Not started,None
-FR-SEC-03,Must,Database analysis shall use documented minimum read-only permissions and shall not modify source database objects or data.,Not started,None
-FR-SEC-04,Must,Database connection settings shall support configurable connection and command timeouts and secure certificate validation.,Not started,None
+FR-SEC-03,Must,Database analysis shall use documented minimum read-only permissions and shall not modify source database objects or data.,Done,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs"
+FR-SEC-04,Must,Database connection settings shall support configurable connection and command timeouts and secure certificate validation.,Done,"SqlConnectionOptions.cs, SqlServerLiveIntegrationTests.cs"
 FR-SEC-05,Must,"Secrets and credentials shall not be written to logs, AI prompts, exports, crash reports or diagnostic bundles.",Partial,RunLogger masks secrets on write; prompts/exports/crash reports pending
 FR-FAC-08,Must,"Each fact shall identify its origin, source location, extraction method, confidence/status and analysis-run version.",Not started,None
 FR-FAC-09,Must,"The Fact Store shall distinguish extracted facts, user corrections, AI inferences and human-approved facts.",Not started,None
