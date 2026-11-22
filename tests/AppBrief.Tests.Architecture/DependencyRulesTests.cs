@@ -244,4 +244,15 @@ public class DependencyRulesTests
 
         Assert.That(result.IsSuccessful, Is.True, "FactStore may depend only on Contracts and Core, never on App, Pipeline, Extractors, Diagrams, or Documents.");
     }
+
+    [Test]
+    public void Rule9_Contracts_HasNoSqliteReference()
+    {
+        var referencedAssemblies = ContractsAssembly.GetReferencedAssemblies()
+            .Select(a => a.Name)
+            .Where(name => name != null && name.Contains("Sqlite", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        Assert.That(referencedAssemblies, Is.Empty, "Contracts must have 0 references to SQLite assemblies.");
+    }
 }
