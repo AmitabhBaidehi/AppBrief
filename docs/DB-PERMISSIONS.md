@@ -19,14 +19,20 @@ To extract complete database metadata, the database user/login must have:
    GRANT VIEW DEFINITION TO [AppBriefUser];
    ```
    *Impact if missing*: Stored procedure, view, function, and trigger definition text in `sys.sql_modules` will return `NULL`.
-3. **`VIEW DATABASE PERFORMANCE STATE`** (SQL Server 2022+) or **`VIEW DATABASE STATE`** (SQL Server 2012-2019):
-   ```sql
-   -- SQL Server 2022+
-   GRANT VIEW DATABASE PERFORMANCE STATE TO [AppBriefUser];
-   -- OR SQL Server 2012-2019
-   GRANT VIEW DATABASE STATE TO [AppBriefUser];
-   ```
-   *Impact if missing*: Partition statistics and allocated storage metadata will be unavailable.
+### Optional Permissions (Row Counts & Storage Allocation)
+
+Row-count and table space metadata extraction is strictly optional (FR-DB-08) and guarded by a visible configuration switch (`includePartitionStats`). When enabled, the permission required depends on the SQL Server version family:
+
+- **SQL Server 2022+ (v16.0+)**:
+  ```sql
+  GRANT VIEW DATABASE PERFORMANCE STATE TO [AppBriefUser];
+  ```
+- **SQL Server 2016–2019 (v13.0–v15.0)**:
+  ```sql
+  GRANT VIEW DATABASE STATE TO [AppBriefUser];
+  ```
+
+*Impact if missing*: If this optional permission is not granted, row count and partition storage space facts are omitted (`null`), but all schema, table, column, index, constraint, and code definitions continue to extract completely without error.
 
 ## 2. Explicitly Forbidden Permissions
 

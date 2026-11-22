@@ -22,11 +22,17 @@ public static partial class SecretMasker
     [GeneratedRegex(@"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----", RegexOptions.CultureInvariant)]
     private static partial Regex PemPrivateKeyRegex();
 
-    [GeneratedRegex(@"(?i)('|\b)(FAKE_[a-zA-Z0-9_!]+)('|\b)", RegexOptions.CultureInvariant)]
-    private static partial Regex FakeSecretPatternRegex();
+    // Matches Bearer tokens: Bearer eyJ... or Bearer <token>
+    [GeneratedRegex(@"(?i)\bBearer\s+([a-zA-Z0-9_\-\.=]+)", RegexOptions.CultureInvariant)]
+    private static partial Regex BearerTokenRegex();
 
-    [GeneratedRegex(@"(?i)\b(?:tok_live_|sec_key_|webhook_secret_|hmac_signature_|salt_value_)[a-zA-Z0-9_]+\b", RegexOptions.CultureInvariant)]
-    private static partial Regex TokenPatternRegex();
+    // Matches common API key prefixes and high-entropy API key/token patterns (live, secret, webhook, hmac, salt keys)
+    [GeneratedRegex(@"(?i)(?:[a-zA-Z0-9_]*_)?(?:sk_live|pk_live|tok_live|sec_key|webhook_secret|hmac_signature|salt_value|api_key)_[a-zA-Z0-9_]{6,}\b", RegexOptions.CultureInvariant)]
+    private static partial Regex CommonKeyPrefixRegex();
+
+    // Matches labeled secrets in prose, comments, or SQL defaults: e.g. "Production Secret: abc...", "Audit token signature: xyz..."
+    [GeneratedRegex(@"(?i)(?:secret|token|signature|salt)\s*(?:value|key|token|signature)?\s*[:=]\s*'?([a-zA-Z0-9_\-!@#$%^&*]{8,})'?", RegexOptions.CultureInvariant)]
+    private static partial Regex LabeledSecretRegex();
 
     /// <summary>
     /// Masks any recognized sensitive values within the given text.
@@ -59,14 +65,14 @@ public static partial class SecretMasker
             return $"{prefix}{MaskedReplacement}";
         });
 
-        result = FakeSecretPatternRegex().Replace(result, m =>
+        result = BearerTokenRegex().Replace(result, $"Bearer {MaskedReplacement}");
+        result = CommonKeyPrefixRegex().Replace(result, MaskedReplacement);
+        result = LabeledSecretRegex().Replace(result, m =>
         {
-            var prefix = m.Groups[1].Value;
-            var suffix = m.Groups[3].Value;
-            return $"{prefix}{MaskedReplacement}{suffix}";
+            var whole = m.Value;
+            var sec = m.Groups[1].Value;
+            return whole.Replace(sec, MaskedReplacement, StringComparison.Ordinal);
         });
-
-        result = TokenPatternRegex().Replace(result, MaskedReplacement);
 
         return result;
     }

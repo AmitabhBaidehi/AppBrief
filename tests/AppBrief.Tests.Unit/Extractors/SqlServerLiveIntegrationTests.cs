@@ -153,12 +153,62 @@ public class SqlServerLiveIntegrationTests
         await foreach (var r in store.QueryByTypeAsync(EntityType.Role)) roles.Add(r);
         Assert.That(roles.Count, Is.EqualTo(4), "Expected 4 custom roles extracted.");
 
-        // 2. Verify sample of 40 tables has full details
+        // 2. Deep verification of sample of 40 tables against expected-facts.json
+        var expectedTablesMap = expectedRoot.GetProperty("tables").EnumerateArray()
+            .ToDictionary(el => $"{el.GetProperty("schema").GetString()}.{el.GetProperty("name").GetString()}", el => el, StringComparer.OrdinalIgnoreCase);
+
         var sampleTables = tables.Take(40).ToList();
         foreach (var st in sampleTables)
         {
-            Assert.That(st.DisplayDataJson, Does.Contain("\"Columns\":["));
-            Assert.That(st.DisplayDataJson, Does.Contain("\"Indexes\":["));
+            Assert.That(expectedTablesMap.ContainsKey(st.Name), Is.True, $"Table {st.Name} must exist in expected-facts.json");
+            var expTable = expectedTablesMap[st.Name];
+
+            using var doc = JsonDocument.Parse(st.DisplayDataJson!);
+            var actTable = doc.RootElement;
+
+            // Table attributes
+            var expHasPk = expTable.GetProperty("has_pk").GetBoolean();
+            var actHasPk = actTable.GetProperty("HasPrimaryKey").GetBoolean();
+            Assert.That(actHasPk, Is.EqualTo(expHasPk), $"has_pk mismatch for table {st.Name}");
+
+            // Columns count and attributes
+            var expCols = expTable.GetProperty("columns").EnumerateArray().ToList();
+            var actCols = actTable.GetProperty("Columns").EnumerateArray().ToList();
+            Assert.That(actCols.Count, Is.EqualTo(expCols.Count), $"Column count mismatch for table {st.Name}");
+
+            var expColsMap = expCols.ToDictionary(c => c.GetProperty("name").GetString()!, c => c, StringComparer.OrdinalIgnoreCase);
+            foreach (var actCol in actCols)
+            {
+                var colName = actCol.GetProperty("ColumnName").GetString()!;
+                Assert.That(expColsMap.ContainsKey(colName), Is.True, $"Column {colName} must exist in expected table {st.Name}");
+                var expCol = expColsMap[colName];
+
+                var expType = expCol.GetProperty("type").GetString()!;
+                var actType = actCol.GetProperty("DataTypeName").GetString()!;
+                Assert.That(actType, Is.EqualTo(expType), $"Data type mismatch for {st.Name}.{colName}");
+
+                var expNull = expCol.GetProperty("nullable").GetBoolean();
+                var actNull = actCol.GetProperty("IsNullable").GetBoolean();
+                Assert.That(actNull, Is.EqualTo(expNull), $"Nullable mismatch for {st.Name}.{colName}");
+
+                var expIdent = expCol.GetProperty("is_identity").GetBoolean();
+                var actIdent = actCol.GetProperty("IsIdentity").GetBoolean();
+                Assert.That(actIdent, Is.EqualTo(expIdent), $"IsIdentity mismatch for {st.Name}.{colName}");
+
+                var expComputed = expCol.GetProperty("is_computed").GetBoolean();
+                var actComputed = actCol.GetProperty("IsComputed").GetBoolean();
+                Assert.That(actComputed, Is.EqualTo(expComputed), $"IsComputed mismatch for {st.Name}.{colName}");
+            }
+
+            // Check constraints count
+            var expChecks = expTable.GetProperty("check_constraints").EnumerateArray().ToList();
+            var actChecks = actTable.GetProperty("CheckConstraints").EnumerateArray().ToList();
+            Assert.That(actChecks.Count, Is.EqualTo(expChecks.Count), $"Check constraints count mismatch for {st.Name}");
+
+            // Foreign keys count
+            var expFks = expTable.GetProperty("foreign_keys").EnumerateArray().ToList();
+            var actFks = actTable.GetProperty("ForeignKeys").EnumerateArray().ToList();
+            Assert.That(actFks.Count, Is.EqualTo(expFks.Count), $"Foreign keys count mismatch for {st.Name}");
         }
 
         // 3. Verify no-PK tables
@@ -338,7 +388,7 @@ public class SqlServerLiveIntegrationTests
             cmd.ExecuteNonQuery();
         }
 
-        // Apply schema.sql via sqlcmd process to execute multi-batch GO statements reliably
+        // Apply schema.sql via sqlcmd process to execute multi-batch GO statements reliably with hard timeout
         var psi = new ProcessStartInfo
         {
             FileName = "sqlcmd",
@@ -349,7 +399,13 @@ public class SqlServerLiveIntegrationTests
         };
 
         using var proc = Process.Start(psi)!;
-        proc.WaitForExit();
+        var completed = proc.WaitForExit(60000); // 60s hard timeout
+        if (!completed)
+        {
+            try { proc.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+            throw new TimeoutException("Timed out waiting for sqlcmd to apply schema.sql within 60 seconds.");
+        }
+
         if (proc.ExitCode != 0)
         {
             throw new InvalidOperationException($"Failed to apply schema.sql: sqlcmd exited with code {proc.ExitCode}");
