@@ -40,6 +40,9 @@
 - **Page Planning & Large Diagrams:** `PagePlanner` targets A4 Landscape (257mm) or WIDE (380mm). If effective text size drops below 9.0 pt on WIDE (e.g. dense ERD or stress graphs), the diagram is marked `NeedsSplit = true` (FR-DGM-05) without triggering false geometry failures.
 - **Font Assets:** Segoe UI completely purged from repository and history. Open-source SIL OFL 1.1 fonts (Inter and Source Serif 4) used exclusively. Verified by automated gate script `tools/check-no-proprietary-fonts.ps1`.
 
+## D8: Matrix & Benchmark Reporting Tooling
+- The matrix and baseline report generator is implemented as a Python script (`tools/generate-m1e-matrix.py`), functioning as a developer-time verification tool only. It will be ported to C# during Milestone M5 / tooling consolidation.
+
 ## Phase 1 Milestone Roadmap
 - M0: Solution scaffold, contracts, architecture tests, license report, central identity (current).
 - M1: Layout spike (FR-DGM-12) with six reference diagrams decision memo.
