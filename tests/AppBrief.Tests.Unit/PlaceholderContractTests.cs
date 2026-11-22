@@ -16,14 +16,6 @@ namespace AppBrief.Tests.Unit;
 public class PlaceholderContractTests
 {
     [Test]
-    public void SqliteFactStorePlaceholder_ThrowsNotSupportedExceptionWithMilestone()
-    {
-        var placeholder = new SqliteFactStorePlaceholder();
-        var ex = Assert.ThrowsAsync<NotSupportedException>(async () => await placeholder.GetByIdAsync(new EntityId("test")));
-        Assert.That(ex!.Message, Does.Contain("Milestone M2"));
-    }
-
-    [Test]
     public void PipelineEnginePlaceholder_ThrowsNotSupportedExceptionWithMilestone()
     {
         var placeholder = new PipelineEnginePlaceholder();

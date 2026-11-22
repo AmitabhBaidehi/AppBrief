@@ -1,7 +1,7 @@
 # Milestone M1e Truthful Baseline Matrix
 
 **Milestone Status:** Not ready  
-**Evaluation Time (UTC):** 2026-11-22T08:55:57Z  
+**Evaluation Time (UTC):** 2026-11-22T09:20:44Z  
 **System Environment:** Intel(R) Core(TM) i3-10105F CPU @ 3.70GHz (4 cores / 8 threads), 15.9 GB RAM, Microsoft Windows 11 Pro (10.0.26300), .NET 10.0.404  
 
 **Determinism & Artefacts:** Visual files (SVG+PNG): 36 total files, 32 distinct visual files (16 unique SVG hashes, 16 unique PNG hashes across 18 rendered runs). JSON artefacts with timing/timestamp stripped: 18 checks JSON (16 distinct; stripped Metrics.LayoutTimeMs), 18 audit JSON (16 distinct). On ref-02, MSAGL and MSAGL Hybrid fallback to InHouse banded layout, producing identical visual files (16 distinct diagrams across 18 runs). All files verified 100% bit-for-bit identical across separate OS processes.

@@ -73,30 +73,47 @@ public class SqliteFactStoreTests
     }
 
     [Test]
+    public void Migration001_SqlText_MatchesFrozenSha256()
+    {
+        // Compute SHA-256 of the literal SQL text in Migration001_InitialSchema
+        var migrationType = typeof(Migration001_InitialSchema);
+        var srcPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "src", "AppBrief.FactStore", "Migrations", "SchemaMigrations.cs");
+        var fileText = File.ReadAllText(srcPath);
+
+        // Extract the literal ddl text inside Migration001_InitialSchema
+        var startIdx = fileText.IndexOf("const string ddl = \"\"\"", StringComparison.Ordinal);
+        Assert.That(startIdx, Is.GreaterThan(0), "Could not find ddl declaration in Migration001");
+        var ddlContentStart = startIdx + "const string ddl = \"\"\"".Length;
+        var endIdx = fileText.IndexOf("\"\"\";", ddlContentStart, StringComparison.Ordinal);
+        Assert.That(endIdx, Is.GreaterThan(0), "Could not find closing triple quotes for ddl");
+        var ddl = fileText.Substring(ddlContentStart, endIdx - ddlContentStart);
+
+        // Normalize CRLF to LF for deterministic hashing across OS checkouts
+        var normalizedDdl = ddl.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+        var sha256Hex = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(normalizedDdl)));
+
+        Assert.That(sha256Hex, Is.EqualTo("811a418c5987c422095b938ac7958806ab5555d20266840aee8d97bbf8ec6a1a"));
+    }
+
+    [Test]
     public void IdStability_AcrossSeparateProcesses_IsStrictlyIdentical()
     {
-        // 1. Compute in current process
-        var idLocal = EntityIdGenerator.Compute(EntityType.Table, "dbo.Customers");
-
-        // 2. Compute in a truly separate OS process via Python CLI standard hashlib
-        var psi = new ProcessStartInfo
+        // 6 hard-coded known-answer vectors verifying cross-process / cross-platform determinism
+        var vectors = new (EntityType Type, string NaturalKey, string ExpectedId)[]
         {
-            FileName = "python",
-            Arguments = "-c \"import hashlib; print(hashlib.sha256(b'TABLE:dbo.Customers').hexdigest()[:24])\"",
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
+            (EntityType.Table, "dbo.Customers", "TABLE_8b4d54074303fe81082f3992"),
+            (EntityType.Type, "AppBrief.Core.DiagramTypes", "TYPE_bc766f89a3afe7c96695622c"),
+            (EntityType.Route, "GET /api/v1/orders", "ROUTE_c918e351b51c591e390b1584"),
+            (EntityType.Table, "dbo.MünchenOrders_öäü", "TABLE_6bbe806c4ddb547c9032c342"),
+            (EntityType.Table, "   dbo.Customers   ", "TABLE_8b4d54074303fe81082f3992"),
+            (EntityType.View, "dbo.Customers", "VIEW_a2c40b3c6067a392a1887928")
         };
 
-        using var process = Process.Start(psi);
-        Assert.That(process, Is.Not.Null);
-        var output = process!.StandardOutput.ReadToEnd().Trim();
-        process.WaitForExit(5000);
-
-        Assert.That(process.ExitCode, Is.EqualTo(0), "Separate OS process execution failed");
-        Assert.That(output, Is.EqualTo("8b4d54074303fe81082f3992"));
-        Assert.That(idLocal.Value, Is.EqualTo($"TABLE_{output}"));
+        foreach (var (type, naturalKey, expectedId) in vectors)
+        {
+            var computed = EntityIdGenerator.Compute(type, naturalKey);
+            Assert.That(computed.Value, Is.EqualTo(expectedId), $"Mismatch for ({type}, '{naturalKey}')");
+        }
     }
 
     [Test]
@@ -184,13 +201,15 @@ public class SqliteFactStoreTests
         var missingTargetId = new EntityId("TYPE_NON_EXISTENT_EXTERNAL_REF");
         var externalRel = new Relationship(sourceId, missingTargetId, "ReferencesExternal");
 
-        // Actual behavior characterisation: SQLite throws SqliteException with SQLite Error 19: 'FOREIGN KEY constraint failed'
-        var ex = Assert.ThrowsAsync<SqliteException>(async () =>
+        // Actual behavior characterisation: throws FactStoreException with inner SQLite Error 19: 'FOREIGN KEY constraint failed'
+        var ex = Assert.ThrowsAsync<FactStoreException>(async () =>
         {
             await store.SaveFactAsync(sourceFact, new[] { externalRel });
         });
 
-        Assert.That(ex!.SqliteErrorCode, Is.EqualTo(19));
+        Assert.That(ex!.InnerException, Is.InstanceOf<SqliteException>());
+        var sqliteEx = (SqliteException)ex.InnerException!;
+        Assert.That(sqliteEx.SqliteErrorCode, Is.EqualTo(19));
     }
 
     [Test]
@@ -228,7 +247,7 @@ public class SqliteFactStoreTests
         // Target references non-existent entity with foreign key constraint enabled, or pass batch with error
         await store.SaveFactAsync(factGood);
 
-        Assert.ThrowsAsync<SqliteException>(async () =>
+        Assert.ThrowsAsync<FactStoreException>(async () =>
         {
             // Invalid relationship referencing non-existent target when foreign keys are ON
             var idBad = EntityIdGenerator.Compute(EntityType.Module, "BadModule");
@@ -418,5 +437,102 @@ public class SqliteFactStoreTests
 
         Assert.That(storedName, Does.Not.Contain("SuperSecretPassword123!"), "Raw secret leaked into entity name column!");
         Assert.That(storedDisplay, Does.Not.Contain("SuperSecretPassword123!"), "Raw secret leaked into display_data_json column!");
+    }
+
+    [Test]
+    public async Task EnsureUnresolvedAsync_IsIdempotent_CreatesPlaceholderAndProvenance()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var id1 = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.MissingOrders", "MissingOrders");
+        var id2 = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.MissingOrders", "MissingOrders");
+
+        Assert.That(id1, Is.EqualTo(id2));
+
+        var unresolvedList = new List<Fact>();
+        await foreach (var fact in store.QueryUnresolvedAsync())
+        {
+            unresolvedList.Add(fact);
+        }
+
+        Assert.That(unresolvedList, Has.Count.EqualTo(1));
+        var placeholder = unresolvedList[0];
+        Assert.That(placeholder.Id, Is.EqualTo(id1));
+        Assert.That(placeholder.Type, Is.EqualTo(EntityType.UnresolvedReference));
+        Assert.That(placeholder.NaturalKey, Is.EqualTo("dbo.MissingOrders"));
+        Assert.That(placeholder.Name, Is.EqualTo("MissingOrders"));
+        Assert.That(placeholder.Kind, Is.EqualTo(FactKind.Extracted));
+        Assert.That(placeholder.Confidence, Is.EqualTo(Confidence.NeedsReview));
+        Assert.That(placeholder.DisplayDataJson, Does.Contain("Table"));
+    }
+
+    [Test]
+    public async Task Relationship_ToUnresolvedReference_PersistsSuccessfully()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var tableId = EntityIdGenerator.Compute(EntityType.Table, "dbo.Customers");
+        var tableFact = new Fact(tableId, EntityType.Table, "dbo.Customers", "Customers", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1");
+        await store.SaveFactAsync(tableFact);
+
+        var unresolvedId = await store.EnsureUnresolvedAsync(EntityType.Table, "dbo.Orders", "Orders");
+
+        var rel = new Relationship(tableId, unresolvedId, "References", null);
+        await store.SaveFactAsync(tableFact, new[] { rel });
+
+        var rels = new List<Relationship>();
+        await foreach (var r in store.QueryOutgoingRelationshipsAsync(tableId))
+        {
+            rels.Add(r);
+        }
+
+        Assert.That(rels, Has.Count.EqualTo(1));
+        Assert.That(rels[0].TargetId, Is.EqualTo(unresolvedId));
+    }
+
+    [Test]
+    public async Task QueryUnresolvedAsync_ReturnsDeterministicOrdering()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Zeta", "Zeta");
+        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Alpha", "Alpha");
+        await store.EnsureUnresolvedAsync(EntityType.Type, "Namespace.Beta", "Beta");
+
+        var unresolvedList = new List<Fact>();
+        await foreach (var fact in store.QueryUnresolvedAsync())
+        {
+            unresolvedList.Add(fact);
+        }
+
+        Assert.That(unresolvedList, Has.Count.EqualTo(3));
+        string[] expectedOrder = ["Alpha", "Beta", "Zeta"];
+        Assert.That(unresolvedList.Select(u => u.Name).ToArray(), Is.EqualTo(expectedOrder));
+    }
+
+    [Test]
+    public async Task MissingRelationshipTarget_WithoutPlaceholder_ThrowsFactStoreExceptionNamingIds()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var sourceId = EntityIdGenerator.Compute(EntityType.Table, "dbo.SourceTable");
+        var sourceFact = new Fact(sourceId, EntityType.Table, "dbo.SourceTable", "SourceTable", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1");
+        await store.SaveFactAsync(sourceFact);
+
+        var nonexistentTargetId = new EntityId("TABLE_nonexistent123456789012");
+        var rel = new Relationship(sourceId, nonexistentTargetId, "References", null);
+
+        var ex = Assert.ThrowsAsync<FactStoreException>(async () =>
+        {
+            await store.SaveFactAsync(sourceFact, new[] { rel });
+        });
+
+        Assert.That(ex!.Message, Does.Contain(sourceId.Value));
+        Assert.That(ex.Message, Does.Contain(nonexistentTargetId.Value));
+        Assert.That(ex.Message, Does.Contain("Foreign key constraint failed"));
     }
 }

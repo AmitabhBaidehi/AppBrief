@@ -2,7 +2,7 @@
 
 ## 1. Overview
 AppBrief stores software engineering facts extracted deterministically from source code, databases, configuration files, and documentation, alongside user-supplied corrections, human architecture validations, and optional AI inferences.
-To ensure predictability, transparency, and trust, conflicting assertions about the same entity or relationship must be resolved according to an explicit precedence order.
+To ensure predictability, transparency, and trust, conflicting assertions about the same entity or relationship are resolved according to an explicit precedence order.
 
 ## 2. Precedence Hierarchy
 Per requirements **FR-FAC-09** and **FR-FAC-10**, the four origin layers follow a strict total ordering:
@@ -16,21 +16,140 @@ $$\text{Approved (Level 4)} > \text{UserCorrection (Level 3)} > \text{Extracted 
    - Explicit manual override or correction provided by the user in AppBrief.
    - Overrides automatically extracted facts and AI inferences.
 3. **Extracted (`FactKind.Extracted` / Layer 2)**:
-   - Facts observed directly in code (Roslyn syntax/symbol trees), database schemas (DacFx metadata), or config files.
+   - Facts observed directly in code (Roslyn syntax/symbol trees), database schemas, or config files.
    - Overrides heuristic or generative AI guesses.
 4. **AiInference (`FactKind.AiInference` / Layer 1)**:
    - Inferences synthesized via heuristic models or AI reasoning. Lowest precedence.
 
-## 3. Conflict Preservation (No Silent Dropping)
-- When a new fact is written that conflicts with an existing fact for the same `EntityId`:
-  - **Losing facts are never deleted**: All assertions and provenance history are preserved in the append-only `provenances` table.
-  - **Conflict Row Recorded**: A row is inserted into the `fact_conflicts` table documenting:
-    - `entity_id`: The affected entity.
-    - `winning_layer`: The winning layer number (e.g. 4 or 3).
-    - `losing_layer`: The losing layer number (e.g. 2 or 1).
-    - `conflict_reason`: Explicit diagnostic message (e.g. `Precedence resolution: layer 4 wins over layer 2`).
-    - `created_at`: UTC timestamp.
-  - **Query Resolution**: Read queries (`GetFactByIdAsync`, `QueryByTypeAsync`, etc.) automatically project the highest precedence assertion using `ORDER BY layer DESC, id DESC LIMIT 1`.
+## 3. Actual DDL (Frozen Migration 001)
+The initial Fact Store schema is created by `Migration001_InitialSchema` within `src/AppBrief.FactStore/Migrations/SchemaMigrations.cs`. The exact DDL as executed against SQLite is:
 
-## 4. Stability and Determinism
-- If two assertions originate from the exact same layer, the conflict is tie-broken deterministically by row ID (`id DESC`), ensuring identical, repeatable query outputs across processes and machines.
+```sql
+-- Entities table
+CREATE TABLE IF NOT EXISTS entities (
+    id TEXT NOT NULL PRIMARY KEY,
+    entity_type TEXT NOT NULL,
+    natural_key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    display_data_json TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS ix_entities_type_name ON entities (entity_type, name, id);
+CREATE INDEX IF NOT EXISTS ix_entities_natural_key ON entities (entity_type, natural_key);
+
+-- Provenance table
+CREATE TABLE IF NOT EXISTS provenances (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_id TEXT NOT NULL,
+    layer INTEGER NOT NULL, -- 1=AiInference, 2=Extracted, 3=UserCorrection, 4=HumanApproved
+    confidence INTEGER NOT NULL, -- 0=Confirmed, 1=Inferred, 2=NeedsReview
+    extraction_method TEXT NOT NULL,
+    run_version TEXT NOT NULL,
+    source_hash TEXT NOT NULL,
+    file_path TEXT,
+    line_number INTEGER,
+    database_object TEXT,
+    document_location TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_provenances_entity_layer ON provenances (entity_id, layer DESC, id DESC);
+CREATE INDEX IF NOT EXISTS ix_provenances_file_path ON provenances (file_path, entity_id);
+
+-- Relationships table
+CREATE TABLE IF NOT EXISTS relationships (
+    source_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    relationship_type TEXT NOT NULL,
+    metadata_json TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    PRIMARY KEY (source_id, target_id, relationship_type),
+    FOREIGN KEY (source_id) REFERENCES entities(id) ON DELETE CASCADE,
+    FOREIGN KEY (target_id) REFERENCES entities(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ix_relationships_target ON relationships (target_id, relationship_type, source_id);
+
+-- Fact conflicts table for preserving losing facts per FR-FAC-10
+CREATE TABLE IF NOT EXISTS fact_conflicts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_id TEXT NOT NULL,
+    winning_layer INTEGER NOT NULL,
+    losing_layer INTEGER NOT NULL,
+    conflict_reason TEXT NOT NULL,
+    dedupe_key TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE,
+    CONSTRAINT uq_fact_conflicts_dedupe UNIQUE (entity_id, dedupe_key)
+);
+
+CREATE INDEX IF NOT EXISTS ix_fact_conflicts_entity ON fact_conflicts (entity_id);
+```
+
+Foreign keys are strictly enforced in SQLite connections (`PRAGMA foreign_keys = ON;`).
+
+## 4. Winner-Selection Query
+The active, winning fact for an entity is resolved deterministically by projecting the highest layer (`layer DESC`), tie-broken by entry sequence (`id DESC`):
+
+### Point Lookup (`GetFactByIdAsync`)
+```sql
+SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
+       p.layer, p.confidence, p.extraction_method, p.run_version, p.source_hash,
+       p.file_path, p.line_number, p.database_object, p.document_location
+FROM entities e
+JOIN (
+    SELECT * FROM provenances
+    WHERE entity_id = @id
+    ORDER BY layer DESC, id DESC
+    LIMIT 1
+) p ON e.id = p.entity_id
+WHERE e.id = @id;
+```
+
+### Batch / Filtered Queries (`QueryByTypeAsync`, `QueryByModuleAsync`, `QueryTableFactsAsync`)
+```sql
+WITH RankedProvenance AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+    FROM provenances
+)
+SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
+       p.layer, p.confidence, p.extraction_method, p.run_version, p.source_hash,
+       p.file_path, p.line_number, p.database_object, p.document_location
+FROM entities e
+JOIN RankedProvenance p ON e.id = p.entity_id AND p.rn = 1
+WHERE e.entity_type = @entityType
+ORDER BY e.name ASC, e.id ASC;
+```
+
+## 5. Conflict Tracking and Deduplication
+When an incoming fact is written for an existing entity:
+1. `provenances` is an append-only log: every assertion's provenance row is inserted and preserved.
+2. If the entity already has an existing highest layer `currentHighestLayer` that differs from `incomingLayer`:
+   - A conflict row is recorded in `fact_conflicts`:
+     - `entity_id`: ID of the conflicting entity.
+     - `winning_layer`: `Math.Max(currentHighestLayer, incomingLayer)`.
+     - `losing_layer`: `Math.Min(currentHighestLayer, incomingLayer)`.
+     - `conflict_reason`: `Precedence resolution: layer {winningLayer} wins over layer {losingLayer}`.
+     - `dedupe_key`: Computed as the first 24 hex characters of the SHA-256 hash of:
+       `"{winningLayer}:{losingLayer}:{method}:{runVersion}:{sourceHash}:{maskedName}"`.
+     - An `ON CONFLICT(entity_id, dedupe_key) DO UPDATE` ensures re-running the same extractor run updates the diagnostic without creating duplicate conflict rows.
+
+## 6. Same-Layer Re-Writes
+When the same layer writes an entity again:
+- In `entities`, the name and display data are updated if `incomingLayer >= currentHighestLayer`.
+- In `provenances`, a new provenance record is appended (`INSERT INTO provenances`), recording the new run version, source hash, and location.
+- Because `currentHighestLayer == incomingLayer`, no new row is written to `fact_conflicts`. The latest write within that layer wins future reads because `ORDER BY layer DESC, id DESC` breaks ties using the higher row `id`.
+
+## 7. Decision D4: Database Entity IDs
+Per Decision D4:
+- Database entity IDs are built strictly from catalog-canonical names by the extractor in M3 (e.g., lowercase schema + lowercase table: `dbo.customers`).
+- `EntityIdGenerator` remains unchanged and agnostic to database quoting quirks. Extractor components are solely responsible for normalizing database identifiers before calling `EntityIdGenerator.ForTable`, `ForColumn`, etc.
+
+## 8. Not Implemented Yet
+The following capabilities defined in requirements are planned for subsequent milestones and are not implemented yet in M2:
+- **FR-FAC-11 (P2)**: Invalidation or superseding of a user correction, restoring the latest extracted payload.
+- **FR-REV (P2)**: Interactive review workflow and human architectural approval state transitions.
+- **FR-RUN-01 (P2)**: Cross-run comparison and differential analysis between runs.

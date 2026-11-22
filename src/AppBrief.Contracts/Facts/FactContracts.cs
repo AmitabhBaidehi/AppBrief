@@ -25,7 +25,18 @@ public enum EntityType
     Rule,
     Role,
     Integration,
-    Diagram
+    Diagram,
+    UnresolvedReference
+}
+
+/// <summary>
+/// Domain exception thrown when an operation against the Fact Store violates consistency constraints.
+/// </summary>
+public class FactStoreException : Exception
+{
+    public FactStoreException() { }
+    public FactStoreException(string message) : base(message) { }
+    public FactStoreException(string message, Exception? innerException) : base(message, innerException) { }
 }
 
 /// <summary>
@@ -181,6 +192,8 @@ public interface IFactStore : IDisposable, IAsyncDisposable
     IAsyncEnumerable<Fact> QueryByLayerAsync(FactKind kind, CancellationToken cancellationToken = default);
     IAsyncEnumerable<Fact> QueryByFeatureAsync(string featureKey, CancellationToken cancellationToken = default);
     IAsyncEnumerable<Fact> QueryByTableAsync(string tableName, CancellationToken cancellationToken = default);
+    ValueTask<EntityId> EnsureUnresolvedAsync(EntityType expectedType, string naturalKey, string hintName, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Fact> QueryUnresolvedAsync(CancellationToken cancellationToken = default);
     IAsyncEnumerable<Relationship> QueryOutgoingRelationshipsAsync(EntityId sourceId, string? relationshipType = null, CancellationToken cancellationToken = default);
     IAsyncEnumerable<Relationship> QueryIncomingRelationshipsAsync(EntityId targetId, string? relationshipType = null, CancellationToken cancellationToken = default);
 }

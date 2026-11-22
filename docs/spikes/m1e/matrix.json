@@ -1,6 +1,6 @@
 {
   "milestone": "M1e (Parked Baseline)",
-  "generatedAtUtc": "2026-11-22T08:55:57Z",
+  "generatedAtUtc": "2026-11-22T09:20:44Z",
   "milestoneStatus": "Not ready",
   "milestoneWording": "Not ready (AT-04 not met; current baseline contains known router defects, text collisions, collinear tracks, and uncompacted dense layouts).",
   "environment": {

@@ -428,6 +428,139 @@ public sealed class SqliteFactStore : IFactStore
         }
     }
 
+    public async ValueTask<EntityId> EnsureUnresolvedAsync(
+        EntityType expectedType,
+        string naturalKey,
+        string hintName,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(naturalKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(hintName);
+
+        var id = EntityIdGenerator.Compute(EntityType.UnresolvedReference, naturalKey);
+        var maskedHint = SecretMasker.Mask(hintName);
+        var displayDataJson = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            expectedType = expectedType.ToString(),
+            hintName = maskedHint
+        });
+
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var tx = (SqliteTransaction)await _connection!.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await using (tx.ConfigureAwait(false))
+            {
+                try
+                {
+                    const string checkSql = "SELECT id FROM entities WHERE id = @id LIMIT 1;";
+                    using (var checkCmd = _connection.CreateCommand())
+                    {
+                        checkCmd.Transaction = tx;
+                        checkCmd.CommandText = checkSql;
+                        checkCmd.Parameters.AddWithValue("@id", id.Value);
+                        var existing = await checkCmd.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
+                        if (existing == null)
+                        {
+                            const string entitySql = """
+                                INSERT INTO entities (id, entity_type, natural_key, name, display_data_json)
+                                VALUES (@id, @entityType, @naturalKey, @name, @displayData);
+                                """;
+                            using var cmd = _connection.CreateCommand();
+                            cmd.Transaction = tx;
+                            cmd.CommandText = entitySql;
+                            cmd.Parameters.AddWithValue("@id", id.Value);
+                            cmd.Parameters.AddWithValue("@entityType", EntityType.UnresolvedReference.ToString());
+                            cmd.Parameters.AddWithValue("@naturalKey", naturalKey);
+                            cmd.Parameters.AddWithValue("@name", maskedHint);
+                            cmd.Parameters.AddWithValue("@displayData", displayDataJson);
+                            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+
+                            const string provSql = """
+                                INSERT INTO provenances (
+                                    entity_id, layer, confidence, extraction_method, run_version, source_hash,
+                                    file_path, line_number, database_object, document_location
+                                )
+                                VALUES (
+                                    @entityId, @layer, @confidence, @method, @runVersion, @sourceHash,
+                                    NULL, NULL, NULL, NULL
+                                );
+                                """;
+                            using var provCmd = _connection.CreateCommand();
+                            provCmd.Transaction = tx;
+                            provCmd.CommandText = provSql;
+                            provCmd.Parameters.AddWithValue("@entityId", id.Value);
+                            provCmd.Parameters.AddWithValue("@layer", (int)FactKind.Extracted); // Layer 2
+                            provCmd.Parameters.AddWithValue("@confidence", (int)Confidence.NeedsReview);
+                            provCmd.Parameters.AddWithValue("@method", "UnresolvedReferencePlaceholder");
+                            provCmd.Parameters.AddWithValue("@runVersion", "1.0.0");
+                            provCmd.Parameters.AddWithValue("@sourceHash", id.Value);
+                            await provCmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+                        }
+                    }
+
+                    await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
+                    return id;
+                }
+                catch
+                {
+                    await tx.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                    throw;
+                }
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    public async IAsyncEnumerable<Fact> QueryUnresolvedAsync(
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+
+        const string sql = """
+            WITH RankedProvenance AS (
+                SELECT *,
+                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                FROM provenances
+            )
+            SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
+                   p.layer, p.confidence, p.extraction_method, p.run_version, p.source_hash,
+                   p.file_path, p.line_number, p.database_object, p.document_location
+            FROM entities e
+            JOIN RankedProvenance p ON e.id = p.entity_id AND p.rn = 1
+            WHERE e.entity_type = @entityType
+            ORDER BY e.name ASC, e.id ASC;
+            """;
+
+        var results = new List<Fact>();
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@entityType", EntityType.UnresolvedReference.ToString());
+
+            using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                results.Add(ReadFact(reader));
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+
+        foreach (var fact in results)
+        {
+            yield return fact;
+        }
+    }
+
     public async IAsyncEnumerable<Relationship> QueryOutgoingRelationshipsAsync(
         EntityId sourceId,
         string? relationshipType = null,
@@ -648,7 +781,17 @@ public sealed class SqliteFactStore : IFactStore
         cmd.Parameters.AddWithValue("@targetId", rel.TargetId.Value);
         cmd.Parameters.AddWithValue("@relType", rel.RelationshipType);
         cmd.Parameters.AddWithValue("@metadata", (object?)maskedMetadata ?? DBNull.Value);
-        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
+        {
+            // Foreign key failure
+            throw new FactStoreException(
+                $"Failed to write relationship '{rel.RelationshipType}' from '{rel.SourceId.Value}' to '{rel.TargetId.Value}': One or both entity IDs do not exist in the Fact Store entities table. Foreign key constraint failed.",
+                ex);
+        }
     }
 
     private static Fact ReadFact(SqliteDataReader reader)
