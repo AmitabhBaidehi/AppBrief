@@ -3,6 +3,9 @@
     <PackageReference Include="Microsoft.Data.SqlClient" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Queries\*.sql" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AppBrief.Contracts\AppBrief.Contracts.csproj" />
     <ProjectReference Include="..\AppBrief.Core\AppBrief.Core.csproj" />
   </ItemGroup>
