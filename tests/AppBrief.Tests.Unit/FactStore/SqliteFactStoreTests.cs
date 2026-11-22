@@ -96,6 +96,49 @@ public class SqliteFactStoreTests
     }
 
     [Test]
+    public void SchemaDdl_Snapshot()
+    {
+        // Generates the real sorted table DDL from sqlite_master via MigrationRunner
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        var runner = new MigrationRunner();
+        runner.Migrate(connection);
+
+        var tables = new List<string>();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                tables.Add(reader.GetString(0));
+            }
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("-- Schema DDL Snapshot generated from sqlite_master via MigrationRunner");
+        for (int i = 0; i < tables.Count; i++)
+        {
+            var table = tables[i];
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT sql FROM sqlite_master WHERE type='table' AND name = @name;";
+            cmd.Parameters.AddWithValue("@name", table);
+            var sql = (string)cmd.ExecuteScalar()!;
+            sb.AppendLine(sql + ";");
+            if (i < tables.Count - 1)
+            {
+                sb.AppendLine();
+            }
+        }
+
+        var snapshotPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "docs", "progress", "schema-ddl.generated.sql");
+        var expectedContent = File.ReadAllText(snapshotPath);
+
+        static string Norm(string s) => System.Text.RegularExpressions.Regex.Replace(s.Replace("\r\n", "\n", StringComparison.Ordinal), @"\s+", " ").Trim();
+        Assert.That(Norm(sb.ToString()), Is.EqualTo(Norm(expectedContent)), "Committed docs/progress/schema-ddl.generated.sql differs from live sqlite_master DDL.");
+    }
+
+    [Test]
     public void DesignNote_ContainsCurrentSchemaDdl()
     {
         // Generates the real table DDL from sqlite_master via MigrationRunner
@@ -629,6 +672,28 @@ public class SqliteFactStoreTests
         Assert.That(await reader.ReadAsync(), Is.True);
         var count = reader.GetInt32(0);
         Assert.That(count, Is.EqualTo(2), "Additional reference locations must add provenances without duplicating entities!");
+    }
+
+    [Test]
+    public async Task EnsureUnresolved_SameReferencedFromTwice_DoesNotDuplicateProvenance()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var loc = new SourceLocation("src/Controllers/OrderController.cs", 42, null, null);
+        var id1 = await store.EnsureUnresolvedAsync(EntityType.Type, "Contoso.IPaymentProcessor", "IPaymentProcessor", loc, "Interface missing from references");
+        var id2 = await store.EnsureUnresolvedAsync(EntityType.Type, "Contoso.IPaymentProcessor", "IPaymentProcessor", loc, "Interface missing from references");
+
+        Assert.That(id1, Is.EqualTo(id2));
+
+        await using var conn = new SqliteConnection($"Data Source={_tempDbPath}");
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM provenances WHERE entity_id = @id;";
+        cmd.Parameters.AddWithValue("@id", id1.Value);
+
+        var count = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+        Assert.That(count, Is.EqualTo(1), "Identical EnsureUnresolved calls must not duplicate provenances");
     }
 
     [Test]

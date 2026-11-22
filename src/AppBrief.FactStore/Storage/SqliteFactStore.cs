@@ -196,6 +196,7 @@ public sealed class SqliteFactStore : IFactStore
     {
         await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
 
+        // MARKER: WINNER_SELECTION_SQL_START
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
@@ -210,6 +211,7 @@ public sealed class SqliteFactStore : IFactStore
             WHERE e.entity_type = @entityType
             ORDER BY e.name ASC, e.id ASC;
             """;
+        // MARKER: WINNER_SELECTION_SQL_END
 
         var results = new List<Fact>();
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -483,32 +485,56 @@ public sealed class SqliteFactStore : IFactStore
                         }
                     }
 
-                    // Always insert provenance for the reference location per FR-COD-18 / FR-COV-02
-                    const string provSql = """
-                        INSERT INTO provenances (
-                            entity_id, layer, confidence, extraction_method, run_version, source_hash,
-                            file_path, line_number, database_object, document_location
-                        )
-                        VALUES (
-                            @entityId, @layer, @confidence, @method, @runVersion, @sourceHash,
-                            @filePath, @line, @dbObj, @docLoc
-                        );
+                    // Check if an identical provenance for this reference location already exists
+                    const string provCheckSql = """
+                        SELECT id FROM provenances
+                        WHERE entity_id = @entityId
+                          AND layer = @layer
+                          AND (file_path IS @filePath OR (file_path IS NULL AND @filePath IS NULL))
+                          AND (line_number IS @line OR (line_number IS NULL AND @line IS NULL))
+                          AND (database_object IS @dbObj OR (database_object IS NULL AND @dbObj IS NULL))
+                          AND (document_location IS @docLoc OR (document_location IS NULL AND @docLoc IS NULL))
+                        LIMIT 1;
                         """;
-                    using (var provCmd = _connection.CreateCommand())
+                    using (var provCheckCmd = _connection.CreateCommand())
                     {
-                        provCmd.Transaction = tx;
-                        provCmd.CommandText = provSql;
-                        provCmd.Parameters.AddWithValue("@entityId", id.Value);
-                        provCmd.Parameters.AddWithValue("@layer", (int)FactKind.Extracted); // Layer 2
-                        provCmd.Parameters.AddWithValue("@confidence", (int)Confidence.NeedsReview);
-                        provCmd.Parameters.AddWithValue("@method", $"UnresolvedReference: {reason}");
-                        provCmd.Parameters.AddWithValue("@runVersion", "1.0.0");
-                        provCmd.Parameters.AddWithValue("@sourceHash", id.Value);
-                        provCmd.Parameters.AddWithValue("@filePath", (object?)referencedFrom.FilePath ?? DBNull.Value);
-                        provCmd.Parameters.AddWithValue("@line", (object?)referencedFrom.LineNumber ?? DBNull.Value);
-                        provCmd.Parameters.AddWithValue("@dbObj", (object?)referencedFrom.DatabaseObject ?? DBNull.Value);
-                        provCmd.Parameters.AddWithValue("@docLoc", (object?)referencedFrom.DocumentLocation ?? DBNull.Value);
-                        await provCmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+                        provCheckCmd.Transaction = tx;
+                        provCheckCmd.CommandText = provCheckSql;
+                        provCheckCmd.Parameters.AddWithValue("@entityId", id.Value);
+                        provCheckCmd.Parameters.AddWithValue("@layer", (int)FactKind.Extracted);
+                        provCheckCmd.Parameters.AddWithValue("@filePath", (object?)referencedFrom.FilePath ?? DBNull.Value);
+                        provCheckCmd.Parameters.AddWithValue("@line", (object?)referencedFrom.LineNumber ?? DBNull.Value);
+                        provCheckCmd.Parameters.AddWithValue("@dbObj", (object?)referencedFrom.DatabaseObject ?? DBNull.Value);
+                        provCheckCmd.Parameters.AddWithValue("@docLoc", (object?)referencedFrom.DocumentLocation ?? DBNull.Value);
+
+                        var existingProv = await provCheckCmd.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
+                        if (existingProv == null)
+                        {
+                            const string provSql = """
+                                INSERT INTO provenances (
+                                    entity_id, layer, confidence, extraction_method, run_version, source_hash,
+                                    file_path, line_number, database_object, document_location
+                                )
+                                VALUES (
+                                    @entityId, @layer, @confidence, @method, @runVersion, @sourceHash,
+                                    @filePath, @line, @dbObj, @docLoc
+                                );
+                                """;
+                            using var provCmd = _connection.CreateCommand();
+                            provCmd.Transaction = tx;
+                            provCmd.CommandText = provSql;
+                            provCmd.Parameters.AddWithValue("@entityId", id.Value);
+                            provCmd.Parameters.AddWithValue("@layer", (int)FactKind.Extracted); // Layer 2
+                            provCmd.Parameters.AddWithValue("@confidence", (int)Confidence.NeedsReview);
+                            provCmd.Parameters.AddWithValue("@method", $"UnresolvedReference: {reason}");
+                            provCmd.Parameters.AddWithValue("@runVersion", "1.0.0");
+                            provCmd.Parameters.AddWithValue("@sourceHash", id.Value);
+                            provCmd.Parameters.AddWithValue("@filePath", (object?)referencedFrom.FilePath ?? DBNull.Value);
+                            provCmd.Parameters.AddWithValue("@line", (object?)referencedFrom.LineNumber ?? DBNull.Value);
+                            provCmd.Parameters.AddWithValue("@dbObj", (object?)referencedFrom.DatabaseObject ?? DBNull.Value);
+                            provCmd.Parameters.AddWithValue("@docLoc", (object?)referencedFrom.DocumentLocation ?? DBNull.Value);
+                            await provCmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+                        }
                     }
 
                     await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -532,6 +558,7 @@ public sealed class SqliteFactStore : IFactStore
     {
         await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
 
+        // MARKER: WINNER_SELECTION_SQL_START
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
@@ -546,6 +573,7 @@ public sealed class SqliteFactStore : IFactStore
             WHERE e.entity_type = @entityType
             ORDER BY e.name ASC, e.id ASC;
             """;
+        // MARKER: WINNER_SELECTION_SQL_END
 
         var results = new List<Fact>();
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
