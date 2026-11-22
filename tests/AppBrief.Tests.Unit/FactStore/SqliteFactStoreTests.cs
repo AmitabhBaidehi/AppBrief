@@ -96,6 +96,28 @@ public class SqliteFactStoreTests
     }
 
     [Test]
+    public void Migration002_SqlText_MatchesFrozenSha256()
+    {
+        // Compute SHA-256 of the literal SQL text in Migration002_ProvenanceAndRelationshipMetadata
+        var srcPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "src", "AppBrief.FactStore", "Migrations", "SchemaMigrations.cs");
+        var fileText = File.ReadAllText(srcPath);
+
+        var startIdx = fileText.IndexOf("public sealed class Migration002_ProvenanceAndRelationshipMetadata", StringComparison.Ordinal);
+        Assert.That(startIdx, Is.GreaterThan(0), "Could not find Migration002 class");
+        var ddlStart = fileText.IndexOf("const string ddl = \"\"\"", startIdx, StringComparison.Ordinal);
+        Assert.That(ddlStart, Is.GreaterThan(0), "Could not find ddl declaration in Migration002");
+        var ddlContentStart = ddlStart + "const string ddl = \"\"\"".Length;
+        var endIdx = fileText.IndexOf("\"\"\";", ddlContentStart, StringComparison.Ordinal);
+        Assert.That(endIdx, Is.GreaterThan(0), "Could not find closing triple quotes for Migration002 ddl");
+        var ddl = fileText.Substring(ddlContentStart, endIdx - ddlContentStart);
+
+        var normalizedDdl = ddl.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+        var sha256Hex = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(normalizedDdl)));
+
+        Assert.That(sha256Hex, Is.EqualTo("c6236be798c0a77cb4ebfab805340a1d3b7dba1b033c84c85018a90af34958aa"));
+    }
+
+    [Test]
     public void SchemaDdl_Snapshot()
     {
         // Generates the real sorted table DDL from sqlite_master via MigrationRunner
@@ -435,7 +457,7 @@ public class SqliteFactStoreTests
             using var cmd = connection.CreateCommand();
             cmd.CommandText = "SELECT MAX(version) FROM schema_version;";
             var v = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-            Assert.That(v, Is.EqualTo(1));
+            Assert.That(v, Is.EqualTo(MigrationRunner.LatestVersion));
         }
     }
 
@@ -717,5 +739,362 @@ public class SqliteFactStoreTests
         Assert.That(ex!.Message, Does.Contain(sourceId.Value));
         Assert.That(ex.Message, Does.Contain(nonexistentTargetId.Value));
         Assert.That(ex.Message, Does.Contain("Foreign key constraint failed"));
+    }
+
+    [Test]
+    public void Migration_V1_To_V2_PreservesDataAndCollapsesDuplicates()
+    {
+        // 1. Setup a database with Migration 1 only
+        using (var connection = new SqliteConnection($"Data Source={_tempDbPath};Mode=ReadWriteCreate"))
+        {
+            connection.Open();
+            var m1Runner = new MigrationRunner(new ISchemaMigration[] { new Migration001_InitialSchema() });
+            m1Runner.Migrate(connection);
+
+            using var cmd = connection.CreateCommand();
+            // Insert entity
+            cmd.CommandText = """
+                INSERT INTO entities (id, entity_type, natural_key, name)
+                VALUES ('ENT_1', 'Table', 'dbo.Orders', 'Orders');
+
+                -- Insert duplicate provenances with same entity, layer, and location
+                INSERT INTO provenances (id, entity_id, layer, confidence, extraction_method, run_version, source_hash, file_path, line_number)
+                VALUES (1, 'ENT_1', 2, 0, 'ExtractorA', '1.0', 'hash1', 'dbo/Orders.sql', 10);
+
+                INSERT INTO provenances (id, entity_id, layer, confidence, extraction_method, run_version, source_hash, file_path, line_number)
+                VALUES (2, 'ENT_1', 2, 0, 'ExtractorA', '1.1', 'hash2', 'dbo/Orders.sql', 10);
+
+                -- Insert distinct location provenance
+                INSERT INTO provenances (id, entity_id, layer, confidence, extraction_method, run_version, source_hash, file_path, line_number)
+                VALUES (3, 'ENT_1', 2, 0, 'ExtractorB', '1.0', 'hash3', 'src/Orders.cs', 50);
+
+                -- Insert relationship under v1 schema
+                INSERT INTO entities (id, entity_type, natural_key, name)
+                VALUES ('ENT_2', 'Table', 'dbo.Customers', 'Customers');
+
+                INSERT INTO relationships (source_id, target_id, relationship_type, metadata_json)
+                VALUES ('ENT_1', 'ENT_2', 'References', '{"fk":"FK_Orders_Customers"}');
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        // 2. Run full MigrationRunner (upgrades from v1 to v2)
+        using (var connection = new SqliteConnection($"Data Source={_tempDbPath}"))
+        {
+            connection.Open();
+            var runner = new MigrationRunner();
+            runner.Migrate(connection);
+
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT MAX(version) FROM schema_version;";
+            var v = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+            Assert.That(v, Is.EqualTo(MigrationRunner.LatestVersion));
+
+            // Verify duplicates collapsed, keeping highest id (id 2 kept, id 1 removed)
+            cmd.CommandText = "SELECT id, run_version FROM provenances WHERE entity_id = 'ENT_1' ORDER BY id ASC;";
+            using var reader = cmd.ExecuteReader();
+            var survivingIds = new List<(long Id, string RunVersion)>();
+            while (reader.Read())
+            {
+                survivingIds.Add((reader.GetInt64(0), reader.GetString(1)));
+            }
+
+            Assert.That(survivingIds, Has.Count.EqualTo(2));
+            Assert.That(survivingIds[0].Id, Is.EqualTo(2));
+            Assert.That(survivingIds[0].RunVersion, Is.EqualTo("1.1"));
+            Assert.That(survivingIds[1].Id, Is.EqualTo(3));
+
+            // Verify relationship columns migrated with defaults
+            using var relCmd = connection.CreateCommand();
+            relCmd.CommandText = "SELECT confidence, layer, extraction_method, run_version, source_hash FROM relationships WHERE source_id = 'ENT_1';";
+            using var relReader = relCmd.ExecuteReader();
+            Assert.That(relReader.Read(), Is.True);
+            Assert.That(relReader.GetInt32(0), Is.EqualTo(0));
+            Assert.That(relReader.GetInt32(1), Is.EqualTo(2));
+            Assert.That(relReader.GetString(2), Is.EqualTo("Unknown"));
+            Assert.That(relReader.GetString(3), Is.EqualTo("1.0"));
+        }
+    }
+
+    [Test]
+    public async Task BulkScaling_TenThousandEntities_AcrossThreeRuns_MaintainsConstantRowCount()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        const int entityCount = 10_000;
+        var facts = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>(entityCount);
+
+        for (int i = 0; i < entityCount; i++)
+        {
+            var id = EntityIdGenerator.Compute(EntityType.Member, $"App.Services.Service_{i}:Method_{i}()");
+            var fact = new Fact(
+                Id: id,
+                Type: EntityType.Member,
+                NaturalKey: $"App.Services.Service_{i}:Method_{i}()",
+                Name: $"Method_{i}",
+                Kind: FactKind.Extracted,
+                Confidence: Confidence.Confirmed,
+                Location: new SourceLocation($"src/Services/Service_{i}.cs", i + 1, null, null),
+                ExtractionMethod: "RoslynCodeExtractor",
+                RunVersion: "run-1",
+                SourceHash: $"hash_{i}_run1");
+            facts.Add((fact, null));
+        }
+
+        // Run 1
+        var sw1 = Stopwatch.StartNew();
+        await store.SaveBatchAsync(facts);
+        sw1.Stop();
+
+        // Run 2: re-run with run-2 version and updated source hashes
+        var factsRun2 = facts.Select(f =>
+            (f.Fact with { RunVersion = "run-2", SourceHash = f.Fact.SourceHash + "_run2" }, (IEnumerable<Relationship>?)null)).ToList();
+        var sw2 = Stopwatch.StartNew();
+        await store.SaveBatchAsync(factsRun2);
+        sw2.Stop();
+
+        // Run 3: re-run with run-3 version
+        var factsRun3 = facts.Select(f =>
+            (f.Fact with { RunVersion = "run-3", SourceHash = f.Fact.SourceHash + "_run3" }, (IEnumerable<Relationship>?)null)).ToList();
+        var sw3 = Stopwatch.StartNew();
+        await store.SaveBatchAsync(factsRun3);
+        sw3.Stop();
+
+        // Inspect row counts in SQLite
+        await using var conn = new SqliteConnection($"Data Source={_tempDbPath}");
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+
+        cmd.CommandText = "SELECT COUNT(*) FROM entities;";
+        var entityRows = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+
+        cmd.CommandText = "SELECT COUNT(*) FROM provenances;";
+        var provRows = Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+
+        await TestContext.Out.WriteLineAsync($"[BULK_SCALING_MEASUREMENT] Entities: {entityRows}, Provenances: {provRows}. Timings: Run 1 = {sw1.ElapsedMilliseconds} ms, Run 2 = {sw2.ElapsedMilliseconds} ms, Run 3 = {sw3.ElapsedMilliseconds} ms.");
+
+        Assert.That(entityRows, Is.EqualTo(entityCount), "Entity row count must match exactly 10,000");
+        Assert.That(provRows, Is.EqualTo(entityCount), "Provenance row count must stay exactly 10,000 across 3 runs due to upsert");
+    }
+
+    [Test]
+    public async Task WinnerSelection_InsertedInDifferentOrders_GivesIdenticalQueryOutput()
+    {
+        // 3 permutations of facts for an entity across different layers and runs
+        var entityId = EntityIdGenerator.Compute(EntityType.Table, "dbo.OrderHeaders");
+
+        var f1_ai = new Fact(entityId, EntityType.Table, "dbo.OrderHeaders", "OrderHeaders_AI", FactKind.AiInference, Confidence.NeedsReview, new SourceLocation("ai.txt", 1, null, null), "AI", "1.0", "h_ai");
+        var f2_extractedA = new Fact(entityId, EntityType.Table, "dbo.OrderHeaders", "OrderHeaders_Extracted", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("b_file.cs", 20, null, null), "ExtractorZ", "1.0", "h_ex1");
+        var f3_extractedB = new Fact(entityId, EntityType.Table, "dbo.OrderHeaders", "OrderHeaders_Extracted", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("a_file.cs", 10, null, null), "ExtractorA", "1.0", "h_ex2");
+
+        // Order permutation 1: f1, f2, f3
+        var dbPath1 = Path.Combine(Path.GetTempPath(), "AppBrief_OrderPerm1_" + Guid.NewGuid().ToString("N") + ".db");
+        // Order permutation 2: f3, f2, f1
+        var dbPath2 = Path.Combine(Path.GetTempPath(), "AppBrief_OrderPerm2_" + Guid.NewGuid().ToString("N") + ".db");
+        // Order permutation 3: f2, f1, f3
+        var dbPath3 = Path.Combine(Path.GetTempPath(), "AppBrief_OrderPerm3_" + Guid.NewGuid().ToString("N") + ".db");
+
+        try
+        {
+            await using (var s1 = new SqliteFactStore(dbPath1))
+            {
+                await s1.InitializeAsync();
+                await s1.SaveFactAsync(f1_ai);
+                await s1.SaveFactAsync(f2_extractedA);
+                await s1.SaveFactAsync(f3_extractedB);
+            }
+
+            await using (var s2 = new SqliteFactStore(dbPath2))
+            {
+                await s2.InitializeAsync();
+                await s2.SaveFactAsync(f3_extractedB);
+                await s2.SaveFactAsync(f2_extractedA);
+                await s2.SaveFactAsync(f1_ai);
+            }
+
+            await using (var s3 = new SqliteFactStore(dbPath3))
+            {
+                await s3.InitializeAsync();
+                await s3.SaveFactAsync(f2_extractedA);
+                await s3.SaveFactAsync(f1_ai);
+                await s3.SaveFactAsync(f3_extractedB);
+            }
+
+            Fact? r1, r2, r3;
+            await using (var s1 = new SqliteFactStore(dbPath1))
+            {
+                await s1.InitializeAsync();
+                r1 = await s1.GetFactByIdAsync(entityId);
+            }
+            await using (var s2 = new SqliteFactStore(dbPath2))
+            {
+                await s2.InitializeAsync();
+                r2 = await s2.GetFactByIdAsync(entityId);
+            }
+            await using (var s3 = new SqliteFactStore(dbPath3))
+            {
+                await s3.InitializeAsync();
+                r3 = await s3.GetFactByIdAsync(entityId);
+            }
+
+            Assert.That(r1, Is.Not.Null);
+            Assert.That(r2, Is.Not.Null);
+            Assert.That(r3, Is.Not.Null);
+
+            // In all 3 orderings, Extracted beats AI, and between f2 and f3 (both Extracted, Confirmed):
+            // f3 location ("a_file.cs", 10) tie-breaks before f2 ("b_file.cs", 20).
+            Assert.That(r1!.Location.FilePath, Is.EqualTo("a_file.cs"));
+            Assert.That(r1.ExtractionMethod, Is.EqualTo("ExtractorA"));
+
+            Assert.That(r2!.Location.FilePath, Is.EqualTo(r1.Location.FilePath));
+            Assert.That(r2.ExtractionMethod, Is.EqualTo(r1.ExtractionMethod));
+
+            Assert.That(r3!.Location.FilePath, Is.EqualTo(r1.Location.FilePath));
+            Assert.That(r3.ExtractionMethod, Is.EqualTo(r1.ExtractionMethod));
+        }
+        finally
+        {
+            if (File.Exists(dbPath1)) try { File.Delete(dbPath1); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            if (File.Exists(dbPath2)) try { File.Delete(dbPath2); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            if (File.Exists(dbPath3)) try { File.Delete(dbPath3); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Test]
+    public async Task SameInput_InsertedInDifferentOrder_GivesIdenticalQueryOutput()
+    {
+        // Tests both entity and relationship queries across differing insertion orders
+        var e1 = new Fact(EntityIdGenerator.Compute(EntityType.Table, "dbo.Alpha"), EntityType.Table, "dbo.Alpha", "Alpha", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("alpha.sql", 1, null, null), "Sql", "1.0", "hA");
+        var e2 = new Fact(EntityIdGenerator.Compute(EntityType.Table, "dbo.Beta"), EntityType.Table, "dbo.Beta", "Beta", FactKind.Extracted, Confidence.Confirmed, new SourceLocation("beta.sql", 1, null, null), "Sql", "1.0", "hB");
+        var rel = new Relationship(e1.Id, e2.Id, "References", "{\"cardinality\":\"1:N\"}", FactKind.Extracted, Confidence.Confirmed, "Sql", "1.0", "hRel", new SourceLocation("alpha.sql", 5, null, null));
+
+        var db1 = Path.Combine(Path.GetTempPath(), "AppBrief_SameInput1_" + Guid.NewGuid().ToString("N") + ".db");
+        var db2 = Path.Combine(Path.GetTempPath(), "AppBrief_SameInput2_" + Guid.NewGuid().ToString("N") + ".db");
+
+        try
+        {
+            await using (var s1 = new SqliteFactStore(db1))
+            {
+                await s1.InitializeAsync();
+                await s1.SaveFactAsync(e1);
+                await s1.SaveFactAsync(e2, new[] { rel });
+            }
+
+            await using (var s2 = new SqliteFactStore(db2))
+            {
+                await s2.InitializeAsync();
+                await s2.SaveFactAsync(e2);
+                await s2.SaveFactAsync(e1, new[] { rel });
+            }
+
+            List<Fact> facts1 = new(), facts2 = new();
+            List<Relationship> rels1 = new(), rels2 = new();
+
+            await using (var s1 = new SqliteFactStore(db1))
+            {
+                await s1.InitializeAsync();
+                await foreach (var f in s1.QueryByTypeAsync(EntityType.Table)) facts1.Add(f);
+                await foreach (var r in s1.QueryOutgoingRelationshipsAsync(e1.Id)) rels1.Add(r);
+            }
+
+            await using (var s2 = new SqliteFactStore(db2))
+            {
+                await s2.InitializeAsync();
+                await foreach (var f in s2.QueryByTypeAsync(EntityType.Table)) facts2.Add(f);
+                await foreach (var r in s2.QueryOutgoingRelationshipsAsync(e1.Id)) rels2.Add(r);
+            }
+
+            Assert.That(facts1.Select(f => (f.Id.Value, f.Name)), Is.EqualTo(facts2.Select(f => (f.Id.Value, f.Name))));
+            Assert.That(rels1.Select(r => (r.SourceId.Value, r.TargetId.Value, r.RelationshipType, r.ExtractionMethod)),
+                        Is.EqualTo(rels2.Select(r => (r.SourceId.Value, r.TargetId.Value, r.RelationshipType, r.ExtractionMethod))));
+        }
+        finally
+        {
+            if (File.Exists(db1)) try { File.Delete(db1); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            if (File.Exists(db2)) try { File.Delete(db2); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Test]
+    public void CorruptFileDiagnostics_ProducesActionablePlainEnglishMessage()
+    {
+        // Write completely corrupt byte sequence to file
+        File.WriteAllBytes(_tempDbPath, new byte[] { 0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02, 0x03, 0x04 });
+
+        using var connection = new SqliteConnection($"Data Source={_tempDbPath}");
+        connection.Open();
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+        {
+            MigrationRunner.VerifyDatabaseIntegrity(connection);
+        });
+
+        Assert.That(ex!.Message, Does.Contain("Corrupt or invalid SQLite database file in Fact Store"));
+        Assert.That(ex.Message, Does.Contain("What happened:"));
+        Assert.That(ex.Message, Does.Contain("What it affects:"));
+        Assert.That(ex.Message, Does.Contain("What to do:"));
+    }
+
+    [Test]
+    public async Task Relationship_ProvenanceAndPrecedence_WorksDeterministically()
+    {
+        await using var store = new SqliteFactStore(_tempDbPath);
+        await store.InitializeAsync();
+
+        var idA = EntityIdGenerator.Compute(EntityType.Table, "dbo.Users");
+        var idB = EntityIdGenerator.Compute(EntityType.Table, "dbo.Roles");
+        await store.SaveFactAsync(new Fact(idA, EntityType.Table, "dbo.Users", "Users", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1"));
+        await store.SaveFactAsync(new Fact(idB, EntityType.Table, "dbo.Roles", "Roles", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h2"));
+
+        // 1. Initial extracted relationship (Layer 2)
+        var relExtracted = new Relationship(
+            idA, idB, "MemberOf", "{\"role\":\"user\"}",
+            FactKind.Extracted, Confidence.Confirmed, "DbExtractor", "1.0", "hRel1",
+            new SourceLocation("users.sql", 15, null, null));
+
+        await store.SaveFactAsync(
+            new Fact(idA, EntityType.Table, "dbo.Users", "Users", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1"),
+            new[] { relExtracted });
+
+        var outgoing1 = new List<Relationship>();
+        await foreach (var r in store.QueryOutgoingRelationshipsAsync(idA)) outgoing1.Add(r);
+        Assert.That(outgoing1, Has.Count.EqualTo(1));
+        Assert.That(outgoing1[0].Kind, Is.EqualTo(FactKind.Extracted));
+        Assert.That(outgoing1[0].ExtractionMethod, Is.EqualTo("DbExtractor"));
+        Assert.That(outgoing1[0].Location?.LineNumber, Is.EqualTo(15));
+
+        // 2. UserCorrection (Layer 3) overwrites Layer 2
+        var relCorrection = new Relationship(
+            idA, idB, "MemberOf", "{\"role\":\"admin_override\"}",
+            FactKind.UserCorrection, Confidence.Confirmed, "UserUiCorrection", "2.0", "hRel2",
+            new SourceLocation(null, null, null, "UserEditModal"));
+
+        await store.SaveFactAsync(
+            new Fact(idA, EntityType.Table, "dbo.Users", "Users", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1"),
+            new[] { relCorrection });
+
+        var outgoing2 = new List<Relationship>();
+        await foreach (var r in store.QueryOutgoingRelationshipsAsync(idA)) outgoing2.Add(r);
+        Assert.That(outgoing2, Has.Count.EqualTo(1));
+        Assert.That(outgoing2[0].Kind, Is.EqualTo(FactKind.UserCorrection));
+        Assert.That(outgoing2[0].ExtractionMethod, Is.EqualTo("UserUiCorrection"));
+        Assert.That(outgoing2[0].MetadataJson, Does.Contain("admin_override"));
+
+        // 3. Lower precedence write (AI Inference / Layer 1) does NOT overwrite Layer 3
+        var relAi = new Relationship(
+            idA, idB, "MemberOf", "{\"role\":\"ai_guess\"}",
+            FactKind.AiInference, Confidence.NeedsReview, "LlmClassifier", "3.0", "hRel3",
+            new SourceLocation("ai.log", 1, null, null));
+
+        await store.SaveFactAsync(
+            new Fact(idA, EntityType.Table, "dbo.Users", "Users", FactKind.Extracted, Confidence.Confirmed, new SourceLocation(), "DB", "1.0", "h1"),
+            new[] { relAi });
+
+        var outgoing3 = new List<Relationship>();
+        await foreach (var r in store.QueryOutgoingRelationshipsAsync(idA)) outgoing3.Add(r);
+        Assert.That(outgoing3, Has.Count.EqualTo(1));
+        Assert.That(outgoing3[0].Kind, Is.EqualTo(FactKind.UserCorrection));
+        Assert.That(outgoing3[0].ExtractionMethod, Is.EqualTo("UserUiCorrection"));
     }
 }

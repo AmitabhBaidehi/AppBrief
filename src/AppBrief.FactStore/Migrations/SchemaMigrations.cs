@@ -104,3 +104,54 @@ public sealed class Migration001_InitialSchema : ISchemaMigration
         cmd.ExecuteNonQuery();
     }
 }
+
+/// <summary>
+/// Applies Migration v2 adding provenances unique location index and relationship provenance metadata.
+/// </summary>
+public sealed class Migration002_ProvenanceAndRelationshipMetadata : ISchemaMigration
+{
+    public int Version => 2;
+    public string Description => "Add provenance idempotence index and relationship provenance metadata";
+
+    public void Upgrade(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        const string ddl = """
+            -- Deduplicate existing provenances keeping highest id
+            DELETE FROM provenances
+            WHERE id NOT IN (
+                SELECT MAX(id)
+                FROM provenances
+                GROUP BY entity_id, layer, extraction_method,
+                         COALESCE(file_path, ''),
+                         COALESCE(line_number, -1),
+                         COALESCE(database_object, ''),
+                         COALESCE(document_location, '')
+            );
+
+            -- Unique index ensuring provenance idempotence per entity, layer, and source location
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_provenances_entity_layer_location ON provenances (
+                entity_id,
+                layer,
+                extraction_method,
+                COALESCE(file_path, ''),
+                COALESCE(line_number, -1),
+                COALESCE(database_object, ''),
+                COALESCE(document_location, '')
+            );
+
+            -- Relationship provenance metadata columns
+            ALTER TABLE relationships ADD COLUMN confidence INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE relationships ADD COLUMN layer INTEGER NOT NULL DEFAULT 2;
+            ALTER TABLE relationships ADD COLUMN extraction_method TEXT NOT NULL DEFAULT 'Unknown';
+            ALTER TABLE relationships ADD COLUMN run_version TEXT NOT NULL DEFAULT '1.0';
+            ALTER TABLE relationships ADD COLUMN source_hash TEXT NOT NULL DEFAULT '';
+            ALTER TABLE relationships ADD COLUMN file_path TEXT;
+            ALTER TABLE relationships ADD COLUMN line_number INTEGER;
+            """;
+
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
+        cmd.CommandText = ddl;
+        cmd.ExecuteNonQuery();
+    }
+}

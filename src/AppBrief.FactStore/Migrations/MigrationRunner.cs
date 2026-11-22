@@ -8,12 +8,21 @@ namespace AppBrief.FactStore.Migrations;
 /// </summary>
 public sealed class MigrationRunner
 {
+    /// <summary>
+    /// Current latest schema version supported by this runner.
+    /// </summary>
+    public const int LatestVersion = 2;
+
     private readonly IReadOnlyList<ISchemaMigration> _migrations;
 
     public MigrationRunner(IEnumerable<ISchemaMigration>? migrations = null)
     {
         _migrations = migrations?.OrderBy(m => m.Version).ToList()
-                      ?? new List<ISchemaMigration> { new Migration001_InitialSchema() };
+                      ?? new List<ISchemaMigration>
+                      {
+                          new Migration001_InitialSchema(),
+                          new Migration002_ProvenanceAndRelationshipMetadata()
+                      };
     }
 
     /// <summary>

@@ -166,7 +166,7 @@ public sealed class SqliteFactStore : IFactStore
                 JOIN (
                     SELECT * FROM provenances
                     WHERE entity_id = @id
-                    ORDER BY layer DESC, id DESC
+                    ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
                     LIMIT 1
                 ) p ON e.id = p.entity_id
                 WHERE e.id = @id;
@@ -200,7 +200,10 @@ public sealed class SqliteFactStore : IFactStore
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
-                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                       ROW_NUMBER() OVER (
+                           PARTITION BY entity_id
+                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                       ) as rn
                 FROM provenances
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -249,7 +252,10 @@ public sealed class SqliteFactStore : IFactStore
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
-                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                       ROW_NUMBER() OVER (
+                           PARTITION BY entity_id
+                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                       ) as rn
                 FROM provenances
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -296,7 +302,10 @@ public sealed class SqliteFactStore : IFactStore
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
-                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                       ROW_NUMBER() OVER (
+                           PARTITION BY entity_id
+                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                       ) as rn
                 FROM provenances
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -344,7 +353,10 @@ public sealed class SqliteFactStore : IFactStore
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
-                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                       ROW_NUMBER() OVER (
+                           PARTITION BY entity_id
+                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                       ) as rn
                 FROM provenances
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -392,7 +404,10 @@ public sealed class SqliteFactStore : IFactStore
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
-                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                       ROW_NUMBER() OVER (
+                           PARTITION BY entity_id
+                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                       ) as rn
                 FROM provenances
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -562,7 +577,10 @@ public sealed class SqliteFactStore : IFactStore
         const string sql = """
             WITH RankedProvenance AS (
                 SELECT *,
-                       ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+                       ROW_NUMBER() OVER (
+                           PARTITION BY entity_id
+                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                       ) as rn
                 FROM provenances
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -608,7 +626,9 @@ public sealed class SqliteFactStore : IFactStore
         await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
 
         const string sql = """
-            SELECT source_id, target_id, relationship_type, metadata_json
+            SELECT source_id, target_id, relationship_type, metadata_json,
+                   confidence, layer, extraction_method, run_version, source_hash,
+                   file_path, line_number
             FROM relationships
             WHERE source_id = @sourceId
               AND (@relType IS NULL OR relationship_type = @relType)
@@ -628,11 +648,26 @@ public sealed class SqliteFactStore : IFactStore
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
                 var metadata = await reader.IsDBNullAsync(3, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(3);
+                var confidence = (Confidence)reader.GetInt32(4);
+                var kind = ToFactKind(reader.GetInt32(5));
+                var extractionMethod = reader.GetString(6);
+                var runVersion = reader.GetString(7);
+                var sourceHash = reader.GetString(8);
+                var filePath = await reader.IsDBNullAsync(9, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(9);
+                var line = await reader.IsDBNullAsync(10, cancellationToken).ConfigureAwait(false) ? (int?)null : reader.GetInt32(10);
+                var location = (filePath != null || line.HasValue) ? new SourceLocation(filePath, line, null, null) : null;
+
                 results.Add(new Relationship(
                     new EntityId(reader.GetString(0)),
                     new EntityId(reader.GetString(1)),
                     reader.GetString(2),
-                    metadata));
+                    metadata,
+                    kind,
+                    confidence,
+                    extractionMethod,
+                    runVersion,
+                    sourceHash,
+                    location));
             }
         }
         finally
@@ -654,7 +689,9 @@ public sealed class SqliteFactStore : IFactStore
         await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
 
         const string sql = """
-            SELECT source_id, target_id, relationship_type, metadata_json
+            SELECT source_id, target_id, relationship_type, metadata_json,
+                   confidence, layer, extraction_method, run_version, source_hash,
+                   file_path, line_number
             FROM relationships
             WHERE target_id = @targetId
               AND (@relType IS NULL OR relationship_type = @relType)
@@ -674,11 +711,26 @@ public sealed class SqliteFactStore : IFactStore
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
                 var metadata = await reader.IsDBNullAsync(3, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(3);
+                var confidence = (Confidence)reader.GetInt32(4);
+                var kind = ToFactKind(reader.GetInt32(5));
+                var extractionMethod = reader.GetString(6);
+                var runVersion = reader.GetString(7);
+                var sourceHash = reader.GetString(8);
+                var filePath = await reader.IsDBNullAsync(9, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(9);
+                var line = await reader.IsDBNullAsync(10, cancellationToken).ConfigureAwait(false) ? (int?)null : reader.GetInt32(10);
+                var location = (filePath != null || line.HasValue) ? new SourceLocation(filePath, line, null, null) : null;
+
                 results.Add(new Relationship(
                     new EntityId(reader.GetString(0)),
                     new EntityId(reader.GetString(1)),
                     reader.GetString(2),
-                    metadata));
+                    metadata,
+                    kind,
+                    confidence,
+                    extractionMethod,
+                    runVersion,
+                    sourceHash,
+                    location));
             }
         }
         finally
@@ -703,7 +755,7 @@ public sealed class SqliteFactStore : IFactStore
         const string checkSql = """
             SELECT layer FROM provenances
             WHERE entity_id = @entityId
-            ORDER BY layer DESC, id DESC
+            ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
             LIMIT 1;
             """;
 
@@ -745,7 +797,7 @@ public sealed class SqliteFactStore : IFactStore
             await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        // Insert provenance (always append, never delete)
+        // Upsert provenance: idempotent per (entity_id, layer, extraction_method, location)
         const string provSql = """
             INSERT INTO provenances (
                 entity_id, layer, confidence, extraction_method, run_version, source_hash,
@@ -754,7 +806,20 @@ public sealed class SqliteFactStore : IFactStore
             VALUES (
                 @entityId, @layer, @confidence, @method, @runVersion, @sourceHash,
                 @filePath, @line, @dbObj, @docLoc
-            );
+            )
+            ON CONFLICT (
+                entity_id,
+                layer,
+                extraction_method,
+                COALESCE(file_path, ''),
+                COALESCE(line_number, -1),
+                COALESCE(database_object, ''),
+                COALESCE(document_location, '')
+            ) DO UPDATE SET
+                confidence = excluded.confidence,
+                run_version = excluded.run_version,
+                source_hash = excluded.source_hash,
+                created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
             """;
 
         using (var cmd = transaction.Connection!.CreateCommand())
@@ -805,12 +870,78 @@ public sealed class SqliteFactStore : IFactStore
     private static async ValueTask WriteRelationshipInternalAsync(Relationship rel, SqliteTransaction transaction, CancellationToken cancellationToken)
     {
         var maskedMetadata = rel.MetadataJson == null ? null : SecretMasker.Mask(rel.MetadataJson);
+        int incomingLayer = ToLayer(rel.Kind);
+        int incomingConfidence = (int)rel.Confidence;
+
+        // Relationship precedence logic: replace when incomingLayer > existing.layer, or equal layer with deterministic content tie-break
+        const string checkSql = """
+            SELECT confidence, layer, extraction_method, file_path, line_number
+            FROM relationships
+            WHERE source_id = @sourceId AND target_id = @targetId AND relationship_type = @relType
+            LIMIT 1;
+            """;
+
+        bool shouldReplace = true;
+        using (var checkCmd = transaction.Connection!.CreateCommand())
+        {
+            checkCmd.Transaction = transaction;
+            checkCmd.CommandText = checkSql;
+            checkCmd.Parameters.AddWithValue("@sourceId", rel.SourceId.Value);
+            checkCmd.Parameters.AddWithValue("@targetId", rel.TargetId.Value);
+            checkCmd.Parameters.AddWithValue("@relType", rel.RelationshipType);
+
+            using var reader = await checkCmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                var existingConfidence = reader.GetInt32(0);
+                var existingLayer = reader.GetInt32(1);
+                var existingMethod = reader.GetString(2);
+                var existingFilePath = await reader.IsDBNullAsync(3, cancellationToken).ConfigureAwait(false) ? "" : reader.GetString(3);
+                var existingLine = await reader.IsDBNullAsync(4, cancellationToken).ConfigureAwait(false) ? -1 : reader.GetInt32(4);
+
+                var incomingFilePath = rel.Location?.FilePath ?? "";
+                var incomingLine = rel.Location?.LineNumber ?? -1;
+
+                if (incomingLayer < existingLayer)
+                {
+                    shouldReplace = false;
+                }
+                else if (incomingLayer == existingLayer)
+                {
+                    // Deterministic tie-break: confidence ASC, file_path ASC, line_number ASC, extraction_method ASC
+                    int comp = incomingConfidence.CompareTo(existingConfidence);
+                    if (comp == 0) comp = string.CompareOrdinal(incomingFilePath, existingFilePath);
+                    if (comp == 0) comp = incomingLine.CompareTo(existingLine);
+                    if (comp == 0) comp = string.CompareOrdinal(rel.ExtractionMethod, existingMethod);
+
+                    if (comp > 0)
+                    {
+                        shouldReplace = false;
+                    }
+                }
+            }
+        }
 
         const string sql = """
-            INSERT INTO relationships (source_id, target_id, relationship_type, metadata_json)
-            VALUES (@sourceId, @targetId, @relType, @metadata)
+            INSERT INTO relationships (
+                source_id, target_id, relationship_type, metadata_json,
+                confidence, layer, extraction_method, run_version, source_hash,
+                file_path, line_number
+            )
+            VALUES (
+                @sourceId, @targetId, @relType, @metadata,
+                @confidence, @layer, @method, @runVersion, @sourceHash,
+                @filePath, @line
+            )
             ON CONFLICT(source_id, target_id, relationship_type) DO UPDATE SET
-                metadata_json = excluded.metadata_json;
+                metadata_json = CASE WHEN @shouldReplace = 1 THEN excluded.metadata_json ELSE relationships.metadata_json END,
+                confidence = CASE WHEN @shouldReplace = 1 THEN excluded.confidence ELSE relationships.confidence END,
+                layer = CASE WHEN @shouldReplace = 1 THEN excluded.layer ELSE relationships.layer END,
+                extraction_method = CASE WHEN @shouldReplace = 1 THEN excluded.extraction_method ELSE relationships.extraction_method END,
+                run_version = CASE WHEN @shouldReplace = 1 THEN excluded.run_version ELSE relationships.run_version END,
+                source_hash = CASE WHEN @shouldReplace = 1 THEN excluded.source_hash ELSE relationships.source_hash END,
+                file_path = CASE WHEN @shouldReplace = 1 THEN excluded.file_path ELSE relationships.file_path END,
+                line_number = CASE WHEN @shouldReplace = 1 THEN excluded.line_number ELSE relationships.line_number END;
             """;
 
         using var cmd = transaction.Connection!.CreateCommand();
@@ -820,6 +951,14 @@ public sealed class SqliteFactStore : IFactStore
         cmd.Parameters.AddWithValue("@targetId", rel.TargetId.Value);
         cmd.Parameters.AddWithValue("@relType", rel.RelationshipType);
         cmd.Parameters.AddWithValue("@metadata", (object?)maskedMetadata ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@confidence", incomingConfidence);
+        cmd.Parameters.AddWithValue("@layer", incomingLayer);
+        cmd.Parameters.AddWithValue("@method", rel.ExtractionMethod);
+        cmd.Parameters.AddWithValue("@runVersion", rel.RunVersion);
+        cmd.Parameters.AddWithValue("@sourceHash", rel.SourceHash);
+        cmd.Parameters.AddWithValue("@filePath", (object?)rel.Location?.FilePath ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@line", (object?)rel.Location?.LineNumber ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@shouldReplace", shouldReplace ? 1 : 0);
         try
         {
             await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);

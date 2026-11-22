@@ -73,7 +73,7 @@ CREATE TABLE relationships (
     target_id TEXT NOT NULL,
     relationship_type TEXT NOT NULL,
     metadata_json TEXT,
-    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), confidence INTEGER NOT NULL DEFAULT 0, layer INTEGER NOT NULL DEFAULT 2, extraction_method TEXT NOT NULL DEFAULT 'Unknown', run_version TEXT NOT NULL DEFAULT '1.0', source_hash TEXT NOT NULL DEFAULT '', file_path TEXT, line_number INTEGER,
     PRIMARY KEY (source_id, target_id, relationship_type),
     FOREIGN KEY (source_id) REFERENCES entities(id) ON DELETE CASCADE,
     FOREIGN KEY (target_id) REFERENCES entities(id) ON DELETE CASCADE
@@ -83,7 +83,8 @@ CREATE TABLE relationships (
 Foreign keys are strictly enforced in SQLite connections (`PRAGMA foreign_keys = ON;`).
 
 ## 4. Winner-Selection Query
-The active, winning fact for an entity is resolved deterministically by projecting the highest layer (`layer DESC`), tie-broken by entry sequence (`id DESC`):
+The active, winning fact for an entity is resolved deterministically by projecting the highest layer (`layer DESC`), tie-broken by content ordering:
+`ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC`:
 
 ### Point Lookup (`GetFactByIdAsync`)
 ```sql
@@ -94,7 +95,7 @@ FROM entities e
 JOIN (
     SELECT * FROM provenances
     WHERE entity_id = @id
-    ORDER BY layer DESC, id DESC
+    ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
     LIMIT 1
 ) p ON e.id = p.entity_id
 WHERE e.id = @id;
@@ -104,7 +105,10 @@ WHERE e.id = @id;
 ```sql
 WITH RankedProvenance AS (
     SELECT *,
-           ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY layer DESC, id DESC) as rn
+           ROW_NUMBER() OVER (
+               PARTITION BY entity_id
+               ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+           ) as rn
     FROM provenances
 )
 SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
@@ -118,7 +122,7 @@ ORDER BY e.name ASC, e.id ASC;
 
 ## 5. Conflict Tracking and Deduplication
 When an incoming fact is written for an existing entity:
-1. `provenances` is an append-only log: every assertion's provenance row is inserted and preserved.
+1. `provenances` uses an upsert keyed by `(entity_id, layer, extraction_method, COALESCE(file_path, ''), COALESCE(line_number, -1), COALESCE(database_object, ''), COALESCE(document_location, ''))`: re-running the extraction updates the provenance entry without unbounded duplicate accumulation.
 2. If the entity already has an existing highest layer `currentHighestLayer` that differs from `incomingLayer`:
    - A conflict row is recorded in `fact_conflicts`:
      - `entity_id`: ID of the conflicting entity.
@@ -132,8 +136,8 @@ When an incoming fact is written for an existing entity:
 ## 6. Same-Layer Re-Writes
 When the same layer writes an entity again:
 - In `entities`, the name and display data are updated if `incomingLayer >= currentHighestLayer`.
-- In `provenances`, a new provenance record is appended (`INSERT INTO provenances`), recording the new run version, source hash, and location.
-- Because `currentHighestLayer == incomingLayer`, no new row is written to `fact_conflicts`. The latest write within that layer wins future reads because `ORDER BY layer DESC, id DESC` breaks ties using the higher row `id`.
+- In `provenances`, provenance is upserted on the location key, recording the new run version, source hash, and location.
+- Because `currentHighestLayer == incomingLayer`, no new row is written to `fact_conflicts`. Ties between provenances within the same layer are broken deterministically by content (confidence ascending, file_path, line_number, database_object, document_location, extraction_method ordinal).
 
 ## 7. Decision D4: Database Entity IDs
 Per Decision D4:

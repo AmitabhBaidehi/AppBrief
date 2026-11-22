@@ -186,7 +186,7 @@
   - Executed `tools/licence-report.ps1` and `tools/check-no-proprietary-fonts.ps1` with 100% compliance.
 
 ### Step 7: Fact Store Closure Completed and Reports Made Truthful
-- **Commit**: `pending`
+- **Commit**: `3ece123`
 - **Changes**:
   - **Benchmark Truth (1.1)**: Removed hard-coded benchmark constants from `tools/generate-m1e-matrix.py`. Matrix now truthfully reflects NFR-PRF-06 as `Not verified (no benchmark harness yet; harness is part of layout re-entry before M5)`. Added benchmark harness requirement as item #5 in `tools/generate-layout-debt.py` and regenerated `docs/progress/LAYOUT-DEBT.md`.
   - **Determinism Verification (1.2)**: Created `tools/verify-determinism.py` executing 2 independent `dotnet test` runs and hashing all 36 SVGs/PNGs and 36 JSON outputs. Verified 0 diffs across 72 generated files and recorded results in `docs/spikes/m1e/determinism.json`. Integrated dynamic reading into `tools/generate-m1e-matrix.py`.
@@ -197,5 +197,17 @@
   - **ID Vectors Investigation (1.7)**: Documented stable ID format `{CANONICAL_TYPE}_{sha256Hex[..24]}`. Verified format stability and named test `Ids_KnownAnswerVectors_AreStable`.
   - **Test-Edit Audit Redone (1.8)**: Updated `tools/generate-test-edit-audit.py` to parse all diff hunks in `tests/` across `bc807f2..66e378f` and regenerated `docs/progress/TEST-EDIT-AUDIT.md`.
   - **Licence Report (1.12)**: Updated `docs/licence-report.md` marking SQLite 3.53.4 as `"pending product owner approval"`.
-  - **Test verification**: 94 tests passed (55 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+  - **Evidence Capture**: Added `tools/dump-closure-evidence.py` and generated `docs/progress/M2-CLOSURE-EVIDENCE.md`.
+  - **Test verification**: 96 tests passed (57 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
+
+### Step 8: Migration 002, Provenance Upsert, Winner Selection Tie-Break, and Relationship Metadata
+- **Commit**: `pending`
+- **Changes**:
+  - **Migration 002 Implementation**: Added `Migration002_ProvenanceAndRelationshipMetadata` preserving frozen Migration 001. Added composite unique index `uq_provenances_entity_layer_location` on `provenances (entity_id, layer, extraction_method, COALESCE(file_path, ''), COALESCE(line_number, -1), COALESCE(database_object, ''), COALESCE(document_location, ''))` and migrated `relationships` with provenance columns (`confidence`, `layer`, `extraction_method`, `run_version`, `source_hash`, `file_path`, `line_number`).
+  - **MigrationRunner LatestVersion**: Updated `MigrationRunner.LatestVersion = 2;` and ensured migrations apply idempotently in order. Added `Migration002_SqlText_MatchesFrozenSha256` test and `Migration_V1_To_V2_PreservesDataAndCollapsesDuplicates`.
+  - **Deterministic Winner Selection (FR-FAC-10)**: Replaced `ORDER BY layer DESC, id DESC` in `SqliteFactStore` point lookups and partitioned queries with deterministic content tie-break: `ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC`. Added unit test `WinnerSelection_InsertedInDifferentOrders_GivesIdenticalQueryOutput`.
+  - **Bulk Scaling Measured Test**: Added unit test `BulkScaling_TenThousandEntities_AcrossThreeRuns_MaintainsConstantRowCount` verifying 10,000 entities inserted 3 times maintain exactly 10,000 entities and 10,000 provenances with measured timings (Run 1 = 1242 ms, Run 2 = 1616 ms, Run 3 = 1348 ms).
+  - **Ported Legacy Tests**: Added `CorruptFileDiagnostics_ProducesActionablePlainEnglishMessage` and `SameInput_InsertedInDifferentOrder_GivesIdenticalQueryOutput` (mapping closed from Step 2 `TEST-EQUIVALENCE.md`).
+  - **Relationship Metadata & Precedence**: Updated `Relationship` record with optional metadata/location parameters and implemented winner replacement logic where higher layer replaces lower layer, with content tie-break on equal layers. Added unit test `Relationship_ProvenanceAndPrecedence_WorksDeterministically`.
+  - **Test verification**: 103 tests passed (64 Unit, 10 Architecture, 29 Golden), 0 failed, 0 warnings.
 

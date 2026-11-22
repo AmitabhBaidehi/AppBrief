@@ -41,7 +41,7 @@ CREATE TABLE relationships (
     target_id TEXT NOT NULL,
     relationship_type TEXT NOT NULL,
     metadata_json TEXT,
-    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), confidence INTEGER NOT NULL DEFAULT 0, layer INTEGER NOT NULL DEFAULT 2, extraction_method TEXT NOT NULL DEFAULT 'Unknown', run_version TEXT NOT NULL DEFAULT '1.0', source_hash TEXT NOT NULL DEFAULT '', file_path TEXT, line_number INTEGER,
     PRIMARY KEY (source_id, target_id, relationship_type),
     FOREIGN KEY (source_id) REFERENCES entities(id) ON DELETE CASCADE,
     FOREIGN KEY (target_id) REFERENCES entities(id) ON DELETE CASCADE

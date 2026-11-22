@@ -176,7 +176,13 @@ public sealed record Relationship(
     EntityId SourceId,
     EntityId TargetId,
     string RelationshipType,
-    string? MetadataJson = null);
+    string? MetadataJson = null,
+    FactKind Kind = FactKind.Extracted,
+    Confidence Confidence = Confidence.Confirmed,
+    string ExtractionMethod = "Unknown",
+    string RunVersion = "1.0",
+    string SourceHash = "",
+    SourceLocation? Location = null);
 
 /// <summary>
 /// High-level Fact Store contract for persisting and querying facts deterministically.
