@@ -55,7 +55,7 @@ public class GoldenFixturesConsistencyTests
         Assert.That(razorPages.Count, Is.EqualTo(1));
         Assert.That(razorViews.Count, Is.EqualTo(2));
         Assert.That(di.Count, Is.EqualTo(6));
-        Assert.That(middleware.Count, Is.EqualTo(6));
+        Assert.That(middleware.Count, Is.EqualTo(8));
         Assert.That(viewLinks.Count, Is.EqualTo(2));
         Assert.That(filters.Count, Is.EqualTo(1));
 
@@ -278,7 +278,10 @@ public class GoldenFixturesConsistencyTests
         {
             var line = mw.GetProperty("line").GetInt32();
             var name = mw.GetProperty("middleware").GetString()!;
-            await AssertSourceContainsSymbolAsync(mvcDir, "NetCoreModern.Api/Program.cs", line, name);
+            var file = mw.TryGetProperty("file", out var f) && f.ValueKind != JsonValueKind.Null
+                ? f.GetString()!
+                : "NetCoreModern.Api/Program.cs";
+            await AssertSourceContainsSymbolAsync(mvcDir, file, line, name);
         }
 
         foreach (var vl in mvcRoot.GetProperty("view_links").EnumerateArray())

@@ -436,6 +436,18 @@
   ],
   "pipeline_middlewares": [
     {
+      "file": "LegacyStartup.Web/Startup.cs",
+      "line": 10,
+      "middleware": "UseRouting",
+      "order": 1
+    },
+    {
+      "file": "LegacyStartup.Web/Startup.cs",
+      "line": 11,
+      "middleware": "MapControllers",
+      "order": 2
+    },
+    {
       "line": 10,
       "middleware": "UseAuthentication",
       "order": 2

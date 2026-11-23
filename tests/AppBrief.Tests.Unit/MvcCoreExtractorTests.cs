@@ -185,13 +185,14 @@ public sealed class MvcCoreExtractorTests : IDisposable
         }
         Assert.That(actualDi.Count, Is.EqualTo(6), "Must have exactly 6 DI registrations.");
 
-        // Middleware pipeline (6 from NetCoreModern.Api + 2 from LegacyStartup.Web = 8)
+        // Middleware pipeline
+        var expectedMw = root.GetProperty("pipeline_middlewares").EnumerateArray().ToList();
         var actualMw = new List<Fact>();
         await foreach (var c in store.QueryByTypeAsync(EntityType.ConfigurationSetting))
         {
             if (c.ExtractionMethod == "RoslynMiddleware") actualMw.Add(c);
         }
-        Assert.That(actualMw.Count, Is.EqualTo(8), "Must have 8 middleware pipeline entries across Program.cs and Startup.cs.");
+        Assert.That(actualMw.Count, Is.EqualTo(expectedMw.Count), $"Must have exactly {expectedMw.Count} middleware pipeline entries matching oracle.");
 
         // Filters (1)
         var actualFilters = new List<Fact>();

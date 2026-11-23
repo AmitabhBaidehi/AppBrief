@@ -703,13 +703,17 @@ def generate_golden_mvc_core(target_dir):
     w.write_line('    }')
     w.write_line('    public void Configure(IApplicationBuilder app)')
     w.write_line('    {')
-    w.write_line('        app.UseRouting();')
-    w.write_line('        app.UseEndpoints(endpoints => endpoints.MapControllers());')
+    l_s_m1 = w.write_line('        app.UseRouting();')
+    l_s_m2 = w.write_line('        app.UseEndpoints(endpoints => endpoints.MapControllers());')
     w.write_line('    }')
     w.write_line('}')
     with open(os.path.join(p3_dir, "Startup.cs"), "wb") as f:
         f.write(w.get_content().encode("utf-8"))
     oracle["files"].append({"path": "LegacyStartup.Web/Startup.cs", "lines": len(w.lines)})
+    oracle["pipeline_middlewares"].extend([
+        {"middleware": "UseRouting", "order": 1, "line": l_s_m1, "file": "LegacyStartup.Web/Startup.cs"},
+        {"middleware": "MapControllers", "order": 2, "line": l_s_m2, "file": "LegacyStartup.Web/Startup.cs"}
+    ])
 
     # Sort all oracle arrays for determinism
     for k in oracle:
