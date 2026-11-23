@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+  <Field ID="{a1a1a1a1-b2b2-c3c3-d4d4-e5e5e5e5e5e5}"
+         Name="CorporateDepartment"
+         DisplayName="Corporate Department"
+         Type="Text"
+         Group="Corporate Columns" />
+  <Field ID="{b2b2b2b2-c3c3-d4d4-e5e5-f6f6f6f6f6f6}"
+         Name="ProjectPriority"
+         DisplayName="Project Priority"
+         Type="Choice"
+         Group="Corporate Columns">
+    <CHOICES>
+      <CHOICE>High</CHOICE>
+      <CHOICE>Normal</CHOICE>
+      <CHOICE>Low</CHOICE>
+    </CHOICES>
+  </Field>
+</Elements>

@@ -1,0 +1,547 @@
+{
+  "actions": [
+    {
+      "action": "About",
+      "controller": "HomeController",
+      "http_verb": "GET",
+      "line": 10,
+      "roles": [],
+      "route": "Home/About"
+    },
+    {
+      "action": "Checkout",
+      "controller": "OrdersController",
+      "http_verb": "POST",
+      "line": 10,
+      "roles": [
+        "Customer"
+      ],
+      "route": "Orders/Checkout"
+    },
+    {
+      "action": "Contact",
+      "controller": "HomeController",
+      "http_verb": "GET",
+      "line": 12,
+      "roles": [],
+      "route": "Home/Contact"
+    },
+    {
+      "action": "CreateUser",
+      "controller": "UsersController",
+      "http_verb": "POST",
+      "line": 12,
+      "roles": [],
+      "route": "api/users"
+    },
+    {
+      "action": "Delete",
+      "controller": "ProductsController",
+      "http_verb": "DELETE",
+      "line": 10,
+      "roles": [],
+      "route": "api/v1/products/{id}"
+    },
+    {
+      "action": "Details",
+      "controller": "CatalogController",
+      "http_verb": "GET",
+      "line": 12,
+      "roles": [],
+      "route": "shop/item/{id:int}"
+    },
+    {
+      "action": "GetAll",
+      "controller": "ProductsController",
+      "http_verb": "GET",
+      "line": 8,
+      "roles": [],
+      "route": "api/v1/products"
+    },
+    {
+      "action": "GetById",
+      "controller": "UsersController",
+      "http_verb": "GET",
+      "line": 10,
+      "roles": [],
+      "route": "api/users/{id:int}"
+    },
+    {
+      "action": "GetUsers",
+      "controller": "UsersController",
+      "http_verb": "GET",
+      "line": 8,
+      "roles": [],
+      "route": "api/users"
+    },
+    {
+      "action": "History",
+      "controller": "OrdersController",
+      "http_verb": "GET",
+      "line": 8,
+      "roles": [
+        "Customer"
+      ],
+      "route": "Orders/History"
+    },
+    {
+      "action": "Index",
+      "controller": "DashboardController",
+      "http_verb": "GET",
+      "line": 8,
+      "roles": [
+        "Admin",
+        "SuperUser"
+      ],
+      "route": "Admin/Dashboard/Index"
+    },
+    {
+      "action": "Index",
+      "controller": "HomeController",
+      "http_verb": "GET",
+      "line": 8,
+      "roles": [],
+      "route": "Home/Index"
+    },
+    {
+      "action": "Info",
+      "controller": "SettingsController",
+      "http_verb": "GET",
+      "line": 8,
+      "roles": [],
+      "route": "api/settings/info"
+    },
+    {
+      "action": "List",
+      "controller": "CatalogController",
+      "http_verb": "GET",
+      "line": 9,
+      "roles": [],
+      "route": "shop/products"
+    },
+    {
+      "action": "Login",
+      "controller": "AccountController",
+      "http_verb": "GET",
+      "line": 7,
+      "roles": [],
+      "route": "Account/Login"
+    },
+    {
+      "action": "Login",
+      "controller": "AccountController",
+      "http_verb": "POST",
+      "line": 10,
+      "roles": [],
+      "route": "Account/Login"
+    },
+    {
+      "action": "Login",
+      "controller": "AuthController",
+      "http_verb": "POST",
+      "line": 8,
+      "roles": [],
+      "route": "api/auth/login"
+    },
+    {
+      "action": "MapGet",
+      "controller": "MinimalApi",
+      "http_verb": "GET",
+      "line": 15,
+      "roles": [],
+      "route": "/api/health"
+    },
+    {
+      "action": "MapPost",
+      "controller": "MinimalApi",
+      "http_verb": "POST",
+      "line": 16,
+      "roles": [],
+      "route": "/api/echo"
+    },
+    {
+      "action": "Monthly",
+      "controller": "SummaryController",
+      "http_verb": "GET",
+      "line": 7,
+      "roles": [],
+      "route": "Reports/Summary/Monthly"
+    },
+    {
+      "action": "PurgeCache",
+      "controller": "DashboardController",
+      "http_verb": "POST",
+      "line": 10,
+      "roles": [
+        "Admin",
+        "SuperUser"
+      ],
+      "route": "Admin/Dashboard/PurgeCache"
+    },
+    {
+      "action": "Register",
+      "controller": "AccountController",
+      "http_verb": "GET",
+      "line": 12,
+      "roles": [],
+      "route": "Account/Register"
+    },
+    {
+      "action": "Run",
+      "controller": "SpecialController",
+      "http_verb": "GET",
+      "line": 11,
+      "roles": [],
+      "route": "Special/Run"
+    }
+  ],
+  "areas": [
+    {
+      "name": "Admin",
+      "path": "MvcClassic.Web/Areas/Admin"
+    },
+    {
+      "name": "Reports",
+      "path": "MvcClassic.Web/Areas/Reports"
+    }
+  ],
+  "controllers": [
+    {
+      "area": "Admin",
+      "file": "MvcClassic.Web/Areas/Admin/Controllers/DashboardController.cs",
+      "name": "DashboardController",
+      "route_prefix": ""
+    },
+    {
+      "area": "Reports",
+      "file": "MvcClassic.Web/Areas/Reports/Controllers/SummaryController.cs",
+      "name": "SummaryController",
+      "route_prefix": ""
+    },
+    {
+      "area": null,
+      "file": "MvcClassic.Web/Controllers/AccountController.cs",
+      "name": "AccountController",
+      "route_prefix": ""
+    },
+    {
+      "area": null,
+      "file": "MvcClassic.Web/Controllers/CatalogController.cs",
+      "name": "CatalogController",
+      "route_prefix": "shop"
+    },
+    {
+      "area": null,
+      "file": "MvcClassic.Web/Controllers/HomeController.cs",
+      "name": "HomeController",
+      "route_prefix": ""
+    },
+    {
+      "area": null,
+      "file": "MvcClassic.Web/Controllers/OrdersController.cs",
+      "name": "OrdersController",
+      "route_prefix": ""
+    },
+    {
+      "area": null,
+      "file": "MvcClassic.Web/Features/Special/SpecialController.cs",
+      "name": "SpecialController",
+      "route_prefix": ""
+    },
+    {
+      "area": null,
+      "file": "NetCoreModern.Api/Controllers/AuthController.cs",
+      "name": "AuthController",
+      "route_prefix": "api/auth"
+    },
+    {
+      "area": null,
+      "file": "NetCoreModern.Api/Controllers/ProductsController.cs",
+      "name": "ProductsController",
+      "route_prefix": "api/v1/products"
+    },
+    {
+      "area": null,
+      "file": "NetCoreModern.Api/Controllers/SettingsController.cs",
+      "name": "SettingsController",
+      "route_prefix": "api/settings"
+    },
+    {
+      "area": null,
+      "file": "NetCoreModern.Api/Controllers/UsersController.cs",
+      "name": "UsersController",
+      "route_prefix": "api/[controller]"
+    }
+  ],
+  "coverage_items": [],
+  "di_registrations": [
+    {
+      "file": "MvcClassic.Web/App_Start/UnityConfig.cs",
+      "implementation_type": "CustomerService",
+      "lifetime": "Transient",
+      "line": 9,
+      "pattern": "UnityRegisterType",
+      "service_type": "ICustomerService"
+    },
+    {
+      "file": "MvcClassic.Web/App_Start/UnityConfig.cs",
+      "implementation_type": "OrderService",
+      "lifetime": "Transient",
+      "line": 8,
+      "pattern": "UnityRegisterType",
+      "service_type": "IOrderService"
+    },
+    {
+      "file": "NetCoreModern.Api/Program.cs",
+      "implementation_type": "AppDbContext",
+      "lifetime": "Scoped",
+      "line": 5,
+      "pattern": "AddDbContext",
+      "service_type": "AppDbContext"
+    },
+    {
+      "file": "NetCoreModern.Api/Program.cs",
+      "implementation_type": "CacheManager",
+      "lifetime": "Singleton",
+      "line": 4,
+      "pattern": "AddSingleton",
+      "service_type": "ICacheManager"
+    },
+    {
+      "file": "NetCoreModern.Api/Program.cs",
+      "implementation_type": "EmailSender",
+      "lifetime": "Transient",
+      "line": 3,
+      "pattern": "AddTransient",
+      "service_type": "IEmailSender"
+    },
+    {
+      "file": "NetCoreModern.Api/Program.cs",
+      "implementation_type": "TokenService",
+      "lifetime": "Scoped",
+      "line": 2,
+      "pattern": "AddScoped",
+      "service_type": "ITokenService"
+    }
+  ],
+  "files": [
+    {
+      "lines": 1,
+      "path": "MvcClassic.Web/Views/Orphan/Lonely.cshtml"
+    },
+    {
+      "lines": 11,
+      "path": "MvcClassic.Web/App_Start/FilterConfig.cs"
+    },
+    {
+      "lines": 11,
+      "path": "NetCoreModern.Api/Controllers/ProductsController.cs"
+    },
+    {
+      "lines": 12,
+      "path": "MvcClassic.Web/App_Start/UnityConfig.cs"
+    },
+    {
+      "lines": 12,
+      "path": "MvcClassic.Web/Areas/Admin/AdminAreaRegistration.cs"
+    },
+    {
+      "lines": 12,
+      "path": "MvcClassic.Web/Controllers/OrdersController.cs"
+    },
+    {
+      "lines": 12,
+      "path": "MvcClassic.Web/Filters/CustomFilters.cs"
+    },
+    {
+      "lines": 13,
+      "path": "LegacyStartup.Web/Startup.cs"
+    },
+    {
+      "lines": 13,
+      "path": "MvcClassic.Web/Features/Special/SpecialController.cs"
+    },
+    {
+      "lines": 14,
+      "path": "MvcClassic.Web/App_Start/RouteConfig.cs"
+    },
+    {
+      "lines": 14,
+      "path": "MvcClassic.Web/Areas/Admin/Controllers/DashboardController.cs"
+    },
+    {
+      "lines": 14,
+      "path": "MvcClassic.Web/Controllers/AccountController.cs"
+    },
+    {
+      "lines": 14,
+      "path": "MvcClassic.Web/Controllers/CatalogController.cs"
+    },
+    {
+      "lines": 14,
+      "path": "MvcClassic.Web/Controllers/HomeController.cs"
+    },
+    {
+      "lines": 14,
+      "path": "NetCoreModern.Api/Controllers/UsersController.cs"
+    },
+    {
+      "lines": 17,
+      "path": "NetCoreModern.Api/Program.cs"
+    },
+    {
+      "lines": 3,
+      "path": "NetCoreModern.Api/Pages/Index.cshtml"
+    },
+    {
+      "lines": 4,
+      "path": "MvcClassic.Web/Models/HomeViewModel.cs"
+    },
+    {
+      "lines": 6,
+      "path": "NetCoreModern.Api/Pages/Index.cshtml.cs"
+    },
+    {
+      "lines": 7,
+      "path": "MvcClassic.Web/Services/Services.cs"
+    },
+    {
+      "lines": 8,
+      "path": "MvcClassic.Web/Views/Home/Index.cshtml"
+    },
+    {
+      "lines": 9,
+      "path": "MvcClassic.Web/Areas/Reports/Controllers/SummaryController.cs"
+    },
+    {
+      "lines": 9,
+      "path": "NetCoreModern.Api/Controllers/AuthController.cs"
+    },
+    {
+      "lines": 9,
+      "path": "NetCoreModern.Api/Controllers/SettingsController.cs"
+    },
+    {
+      "lines": 9,
+      "path": "NetCoreModern.Api/Infrastructure.cs"
+    }
+  ],
+  "filters": [
+    {
+      "file": "MvcClassic.Web/App_Start/FilterConfig.cs",
+      "filter_name": "HandleErrorAttribute",
+      "line": 8,
+      "scope": "Global"
+    }
+  ],
+  "pipeline_middlewares": [
+    {
+      "line": 10,
+      "middleware": "UseAuthentication",
+      "order": 2
+    },
+    {
+      "line": 11,
+      "middleware": "UseAuthorization",
+      "order": 3
+    },
+    {
+      "line": 12,
+      "middleware": "CustomAuditMiddleware",
+      "order": 4
+    },
+    {
+      "line": 13,
+      "middleware": "MapControllers",
+      "order": 5
+    },
+    {
+      "line": 14,
+      "middleware": "MapRazorPages",
+      "order": 6
+    },
+    {
+      "line": 9,
+      "middleware": "UseRouting",
+      "order": 1
+    }
+  ],
+  "planted_secrets": [
+    {
+      "file": "NetCoreModern.Api/appsettings.json",
+      "id": "SEC-CORE-01",
+      "line": 8,
+      "raw_value": "FAKE_CORE_DB_SECRET_111",
+      "type": "connection_string"
+    },
+    {
+      "file": "NetCoreModern.Api/appsettings.json",
+      "id": "SEC-CORE-02",
+      "line": 11,
+      "raw_value": "FAKE_JWT_SECRET_SIGNING_KEY_222",
+      "type": "jwt_secret"
+    },
+    {
+      "file": "NetCoreModern.Api/appsettings.json",
+      "id": "SEC-CORE-03",
+      "line": 14,
+      "raw_value": "FAKE_EXTERNAL_PAYMENT_KEY_333",
+      "type": "api_key"
+    }
+  ],
+  "projects": [
+    {
+      "name": "LegacyStartup.Web",
+      "path": "LegacyStartup.Web/LegacyStartup.Web.csproj",
+      "style": "sdk",
+      "target_framework": "net8.0"
+    },
+    {
+      "name": "MvcClassic.Web",
+      "path": "MvcClassic.Web/MvcClassic.Web.csproj",
+      "style": "old",
+      "target_framework": "net48"
+    },
+    {
+      "name": "NetCoreModern.Api",
+      "path": "NetCoreModern.Api/NetCoreModern.Api.csproj",
+      "style": "sdk",
+      "target_framework": "net8.0"
+    }
+  ],
+  "razor_pages": [
+    {
+      "file": "NetCoreModern.Api/Pages/Index.cshtml",
+      "model_class": "IndexModel",
+      "route": "/Index"
+    }
+  ],
+  "razor_views": [
+    {
+      "layout": "~/Views/Shared/_Layout.cshtml",
+      "model_type": "MvcClassic.Web.Models.HomeViewModel",
+      "path": "MvcClassic.Web/Views/Home/Index.cshtml"
+    },
+    {
+      "layout": null,
+      "model_type": null,
+      "path": "MvcClassic.Web/Views/Orphan/Lonely.cshtml"
+    }
+  ],
+  "view_links": [
+    {
+      "action": "DoesNotExist",
+      "controller": "Home",
+      "file": "MvcClassic.Web/Views/Home/Index.cshtml",
+      "is_broken": true,
+      "line": 7
+    },
+    {
+      "action": "List",
+      "controller": "Catalog",
+      "file": "MvcClassic.Web/Views/Home/Index.cshtml",
+      "is_broken": false,
+      "line": 6
+    }
+  ]
+}

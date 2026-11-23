@@ -1,0 +1,133 @@
+{
+  "application_pages": [
+    {
+      "class": "CorporatePortal.SharePoint.Layouts.SettingsPage",
+      "url": "Layouts/CorporatePortal/SettingsPage.aspx"
+    }
+  ],
+  "content_types": [
+    {
+      "fields_count": 2,
+      "group": "Corporate Content Types",
+      "id": "0x0101007A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D",
+      "name": "Corporate Document"
+    }
+  ],
+  "custom_actions": [
+    {
+      "id": "CorporatePortal.QuickExport",
+      "location": "EditControlBlock",
+      "registration_id": "10101",
+      "registration_type": "List"
+    },
+    {
+      "id": "CorporatePortal.RibbonButton",
+      "location": "CommandUI.Ribbon",
+      "registration_id": null,
+      "registration_type": null
+    }
+  ],
+  "description": "SharePoint 2016 full-trust solution manifests, features, elements, web parts, jobs, receivers, and edge cases",
+  "edge_cases": {
+    "malformed_xml_file": "EdgeCases/Malformed.xml",
+    "unknown_elements_file": "EdgeCases/UnknownElements.xml",
+    "unresolved_receiver_class": "CorporatePortal.SharePoint.Receivers.NonExistentReceiverClass"
+  },
+  "features": [
+    {
+      "element_manifests": [
+        "Fields/Elements.xml",
+        "ContentTypes/Elements.xml"
+      ],
+      "id": "11111111-1111-1111-1111-111111111111",
+      "receiver_class": "CorporatePortal.SharePoint.Features.CorporatePortal_CoreEventReceiver",
+      "scope": "Site",
+      "title": "Corporate Portal Core Feature"
+    },
+    {
+      "element_manifests": [
+        "Lists/Announcements/Elements.xml",
+        "CustomActions/Elements.xml"
+      ],
+      "id": "22222222-2222-2222-2222-222222222222",
+      "receiver_class": null,
+      "scope": "Web",
+      "title": "Corporate Portal Lists"
+    },
+    {
+      "element_manifests": [
+        "Receivers/Elements.xml",
+        "WebParts/AnnouncementsWebPart/Elements.xml",
+        "EdgeCases/UnknownElements.xml"
+      ],
+      "id": "33333333-3333-3333-3333-333333333333",
+      "receiver_class": null,
+      "scope": "Web",
+      "title": "Corporate Portal Receivers"
+    }
+  ],
+  "fields": [
+    {
+      "group": "Corporate Columns",
+      "id": "{a1a1a1a1-b2b2-c3c3-d4d4-e5e5e5e5e5e5}",
+      "name": "CorporateDepartment",
+      "type": "Text"
+    },
+    {
+      "group": "Corporate Columns",
+      "id": "{b2b2b2b2-c3c3-d4d4-e5e5-f6f6f6f6f6f6}",
+      "name": "ProjectPriority",
+      "type": "Choice"
+    }
+  ],
+  "fixture": "golden-sharepoint2016",
+  "list_instances": [
+    {
+      "template_type": 10101,
+      "title": "Company Announcements",
+      "url": "Lists/CompanyAnnouncements"
+    }
+  ],
+  "list_templates": [
+    {
+      "display_name": "Corporate Announcements",
+      "name": "CorporateAnnouncements",
+      "type": 10101
+    }
+  ],
+  "package": {
+    "features_count": 3,
+    "id": "99887766-5544-3322-1100-aabbccddeeff",
+    "name": "CorporatePortal.SharePoint"
+  },
+  "receivers": [
+    {
+      "assembly": "$SharePoint.Project.AssemblyFullName$",
+      "class": "CorporatePortal.SharePoint.Receivers.DocumentItemEventReceiver",
+      "is_resolved": true,
+      "name": "DocumentItemEventReceiverItemAdded",
+      "type": "ItemAdded"
+    },
+    {
+      "assembly": "$SharePoint.Project.AssemblyFullName$",
+      "class": "CorporatePortal.SharePoint.Receivers.NonExistentReceiverClass",
+      "is_resolved": false,
+      "name": "GhostItemEventReceiverItemUpdating",
+      "type": "ItemUpdating"
+    }
+  ],
+  "timer_jobs": [
+    {
+      "class": "CorporatePortal.SharePoint.Jobs.HourlyMaintenanceJob",
+      "job_name_constant": "CorporatePortal_HourlyMaintenance",
+      "name": "HourlyMaintenanceJob"
+    }
+  ],
+  "web_parts": [
+    {
+      "class": "CorporatePortal.SharePoint.WebParts.AnnouncementsWebPart",
+      "name": "AnnouncementsWebPart",
+      "title": "Announcements Feed"
+    }
+  ]
+}

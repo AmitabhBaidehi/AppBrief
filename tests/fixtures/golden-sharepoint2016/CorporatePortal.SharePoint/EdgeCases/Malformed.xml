@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+  <Field ID="Broken" Name="BrokenField"
+  <!-- Missing closing tags and unescaped ampersand & -->

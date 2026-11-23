@@ -1,0 +1,8 @@
+@model MvcClassic.Web.Models.HomeViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>@Model.Title</h2>
+@Html.ActionLink("Catalog", "List", "Catalog")
+@Html.ActionLink("NonExisting", "DoesNotExist", "Home")
+@Html.Partial("_PromoBanner")

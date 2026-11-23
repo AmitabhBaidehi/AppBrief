@@ -1,0 +1,17 @@
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddTransient<IEmailSender, EmailSender>();
+builder.Services.AddSingleton<ICacheManager, CacheManager>();
+builder.Services.AddDbContext<AppDbContext>();
+builder.Services.AddControllers();
+builder.Services.AddRazorPages();
+var app = builder.Build();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseMiddleware<CustomAuditMiddleware>();
+app.MapControllers();
+app.MapRazorPages();
+app.MapGet("/api/health", () => Results.Ok(new { status = "Healthy" }));
+app.MapPost("/api/echo", (string msg) => Results.Ok(msg));
+app.Run();

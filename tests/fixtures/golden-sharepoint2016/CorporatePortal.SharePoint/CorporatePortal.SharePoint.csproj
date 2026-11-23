@@ -1,0 +1,29 @@
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{C3333333-4444-5555-6666-777777777777}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>CorporatePortal.SharePoint</RootNamespace>
+    <AssemblyName>CorporatePortal.SharePoint</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <ProjectTypeGuids>{C1CDDADD-2546-481F-9697-4EA41A074D43};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <SandboxedSolution>False</SandboxedSolution>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="Microsoft.SharePoint" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Features\CorporatePortal_Core\CorporatePortal_Core.EventReceiver.cs" />
+    <Compile Include="Receivers\DocumentItemEventReceiver.cs" />
+    <Compile Include="Receivers\GhostItemEventReceiver.cs" />
+    <Compile Include="Jobs\HourlyMaintenanceJob.cs" />
+    <Compile Include="WebParts\AnnouncementsWebPart\AnnouncementsWebPart.cs" />
+    <Compile Include="Layouts\CorporatePortal\SettingsPage.aspx.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

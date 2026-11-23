@@ -1,0 +1,286 @@
+{
+  "config_endpoints": [
+    {
+      "address": "mex",
+      "binding": "mexHttpBinding",
+      "contract": "IMetadataExchange",
+      "line": 10,
+      "service": "LegacyServices.Soap.CustomerService"
+    },
+    {
+      "address": "",
+      "binding": "basicHttpBinding",
+      "contract": "LegacyServices.Soap.Contracts.ICustomerService",
+      "line": 9,
+      "service": "LegacyServices.Soap.CustomerService"
+    },
+    {
+      "address": "",
+      "binding": "basicHttpBinding",
+      "contract": "LegacyServices.Soap.Contracts.IMissingRemoteContract",
+      "line": 19,
+      "service": "LegacyServices.Soap.GhostService"
+    },
+    {
+      "address": "",
+      "binding": "netTcpBinding",
+      "contract": "LegacyServices.Soap.Contracts.IInventoryService",
+      "line": 16,
+      "service": "LegacyServices.Soap.InventoryService"
+    },
+    {
+      "address": "",
+      "binding": "wsHttpBinding",
+      "contract": "LegacyServices.Soap.Contracts.IOrderProcessingService",
+      "line": 13,
+      "service": "LegacyServices.Soap.OrderProcessingService"
+    }
+  ],
+  "data_contracts": [
+    {
+      "line": 22,
+      "name": "CustomerDto",
+      "namespace": "http://tempuri.org/services/customer/models",
+      "relative_path": "LegacyServices.Soap/Contracts/ICustomerService.cs"
+    },
+    {
+      "line": 30,
+      "name": "OrderResult",
+      "namespace": "",
+      "relative_path": "LegacyServices.Soap/Contracts/IOrderProcessingService.cs"
+    },
+    {
+      "line": 21,
+      "name": "OrderSubmission",
+      "namespace": "",
+      "relative_path": "LegacyServices.Soap/Contracts/IOrderProcessingService.cs"
+    },
+    {
+      "line": 36,
+      "name": "ServiceFaultDetail",
+      "namespace": "",
+      "relative_path": "LegacyServices.Soap/Contracts/ICustomerService.cs"
+    }
+  ],
+  "description": "ASMX web methods, WCF contracts and endpoints, Web API 2 controllers, planted secrets",
+  "fixture": "golden-services",
+  "operations": [
+    {
+      "is_one_way": false,
+      "line": 11,
+      "message_name": "Add",
+      "name": "Add",
+      "service": "CalculatorService"
+    },
+    {
+      "is_one_way": false,
+      "line": 35,
+      "message_name": "AddWithPrecision",
+      "name": "Add",
+      "service": "CalculatorService"
+    },
+    {
+      "is_one_way": false,
+      "line": 23,
+      "message_name": "ComputeComplex",
+      "name": "ComputeComplex",
+      "service": "CalculatorService"
+    },
+    {
+      "is_one_way": false,
+      "line": 41,
+      "message_name": "GetHistory",
+      "name": "GetHistory",
+      "service": "CalculatorService"
+    },
+    {
+      "is_one_way": false,
+      "line": 30,
+      "message_name": "ResetState",
+      "name": "ResetState",
+      "service": "CalculatorService"
+    },
+    {
+      "is_one_way": false,
+      "line": 17,
+      "message_name": "Subtract",
+      "name": "Subtract",
+      "service": "CalculatorService"
+    },
+    {
+      "fault_contract": "ServiceFaultDetail",
+      "is_one_way": false,
+      "line": 12,
+      "name": "GetCustomer",
+      "service": "ICustomerService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": true,
+      "line": 18,
+      "name": "NotifyCustomerUpdated",
+      "service": "ICustomerService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": false,
+      "line": 15,
+      "name": "SaveCustomer",
+      "service": "ICustomerService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": false,
+      "line": 10,
+      "name": "CheckStock",
+      "service": "IInventoryService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": false,
+      "line": 13,
+      "name": "ReserveStock",
+      "service": "IInventoryService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": true,
+      "line": 17,
+      "name": "CancelOrder",
+      "service": "IOrderProcessingService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": false,
+      "line": 14,
+      "name": "CheckStatus",
+      "service": "IOrderProcessingService"
+    },
+    {
+      "fault_contract": null,
+      "is_one_way": false,
+      "line": 11,
+      "name": "SubmitOrder",
+      "service": "IOrderProcessingService"
+    }
+  ],
+  "service_contracts": [
+    {
+      "contract_type": "ASMX",
+      "line": 8,
+      "name": "CalculatorService",
+      "namespace": "LegacyServices.Soap",
+      "relative_path": "LegacyServices.Soap/CalculatorService.asmx.cs",
+      "target_namespace": "http://tempuri.org/services/calculator"
+    },
+    {
+      "contract_type": "WCF_ServiceContract",
+      "line": 8,
+      "name": "ICustomerService",
+      "namespace": "LegacyServices.Soap.Contracts",
+      "relative_path": "LegacyServices.Soap/Contracts/ICustomerService.cs",
+      "target_namespace": "http://tempuri.org/services/customer"
+    },
+    {
+      "contract_type": "WCF_ServiceContract",
+      "line": 7,
+      "name": "IInventoryService",
+      "namespace": "LegacyServices.Soap.Contracts",
+      "relative_path": "LegacyServices.Soap/Contracts/IInventoryService.cs",
+      "target_namespace": ""
+    },
+    {
+      "contract_type": "WCF_ServiceContract",
+      "line": 8,
+      "name": "IOrderProcessingService",
+      "namespace": "LegacyServices.Soap.Contracts",
+      "relative_path": "LegacyServices.Soap/Contracts/IOrderProcessingService.cs",
+      "target_namespace": "http://tempuri.org/services/orders"
+    }
+  ],
+  "unresolved_endpoints": [
+    {
+      "contract": "LegacyServices.Soap.Contracts.IMissingRemoteContract",
+      "reason": "Contract interface not found in solution source",
+      "service": "LegacyServices.Soap.GhostService"
+    }
+  ],
+  "web_api_actions": [
+    {
+      "controller": "InvoicesApiController",
+      "line": 11,
+      "name": "GetPending",
+      "route": "api/invoices/pending",
+      "verb": "GET"
+    },
+    {
+      "controller": "InvoicesApiController",
+      "line": 18,
+      "name": "Pay",
+      "route": "api/invoices/{id}/pay",
+      "verb": "POST"
+    },
+    {
+      "controller": "ProductsApiController",
+      "line": 28,
+      "name": "Create",
+      "route": "api/v1/products",
+      "verb": "POST"
+    },
+    {
+      "controller": "ProductsApiController",
+      "line": 35,
+      "name": "Delete",
+      "route": "api/v1/products/{id:int}",
+      "verb": "DELETE"
+    },
+    {
+      "controller": "ProductsApiController",
+      "line": 13,
+      "name": "GetAll",
+      "route": "api/v1/products",
+      "verb": "GET"
+    },
+    {
+      "controller": "ProductsApiController",
+      "line": 20,
+      "name": "GetById",
+      "route": "api/v1/products/{id:int}",
+      "verb": "GET"
+    },
+    {
+      "controller": "ReportsApiController",
+      "line": 7,
+      "name": "Get",
+      "route": "api/reports",
+      "verb": "GET"
+    },
+    {
+      "controller": "ReportsApiController",
+      "line": 12,
+      "name": "Post",
+      "route": "api/reports",
+      "verb": "POST"
+    }
+  ],
+  "web_api_controllers": [
+    {
+      "line": 7,
+      "name": "InvoicesApiController",
+      "relative_path": "ModernServices.WebApi/Controllers/InvoicesApiController.cs",
+      "route_prefix": "api/invoices"
+    },
+    {
+      "line": 9,
+      "name": "ProductsApiController",
+      "relative_path": "ModernServices.WebApi/Controllers/ProductsApiController.cs",
+      "route_prefix": "api/v1/products"
+    },
+    {
+      "line": 5,
+      "name": "ReportsApiController",
+      "relative_path": "ModernServices.WebApi/Controllers/ReportsApiController.cs",
+      "route_prefix": null
+    }
+  ]
+}

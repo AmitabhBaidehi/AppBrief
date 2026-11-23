@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+  <UnrecognizedCustomExtension Id="Ext001" Data="CustomPayload">
+    <SubPayload>Valid XML but unknown tag</SubPayload>
+  </UnrecognizedCustomExtension>
+</Elements>

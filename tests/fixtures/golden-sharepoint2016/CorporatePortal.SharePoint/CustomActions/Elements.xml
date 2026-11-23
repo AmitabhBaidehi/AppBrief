@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+  <CustomAction
+      Id="CorporatePortal.QuickExport"
+      Location="EditControlBlock"
+      RegistrationType="List"
+      RegistrationId="10101"
+      Title="Export to Corporate Archive"
+      Sequence="200">
+    <UrlAction Url="javascript:exportArchive('{ItemId}');" />
+  </CustomAction>
+  <CustomAction
+      Id="CorporatePortal.RibbonButton"
+      Location="CommandUI.Ribbon"
+      Title="Corporate Tools"
+      Sequence="50" />
+</Elements>

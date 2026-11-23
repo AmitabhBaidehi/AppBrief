@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+  <ListTemplate
+      Name="CorporateAnnouncements"
+      Type="10101"
+      BaseType="0"
+      OnQuickLaunch="TRUE"
+      SecurityBits="11"
+      Sequence="110"
+      DisplayName="Corporate Announcements"
+      Description="Announcements for company-wide notifications" />
+  <ListInstance
+      Title="Company Announcements"
+      OnQuickLaunch="TRUE"
+      TemplateType="10101"
+      Url="Lists/CompanyAnnouncements"
+      Description="Active announcements list" />
+</Elements>

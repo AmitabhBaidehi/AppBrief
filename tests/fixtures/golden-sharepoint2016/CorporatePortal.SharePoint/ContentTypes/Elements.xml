@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+  <ContentType ID="0x0101007A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D"
+               Name="Corporate Document"
+               Group="Corporate Content Types"
+               Description="Standard document for corporate portal"
+               Inherits="TRUE">
+    <FieldRefs>
+      <FieldRef ID="{a1a1a1a1-b2b2-c3c3-d4d4-e5e5e5e5e5e5}" Name="CorporateDepartment" Required="TRUE" />
+      <FieldRef ID="{b2b2b2b2-c3c3-d4d4-e5e5-f6f6f6f6f6f6}" Name="ProjectPriority" />
+    </FieldRefs>
+  </ContentType>
+</Elements>
