@@ -115,7 +115,7 @@ AT-02,,Dictionary lists every object. ERD subject areas together cover every tab
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified
-AT-06,,Run completes and no external connection is attempted,Done,"BrandLiteral_DoesNotAppearInSourceFiles, CloudGuardTests"
+AT-06,,Run completes and no external connection is attempted,Done,"DependencyRulesTests.cs, CentralizedBrandingTests.cs"
 AT-07,,"Plant fake secrets in code, configuration and database",Done,"Planted secrets in DB (M3), Golden WebForms code/config (M4a), and markup attributes (M4b) verified masked"
 FR-MAS-01,Must,The application shall provide a centralized MascotService that controls the mascot state and contextual tooltip.,Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-02,Must,"The service shall support Idle, RandomIdle, Scanning, Generating, Success and Warning states with the behaviours defined in this section.",Not started,"Mascot contracts present, 0 implementations"

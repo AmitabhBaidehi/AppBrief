@@ -528,6 +528,18 @@
     - `AT_01_GoldenWebForms_CompleteVerification`: 100% exact oracle match across projects (4), C# files (67), types (54), members (102), config entries (8), markup pages (21), controls (97), navigation routes (17), exactly 3 unresolved event handlers, 1 broken link, and 6 unsupported edge cases in coverage ledger.
     - Idempotent re-run yields identical fact counts with zero duplication (`NFR-REL-03/04`).
 
+## Milestone M4c: ASP.NET MVC / Core, Web Services, and SharePoint 2016 Extractors
+
+### Phase 1: Synthetic Golden Fixtures for MVC/Core, Services, and SharePoint 2016
+- **Commit**: `382f6b4`
+- **Capabilities & Fixture Specs**:
+  - Implemented 3 reproducible fixture generators:
+    - `tools/generate-golden-mvc-core.py` (seed 42): Generates `golden-mvc-core` with 3 projects (`LegacyStartup.Web`, `MvcClassic.Web`, `NetCoreModern.Api`), 25 files, 11 controllers, 23 actions, 2 areas (`Admin`, `Reports`), 1 Razor Page, 2 Razor views, 6 DI registrations, 6 middleware pipeline entries, 2 view links, 1 custom filter, 3 planted secrets.
+    - `tools/generate-golden-services.py` (seed 42): Generates `golden-services` with 2 projects (`LegacyServices.Soap`, `ModernServices.WebApi`), 4 service contracts (1 ASMX + 3 WCF), 14 operations, 4 data contracts, 5 config endpoints, 1 unresolved endpoint, 3 Web API controllers, 8 Web API actions, 1 planted secret.
+    - `tools/generate-golden-sharepoint2016.py` (seed 42): Generates `golden-sharepoint2016` full-trust solution fixture with 1 WSP package, 3 features, 1 list instance, 1 list template, 2 content types, 2 fields, 2 custom actions, 1 web part, 2 event receivers, 1 timer job, 1 application page, 3 edge cases, 1 planted secret.
+  - Verified fixture integrity, manifest oracles, planted secrets, and deterministic regeneration in `GoldenFixturesConsistencyTests.cs` (3/3 passing).
+
+
 
 
 
