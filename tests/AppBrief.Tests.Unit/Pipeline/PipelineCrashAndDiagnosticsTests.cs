@@ -158,10 +158,13 @@ public class PipelineCrashAndDiagnosticsTests
         var plan = RunPlanBuilder.Build(new RunId("run.latency"), new[] { step });
 
         using var cts = new CancellationTokenSource();
+        var cancelToCancelled = new Stopwatch();
         stage.OnUnitExecuted = (unitKey) =>
         {
-            if (unitKey == "f2")
+            if (unitKey == "f2" && !cts.IsCancellationRequested)
             {
+                // NFR-VAL-02 measures the latency from the cancel request to the Cancelled state.
+                cancelToCancelled.Start();
                 cts.Cancel();
             }
         };
@@ -174,12 +177,11 @@ public class PipelineCrashAndDiagnosticsTests
         var engine = new PipelineEngine(new[] { stage }, options);
         var progress = new PipelineProgressReporter();
 
-        var sw = Stopwatch.StartNew();
         var result = await engine.ExecuteAsync(plan, progress, cts.Token);
-        sw.Stop();
+        cancelToCancelled.Stop();
 
         Assert.That(result.Status, Is.EqualTo(RunStatus.Cancelled));
-        Assert.That(sw.Elapsed.TotalSeconds, Is.LessThan(1.0), $"Cancellation took {sw.Elapsed.TotalMilliseconds}ms, exceeding 1s target.");
+        Assert.That(cancelToCancelled.Elapsed.TotalSeconds, Is.LessThan(1.0), $"Cancellation took {cancelToCancelled.Elapsed.TotalMilliseconds}ms from cancel request to Cancelled, exceeding 1s target.");
     }
 
     [Test]
