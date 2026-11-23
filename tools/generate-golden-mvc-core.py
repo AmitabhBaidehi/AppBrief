@@ -649,7 +649,7 @@ def generate_golden_mvc_core(target_dir):
         },
         "ExternalApiKey": "FAKE_EXTERNAL_PAYMENT_KEY_333"
     }
-    with open(os.path.join(p2_dir, "appsettings.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(p2_dir, "appsettings.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(appsettings, f, indent=2)
 
     oracle["planted_secrets"].append({"id": "SEC-CORE-01", "type": "connection_string", "file": "NetCoreModern.Api/appsettings.json", "raw_value": "FAKE_CORE_DB_SECRET_111", "line": 8})
