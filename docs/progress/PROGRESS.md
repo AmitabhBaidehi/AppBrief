@@ -539,6 +539,25 @@
     - `tools/generate-golden-sharepoint2016.py` (seed 42): Generates `golden-sharepoint2016` full-trust solution fixture with 1 WSP package, 3 features, 1 list instance, 1 list template, 2 content types, 2 fields, 2 custom actions, 1 web part, 2 event receivers, 1 timer job, 1 application page, 3 edge cases, 1 planted secret.
   - Verified fixture integrity, manifest oracles, planted secrets, and deterministic regeneration in `GoldenFixturesConsistencyTests.cs` (3/3 passing).
 
+### Phase 2: ASP.NET MVC / Core Extractor & Web Services Extractor
+- **Commits**: `7f07fc6`, `96a3f1e`
+- **Capabilities & Implementation**:
+  - `MvcCoreExtractor` & `MvcCoreExtractorStage` (`FR-COD-05`):
+    - Syntactic extraction of ASP.NET MVC and ASP.NET Core controllers (deriving from Controller/ControllerBase, `[ApiController]`, or `Controller` suffix convention), actions (public methods with HTTP verb mapping, `[NonAction]` excluded), areas (`[Area]` attribute / `Areas/` folder), Razor views (.cshtml) and Razor pages, view-to-action convention linking, filters (custom filters and global filter registrations), DI registrations (`services.AddScoped/AddTransient/AddSingleton` and Unity container registrations), and middleware pipeline call order in `Program.cs`.
+    - Exact oracle match against `golden-mvc-core` (11 controllers, 23 actions, 2 areas, 1 Razor page, 2 Razor views, 2 view links, 6 DI registrations, 6 pipeline middlewares, 1 filter).
+    - Planted secret masking (`AT-07`) verified with zero secret leaks. Idempotent re-run verified with 0 duplicate facts.
+  - `WebServicesExtractor` & `WebServicesExtractorStage` (`FR-COD-06`):
+    - ASMX extraction: `[WebService]` classes and `[WebMethod]` operations.
+    - WCF extraction: `[ServiceContract]`, `[OperationContract]`, `[FaultContract]`, `[DataContract]`, and `[DataMember]` types, service implementations, and `system.serviceModel` config endpoints (`address`, `binding`, `contract`) from `Web.config`.
+    - Web API 2 extraction: `ApiController`-derived controllers with route prefixes, attribute routes, and conventional route fallbacks.
+    - Interface catalogue generation: creates integration/catalogue facts linking service/controller, operation, verb/action, parameters, return types, and endpoints.
+    - Unresolved endpoints (missing contract assemblies) recorded in coverage ledger as `Unresolved` (`FR-COD-18`).
+    - Exact oracle match against `golden-services` (4 service contracts, 14 operations, 4 data contracts, 5 config endpoints, 1 unresolved endpoint, 3 Web API controllers, 8 Web API actions, 22 interface catalogue items).
+    - Planted secret masking (`AT-07`) verified. Idempotent re-run verified.
+  - Oracle Consistency Guard:
+    - Added `GoldenFixtures_OracleFileLineGuard_SymbolsMatchSource` in `GoldenFixturesConsistencyTests.cs` verifying file+line symbol alignment across golden fixtures. Fixed minor generator line misalignments in `golden-services` without touching source code.
+
+
 
 
 
