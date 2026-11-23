@@ -23,3 +23,20 @@ assets/fonts/Segoe*.ttf
 .vscode/
 *.swp
 *~
+
+## Python
+__pycache__/
+*.pyc
+
+# Un-ignore intentionally excluded fixture folders and files for testing FR-INP-09 exclusions
+!tests/fixtures/**/[Bb]in/
+!tests/fixtures/**/[Bb]in/**
+!tests/fixtures/**/[Oo]bj/
+!tests/fixtures/**/[Oo]bj/**
+!tests/fixtures/**/[Pp]ackages/
+!tests/fixtures/**/[Pp]ackages/**
+!tests/fixtures/**/packages/
+!tests/fixtures/**/packages/**
+!tests/fixtures/**/*.dll
+!tests/fixtures/**/*.pdb
+!tests/fixtures/**/*.nupkg
