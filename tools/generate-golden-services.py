@@ -239,7 +239,7 @@ namespace LegacyServices.Soap.Contracts
     ])
     data_contracts.extend([
         {"name": "CustomerDto", "namespace": "http://tempuri.org/services/customer/models", "relative_path": "LegacyServices.Soap/Contracts/ICustomerService.cs", "line": 22},
-        {"name": "ServiceFaultDetail", "namespace": "", "relative_path": "LegacyServices.Soap/Contracts/ICustomerService.cs", "line": 36}
+        {"name": "ServiceFaultDetail", "namespace": "", "relative_path": "LegacyServices.Soap/Contracts/ICustomerService.cs", "line": 35}
     ])
     
     # WCF Contract 2: IOrderProcessingService.cs
@@ -576,11 +576,11 @@ namespace ModernServices.WebApi.Controllers
         "name": "InvoicesApiController",
         "route_prefix": "api/invoices",
         "relative_path": "ModernServices.WebApi/Controllers/InvoicesApiController.cs",
-        "line": 7
+        "line": 6
     })
     web_api_actions.extend([
-        {"controller": "InvoicesApiController", "name": "GetPending", "verb": "GET", "route": "api/invoices/pending", "line": 11},
-        {"controller": "InvoicesApiController", "name": "Pay", "verb": "POST", "route": "api/invoices/{id}/pay", "line": 18}
+        {"controller": "InvoicesApiController", "name": "GetPending", "verb": "GET", "route": "api/invoices/pending", "line": 10},
+        {"controller": "InvoicesApiController", "name": "Pay", "verb": "POST", "route": "api/invoices/{id}/pay", "line": 17}
     ])
 
     # Controller 3: ReportsApiController (conventional route fallback)
