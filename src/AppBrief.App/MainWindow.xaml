@@ -1,23 +1,107 @@
-﻿<Window x:Class="AppBrief.App.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        MinWidth="1280" MinHeight="720"
-        Width="1280" Height="720"
-        WindowStartupLocation="CenterScreen"
-        Background="#FAF6EC">
-    <Grid Margin="32">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <!-- Header and Tagline populated via code-behind from IProductIdentity -->
-            <TextBlock x:Name="ProductTitleBlock"
-                       FontSize="36"
-                       FontWeight="Bold"
-                       Foreground="#12372A"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,12" />
-            <TextBlock x:Name="ProductTaglineBlock"
-                       FontSize="18"
-                       Foreground="#5F6B62"
-                       HorizontalAlignment="Center" />
-        </StackPanel>
+<ui:FluentWindow x:Class="AppBrief.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
+                 MinWidth="1280" MinHeight="720"
+                 Width="1400" Height="860"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="False"
+                 WindowBackdropType="None"
+                 Background="{StaticResource CreamBrush}"
+                 Foreground="{StaticResource InkBrush}"
+                 FontFamily="{StaticResource InterFont}"
+                 Title="{Binding WindowTitle}"
+                 AutomationProperties.Name="Main window">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="264" MinWidth="220" />
+            <ColumnDefinition Width="*" MinWidth="720" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource ForestBrush}">
+            <Grid Margin="16,24,16,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="{Binding ProductName}"
+                           FontFamily="{StaticResource SerifFont}"
+                           FontSize="24"
+                           Foreground="{StaticResource SidebarTextBrush}"
+                           AutomationProperties.Name="Product name" />
+                <TextBlock Grid.Row="1"
+                           Text="{Binding Tagline}"
+                           FontSize="12"
+                           Margin="0,2,0,20"
+                           Foreground="{StaticResource SidebarMutedBrush}"
+                           TextWrapping="Wrap" />
+
+                <ListBox Grid.Row="2"
+                         ItemsSource="{Binding NavItems}"
+                         SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                         Style="{StaticResource SidebarListBox}"
+                         AutomationProperties.Name="Screens">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:NavigationItem}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" AutomationProperties.Name="{Binding AccessibleName}" />
+                                <TextBlock Text="{Binding Reason}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Margin="0,3,0,0"
+                                           Foreground="{StaticResource SidebarMutedBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource SidebarListBoxItem}">
+                            <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                            <Setter Property="ToolTip" Value="{Binding Reason}" />
+                            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+                            <Setter Property="ToolTipService.Placement" Value="Right" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+
+                <TextBlock Grid.Row="3"
+                           Text="Read-only analysis. Source folders and databases are never modified."
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource SidebarMutedBrush}" />
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Column="1" Background="{StaticResource CreamBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="32,24,32,12">
+                <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource ScreenTitleText}" />
+                <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="32,0,32,24">
+                <ContentControl Content="{Binding CurrentContent}" Focusable="False" />
+            </ScrollViewer>
+        </Grid>
     </Grid>
-</Window>
+</ui:FluentWindow>

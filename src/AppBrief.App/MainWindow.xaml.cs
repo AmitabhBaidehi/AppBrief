@@ -1,25 +1,21 @@
-﻿using System.Windows;
-using AppBrief.Contracts.Configuration;
+using AppBrief.App.ViewModels;
 
 namespace AppBrief.App;
 
 /// <summary>
-/// Interaction logic for MainWindow.xaml.
+/// Desktop shell window hosting the four screen flow (FR-UI-01).
 /// </summary>
-public partial class MainWindow : Window
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
     /// <summary>
-    /// Initializes MainWindow binding to centralized product identity.
+    /// Initializes the shell window.
     /// </summary>
-    /// <param name="identity">Centralized product identity instance.</param>
-    public MainWindow(IProductIdentity identity)
+    /// <param name="viewModel">Root shell view model.</param>
+    public MainWindow(MainShellViewModel viewModel)
     {
+        ArgumentNullException.ThrowIfNull(viewModel);
+
         InitializeComponent();
-
-        ArgumentNullException.ThrowIfNull(identity);
-
-        Title = $"{identity.Name} - {identity.Tagline}";
-        ProductTitleBlock.Text = identity.Name;
-        ProductTaglineBlock.Text = identity.Tagline;
+        DataContext = viewModel;
     }
 }
