@@ -185,13 +185,13 @@ public sealed class MvcCoreExtractorTests : IDisposable
         }
         Assert.That(actualDi.Count, Is.EqualTo(6), "Must have exactly 6 DI registrations.");
 
-        // Middleware pipeline (6)
+        // Middleware pipeline (6 from NetCoreModern.Api + 2 from LegacyStartup.Web = 8)
         var actualMw = new List<Fact>();
         await foreach (var c in store.QueryByTypeAsync(EntityType.ConfigurationSetting))
         {
             if (c.ExtractionMethod == "RoslynMiddleware") actualMw.Add(c);
         }
-        Assert.That(actualMw.Count, Is.EqualTo(6), "Must have exactly 6 middleware pipeline entries.");
+        Assert.That(actualMw.Count, Is.EqualTo(8), "Must have 8 middleware pipeline entries across Program.cs and Startup.cs.");
 
         // Filters (1)
         var actualFilters = new List<Fact>();
@@ -268,6 +268,115 @@ public sealed class MvcCoreExtractorTests : IDisposable
                         Assert.That(fact.DisplayDataJson, Does.Not.Contain(secret), $"Fact {fact.Id} DisplayDataJson leaked secret {secret}");
                     }
                 }
+            }
+        }
+    }
+
+    [Test]
+    public async Task MvcCoreExtractor_SyntheticStartupAndModels_ExtractsMiddlewareAndModels()
+    {
+        var tempProj = Path.Combine(_tempDbDir, $"SyntheticMvc_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempProj);
+        try
+        {
+            // 1. Synthetic Startup.cs with Configure & ConfigureServices
+            var startupCode = """
+            using Microsoft.AspNetCore.Builder;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace SyntheticApp;
+            public class Startup
+            {
+                public void ConfigureServices(IServiceCollection services)
+                {
+                    services.AddScoped<ISampleService, SampleService>();
+                }
+                public void Configure(IApplicationBuilder app)
+                {
+                    app.UseHttpsRedirection();
+                    app.UseStaticFiles();
+                    app.UseRouting();
+                }
+            }
+            public class FilterConfig
+            {
+                public static void RegisterGlobalFilters(object filters)
+                {
+                    filters.Add(new CustomGlobalFilter());
+                }
+            }
+            public class CustomGlobalFilter { }
+            public interface ISampleService { }
+            public class SampleService : ISampleService { }
+            """;
+            await File.WriteAllTextAsync(Path.Combine(tempProj, "Startup.cs"), startupCode);
+
+            // 2. Synthetic Controller with action parameters, models and filters
+            var ctrlCode = """
+            using Microsoft.AspNetCore.Mvc;
+            namespace SyntheticApp.Controllers;
+            public class OrderInputModel { public int Quantity { get; set; } }
+            public class OrderResultModel { public bool Success { get; set; } }
+            public class CustomSampleFilter : ActionFilterAttribute { }
+
+            [Route("api/[controller]")]
+            public class OrdersController : ControllerBase
+            {
+                [HttpPost("place")]
+                [CustomSampleFilter]
+                public ActionResult<OrderResultModel> PlaceOrder([FromBody] OrderInputModel input)
+                {
+                    return Ok(new OrderResultModel { Success = true });
+                }
+            }
+            """;
+            await File.WriteAllTextAsync(Path.Combine(tempProj, "OrdersController.cs"), ctrlCode);
+
+            // 3. Synthetic cshtml with @model
+            var viewCode = """
+            @model SyntheticApp.Controllers.OrderResultModel
+            <h1>Order Success</h1>
+            """;
+            var viewsDir = Path.Combine(tempProj, "Views");
+            Directory.CreateDirectory(viewsDir);
+            await File.WriteAllTextAsync(Path.Combine(viewsDir, "Success.cshtml"), viewCode);
+
+            // 4. Run extractor
+            var result = MvcCoreExtractor.Extract(
+                tempProj,
+                "SyntheticApp",
+                "SyntheticApp",
+                new[] { Path.Combine(tempProj, "Startup.cs"), Path.Combine(tempProj, "OrdersController.cs") },
+                new[] { Path.Combine(viewsDir, "Success.cshtml") },
+                CancellationToken.None);
+
+            // Assert middleware extracted in order from Configure
+            Assert.That(result.PipelineMiddlewares.Count, Is.EqualTo(3));
+            Assert.That(result.PipelineMiddlewares[0].MiddlewareName, Is.EqualTo("UseHttpsRedirection"));
+            Assert.That(result.PipelineMiddlewares[1].MiddlewareName, Is.EqualTo("UseStaticFiles"));
+            Assert.That(result.PipelineMiddlewares[2].MiddlewareName, Is.EqualTo("UseRouting"));
+
+            // Assert DI registration from ConfigureServices
+            Assert.That(result.DiRegistrations.Count, Is.EqualTo(1));
+            Assert.That(result.DiRegistrations[0].ServiceType, Is.EqualTo("ISampleService"));
+
+            // Assert controller & action
+            Assert.That(result.Controllers.Count, Is.EqualTo(1));
+            Assert.That(result.Actions.Count, Is.EqualTo(1));
+            Assert.That(result.Actions[0].ActionName, Is.EqualTo("PlaceOrder"));
+
+            // Assert Razor view model
+            Assert.That(result.RazorViews.Count, Is.EqualTo(1));
+            Assert.That(result.RazorViews[0].ModelType, Is.EqualTo("SyntheticApp.Controllers.OrderResultModel"));
+
+            // Assert custom filter
+            Assert.That(result.Filters.Count, Is.EqualTo(1));
+            Assert.That(result.Filters[0].FilterName, Is.EqualTo("CustomGlobalFilter"));
+        }
+        finally
+        {
+            if (Directory.Exists(tempProj))
+            {
+                try { Directory.Delete(tempProj, recursive: true); } catch (IOException) { }
             }
         }
     }

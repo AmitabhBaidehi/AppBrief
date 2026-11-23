@@ -92,8 +92,10 @@ public static class MvcCoreExtractor
                 ExtractUnityConfig(cls, fullRelPath, diRegistrations);
             }
 
-            // Extract DI and Middleware and Minimal APIs from Program.cs
-            if (Path.GetFileName(csFile).Equals("Program.cs", StringComparison.OrdinalIgnoreCase))
+            // Extract DI and Middleware and Minimal APIs from Program.cs or Startup.cs
+            var fileName = Path.GetFileName(csFile);
+            if (fileName.Equals("Program.cs", StringComparison.OrdinalIgnoreCase) ||
+                fileName.Equals("Startup.cs", StringComparison.OrdinalIgnoreCase))
             {
                 ExtractProgramOrStartup(root, fullRelPath, diRegistrations, pipelineMiddlewares, actions);
             }
@@ -407,10 +409,34 @@ public static class MvcCoreExtractor
         List<PipelineMiddlewareInfo> pipelineMiddlewares,
         List<MvcActionInfo> actions)
     {
-        var invocations = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
-        int middlewareOrder = 1;
+        var startupClass = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+            .FirstOrDefault(c => c.Identifier.Text.Equals("Startup", StringComparison.OrdinalIgnoreCase));
 
-        foreach (var inv in invocations)
+        IEnumerable<InvocationExpressionSyntax> middlewareInvocations;
+        IEnumerable<InvocationExpressionSyntax> diInvocations;
+
+        if (startupClass != null)
+        {
+            var configureMethod = startupClass.Members.OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.Text.Equals("Configure", StringComparison.OrdinalIgnoreCase));
+            middlewareInvocations = configureMethod?.Body != null
+                ? configureMethod.Body.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                : Enumerable.Empty<InvocationExpressionSyntax>();
+
+            var configureServicesMethod = startupClass.Members.OfType<MethodDeclarationSyntax>()
+                .FirstOrDefault(m => m.Identifier.Text.Equals("ConfigureServices", StringComparison.OrdinalIgnoreCase));
+            diInvocations = configureServicesMethod?.Body != null
+                ? configureServicesMethod.Body.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                : Enumerable.Empty<InvocationExpressionSyntax>();
+        }
+        else
+        {
+            var allInvocations = root.DescendantNodes().OfType<InvocationExpressionSyntax>().ToList();
+            middlewareInvocations = allInvocations;
+            diInvocations = allInvocations;
+        }
+
+        foreach (var inv in diInvocations)
         {
             if (inv.Expression is not MemberAccessExpressionSyntax ma) continue;
             var methodName = ma.Name.Identifier.Text;
@@ -442,16 +468,20 @@ public static class MvcCoreExtractor
                     diRegistrations.Add(new DiRegistrationInfo(dbType, dbType, "Scoped", "AddDbContext", fullRelPath, line));
                 }
             }
+        }
+
+        int middlewareOrder = 1;
+        foreach (var inv in middlewareInvocations)
+        {
+            if (inv.Expression is not MemberAccessExpressionSyntax ma) continue;
+            var methodName = ma.Name.Identifier.Text;
+            var line = inv.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
 
             // Middleware pipeline
             // e.g. app.UseRouting(), app.UseAuthentication(), app.UseAuthorization(), app.UseMiddleware<CustomAuditMiddleware>(), app.MapControllers(), app.MapRazorPages()
             if (methodName.StartsWith("Use", StringComparison.Ordinal) || methodName.StartsWith("Map", StringComparison.Ordinal))
             {
-                if (methodName is "UseRouting" or "UseAuthentication" or "UseAuthorization" or "MapControllers" or "MapRazorPages")
-                {
-                    pipelineMiddlewares.Add(new PipelineMiddlewareInfo(methodName, middlewareOrder++, line, fullRelPath));
-                }
-                else if (methodName == "UseMiddleware" && ma.Name is GenericNameSyntax gn && gn.TypeArgumentList.Arguments.Count >= 1)
+                if (methodName == "UseMiddleware" && ma.Name is GenericNameSyntax gn && gn.TypeArgumentList.Arguments.Count >= 1)
                 {
                     var mwName = gn.TypeArgumentList.Arguments[0].ToString();
                     pipelineMiddlewares.Add(new PipelineMiddlewareInfo(mwName, middlewareOrder++, line, fullRelPath));
@@ -473,6 +503,10 @@ public static class MvcCoreExtractor
                             line,
                             fullRelPath));
                     }
+                }
+                else if (!methodName.Equals("UseEndpoints", StringComparison.OrdinalIgnoreCase))
+                {
+                    pipelineMiddlewares.Add(new PipelineMiddlewareInfo(methodName, middlewareOrder++, line, fullRelPath));
                 }
             }
         }
