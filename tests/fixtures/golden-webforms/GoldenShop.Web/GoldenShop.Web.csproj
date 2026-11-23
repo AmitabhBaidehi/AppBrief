@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <OutputType>Library</OutputType>
+    <AssemblyName>GoldenShop.Web</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GoldenShop.Core\GoldenShop.Core.csproj">
+      <Project>{A0000002-0000-0000-0000-000000000002}</Project>
+      <Name>GoldenShop.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GoldenShop.Data\GoldenShop.Data.csproj">
+      <Project>{A0000003-0000-0000-0000-000000000003}</Project>
+      <Name>GoldenShop.Data</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="MissingLegacyLib">
+      <HintPath>bin\MissingLegacyLib.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,2044 @@
+{
+  "config_entries": [
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": false,
+      "key": "EnvironmentName",
+      "line": 4,
+      "section": "appSettings",
+      "value": "Production"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": true,
+      "key": "PaymentGatewayApiKey",
+      "line": 5,
+      "section": "appSettings",
+      "value": "FAKE_KEY_98765_WEB_SECRET"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": false,
+      "key": "mode",
+      "line": 12,
+      "section": "authentication",
+      "value": "Forms"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": false,
+      "key": "allow_roles",
+      "line": 16,
+      "section": "authorization",
+      "value": "Shopper,Admin"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": true,
+      "key": "DefaultConnection",
+      "line": 8,
+      "section": "connectionStrings",
+      "value": "Server=tcp:sql.goldenshop.internal;Database=GoldenShopDb;User Id=sa;Password=FAKE_PWD_CONN_SECRET_123;"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": false,
+      "key": "ProductImageHandler",
+      "line": 23,
+      "section": "httpHandlers",
+      "value": "GoldenShop.Web.Handlers.ProductImageHandler, GoldenShop.Web"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": false,
+      "key": "AuthModule",
+      "line": 20,
+      "section": "httpModules",
+      "value": "GoldenShop.Web.Modules.AuthenticationModule, GoldenShop.Web"
+    },
+    {
+      "file": "GoldenShop.Web/web.config",
+      "is_secret": false,
+      "key": "BasicHttpBinding_IPaymentService",
+      "line": 28,
+      "section": "system.serviceModel",
+      "value": "http://services.goldenshop.internal/PaymentService.svc"
+    }
+  ],
+  "exclusions": [
+    {
+      "path": "GoldenShop.Common/bin",
+      "rule": "bin"
+    },
+    {
+      "path": "GoldenShop.Common/obj",
+      "rule": "obj"
+    },
+    {
+      "path": "GoldenShop.Core/bin",
+      "rule": "bin"
+    },
+    {
+      "path": "GoldenShop.Core/obj",
+      "rule": "obj"
+    },
+    {
+      "path": "GoldenShop.Data/bin",
+      "rule": "bin"
+    },
+    {
+      "path": "GoldenShop.Data/obj",
+      "rule": "obj"
+    },
+    {
+      "path": "GoldenShop.Web/Scripts/jquery.min.js",
+      "rule": "minified_js"
+    },
+    {
+      "path": "GoldenShop.Web/Styles/site.min.css",
+      "rule": "minified_css"
+    },
+    {
+      "path": "GoldenShop.Web/TemporaryGeneratedFile.g.cs",
+      "rule": "generated_cs"
+    },
+    {
+      "path": "GoldenShop.Web/bin",
+      "rule": "bin"
+    },
+    {
+      "path": "GoldenShop.Web/obj",
+      "rule": "obj"
+    },
+    {
+      "path": "packages",
+      "rule": "packages"
+    }
+  ],
+  "files": [
+    {
+      "lines": 14,
+      "path": "GoldenShop.Common/Diagnostics/NestedContainer.cs"
+    },
+    {
+      "lines": 0,
+      "path": "GoldenShop.Common/EmptyFile.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Common/Errors/SyntaxErrorFile.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Common/Extensions/StringExtensions.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Common/Interfaces/IAuditable.cs"
+    },
+    {
+      "lines": 11,
+      "path": "GoldenShop.Common/Interfaces/IRepository.cs"
+    },
+    {
+      "lines": 10,
+      "path": "GoldenShop.Common/Models/Enums.cs"
+    },
+    {
+      "lines": 16,
+      "path": "GoldenShop.Common/Models/Money.cs"
+    },
+    {
+      "lines": 26,
+      "path": "GoldenShop.Common/Plugins/ReflectionPatterns.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Common/Special/SpecialEncoding.cs"
+    },
+    {
+      "lines": 15,
+      "path": "GoldenShop.Core/Attributes/CustomAttributes.cs"
+    },
+    {
+      "lines": 8,
+      "path": "GoldenShop.Core/Configuration/PaymentConfig.cs"
+    },
+    {
+      "lines": 12,
+      "path": "GoldenShop.Core/Entities/BaseEntity.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Core/Entities/Customer.cs"
+    },
+    {
+      "lines": 12,
+      "path": "GoldenShop.Core/Entities/Order.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Core/Entities/OrderItem.cs"
+    },
+    {
+      "lines": 8,
+      "path": "GoldenShop.Core/Entities/PremiumCustomer.cs"
+    },
+    {
+      "lines": 11,
+      "path": "GoldenShop.Core/Entities/Product.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Core/Policies/CustomerValidationPolicy.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Core/Policies/InventoryPolicy.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Core/Policies/PricingRule.cs"
+    },
+    {
+      "lines": 20,
+      "path": "GoldenShop.Core/Services/OrderService.cs"
+    },
+    {
+      "lines": 8,
+      "path": "GoldenShop.Data/DapperContext.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Data/Mappings/CategoryMap.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Data/Mappings/CustomerMap.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Data/Mappings/OrderMap.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Data/Mappings/ProductMap.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Data/Repositories/CategoryRepository.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Data/Repositories/CustomerRepository.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Data/Repositories/OrderRepository.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Data/Repositories/ProductRepository.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Data/Repositories/UserRepository.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/About.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/About.aspx.designer.cs"
+    },
+    {
+      "lines": 10,
+      "path": "GoldenShop.Web/AdminDashboard.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/AdminDashboard.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/CartWidget.ascx.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Catalog.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Catalog.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Checkout.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Checkout.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Contact.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Contact.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Default.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Default.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Footer.ascx.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Global.asax.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Handlers/ProductImageHandler.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Handlers/ReportExportHandler.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Header.ascx.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Login.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Login.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Modules/AuthenticationModule.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Navigation.ascx.cs"
+    },
+    {
+      "lines": 10,
+      "path": "GoldenShop.Web/OrderHistory.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/OrderHistory.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/ProductDetails.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/ProductDetails.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Register.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Register.aspx.designer.cs"
+    },
+    {
+      "lines": 10,
+      "path": "GoldenShop.Web/Services/StockWebService.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/ShoppingCart.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/ShoppingCart.aspx.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Site.Master.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/Site.Master.designer.cs"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/UserProfile.aspx.cs"
+    },
+    {
+      "lines": 7,
+      "path": "GoldenShop.Web/UserProfile.aspx.designer.cs"
+    }
+  ],
+  "members": [
+    {
+      "file": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
+      "kind": "method",
+      "line": 11,
+      "name": "LogMetric",
+      "type_full_name": "GoldenShop.Common.Diagnostics.DiagnosticsRoot.MetricLogger"
+    },
+    {
+      "file": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
+      "kind": "property",
+      "line": 9,
+      "name": "Count",
+      "type_full_name": "GoldenShop.Common.Diagnostics.DiagnosticsRoot.MetricLogger.MetricBucket"
+    },
+    {
+      "file": "GoldenShop.Common/Extensions/StringExtensions.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "HasValue",
+      "type_full_name": "GoldenShop.Common.Extensions.StringExtensions"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IAuditable.cs",
+      "kind": "property",
+      "line": 6,
+      "name": "CreatedAt",
+      "type_full_name": "GoldenShop.Common.Interfaces.IAuditable"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IAuditable.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "UpdatedAt",
+      "type_full_name": "GoldenShop.Common.Interfaces.IAuditable"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IRepository.cs",
+      "kind": "method",
+      "line": 9,
+      "name": "AddAsync",
+      "type_full_name": "GoldenShop.Common.Interfaces.IRepository<T>"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IRepository.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "GetByIdAsync",
+      "type_full_name": "GoldenShop.Common.Interfaces.IRepository<T>"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IRepository.cs",
+      "kind": "method",
+      "line": 8,
+      "name": "ListAllAsync",
+      "type_full_name": "GoldenShop.Common.Interfaces.IRepository<T>"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Money.cs",
+      "kind": "constructor",
+      "line": 9,
+      "name": ".ctor",
+      "type_full_name": "GoldenShop.Common.Models.Money"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Money.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "Amount",
+      "type_full_name": "GoldenShop.Common.Models.Money"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Money.cs",
+      "kind": "property",
+      "line": 8,
+      "name": "Currency",
+      "type_full_name": "GoldenShop.Common.Models.Money"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Money.cs",
+      "kind": "method",
+      "line": 14,
+      "name": "Equals",
+      "type_full_name": "GoldenShop.Common.Models.Money"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Enums.cs",
+      "kind": "field",
+      "line": 6,
+      "name": "Approved",
+      "type_full_name": "GoldenShop.Common.Models.OrderStatus"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Enums.cs",
+      "kind": "field",
+      "line": 8,
+      "name": "Cancelled",
+      "type_full_name": "GoldenShop.Common.Models.OrderStatus"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Enums.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "Pending",
+      "type_full_name": "GoldenShop.Common.Models.OrderStatus"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Enums.cs",
+      "kind": "field",
+      "line": 7,
+      "name": "Shipped",
+      "type_full_name": "GoldenShop.Common.Models.OrderStatus"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "kind": "method",
+      "line": 21,
+      "name": "ExecuteDynamic",
+      "type_full_name": "GoldenShop.Common.Plugins.PluginLoader"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "kind": "field",
+      "line": 7,
+      "name": "HardcodedApiSecret",
+      "type_full_name": "GoldenShop.Common.Plugins.PluginLoader"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "kind": "method",
+      "line": 8,
+      "name": "InstantiateByName",
+      "type_full_name": "GoldenShop.Common.Plugins.PluginLoader"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "kind": "method",
+      "line": 17,
+      "name": "InvokeMethod",
+      "type_full_name": "GoldenShop.Common.Plugins.PluginLoader"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "kind": "method",
+      "line": 13,
+      "name": "LoadPluginAssembly",
+      "type_full_name": "GoldenShop.Common.Plugins.PluginLoader"
+    },
+    {
+      "file": "GoldenShop.Common/Special/SpecialEncoding.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "CalculerCo\u00fbt",
+      "type_full_name": "GoldenShop.Common.Special.Sp\u00e9cialHandler"
+    },
+    {
+      "file": "GoldenShop.Core/Attributes/CustomAttributes.cs",
+      "kind": "constructor",
+      "line": 9,
+      "name": ".ctor",
+      "type_full_name": "GoldenShop.Core.Attributes.AuditLogAttribute"
+    },
+    {
+      "file": "GoldenShop.Core/Attributes/CustomAttributes.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "ActionName",
+      "type_full_name": "GoldenShop.Core.Attributes.AuditLogAttribute"
+    },
+    {
+      "file": "GoldenShop.Core/Attributes/CustomAttributes.cs",
+      "kind": "property",
+      "line": 8,
+      "name": "SeverityLevel",
+      "type_full_name": "GoldenShop.Core.Attributes.AuditLogAttribute"
+    },
+    {
+      "file": "GoldenShop.Core/Configuration/PaymentConfig.cs",
+      "kind": "property",
+      "line": 5,
+      "name": "SecretToken",
+      "type_full_name": "GoldenShop.Core.Configuration.PaymentConfig"
+    },
+    {
+      "file": "GoldenShop.Core/Configuration/PaymentConfig.cs",
+      "kind": "property",
+      "line": 6,
+      "name": "ServiceUrl",
+      "type_full_name": "GoldenShop.Core.Configuration.PaymentConfig"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/BaseEntity.cs",
+      "kind": "property",
+      "line": 8,
+      "name": "CreatedAt",
+      "type_full_name": "GoldenShop.Core.Entities.BaseEntity"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/BaseEntity.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "Id",
+      "type_full_name": "GoldenShop.Core.Entities.BaseEntity"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/BaseEntity.cs",
+      "kind": "property",
+      "line": 9,
+      "name": "UpdatedAt",
+      "type_full_name": "GoldenShop.Core.Entities.BaseEntity"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/BaseEntity.cs",
+      "kind": "method",
+      "line": 10,
+      "name": "Validate",
+      "type_full_name": "GoldenShop.Core.Entities.BaseEntity"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Customer.cs",
+      "kind": "property",
+      "line": 6,
+      "name": "Email",
+      "type_full_name": "GoldenShop.Core.Entities.Customer"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Customer.cs",
+      "kind": "property",
+      "line": 5,
+      "name": "FullName",
+      "type_full_name": "GoldenShop.Core.Entities.Customer"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Customer.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Validate",
+      "type_full_name": "GoldenShop.Core.Entities.Customer"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Order.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "CustomerId",
+      "type_full_name": "GoldenShop.Core.Entities.Order"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Order.cs",
+      "kind": "property",
+      "line": 9,
+      "name": "Items",
+      "type_full_name": "GoldenShop.Core.Entities.Order"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Order.cs",
+      "kind": "property",
+      "line": 8,
+      "name": "Status",
+      "type_full_name": "GoldenShop.Core.Entities.Order"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Order.cs",
+      "kind": "method",
+      "line": 10,
+      "name": "Validate",
+      "type_full_name": "GoldenShop.Core.Entities.Order"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/OrderItem.cs",
+      "kind": "property",
+      "line": 5,
+      "name": "ProductId",
+      "type_full_name": "GoldenShop.Core.Entities.OrderItem"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/OrderItem.cs",
+      "kind": "property",
+      "line": 6,
+      "name": "Quantity",
+      "type_full_name": "GoldenShop.Core.Entities.OrderItem"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/OrderItem.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "UnitPrice",
+      "type_full_name": "GoldenShop.Core.Entities.OrderItem"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/PremiumCustomer.cs",
+      "kind": "method",
+      "line": 6,
+      "name": "CalculateDiscount",
+      "type_full_name": "GoldenShop.Core.Entities.PremiumCustomer"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/PremiumCustomer.cs",
+      "kind": "property",
+      "line": 5,
+      "name": "DiscountPercent",
+      "type_full_name": "GoldenShop.Core.Entities.PremiumCustomer"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Product.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "Price",
+      "type_full_name": "GoldenShop.Core.Entities.Product"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Product.cs",
+      "kind": "property",
+      "line": 8,
+      "name": "StockQuantity",
+      "type_full_name": "GoldenShop.Core.Entities.Product"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Product.cs",
+      "kind": "property",
+      "line": 6,
+      "name": "Title",
+      "type_full_name": "GoldenShop.Core.Entities.Product"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/Product.cs",
+      "kind": "method",
+      "line": 9,
+      "name": "Validate",
+      "type_full_name": "GoldenShop.Core.Entities.Product"
+    },
+    {
+      "file": "GoldenShop.Core/Policies/CustomerValidationPolicy.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Evaluate",
+      "type_full_name": "GoldenShop.Core.Policies.CustomerValidationPolicy"
+    },
+    {
+      "file": "GoldenShop.Core/Policies/InventoryPolicy.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Evaluate",
+      "type_full_name": "GoldenShop.Core.Policies.InventoryPolicy"
+    },
+    {
+      "file": "GoldenShop.Core/Policies/PricingRule.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Evaluate",
+      "type_full_name": "GoldenShop.Core.Policies.PricingRule"
+    },
+    {
+      "file": "GoldenShop.Core/Services/OrderService.cs",
+      "kind": "event",
+      "line": 8,
+      "name": "OrderPlaced",
+      "type_full_name": "GoldenShop.Core.Services.OrderService"
+    },
+    {
+      "file": "GoldenShop.Core/Services/OrderService.cs",
+      "kind": "method",
+      "line": 9,
+      "name": "PlaceOrderAsync",
+      "type_full_name": "GoldenShop.Core.Services.OrderService"
+    },
+    {
+      "file": "GoldenShop.Data/DapperContext.cs",
+      "kind": "property",
+      "line": 6,
+      "name": "ConnectionString",
+      "type_full_name": "GoldenShop.Data.DapperContext"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/CategoryMap.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Configure",
+      "type_full_name": "GoldenShop.Data.Mappings.CategoryMap"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/CustomerMap.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Configure",
+      "type_full_name": "GoldenShop.Data.Mappings.CustomerMap"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/OrderMap.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Configure",
+      "type_full_name": "GoldenShop.Data.Mappings.OrderMap"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/ProductMap.cs",
+      "kind": "method",
+      "line": 5,
+      "name": "Configure",
+      "type_full_name": "GoldenShop.Data.Mappings.ProductMap"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/CategoryRepository.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "CountAsync",
+      "type_full_name": "GoldenShop.Data.Repositories.CategoryRepository"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/CustomerRepository.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "CountAsync",
+      "type_full_name": "GoldenShop.Data.Repositories.CustomerRepository"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/OrderRepository.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "CountAsync",
+      "type_full_name": "GoldenShop.Data.Repositories.OrderRepository"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/ProductRepository.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "CountAsync",
+      "type_full_name": "GoldenShop.Data.Repositories.ProductRepository"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/UserRepository.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "CountAsync",
+      "type_full_name": "GoldenShop.Data.Repositories.UserRepository"
+    },
+    {
+      "file": "GoldenShop.Web/CartWidget.ascx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Controls.CartWidget"
+    },
+    {
+      "file": "GoldenShop.Web/Footer.ascx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Controls.Footer"
+    },
+    {
+      "file": "GoldenShop.Web/Header.ascx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Controls.Header"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Controls.Navigation"
+    },
+    {
+      "file": "GoldenShop.Web/Global.asax.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Application_Start",
+      "type_full_name": "GoldenShop.Web.Global"
+    },
+    {
+      "file": "GoldenShop.Web/Handlers/ProductImageHandler.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "IsReusable",
+      "type_full_name": "GoldenShop.Web.Handlers.ProductImageHandler"
+    },
+    {
+      "file": "GoldenShop.Web/Handlers/ProductImageHandler.cs",
+      "kind": "method",
+      "line": 6,
+      "name": "ProcessRequest",
+      "type_full_name": "GoldenShop.Web.Handlers.ProductImageHandler"
+    },
+    {
+      "file": "GoldenShop.Web/Handlers/ReportExportHandler.cs",
+      "kind": "property",
+      "line": 7,
+      "name": "IsReusable",
+      "type_full_name": "GoldenShop.Web.Handlers.ReportExportHandler"
+    },
+    {
+      "file": "GoldenShop.Web/Handlers/ReportExportHandler.cs",
+      "kind": "method",
+      "line": 6,
+      "name": "ProcessRequest",
+      "type_full_name": "GoldenShop.Web.Handlers.ReportExportHandler"
+    },
+    {
+      "file": "GoldenShop.Web/Modules/AuthenticationModule.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Dispose",
+      "type_full_name": "GoldenShop.Web.Modules.AuthenticationModule"
+    },
+    {
+      "file": "GoldenShop.Web/Modules/AuthenticationModule.cs",
+      "kind": "method",
+      "line": 6,
+      "name": "Init",
+      "type_full_name": "GoldenShop.Web.Modules.AuthenticationModule"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.AboutPage"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.AboutPage"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx.cs",
+      "kind": "field",
+      "line": 7,
+      "name": "AdminMasterKey",
+      "type_full_name": "GoldenShop.Web.Pages.AdminDashboardPage"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx.cs",
+      "kind": "method",
+      "line": 8,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.AdminDashboardPage"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.AdminDashboardPage"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.CatalogPage"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.CatalogPage"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.CheckoutPage"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.CheckoutPage"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.ContactPage"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.ContactPage"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.DefaultPage"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.DefaultPage"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.LoginPage"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.LoginPage"
+    },
+    {
+      "file": "GoldenShop.Web/OrderHistory.aspx.cs",
+      "kind": "field",
+      "line": 7,
+      "name": "OrderHistoryApiToken",
+      "type_full_name": "GoldenShop.Web.Pages.OrderHistoryPage"
+    },
+    {
+      "file": "GoldenShop.Web/OrderHistory.aspx.cs",
+      "kind": "method",
+      "line": 8,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.OrderHistoryPage"
+    },
+    {
+      "file": "GoldenShop.Web/OrderHistory.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.OrderHistoryPage"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.ProductDetailsPage"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.ProductDetailsPage"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.RegisterPage"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.RegisterPage"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.ShoppingCartPage"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.ShoppingCartPage"
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.Pages.UserProfilePage"
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "TitleLabel",
+      "type_full_name": "GoldenShop.Web.Pages.UserProfilePage"
+    },
+    {
+      "file": "GoldenShop.Web/Services/StockWebService.cs",
+      "kind": "method",
+      "line": 8,
+      "name": "GetStock",
+      "type_full_name": "GoldenShop.Web.Services.StockWebService"
+    },
+    {
+      "file": "GoldenShop.Web/Site.Master.designer.cs",
+      "kind": "field",
+      "line": 5,
+      "name": "MainContent",
+      "type_full_name": "GoldenShop.Web.SiteMaster"
+    },
+    {
+      "file": "GoldenShop.Web/Site.Master.cs",
+      "kind": "method",
+      "line": 7,
+      "name": "Page_Load",
+      "type_full_name": "GoldenShop.Web.SiteMaster"
+    }
+  ],
+  "planted_secrets": [
+    {
+      "category": "csharp_string_constant",
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "line": 7,
+      "secret_value": "FAKE_CS_HARDCODED_API_SECRET_999"
+    },
+    {
+      "category": "csharp_config_class_secret",
+      "file": "GoldenShop.Core/Configuration/PaymentConfig.cs",
+      "line": 5,
+      "secret_value": "FAKE_CORE_PAYMENT_CONFIG_TOKEN_456"
+    },
+    {
+      "category": "csharp_string_constant",
+      "file": "GoldenShop.Web/AdminDashboard.aspx.cs",
+      "line": 7,
+      "secret_value": "FAKE_ADMIN_DASHBOARD_MASTER_KEY_888"
+    },
+    {
+      "category": "csharp_string_constant",
+      "file": "GoldenShop.Web/OrderHistory.aspx.cs",
+      "line": 7,
+      "secret_value": "FAKE_ORDER_HISTORY_SECRET_KEY_777"
+    },
+    {
+      "category": "app_setting_secret_key",
+      "file": "GoldenShop.Web/web.config",
+      "line": 5,
+      "secret_value": "FAKE_KEY_98765_WEB_SECRET"
+    },
+    {
+      "category": "connection_string_password",
+      "file": "GoldenShop.Web/web.config",
+      "line": 8,
+      "secret_value": "FAKE_PWD_CONN_SECRET_123"
+    }
+  ],
+  "projects": [
+    {
+      "assembly_references": [],
+      "name": "GoldenShop.Common",
+      "package_references": [
+        {
+          "name": "Newtonsoft.Json",
+          "version": "13.0.3"
+        }
+      ],
+      "path": "GoldenShop.Common/GoldenShop.Common.csproj",
+      "project_references": [],
+      "style": "sdk",
+      "target_frameworks": [
+        "netstandard2.0",
+        "net48"
+      ]
+    },
+    {
+      "assembly_references": [],
+      "name": "GoldenShop.Core",
+      "package_references": [],
+      "path": "GoldenShop.Core/GoldenShop.Core.csproj",
+      "project_references": [
+        "GoldenShop.Common"
+      ],
+      "style": "old",
+      "target_frameworks": [
+        "net48"
+      ]
+    },
+    {
+      "assembly_references": [],
+      "name": "GoldenShop.Data",
+      "package_references": [
+        {
+          "name": "Dapper",
+          "version": "2.1.35"
+        }
+      ],
+      "path": "GoldenShop.Data/GoldenShop.Data.csproj",
+      "project_references": [
+        "GoldenShop.Common"
+      ],
+      "style": "sdk",
+      "target_frameworks": [
+        "netstandard2.0"
+      ]
+    },
+    {
+      "assembly_references": [
+        {
+          "exists": false,
+          "hint_path": "..\\packages\\Microsoft.AspNet.Web.Optimization.1.1.3\\lib\\net40\\System.Web.Optimization.dll",
+          "name": "System.Web.Optimization"
+        },
+        {
+          "exists": false,
+          "hint_path": "..\\packages\\Antlr.3.5.0.2\\lib\\Antlr3.Runtime.dll",
+          "name": "Antlr3.Runtime"
+        },
+        {
+          "exists": false,
+          "hint_path": "bin\\MissingLegacyLib.dll",
+          "is_missing_required": true,
+          "name": "MissingLegacyLib"
+        }
+      ],
+      "name": "GoldenShop.Web",
+      "package_references": [
+        {
+          "name": "Microsoft.AspNet.Web.Optimization",
+          "version": "1.1.3"
+        },
+        {
+          "name": "Newtonsoft.Json",
+          "version": "13.0.3"
+        },
+        {
+          "name": "WebGrease",
+          "version": "1.6.0"
+        }
+      ],
+      "path": "GoldenShop.Web/GoldenShop.Web.csproj",
+      "project_references": [
+        "GoldenShop.Core",
+        "GoldenShop.Data"
+      ],
+      "style": "old",
+      "target_frameworks": [
+        "net48"
+      ]
+    }
+  ],
+  "reflection_patterns": [
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "line": 10,
+      "pattern": "Activator.CreateInstance / Type.GetType"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "line": 15,
+      "pattern": "Assembly.Load"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "line": 19,
+      "pattern": "MethodInfo.Invoke"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "line": 21,
+      "pattern": "dynamic keyword"
+    }
+  ],
+  "syntax_errors": [
+    {
+      "file": "GoldenShop.Common/Errors/SyntaxErrorFile.cs",
+      "reason": "Syntax error: incomplete method declaration"
+    }
+  ],
+  "types": [
+    {
+      "file": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
+      "full_name": "GoldenShop.Common.Diagnostics.DiagnosticsRoot",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "name": "DiagnosticsRoot",
+      "namespace": "GoldenShop.Common.Diagnostics"
+    },
+    {
+      "file": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
+      "full_name": "GoldenShop.Common.Diagnostics.DiagnosticsRoot.MetricLogger",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "MetricLogger",
+      "namespace": "GoldenShop.Common.Diagnostics",
+      "parent_type": "GoldenShop.Common.Diagnostics.DiagnosticsRoot"
+    },
+    {
+      "file": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
+      "full_name": "GoldenShop.Common.Diagnostics.DiagnosticsRoot.MetricLogger.MetricBucket",
+      "kind": "class",
+      "line": 7,
+      "modifiers": [
+        "public"
+      ],
+      "name": "MetricBucket",
+      "namespace": "GoldenShop.Common.Diagnostics",
+      "parent_type": "GoldenShop.Common.Diagnostics.DiagnosticsRoot.MetricLogger"
+    },
+    {
+      "file": "GoldenShop.Common/Extensions/StringExtensions.cs",
+      "full_name": "GoldenShop.Common.Extensions.StringExtensions",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "name": "StringExtensions",
+      "namespace": "GoldenShop.Common.Extensions"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IAuditable.cs",
+      "full_name": "GoldenShop.Common.Interfaces.IAuditable",
+      "kind": "interface",
+      "line": 4,
+      "modifiers": [
+        "public"
+      ],
+      "name": "IAuditable",
+      "namespace": "GoldenShop.Common.Interfaces"
+    },
+    {
+      "file": "GoldenShop.Common/Interfaces/IRepository.cs",
+      "full_name": "GoldenShop.Common.Interfaces.IRepository<T>",
+      "generic_arity": 1,
+      "kind": "interface",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "IRepository",
+      "namespace": "GoldenShop.Common.Interfaces"
+    },
+    {
+      "attributes": [
+        "Serializable"
+      ],
+      "file": "GoldenShop.Common/Models/Money.cs",
+      "full_name": "GoldenShop.Common.Models.Money",
+      "interfaces": [
+        "IEquatable<Money>"
+      ],
+      "kind": "struct",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "Money",
+      "namespace": "GoldenShop.Common.Models"
+    },
+    {
+      "file": "GoldenShop.Common/Models/Enums.cs",
+      "full_name": "GoldenShop.Common.Models.OrderStatus",
+      "kind": "enum",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "OrderStatus",
+      "namespace": "GoldenShop.Common.Models"
+    },
+    {
+      "file": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+      "full_name": "GoldenShop.Common.Plugins.PluginLoader",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "PluginLoader",
+      "namespace": "GoldenShop.Common.Plugins"
+    },
+    {
+      "file": "GoldenShop.Common/Special/SpecialEncoding.cs",
+      "full_name": "GoldenShop.Common.Special.Sp\u00e9cialHandler",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "Sp\u00e9cialHandler",
+      "namespace": "GoldenShop.Common.Special"
+    },
+    {
+      "base_type": "Attribute",
+      "file": "GoldenShop.Core/Attributes/CustomAttributes.cs",
+      "full_name": "GoldenShop.Core.Attributes.AuditLogAttribute",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public",
+        "sealed"
+      ],
+      "name": "AuditLogAttribute",
+      "namespace": "GoldenShop.Core.Attributes"
+    },
+    {
+      "file": "GoldenShop.Core/Configuration/PaymentConfig.cs",
+      "full_name": "GoldenShop.Core.Configuration.PaymentConfig",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "PaymentConfig",
+      "namespace": "GoldenShop.Core.Configuration"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/BaseEntity.cs",
+      "full_name": "GoldenShop.Core.Entities.BaseEntity",
+      "interfaces": [
+        "IAuditable"
+      ],
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public",
+        "abstract"
+      ],
+      "name": "BaseEntity",
+      "namespace": "GoldenShop.Core.Entities"
+    },
+    {
+      "base_type": "BaseEntity",
+      "file": "GoldenShop.Core/Entities/Customer.cs",
+      "full_name": "GoldenShop.Core.Entities.Customer",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "Customer",
+      "namespace": "GoldenShop.Core.Entities"
+    },
+    {
+      "base_type": "BaseEntity",
+      "file": "GoldenShop.Core/Entities/Order.cs",
+      "full_name": "GoldenShop.Core.Entities.Order",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "Order",
+      "namespace": "GoldenShop.Core.Entities"
+    },
+    {
+      "file": "GoldenShop.Core/Entities/OrderItem.cs",
+      "full_name": "GoldenShop.Core.Entities.OrderItem",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "OrderItem",
+      "namespace": "GoldenShop.Core.Entities"
+    },
+    {
+      "base_type": "Customer",
+      "file": "GoldenShop.Core/Entities/PremiumCustomer.cs",
+      "full_name": "GoldenShop.Core.Entities.PremiumCustomer",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public",
+        "sealed"
+      ],
+      "name": "PremiumCustomer",
+      "namespace": "GoldenShop.Core.Entities"
+    },
+    {
+      "base_type": "BaseEntity",
+      "file": "GoldenShop.Core/Entities/Product.cs",
+      "full_name": "GoldenShop.Core.Entities.Product",
+      "kind": "class",
+      "line": 4,
+      "modifiers": [
+        "public"
+      ],
+      "name": "Product",
+      "namespace": "GoldenShop.Core.Entities"
+    },
+    {
+      "file": "GoldenShop.Core/Policies/CustomerValidationPolicy.cs",
+      "full_name": "GoldenShop.Core.Policies.CustomerValidationPolicy",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "CustomerValidationPolicy",
+      "namespace": "GoldenShop.Core.Policies"
+    },
+    {
+      "file": "GoldenShop.Core/Policies/InventoryPolicy.cs",
+      "full_name": "GoldenShop.Core.Policies.InventoryPolicy",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "InventoryPolicy",
+      "namespace": "GoldenShop.Core.Policies"
+    },
+    {
+      "file": "GoldenShop.Core/Policies/PricingRule.cs",
+      "full_name": "GoldenShop.Core.Policies.PricingRule",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "PricingRule",
+      "namespace": "GoldenShop.Core.Policies"
+    },
+    {
+      "file": "GoldenShop.Core/Services/OrderService.cs",
+      "full_name": "GoldenShop.Core.Services.OrderService",
+      "kind": "class",
+      "line": 6,
+      "modifiers": [
+        "public"
+      ],
+      "name": "OrderService",
+      "namespace": "GoldenShop.Core.Services"
+    },
+    {
+      "file": "GoldenShop.Data/DapperContext.cs",
+      "full_name": "GoldenShop.Data.DapperContext",
+      "kind": "class",
+      "line": 4,
+      "modifiers": [
+        "public"
+      ],
+      "name": "DapperContext",
+      "namespace": "GoldenShop.Data"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/CategoryMap.cs",
+      "full_name": "GoldenShop.Data.Mappings.CategoryMap",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "CategoryMap",
+      "namespace": "GoldenShop.Data.Mappings"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/CustomerMap.cs",
+      "full_name": "GoldenShop.Data.Mappings.CustomerMap",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "CustomerMap",
+      "namespace": "GoldenShop.Data.Mappings"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/OrderMap.cs",
+      "full_name": "GoldenShop.Data.Mappings.OrderMap",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "OrderMap",
+      "namespace": "GoldenShop.Data.Mappings"
+    },
+    {
+      "file": "GoldenShop.Data/Mappings/ProductMap.cs",
+      "full_name": "GoldenShop.Data.Mappings.ProductMap",
+      "kind": "class",
+      "line": 3,
+      "modifiers": [
+        "public"
+      ],
+      "name": "ProductMap",
+      "namespace": "GoldenShop.Data.Mappings"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/CategoryRepository.cs",
+      "full_name": "GoldenShop.Data.Repositories.CategoryRepository",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "CategoryRepository",
+      "namespace": "GoldenShop.Data.Repositories"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/CustomerRepository.cs",
+      "full_name": "GoldenShop.Data.Repositories.CustomerRepository",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "CustomerRepository",
+      "namespace": "GoldenShop.Data.Repositories"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/OrderRepository.cs",
+      "full_name": "GoldenShop.Data.Repositories.OrderRepository",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "OrderRepository",
+      "namespace": "GoldenShop.Data.Repositories"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/ProductRepository.cs",
+      "full_name": "GoldenShop.Data.Repositories.ProductRepository",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "ProductRepository",
+      "namespace": "GoldenShop.Data.Repositories"
+    },
+    {
+      "file": "GoldenShop.Data/Repositories/UserRepository.cs",
+      "full_name": "GoldenShop.Data.Repositories.UserRepository",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "UserRepository",
+      "namespace": "GoldenShop.Data.Repositories"
+    },
+    {
+      "base_type": "UserControl",
+      "file": "GoldenShop.Web/CartWidget.ascx.cs",
+      "full_name": "GoldenShop.Web.Controls.CartWidget",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "CartWidget",
+      "namespace": "GoldenShop.Web.Controls"
+    },
+    {
+      "base_type": "UserControl",
+      "file": "GoldenShop.Web/Footer.ascx.cs",
+      "full_name": "GoldenShop.Web.Controls.Footer",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "Footer",
+      "namespace": "GoldenShop.Web.Controls"
+    },
+    {
+      "base_type": "UserControl",
+      "file": "GoldenShop.Web/Header.ascx.cs",
+      "full_name": "GoldenShop.Web.Controls.Header",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "Header",
+      "namespace": "GoldenShop.Web.Controls"
+    },
+    {
+      "base_type": "UserControl",
+      "file": "GoldenShop.Web/Navigation.ascx.cs",
+      "full_name": "GoldenShop.Web.Controls.Navigation",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "Navigation",
+      "namespace": "GoldenShop.Web.Controls"
+    },
+    {
+      "base_type": "HttpApplication",
+      "file": "GoldenShop.Web/Global.asax.cs",
+      "full_name": "GoldenShop.Web.Global",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "Global",
+      "namespace": "GoldenShop.Web"
+    },
+    {
+      "file": "GoldenShop.Web/Handlers/ProductImageHandler.cs",
+      "full_name": "GoldenShop.Web.Handlers.ProductImageHandler",
+      "interfaces": [
+        "IHttpHandler"
+      ],
+      "kind": "class",
+      "line": 4,
+      "modifiers": [
+        "public"
+      ],
+      "name": "ProductImageHandler",
+      "namespace": "GoldenShop.Web.Handlers"
+    },
+    {
+      "file": "GoldenShop.Web/Handlers/ReportExportHandler.cs",
+      "full_name": "GoldenShop.Web.Handlers.ReportExportHandler",
+      "interfaces": [
+        "IHttpHandler"
+      ],
+      "kind": "class",
+      "line": 4,
+      "modifiers": [
+        "public"
+      ],
+      "name": "ReportExportHandler",
+      "namespace": "GoldenShop.Web.Handlers"
+    },
+    {
+      "file": "GoldenShop.Web/Modules/AuthenticationModule.cs",
+      "full_name": "GoldenShop.Web.Modules.AuthenticationModule",
+      "interfaces": [
+        "IHttpModule"
+      ],
+      "kind": "class",
+      "line": 4,
+      "modifiers": [
+        "public"
+      ],
+      "name": "AuthenticationModule",
+      "namespace": "GoldenShop.Web.Modules"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.AboutPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/About.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/About.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "AboutPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.AdminDashboardPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/AdminDashboard.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/AdminDashboard.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "AdminDashboardPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.CatalogPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Catalog.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Catalog.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "CatalogPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.CheckoutPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Checkout.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Checkout.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "CheckoutPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.ContactPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Contact.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Contact.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "ContactPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.DefaultPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Default.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Default.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "DefaultPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.LoginPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Login.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Login.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "LoginPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.OrderHistoryPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/OrderHistory.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/OrderHistory.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "OrderHistoryPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.ProductDetailsPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/ProductDetails.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/ProductDetails.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "ProductDetailsPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.RegisterPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Register.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Register.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "RegisterPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.ShoppingCartPage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/ShoppingCart.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/ShoppingCart.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "ShoppingCartPage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "Page",
+      "full_name": "GoldenShop.Web.Pages.UserProfilePage",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/UserProfile.aspx.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/UserProfile.aspx.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "UserProfilePage",
+      "namespace": "GoldenShop.Web.Pages"
+    },
+    {
+      "base_type": "WebService",
+      "file": "GoldenShop.Web/Services/StockWebService.cs",
+      "full_name": "GoldenShop.Web.Services.StockWebService",
+      "kind": "class",
+      "line": 5,
+      "modifiers": [
+        "public"
+      ],
+      "name": "StockWebService",
+      "namespace": "GoldenShop.Web.Services"
+    },
+    {
+      "base_type": "MasterPage",
+      "full_name": "GoldenShop.Web.SiteMaster",
+      "is_partial": true,
+      "kind": "class",
+      "locations": [
+        {
+          "file": "GoldenShop.Web/Site.Master.cs",
+          "line": 5
+        },
+        {
+          "file": "GoldenShop.Web/Site.Master.designer.cs",
+          "line": 3
+        }
+      ],
+      "modifiers": [
+        "public",
+        "partial"
+      ],
+      "name": "SiteMaster",
+      "namespace": "GoldenShop.Web"
+    }
+  ]
+}
