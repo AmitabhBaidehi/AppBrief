@@ -1,2 +1,13 @@
 <%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="GoldenShop.Web.SiteMaster" %>
-<!DOCTYPE html><html><body><asp:ContentPlaceHolder ID="MainContent" runat="server"/></body></html>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="mainForm" runat="server">
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        <asp:ContentPlaceHolder ID="FooterContent" runat="server" />
+    </form>
+</body>
+</html>

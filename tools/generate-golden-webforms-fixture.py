@@ -10,6 +10,7 @@ import os
 import shutil
 import json
 import hashlib
+from generate_golden_webforms_markup import generate_markup_files
 
 SEED = 42
 
@@ -345,37 +346,8 @@ def generate_fixture(target_dir):
         {"path": "GoldenShop.Web/TemporaryGeneratedFile.g.cs", "rule": "generated_cs"}
     ]
 
-    # WebForms markup files (12 aspx + 12 aspx.cs + 12 designer.cs, 1 master, 4 ascx, 2 ashx, 1 asmx, Global.asax)
-    # Master
-    with open(os.path.join(web_dir, "Site.Master"), "w", encoding="utf-8") as f:
-        f.write('<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="GoldenShop.Web.SiteMaster" %>\n<!DOCTYPE html><html><body><asp:ContentPlaceHolder ID="MainContent" runat="server"/></body></html>\n')
-    
-    # ASCX controls (4)
-    for cname in ["Header", "Footer", "Navigation", "CartWidget"]:
-        with open(os.path.join(web_dir, f"{cname}.ascx"), "w", encoding="utf-8") as f:
-            f.write(f'<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="{cname}.ascx.cs" Inherits="GoldenShop.Web.Controls.{cname}" %>\n<div>{cname}</div>\n')
-
-    # ASHX handlers (2)
-    for hname in ["ProductImage", "ReportExport"]:
-        with open(os.path.join(web_dir, f"{hname}.ashx"), "w", encoding="utf-8") as f:
-            f.write(f'<%@ WebHandler Language="C#" Class="GoldenShop.Web.Handlers.{hname}Handler" %>\n')
-
-    # ASMX service (1)
-    with open(os.path.join(web_dir, "StockService.asmx"), "w", encoding="utf-8") as f:
-        f.write('<%@ WebService Language="C#" Class="GoldenShop.Web.Services.StockWebService" %>\n')
-
-    # Global.asax
-    with open(os.path.join(web_dir, "Global.asax"), "w", encoding="utf-8") as f:
-        f.write('<%@ Application Language="C#" Codebehind="Global.asax.cs" Inherits="GoldenShop.Web.Global" %>\n')
-
-    # 12 ASPX pages
-    aspx_pages = [
-        "Default", "About", "Contact", "Login", "Register", "Catalog",
-        "ProductDetails", "ShoppingCart", "Checkout", "OrderHistory", "UserProfile", "AdminDashboard"
-    ]
-    for p in aspx_pages:
-        with open(os.path.join(web_dir, f"{p}.aspx"), "w", encoding="utf-8") as f:
-            f.write(f'<%@ Page Title="{p}" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="{p}.aspx.cs" Inherits="GoldenShop.Web.Pages.{p}Page" %>\n<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server"><h2>{p}</h2></asp:Content>\n')
+    # WebForms markup files and oracle models (Phase 1 markup level)
+    markup_models = generate_markup_files(target_dir, web_dir, LineCountingWriter)
 
     # Helper function to write C# file and register types/members
     def write_cs_file(rel_path, writer):
@@ -1094,6 +1066,10 @@ def generate_fixture(target_dir):
 
     # 12 ASPX code-behind and designer files
     # Contains 2 more planted secrets in OrderHistory and AdminDashboard
+    aspx_pages = [
+        "Default", "About", "Contact", "Login", "Register", "Catalog",
+        "ProductDetails", "ShoppingCart", "Checkout", "OrderHistory", "UserProfile", "AdminDashboard"
+    ]
     for p in aspx_pages:
         # Codebehind
         w = LineCountingWriter()
@@ -1239,7 +1215,15 @@ def generate_fixture(target_dir):
         "planted_secrets": model_planted_secrets,
         "reflection_patterns": model_reflection_patterns,
         "exclusions": model_exclusions,
-        "syntax_errors": model_errors
+        "syntax_errors": model_errors,
+        "markup_directives": markup_models["markup_directives"],
+        "markup_controls": markup_models["markup_controls"],
+        "markup_events": markup_models["markup_events"],
+        "markup_data_bindings": markup_models["markup_data_bindings"],
+        "markup_expression_builders": markup_models["markup_expression_builders"],
+        "markup_navigation_links": markup_models["markup_navigation_links"],
+        "markup_files": markup_models["markup_files"],
+        "markup_edge_cases": markup_models["markup_edge_cases"]
     }
 
     # Write expected-facts.json

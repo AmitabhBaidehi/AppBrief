@@ -49,6 +49,14 @@ public class GoldenWebFormsFixtureConsistencyTests
         var plantedSecrets = root.GetProperty("planted_secrets").EnumerateArray().ToList();
         var reflectionPatterns = root.GetProperty("reflection_patterns").EnumerateArray().ToList();
         var exclusions = root.GetProperty("exclusions").EnumerateArray().ToList();
+        var markupFiles = root.GetProperty("markup_files").EnumerateArray().ToList();
+        var markupDirectives = root.GetProperty("markup_directives").EnumerateArray().ToList();
+        var markupControls = root.GetProperty("markup_controls").EnumerateArray().ToList();
+        var markupEvents = root.GetProperty("markup_events").EnumerateArray().ToList();
+        var markupDataBindings = root.GetProperty("markup_data_bindings").EnumerateArray().ToList();
+        var markupExpressionBuilders = root.GetProperty("markup_expression_builders").EnumerateArray().ToList();
+        var markupNavigationLinks = root.GetProperty("markup_navigation_links").EnumerateArray().ToList();
+        var markupEdgeCases = root.GetProperty("markup_edge_cases").EnumerateArray().ToList();
 
         Assert.That(projects.Count, Is.EqualTo(4), "Must have exactly 4 projects.");
         Assert.That(files.Count, Is.EqualTo(67), "Must have 67 C# files (between 60 and 80).");
@@ -58,6 +66,17 @@ public class GoldenWebFormsFixtureConsistencyTests
         Assert.That(plantedSecrets.Count, Is.EqualTo(6), "Must have exactly 6 planted secrets.");
         Assert.That(reflectionPatterns.Count, Is.EqualTo(4), "Must have exactly 4 reflection patterns.");
         Assert.That(exclusions.Count, Is.GreaterThanOrEqualTo(10), "Must have exclusions configured.");
+
+        // Markup oracle counts
+        Assert.That(markupFiles.Count, Is.EqualTo(21), "Must have exactly 21 markup files (12 aspx, 1 master, 4 ascx, 2 ashx, 1 asmx, 1 asax).");
+        Assert.That(markupDirectives.Count, Is.EqualTo(24), "Must have exactly 24 directives.");
+        Assert.That(markupControls.Count, Is.EqualTo(97), "Must have 97 controls across pages/controls/master.");
+        Assert.That(markupEvents.Count, Is.EqualTo(15), "Must have 15 event bindings.");
+        Assert.That(markupEvents.Count(e => e.GetProperty("is_unresolved").GetBoolean()), Is.EqualTo(3), "Must have exactly 3 unresolved event handlers.");
+        Assert.That(markupDataBindings.Count, Is.EqualTo(8), "Must have 8 data bindings.");
+        Assert.That(markupExpressionBuilders.Count, Is.EqualTo(2), "Must have 2 expression builders.");
+        Assert.That(markupNavigationLinks.Count, Is.EqualTo(17), "Must have 17 navigation links.");
+        Assert.That(markupEdgeCases.Count, Is.EqualTo(6), "Must have 6 recorded edge cases.");
     }
 
     [Test]

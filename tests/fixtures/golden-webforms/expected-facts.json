@@ -385,6 +385,1512 @@
       "path": "GoldenShop.Web/UserProfile.aspx.designer.cs"
     }
   ],
+  "markup_controls": [
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "AboutContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "AboutPanel",
+      "line": 5,
+      "parent_id": "AboutContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "AboutHeader",
+      "line": 6,
+      "parent_id": "AboutPanel",
+      "tag_name": "h1",
+      "tag_prefix": ""
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "StoryLabel",
+      "line": 7,
+      "parent_id": "AboutPanel",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "OfficeImage",
+      "line": 8,
+      "parent_id": "AboutPanel",
+      "tag_name": "Image",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "TeamLink",
+      "line": 9,
+      "parent_id": "AboutPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "FeedbackButton",
+      "line": 10,
+      "parent_id": "AboutPanel",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "id": "BrokenLegacyLink",
+      "line": 11,
+      "parent_id": "AboutPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "id": "AdminContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "id": "DashboardPanel",
+      "line": 3,
+      "parent_id": "AdminContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "id": "SyncCatalogButton",
+      "line": 4,
+      "parent_id": "DashboardPanel",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "id": "UnclosedAuditPanel",
+      "line": 5,
+      "parent_id": "DashboardPanel",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "id": "AuditStatus",
+      "line": 6,
+      "parent_id": "UnclosedAuditPanel",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/CartWidget.ascx",
+      "id": "CartPanel",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/CartWidget.ascx",
+      "id": "CartCountLabel",
+      "line": 3,
+      "parent_id": "CartPanel",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/CartWidget.ascx",
+      "id": "CartLink",
+      "line": 4,
+      "parent_id": "CartPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "CatalogContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "CatalogFilterPanel",
+      "line": 3,
+      "parent_id": "CatalogContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "CategoryDropdown",
+      "line": 4,
+      "parent_id": "CatalogFilterPanel",
+      "tag_name": "DropDownList",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "ProductGrid",
+      "line": 6,
+      "parent_id": "CatalogContent",
+      "tag_name": "GridView",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "PriceLabel",
+      "line": 12,
+      "parent_id": "ProductGrid",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "ViewDetailsLink",
+      "line": 17,
+      "parent_id": "ProductGrid",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "id": "ProductSqlSource",
+      "line": 22,
+      "parent_id": "CatalogContent",
+      "tag_name": "SqlDataSource",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "CheckoutContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "CheckoutWizard",
+      "line": 3,
+      "parent_id": "CheckoutContent",
+      "tag_name": "Wizard",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "ShippingStep",
+      "line": 5,
+      "parent_id": "CheckoutWizard",
+      "tag_name": "WizardStep",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "AddressBox",
+      "line": 6,
+      "parent_id": "ShippingStep",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "PaymentStep",
+      "line": 8,
+      "parent_id": "CheckoutWizard",
+      "tag_name": "WizardStep",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "CardNumberBox",
+      "line": 9,
+      "parent_id": "PaymentStep",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "id": "ConfirmOrderButton",
+      "line": 10,
+      "parent_id": "PaymentStep",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "ContactContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "ContactPanel",
+      "line": 3,
+      "parent_id": "ContactContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "NameBox",
+      "line": 4,
+      "parent_id": "ContactPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "NameRequired",
+      "line": 5,
+      "parent_id": "ContactPanel",
+      "tag_name": "RequiredFieldValidator",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "EmailBox",
+      "line": 6,
+      "parent_id": "ContactPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "EmailFormat",
+      "line": 7,
+      "parent_id": "ContactPanel",
+      "tag_name": "RegularExpressionValidator",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "DepartmentList",
+      "line": 8,
+      "parent_id": "ContactPanel",
+      "tag_name": "DropDownList",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "MessageBox",
+      "line": 13,
+      "parent_id": "ContactPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Contact.aspx",
+      "id": "SubmitMessageButton",
+      "line": 14,
+      "parent_id": "ContactPanel",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "ContentMain",
+      "line": 5,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "SiteHeader",
+      "line": 6,
+      "parent_id": "ContentMain",
+      "tag_name": "Header",
+      "tag_prefix": "uc"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "SiteNav",
+      "line": 7,
+      "parent_id": "ContentMain",
+      "tag_name": "Navigation",
+      "tag_prefix": "uc"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "TopCart",
+      "line": 8,
+      "parent_id": "ContentMain",
+      "tag_name": "CartWidget",
+      "tag_prefix": "uc"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "HeroBanner",
+      "line": 9,
+      "parent_id": "ContentMain",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "WelcomeLabel",
+      "line": 10,
+      "parent_id": "HeroBanner",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "ShopNowButton",
+      "line": 11,
+      "parent_id": "HeroBanner",
+      "tag_name": "LinkButton",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "PromoMultiView",
+      "line": 13,
+      "parent_id": "ContentMain",
+      "tag_name": "MultiView",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "SeasonView",
+      "line": 14,
+      "parent_id": "PromoMultiView",
+      "tag_name": "View",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "SeasonPromoLink",
+      "line": 15,
+      "parent_id": "SeasonView",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "ClearanceView",
+      "line": 17,
+      "parent_id": "PromoMultiView",
+      "tag_name": "View",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "ClearanceLabel",
+      "line": 18,
+      "parent_id": "ClearanceView",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": "footerSection",
+      "line": 21,
+      "parent_id": "ContentMain",
+      "tag_name": "div",
+      "tag_prefix": ""
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "id": null,
+      "line": 22,
+      "parent_id": "footerSection",
+      "tag_name": "a",
+      "tag_prefix": ""
+    },
+    {
+      "file": "GoldenShop.Web/Footer.ascx",
+      "id": "FooterPanel",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Footer.ascx",
+      "id": "CopyRightLabel",
+      "line": 3,
+      "parent_id": "FooterPanel",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Footer.ascx",
+      "id": "ExternalPartnerLink",
+      "line": 4,
+      "parent_id": "FooterPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Header.ascx",
+      "id": "HeaderPanel",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Header.ascx",
+      "id": "SiteTitle",
+      "line": 3,
+      "parent_id": "HeaderPanel",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Header.ascx",
+      "id": "LogoLink",
+      "line": 4,
+      "parent_id": "HeaderPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "id": "LoginContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "id": "LoginPanel",
+      "line": 3,
+      "parent_id": "LoginContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "id": "UserNameBox",
+      "line": 4,
+      "parent_id": "LoginPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "id": "PasswordBox",
+      "line": 5,
+      "parent_id": "LoginPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "id": "DoLoginButton",
+      "line": 6,
+      "parent_id": "LoginPanel",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "id": "RegisterLink",
+      "line": 7,
+      "parent_id": "LoginPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "id": "NavPanel",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "id": "HomeLink",
+      "line": 3,
+      "parent_id": "NavPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "id": "CatalogLink",
+      "line": 4,
+      "parent_id": "NavPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "id": "AboutLink",
+      "line": 5,
+      "parent_id": "NavPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/OrderHistory.aspx",
+      "id": "OrderContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/OrderHistory.aspx",
+      "id": "OrdersGrid",
+      "line": 3,
+      "parent_id": "OrderContent",
+      "tag_name": "GridView",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/OrderHistory.aspx",
+      "id": "ReorderButton",
+      "line": 10,
+      "parent_id": "OrderContent",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "id": "ProductContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "id": "ProductFormView",
+      "line": 3,
+      "parent_id": "ProductContent",
+      "tag_name": "FormView",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "id": "ProductNameLabel",
+      "line": 5,
+      "parent_id": "ProductFormView",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "id": "ProductSkuLabel",
+      "line": 6,
+      "parent_id": "ProductFormView",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "id": "QuantityBox",
+      "line": 7,
+      "parent_id": "ProductFormView",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "id": "AddToCartButton",
+      "line": 8,
+      "parent_id": "ProductFormView",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx",
+      "id": "RegContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx",
+      "id": "RegPanel",
+      "line": 3,
+      "parent_id": "RegContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx",
+      "id": "RegEmail",
+      "line": 4,
+      "parent_id": "RegPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx",
+      "id": "RegPassword",
+      "line": 5,
+      "parent_id": "RegPanel",
+      "tag_name": "TextBox",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Register.aspx",
+      "id": "CreateAccountButton",
+      "line": 6,
+      "parent_id": "RegPanel",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "CartContent",
+      "line": 2,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "CartItemsRepeater",
+      "line": 3,
+      "parent_id": "CartContent",
+      "tag_name": "Repeater",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "CartItemName",
+      "line": 5,
+      "parent_id": "CartItemsRepeater",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "CartItemPrice",
+      "line": 6,
+      "parent_id": "CartItemsRepeater",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "CartActionPanel",
+      "line": 9,
+      "parent_id": "CartContent",
+      "tag_name": "Panel",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "ContinueShoppingLink",
+      "line": 10,
+      "parent_id": "CartActionPanel",
+      "tag_name": "HyperLink",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "id": "ProceedToCheckoutButton",
+      "line": 11,
+      "parent_id": "CartActionPanel",
+      "tag_name": "Button",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Site.Master",
+      "id": "HeadContent",
+      "line": 5,
+      "parent_id": null,
+      "tag_name": "ContentPlaceHolder",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Site.Master",
+      "id": "mainForm",
+      "line": 8,
+      "parent_id": null,
+      "tag_name": "form",
+      "tag_prefix": ""
+    },
+    {
+      "file": "GoldenShop.Web/Site.Master",
+      "id": "MainContent",
+      "line": 9,
+      "parent_id": "mainForm",
+      "tag_name": "ContentPlaceHolder",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/Site.Master",
+      "id": "FooterContent",
+      "line": 10,
+      "parent_id": "mainForm",
+      "tag_name": "ContentPlaceHolder",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "id": "ProfileContent",
+      "line": 5,
+      "parent_id": null,
+      "tag_name": "Content",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "id": "UserProfilePanel",
+      "line": 6,
+      "parent_id": "ProfileContent",
+      "tag_name": "PANEL",
+      "tag_prefix": "asp"
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "id": "BadgeLabel",
+      "line": 7,
+      "parent_id": "UserProfilePanel",
+      "tag_name": "Label",
+      "tag_prefix": "asp"
+    }
+  ],
+  "markup_data_bindings": [
+    {
+      "expression": "Eval(\"Price\", \"{0:C}\")",
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "kind": "Eval",
+      "line": 12,
+      "property": "Price"
+    },
+    {
+      "expression": "Eval(\"ProductId\", \"~/ProductDetails.aspx?id={0}\")",
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "kind": "Eval",
+      "line": 17,
+      "property": "ProductId"
+    },
+    {
+      "expression": "DateTime.UtcNow.ToString(\"yyyy-MM-dd\")",
+      "file": "GoldenShop.Web/Default.aspx",
+      "kind": "OutputBlock",
+      "line": 24
+    },
+    {
+      "expression": "Item.Name",
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "kind": "ItemExpression",
+      "line": 5
+    },
+    {
+      "expression": "Bind(\"Sku\")",
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "kind": "Bind",
+      "line": 6,
+      "property": "Sku"
+    },
+    {
+      "expression": "DataBinder.Eval(Container.DataItem, \"ProductName\")",
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "kind": "ContainerDataItem",
+      "line": 5,
+      "property": "ProductName"
+    },
+    {
+      "expression": "Eval(\"SubTotal\")",
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "kind": "Eval",
+      "line": 6,
+      "property": "SubTotal"
+    },
+    {
+      "expression": "GetBadge()",
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "kind": "MethodCall",
+      "line": 7
+    }
+  ],
+  "markup_directives": [
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "About.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.AboutPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "About Us"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/About.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "AdminDashboard.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.AdminDashboardPage",
+        "Language": "C#",
+        "MasterPageFile": "~/MissingMaster.Master",
+        "Title": "Admin Dashboard"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "CartWidget.ascx.cs",
+        "Inherits": "GoldenShop.Web.Controls.CartWidget",
+        "Language": "C#"
+      },
+      "directive": "Control",
+      "file": "GoldenShop.Web/CartWidget.ascx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Catalog.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.CatalogPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Product Catalog"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Checkout.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.CheckoutPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Checkout"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Contact.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.ContactPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Contact Us"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/Contact.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Default.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.DefaultPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Home"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/Default.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "Src": "~/Header.ascx",
+        "TagName": "Header",
+        "TagPrefix": "uc"
+      },
+      "directive": "Register",
+      "file": "GoldenShop.Web/Default.aspx",
+      "line": 2
+    },
+    {
+      "attributes": {
+        "Src": "~/Navigation.ascx",
+        "TagName": "Navigation",
+        "TagPrefix": "uc"
+      },
+      "directive": "Register",
+      "file": "GoldenShop.Web/Default.aspx",
+      "line": 3
+    },
+    {
+      "attributes": {
+        "Src": "~/CartWidget.ascx",
+        "TagName": "CartWidget",
+        "TagPrefix": "uc"
+      },
+      "directive": "Register",
+      "file": "GoldenShop.Web/Default.aspx",
+      "line": 4
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Footer.ascx.cs",
+        "Inherits": "GoldenShop.Web.Controls.Footer",
+        "Language": "C#"
+      },
+      "directive": "Control",
+      "file": "GoldenShop.Web/Footer.ascx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "Codebehind": "Global.asax.cs",
+        "Inherits": "GoldenShop.Web.Global",
+        "Language": "C#"
+      },
+      "directive": "Application",
+      "file": "GoldenShop.Web/Global.asax",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Header.ascx.cs",
+        "Inherits": "GoldenShop.Web.Controls.Header",
+        "Language": "C#"
+      },
+      "directive": "Control",
+      "file": "GoldenShop.Web/Header.ascx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Login.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.LoginPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Customer Login"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/Login.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Navigation.ascx.cs",
+        "Inherits": "GoldenShop.Web.Controls.Navigation",
+        "Language": "C#"
+      },
+      "directive": "Control",
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "OrderHistory.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.OrderHistoryPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Order History"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/OrderHistory.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "ProductDetails.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.ProductDetailsPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Product Details"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "Class": "GoldenShop.Web.Handlers.ProductImageHandler",
+        "Language": "C#"
+      },
+      "directive": "WebHandler",
+      "file": "GoldenShop.Web/ProductImage.ashx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Register.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.RegisterPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "New Customer Registration"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/Register.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "Class": "GoldenShop.Web.Handlers.ReportExportHandler",
+        "Language": "C#"
+      },
+      "directive": "WebHandler",
+      "file": "GoldenShop.Web/ReportExport.ashx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "ShoppingCart.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.ShoppingCartPage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "Your Shopping Cart"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "Site.Master.cs",
+        "Inherits": "GoldenShop.Web.SiteMaster",
+        "Language": "C#"
+      },
+      "directive": "Master",
+      "file": "GoldenShop.Web/Site.Master",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "Class": "GoldenShop.Web.Services.StockWebService",
+        "Language": "C#"
+      },
+      "directive": "WebService",
+      "file": "GoldenShop.Web/StockService.asmx",
+      "line": 1
+    },
+    {
+      "attributes": {
+        "AutoEventWireup": "true",
+        "CodeBehind": "UserProfile.aspx.cs",
+        "Inherits": "GoldenShop.Web.Pages.UserProfilePage",
+        "Language": "C#",
+        "MasterPageFile": "~/Site.Master",
+        "Title": "User Profile"
+      },
+      "directive": "Page",
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "line": 1
+    }
+  ],
+  "markup_edge_cases": [
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "kind": "ServerComment",
+      "line": 3
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "kind": "ServerInclude",
+      "line": 4
+    },
+    {
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "kind": "MissingMasterPage",
+      "line": 1
+    },
+    {
+      "control_id": "UnclosedAuditPanel",
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "kind": "UnclosedTag",
+      "line": 5
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "kind": "InlineServerScript",
+      "line": 2
+    },
+    {
+      "file": "GoldenShop.Web/UserProfile.aspx",
+      "kind": "CDataWithAspTag",
+      "line": 11
+    }
+  ],
+  "markup_events": [
+    {
+      "control_id": "FeedbackButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/About.aspx",
+      "handler": "NonExistingMethod_Click",
+      "is_unresolved": true,
+      "line": 10
+    },
+    {
+      "control_id": "SyncCatalogButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/AdminDashboard.aspx",
+      "handler": "NonExistingAdminSync_Click",
+      "is_unresolved": true,
+      "line": 4
+    },
+    {
+      "control_id": "CategoryDropdown",
+      "event": "OnSelectedIndexChanged",
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "handler": "CategoryDropdown_SelectedIndexChanged",
+      "is_unresolved": false,
+      "line": 4
+    },
+    {
+      "control_id": "ProductGrid",
+      "event": "OnRowCommand",
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "handler": "ProductGrid_RowCommand",
+      "is_unresolved": false,
+      "line": 6
+    },
+    {
+      "control_id": "ConfirmOrderButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/Checkout.aspx",
+      "handler": "ConfirmOrder_Click",
+      "is_unresolved": false,
+      "line": 10
+    },
+    {
+      "control_id": "DepartmentList",
+      "event": "OnSelectedIndexChanged",
+      "file": "GoldenShop.Web/Contact.aspx",
+      "handler": "DepartmentList_SelectedIndexChanged",
+      "is_unresolved": false,
+      "line": 8
+    },
+    {
+      "control_id": "SubmitMessageButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/Contact.aspx",
+      "handler": "SubmitMessage_Click",
+      "is_unresolved": false,
+      "line": 14
+    },
+    {
+      "control_id": "ShopNowButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/Default.aspx",
+      "handler": "ShopNow_Click",
+      "is_unresolved": false,
+      "line": 11
+    },
+    {
+      "control_id": "DoLoginButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/Login.aspx",
+      "handler": "Login_Click",
+      "is_unresolved": false,
+      "line": 6
+    },
+    {
+      "control_id": "OrdersGrid",
+      "event": "OnRowCommand",
+      "file": "GoldenShop.Web/OrderHistory.aspx",
+      "handler": "OrdersGrid_RowCommand",
+      "is_unresolved": false,
+      "line": 3
+    },
+    {
+      "control_id": "ReorderButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/OrderHistory.aspx",
+      "handler": "MissingReorderMethod_Click",
+      "is_unresolved": true,
+      "line": 10
+    },
+    {
+      "control_id": "AddToCartButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/ProductDetails.aspx",
+      "handler": "AddToCart_Click",
+      "is_unresolved": false,
+      "line": 8
+    },
+    {
+      "control_id": "CreateAccountButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/Register.aspx",
+      "handler": "CreateAccount_Click",
+      "is_unresolved": false,
+      "line": 6
+    },
+    {
+      "control_id": "CartItemsRepeater",
+      "event": "OnItemDataBound",
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "handler": "CartItemsRepeater_ItemDataBound",
+      "is_unresolved": false,
+      "line": 3
+    },
+    {
+      "control_id": "ProceedToCheckoutButton",
+      "event": "OnClick",
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "handler": "ProceedToCheckout_Click",
+      "is_unresolved": false,
+      "line": 11
+    }
+  ],
+  "markup_expression_builders": [
+    {
+      "builder": "ConnectionStrings",
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "key": "DefaultConnection",
+      "line": 22
+    },
+    {
+      "builder": "AppSettings",
+      "file": "GoldenShop.Web/Header.ascx",
+      "key": "EnvironmentName",
+      "line": 3
+    }
+  ],
+  "markup_files": [
+    {
+      "lines": 13,
+      "path": "GoldenShop.Web/About.aspx"
+    },
+    {
+      "lines": 8,
+      "path": "GoldenShop.Web/AdminDashboard.aspx"
+    },
+    {
+      "lines": 5,
+      "path": "GoldenShop.Web/CartWidget.ascx"
+    },
+    {
+      "lines": 23,
+      "path": "GoldenShop.Web/Catalog.aspx"
+    },
+    {
+      "lines": 14,
+      "path": "GoldenShop.Web/Checkout.aspx"
+    },
+    {
+      "lines": 16,
+      "path": "GoldenShop.Web/Contact.aspx"
+    },
+    {
+      "lines": 25,
+      "path": "GoldenShop.Web/Default.aspx"
+    },
+    {
+      "lines": 5,
+      "path": "GoldenShop.Web/Footer.ascx"
+    },
+    {
+      "lines": 1,
+      "path": "GoldenShop.Web/Global.asax"
+    },
+    {
+      "lines": 5,
+      "path": "GoldenShop.Web/Header.ascx"
+    },
+    {
+      "lines": 9,
+      "path": "GoldenShop.Web/Login.aspx"
+    },
+    {
+      "lines": 6,
+      "path": "GoldenShop.Web/Navigation.ascx"
+    },
+    {
+      "lines": 11,
+      "path": "GoldenShop.Web/OrderHistory.aspx"
+    },
+    {
+      "lines": 11,
+      "path": "GoldenShop.Web/ProductDetails.aspx"
+    },
+    {
+      "lines": 1,
+      "path": "GoldenShop.Web/ProductImage.ashx"
+    },
+    {
+      "lines": 8,
+      "path": "GoldenShop.Web/Register.aspx"
+    },
+    {
+      "lines": 1,
+      "path": "GoldenShop.Web/ReportExport.ashx"
+    },
+    {
+      "lines": 13,
+      "path": "GoldenShop.Web/ShoppingCart.aspx"
+    },
+    {
+      "lines": 13,
+      "path": "GoldenShop.Web/Site.Master"
+    },
+    {
+      "lines": 1,
+      "path": "GoldenShop.Web/StockService.asmx"
+    },
+    {
+      "lines": 14,
+      "path": "GoldenShop.Web/UserProfile.aspx"
+    }
+  ],
+  "markup_navigation_links": [
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 9,
+      "target": "~/Contact.aspx#team"
+    },
+    {
+      "file": "GoldenShop.Web/About.aspx",
+      "is_broken": true,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 11,
+      "target": "~/NonExistingPage.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/CartWidget.ascx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 4,
+      "target": "~/ShoppingCart.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Catalog.aspx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 17,
+      "target": "~/ProductDetails.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 15,
+      "target": "~/Catalog.aspx?promo=summer"
+    },
+    {
+      "file": "GoldenShop.Web/Default.aspx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HtmlAnchor",
+      "line": 22,
+      "target": "~/Register.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Footer.ascx",
+      "is_broken": false,
+      "is_external": true,
+      "kind": "HyperLink",
+      "line": 4,
+      "target": "https://example.com/partner"
+    },
+    {
+      "file": "GoldenShop.Web/Header.ascx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 4,
+      "target": "~/Default.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Login.aspx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 7,
+      "target": "~/Register.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 3,
+      "target": "~/Default.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 4,
+      "target": "~/Catalog.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Navigation.ascx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 5,
+      "target": "~/About.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/ShoppingCart.aspx",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "HyperLink",
+      "line": 10,
+      "target": "~/Catalog.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Site.sitemap",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "SiteMapNode",
+      "line": 3,
+      "target": "~/Default.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Site.sitemap",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "SiteMapNode",
+      "line": 4,
+      "target": "~/Catalog.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Site.sitemap",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "SiteMapNode",
+      "line": 5,
+      "target": "~/About.aspx"
+    },
+    {
+      "file": "GoldenShop.Web/Site.sitemap",
+      "is_broken": false,
+      "is_external": false,
+      "kind": "SiteMapNode",
+      "line": 6,
+      "target": "~/Contact.aspx"
+    }
+  ],
   "members": [
     {
       "file": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
