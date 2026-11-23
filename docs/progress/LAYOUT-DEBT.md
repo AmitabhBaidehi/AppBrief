@@ -16,7 +16,7 @@ Work on layout engines, routing, and checkers is paused to allow Milestone M2 (F
 2. **Bounded Detour Ratio**: Maximum connector detour ratio $\le 3.0$ across all connectors.
 3. **Edge Crossing Ceiling**: On `ref-06-stress`, total edge crossings must be $\le \text{MsaglRaw} + 3$ (currently MsaglRaw=0, ceiling is $\le 3$).
 4. **Approval by Product Owner**: Complete visual review approval based on regenerated matrix and artifact inspection.
-5. **NFR-PRF-06 Layout Benchmark Harness**: Implement dedicated benchmark harness measuring warm median/max and cold-start in a fresh process against SRS target ("Under 2 seconds, and under 60 seconds", Should, P1). Currently: Not verified (no benchmark harness yet; harness is part of layout re-entry before M5).
+5. **NFR-PRF-06 Layout Benchmark Harness**: Implement dedicated benchmark harness measuring warm median/max and cold-start in a fresh process against SRS target ("Under 2 seconds, and under 60 seconds", Should, P1). Currently: a harness exists - `ReferenceDiagramSpikeTests.Benchmark_NfrPrf06_True25NodeDiagrams` (Category=Slow, warm median and max over 5 runs per fixture; cold start in a fresh process is not measured). Measured 2026-11-23: ref-05 hybrid median 11.45 ms / max 15.57 ms, in-house median 10.13 ms / max 37.43 ms; ref-06-stress hybrid median 12.85 ms / max 16.41 ms, in-house median 8.43 ms / max 9.15 ms. The 100-page DOCX half of the requirement is not measured, and AT-04 (zero check failures plus PO approval) is still not met.
 
 ---
 

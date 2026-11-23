@@ -660,3 +660,24 @@
   bounded filterable log, counters and pause/resume/cancel; auto-save debounced to 500 ms with guaranteed flush.
 - Fast tests 240 (223 + 17 new), 0 failed; Release build 0 warnings; snapshots for four Live run states.
 - Traceability: FR-PRG-01/02/04 Done; FR-PRG-03/05/06, FR-UI-01, FR-SET-03, UI-01, UI-02, NFR-PRF-03 Partial.
+
+## M7-1 - Cancellation latency and traceability truth pass (2026-11-23)
+- NFR-VAL-02 investigation, no product change: the 1 s figure is repo-defined, the SRS only asks for
+  cancellation benchmarks at the reference scale. `CancellationLatency_ReachesCancelledUnderOneSecond_NFR_VAL_02`
+  passed 10/10 in isolation (298-820 ms) and in two full `AppBrief.Tests.Unit` runs (492 ms, 365 ms); the
+  1091 ms failure recorded in `AUDIT-2026-11-23.md` was a contention spike in the parallel solution run.
+- Out-of-band instrumentation (scratch harness in `%TEMP%`, removed): the stopwatch starts at
+  `ExecuteAsync`, but the cancel is only requested inside unit `f2`, so most of the budget is spent before
+  any cancel exists. Cancel request -> `Cancelled` measured 24-26 ms; the whole run 57-65 ms warm, 84-92 ms
+  without cancelling at all. Verdict: measurement/load flaw, not a product delay; the test was not edited.
+- Traceability: `p1-traceability.csv` rebuilt from the audit verdicts - 157 rows (149 + AT-MAS-01..08), every
+  row exactly 5 fields, the 11 malformed rows repaired, dead citations replaced or removed. Scoreboard:
+  Done 26, Partial 81, Not started 40, Parked 10.
+- FR-PRG-01 downgraded Done -> Partial: its cited test fixture does not exist and no test asserts that
+  progress comes from real work units.
+- New `TraceabilityCsvTests` (3 tests): five fields per row, unique ids, allowed statuses, AT-MAS rows
+  present and not Done, every cited fixture exists under `tests/`.
+- Fast tests 240 + 3 = 243 passed, 0 failed, three identical runs; full suite 249 + 3 = 252 passed, 0 failed.
+  `HOW-TO-TEST.md` counts and the `LAYOUT-DEBT.md` NFR-PRF-06 line now quote this measured output.
+- Not verified: cold-start layout benchmark, 100-page DOCX export, real offline-mode test, PO decision on the
+  1 s threshold and on the mascot acceptance tests being Phase-1 gate items.
