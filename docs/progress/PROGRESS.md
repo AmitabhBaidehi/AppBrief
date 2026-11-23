@@ -641,3 +641,16 @@
 - Tests: new `tests/AppBrief.Tests.App` (12 tests). Fast suite 205 + 12 = 217 passed, 0 failed.
 - Not verified: visual appearance, DPI scaling, keyboard-only operation, screen reader, and a real
   SQL Server connection through the screen. FR-SET-02/03 remain Not started. See `M6-NOTES.md`.
+
+## M6-1b: Design and Usability Pass (2026-11-23)
+
+- Design system: real control templates (text box with hints, custom combo box, buttons with pressed and
+  disabled states, status chips, inline messages, cards), type scale and numbered sidebar with state
+  icons (`de99801`).
+- Inputs rebuilt: compact project card with auto-save, responsive source/database cards with auto-scan,
+  sticky footer and Continue; Analysis plan rebuilt with summary tiles and a chip checklist (`49ed371`).
+- Copy rule test added: the App must not use internal planning language; `workspace` replaced with
+  plain phrasing.
+- Tests: 217 + 6 = 223 fast tests passed, 0 failed. Snapshot renderer added (Category=Snapshot, Slow,
+  excluded from the fast filter) writing 8 PNGs to artifacts/ui-snapshots (git-ignored).
+- Not verified: real window rendering, DPI scaling, keyboard-only use, screen reader, real SQL Server.

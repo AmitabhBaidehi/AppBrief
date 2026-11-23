@@ -23,10 +23,10 @@ dotnet test -c Release --no-restore --filter "Category!=Slow"
 
 ### Fast Run Breakdown
 - `AppBrief.Tests.Architecture`: ~3 s (12 tests)
-- `AppBrief.Tests.App`: ~5 s (12 tests, desktop view models and composition root)
+- `AppBrief.Tests.App`: ~2 s (18 tests, desktop view models, composition root and copy rules)
 - `AppBrief.Tests.Unit`: ~30 s (166 tests)
 - `AppBrief.Tests.Golden`: ~12 s (27 tests)
-- Total test count: 217 tests passed (last measured 2026-11-23, M6-1a).
+- Total test count: 223 tests passed (last measured 2026-11-23, M6-1b).
 
 ---
 
@@ -45,10 +45,10 @@ dotnet test -c Release --no-restore
 
 ### Full Run Coverage
 - `AppBrief.Tests.Architecture`: 12 tests
-- `AppBrief.Tests.App`: 12 tests
+- `AppBrief.Tests.App`: 18 tests
 - `AppBrief.Tests.Unit`: 166 fast tests plus the Slow scaling benchmarks
 - `AppBrief.Tests.Golden`: 27 fast tests plus the Slow layout benchmarks
-- Fast total measured on 2026-11-23: 217 tests passed. The full-suite total has not been re-measured since.
+- Fast total measured on 2026-11-23: 223 tests passed. The full-suite total has not been re-measured since.
 
 ---
 
@@ -63,6 +63,14 @@ dotnet test tests/AppBrief.Tests.Architecture/AppBrief.Tests.Architecture.csproj
 ```powershell
 dotnet test tests/AppBrief.Tests.Unit/AppBrief.Tests.Unit.csproj -c Release --no-build
 ```
+
+### UI Snapshots (excluded from the fast filter):
+
+```powershell
+dotnet test tests/AppBrief.Tests.App/AppBrief.Tests.App.csproj -c Release --no-build --filter "Category=Snapshot"
+```
+
+Writes PNGs to `artifacts/ui-snapshots/` (git-ignored).
 
 ### Desktop View Model Tests:
 ```powershell

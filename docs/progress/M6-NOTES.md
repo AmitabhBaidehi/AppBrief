@@ -74,3 +74,62 @@ branch deleted.
 8. Open the Analysis plan screen: code stages show "✔ Will run", database stages show "— Skipped" with a reason.
 9. Press Run analysis: the message says the live run arrives in the next step.
 10. Tab through both screens and confirm a visible focus outline on every control.
+
+## M6-1b: Design and usability pass (2026-11-23)
+
+Commits `de99801` (design system, sidebar, copy) and `49ed371` (Inputs and Analysis plan redesign).
+
+### Design system
+- Control templates in `Themes/ForestCream.xaml`: `TextBoxInput` (36 px, Paper fill, hover/focus ring, hint
+  text via the `controls:InputHint` attached property, error border), `PasswordInput`, `ComboBoxInput`
+  (custom template with `ComboBoxItemInput`, no native grey), `CheckBoxInput` (drawn box and tick),
+  `PrimaryButton` / `SecondaryButton` / `LinkButton` with hover, pressed, focus-visible and neutral-grey
+  disabled states, `ChipReady` / `ChipOptional` / `ChipAttention` / `ChipError` status chips,
+  `InlineMessage` (+ warning/error), `CardStyle` (padding 20, radius 14), `SidebarBadge`,
+  `SlimProgress`, and the type scale (`PageTitleText` 28 serif, `CardTitleText` 18 serif,
+  `LabelText` 13 semibold, `BodyText` 14, `HelperText` 12 muted, stat value/label).
+- Icons: WPF-UI `ui:SymbolIcon` (Fluent symbol set) — no new package.
+- Sidebar: numbered steps 1 to 4 with a step icon, a state icon (check / padlock / chevron), Sage fill
+  for the current step, keyboard focus ring, and one short reason in the tooltip for locked steps.
+- Copy rule test `CopyRulesTests.VisibleCopy_ContainsNoInternalPlanningLanguage` scans App XAML
+  attribute values and C# string literals for milestone/phase/not built/next step/coming soon/TODO/
+  "arrives in"/workspace jargon.
+
+### Screens
+- Inputs: compact project card (name and label on one row, results folder with Change and a suggested
+  per-user Documents path, "Open existing project…" link, Create as the only primary while no project
+  exists, then a "Saved automatically" chip), source and database cards side by side above 1100 px
+  (`WidthToColumnsConverter`) and stacked below, sticky footer with the missing-input hint and
+  "Continue to analysis plan".
+- Source card: browsing or typing a folder starts the scan; Cancel only while scanning; Rescan is a link
+  shown after a scan; one status line; four stat tiles (Projects, Files, Lines of code, Target
+  frameworks); recents hidden until they exist.
+- Database card: server box, Windows auth default, SQL fields only in SQL mode, trust-certificate
+  checkbox with helper, Test connection with an inline success or error message, database list only
+  after success, session-only password note.
+- Analysis plan: summary tiles, checklist with chips and reasons, findings, and a primary Run button
+  that reports "Running an analysis is not available in this version yet."
+
+### Numbers
+- Release build 0 warnings. Fast tests: 217 + 6 new = **223 passed, 0 failed**
+  (Architecture 12, App 18, Golden 27, Unit 166).
+- Snapshots (`Category=Snapshot`, excluded from the fast filter): 8 PNGs in `artifacts/ui-snapshots/`
+  (`inputs-empty`, `inputs-filled`, `inputs-connection-error`, `plan-one-input`, each at 100 and 150).
+
+### Tests changed
+- `InputsViewModelTests.Scan_ShowsProjectsFilesLinesAndFrameworks`: asserts the new stat properties
+  instead of the removed combined status string.
+- `InputsViewModelTests.Validation_MissingProjectAndResultsFolder_ReportsFixWithErrorMessage`: renamed
+  and now looks for "results folder" instead of the removed "workspace folder" wording.
+- `InputsViewModelTests.Plan_RunCommandExplainsThatRunningIsNotAvailableYet`: expects the new message.
+- `InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons`: expects the numbered steps, the short
+  reasons and the 70-character limit.
+- Added: `SourceFolderChange_StartsTheScanWithoutAScanButton`, `AutoSave_WritesChangesWithoutASaveButton`,
+  `Continue_IsDisabledWithoutAValidInput_AndRaisesTheEventWithOne`, `RecentLists_AreHiddenUntilTheyHaveEntries`,
+  `Shell_ContinuesToThePlanWhenTheInputsScreenAsks`, `CopyRulesTests`.
+
+### Not verified
+- Visual quality reviewed only from the headless renders above (no real window, no DPI scaling test,
+  no keyboard walk-through, no screen reader), no real SQL Server connection.
+- Auto-save writes on each change (atomic file replace) instead of a debounce timer, so a save is never
+  lost; no password, user name or server credential is written to `appbrief.json` (asserted).
