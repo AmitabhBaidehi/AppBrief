@@ -51,13 +51,13 @@ FR-QG-03,Must,"A coverage report counts, per entity type, how many were found, d
 FR-QG-04,Must,"Every generated statement and requirement carries a visible confidence label: Confirmed, Inferred or Needs review.",Not started,None
 FR-QG-05,Must,"Secret masking: connection strings, passwords, keys, tokens and private keys are masked in prompts, logs and every output. Hostnames and addresses can be masked by a switch.",Done,"SecretMasker.cs, BrandLiteral architecture tests"
 FR-QG-10,Must,"Every document ends with a Method and limitations note: inputs used, exclusions, confidence summary and what could not be determined.",Not started,None
-FR-PRG-01,Must,"Overall progress is computed from real work units (files parsed, tables extracted, sections written), never from timers.",Done,PipelineProgressReporterTests
-FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, failed, skipped), the current item, elapsed time and an estimate based on measured throughput.",Done,ProgressReporterAndLogTests
-FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Done,ProgressReporterAndLogTests
-FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Done,ProgressReporterAndLogTests
-FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Done,ProgressReporterAndLogTests
-FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Done,PipelineRecoveryAndPauseTests.Pause_StopsAtUnitBoundary
-FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Partial,"MainShellViewModel.cs, InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons (Live run and Documents are disabled placeholders)"
+FR-PRG-01,Must,"Overall progress is computed from real work units (files parsed, tables extracted, sections written), never from timers.",Done,PipelineProgressReporterTests,Done,LiveRunViewModelTests and RealEngineLiveRunTests (progress from work units, no timers)
+FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, failed, skipped), the current item, elapsed time and an estimate based on measured throughput.",Done,ProgressReporterAndLogTests,Done,LiveRunViewModelTests (statuses current item ETA) and RealEngineLiveRunTests
+FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Done,ProgressReporterAndLogTests,Partial,"Entities and warnings asserted; work units are per project so files shows a dash; AI/cache/token counters are P2"
+FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Done,ProgressReporterAndLogTests,Done,LiveRunViewModelTests log filter and ring bound and secret masking in copied text
+FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Done,ProgressReporterAndLogTests,Partial,Ready documents panel with a plain empty state; the engine emits no artifact events yet
+FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Done,PipelineRecoveryAndPauseTests.Pause_StopsAtUnitBoundary,Partial,"Pause/resume/cancel with confirmation asserted; resume after cancel needs the engine run-state store"
+FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Partial,"MainShellViewModel.cs, InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons (Live run and Documents are disabled placeholders)",Partial,"Inputs, Analysis plan and Live run screens; Documents stays locked"
 FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,None
 FR-UI-03,Must,"The viewer shows documents as they will export, including diagrams, tables and cover.",Not started,None
 FR-UI-07,Must,"Full keyboard operation, high-DPI scaling and resizable panels.",Not started,None
@@ -72,14 +72,14 @@ FR-EXP-08,Must,"Export validation: DOCX opens without repair prompts, PDF fonts 
 FR-EXP-09,Should,"File names follow a configurable pattern with project, document, date and revision.",Done,"DocumentFileNaming.cs, DocumentEnginePhase1Tests.cs"
 FR-CUS-01,Must,"The product name is one configuration value used by the interface, installer and exports.",Not started,None
 FR-SET-02,Must,API keys and database passwords are stored encrypted with Windows user-scoped protection and a random per-installation secret. They are never stored in plain text and never exported.,Not started,No encrypted credential persistence; passwords are session memory only
-FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,No encrypted credential persistence; passwords are session memory only
+FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,No encrypted credential persistence; passwords are session memory only,Partial,"Live run log and copied text are masked and asserted; no encrypted credential persistence yet"
 FR-SET-04,Must,"Connection tests for each provider and database, with a clear failure reason.",Done,"SqlConnectionTester.cs, ReadOnlyGatewayAndConnectionTests.cs"
 FR-SET-06,Must,The Platform sends no telemetry off the machine.,Not started,None
 FR-SET-07,Should,The workspace location is configurable and cache and output cleanup tools are provided.,Not started,None
 FR-INT-01,Must,The Platform runs standalone with no ScanSharp installation.,Not started,None
 FR-INT-02,Should,"A ScanSharp menu item launches the separate executable. No code, process or settings are shared.",Not started,None
-UI-01,Must,"Every screen has a defined empty, loading, partial, error and success state with plain-English messages that say what happened and what to do.",Partial,"InputsView.xaml, AnalysisPlanView.xaml (empty, loading, error and success text; not verified visually)"
-UI-02,Must,Status is never shown by colour alone. Each status has a label and an icon.,Partial,ValidationIssue.Display and PlanStageItem.StatusLabel carry a glyph and a word; asserted in tests
+UI-01,Must,"Every screen has a defined empty, loading, partial, error and success state with plain-English messages that say what happened and what to do.",Partial,"InputsView.xaml, AnalysisPlanView.xaml (empty, loading, error and success text; not verified visually)",Partial,"Inputs, Analysis plan and Live run empty/loading/partial/error/success states; Documents missing"
+UI-02,Must,Status is never shown by colour alone. Each status has a label and an icon.,Partial,ValidationIssue.Display and PlanStageItem.StatusLabel carry a glyph and a word; asserted in tests,Partial,"ValidationIssue, PlanStageItem.StatusLabel and LiveStageRow.StatusLabel carry a word or glyph; asserted"
 UI-03,Must,The minimum supported window is 1280 by 720 at 100 to 200 percent display scaling.,Partial,MainWindow.xaml MinWidth 1280 MinHeight 720; scaling not verified
 UI-04,Must,Long operations never block the interface. Every one shows progress and offers Cancel.,Partial,"CodeInventoryService.cs, InputsViewModel.ScanSourceAsync (async, progress, cancel; not measured)"
 UI-05,Must,"The user can reach any screen from the sidebar once its prerequisites are met, and unmet steps explain why they are unavailable.",Partial,"MainShellViewModel.cs, InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons"
@@ -87,7 +87,7 @@ UI-06,Must,"Destructive actions (delete workspace, clear cache, overwrite edited
 UI-07,Must,"The interface meets WCAG 2.1 level AA for contrast, keyboard operation, focus visibility and screen-reader names.",Partial,"AutomationProperties.Name in the views, focus triggers in ForestCream.xaml; keyboard and screen reader not verified"
 UI-08,Must,Fonts are bundled with the installer so the interface and exports look identical with no internet access.,Not started,None
 NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Partial,Measured peak working set 117.22 MB (0.114 GB < 4 GB) on 500-table database path
-NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Partial,PipelineProgressReporter throttled snapshotting verified via fake clock; UI pending
+NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Partial,PipelineProgressReporter throttled snapshotting verified via fake clock; UI pending,Partial,"10 000 engine events produce at most one UI batch per 250 ms flush; UI-thread latency not measured"
 NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Done,LiveEndToEndPipeline_Db500Fixture measured 11.39s (< 120s) on db500 fixture
 NFR-PRF-06,Should,"Layout of a 25-node diagram, and export of a 100-page DOCX",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 NFR-REL-01,Must,A crash or power loss leaves the workspace consistent. Writes are atomic and a run resumes from the last completed unit.,Done,WorkspaceService.SaveProjectAsync atomic swap

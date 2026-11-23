@@ -654,3 +654,9 @@
 - Tests: 217 + 6 = 223 fast tests passed, 0 failed. Snapshot renderer added (Category=Snapshot, Slow,
   excluded from the fast filter) writing 8 PNGs to artifacts/ui-snapshots (git-ignored).
 - Not verified: real window rendering, DPI scaling, keyboard-only use, screen reader, real SQL Server.
+
+## M6-1c - Live run (2026-11-23)
+- Live run screen wired to the real `PipelineEngine` (code only, database only or both) with throttled updates,
+  bounded filterable log, counters and pause/resume/cancel; auto-save debounced to 500 ms with guaranteed flush.
+- Fast tests 240 (223 + 17 new), 0 failed; Release build 0 warnings; snapshots for four Live run states.
+- Traceability: FR-PRG-01/02/04 Done; FR-PRG-03/05/06, FR-UI-01, FR-SET-03, UI-01, UI-02, NFR-PRF-03 Partial.

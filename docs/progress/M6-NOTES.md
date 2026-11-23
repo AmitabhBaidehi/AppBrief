@@ -133,3 +133,38 @@ Commits `de99801` (design system, sidebar, copy) and `49ed371` (Inputs and Analy
   no keyboard walk-through, no screen reader), no real SQL Server connection.
 - Auto-save writes on each change (atomic file replace) instead of a debounce timer, so a save is never
   lost; no password, user name or server credential is written to `appbrief.json` (asserted).
+
+## M6-1c - Live run screen and debounced auto-save
+
+### What was built
+- `Run/PipelineRunHost.cs`: builds the real plan from the Inputs state (code only, database only or both) with the
+  existing stages and runs it through `PipelineEngine` in the project workspace.
+- `ViewModels/LiveRunViewModel.cs`: header chip (Preparing, Running, Paused, Cancelling, Cancelled, Completed,
+  Completed with warnings, Failed), overall progress and ETA from measured throughput, stage rows with status
+  label and glyph, counters, bounded log (5 000 lines) with stage/severity filters and Copy, ready-documents panel
+  with an empty state, Pause/Resume/Cancel with the confirmation sentence, and one observable `RunState`
+  (Idle, Scanning, Warning, Success, Failed, Cancelled) as the only hook for a future status companion.
+- `Views/LiveRunView.xaml`: new screen using the existing ForestCream styles only; no existing screen was restyled.
+- Engine events are queued and applied on the dispatcher at most every 250 ms (about 4 updates per second).
+- Auto-save coalesces keystrokes into one write about 500 ms later (TimeProvider driven) and is flushed on
+  Continue (navigation), project switch and app close; the atomic replace is unchanged.
+
+### What the engine does not expose yet
+- `IRunProgressReporter` only carries `RunProgressSnapshot` per stage (no counters, artifacts or log events), so the
+  App derives counters from `RunExecutionResult.UnitResults` and stage states from step results. Work units are per
+  project, so the files counter shows a dash instead of inventing a number.
+- No artifact events: the ready-documents panel is always empty (FR-PRG-05 partial).
+- Resume after cancel needs the engine run-state store, which is not attached, so the header shows Cancelled and the
+  screen offers Back to inputs rather than a Resume button that would fail (FR-PRG-06 partial).
+
+### Numbers
+- Release build 0 warnings. Fast tests: 223 + 17 = **240 passed, 0 failed**
+  (Architecture 12, App 35, Golden 27, Unit 166).
+- Snapshots: `artifacts/ui-snapshots/live-run-{running,paused,completed-with-warnings,failed}-{100,150}.png`.
+- Real-engine run on `tests/fixtures/golden-webforms`: both stages Done, 6 entities, 20 items need review, header
+  "Completed with warnings" (coverage is never claimed complete without documents).
+
+### Not verified
+- Visual quality only from the headless renders; no real window check, no DPI scaling, no keyboard or screen reader
+  walk-through, no real SQL Server run through the UI, no process kill test.
+- UI-thread latency was not measured; only the event-to-update ratio is asserted.
