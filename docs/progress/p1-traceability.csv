@@ -21,7 +21,7 @@ FR-DB-01,Must,"Extract tables and columns (type, length, precision, nullability,
 FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with full definitions and parameters, plus schemas, roles and object permissions.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
 FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Done,"TSqlModuleParser.cs, TSqlModuleParserTests.cs, TSqlParserOracleComparisonTests.cs"
 FR-DB-04,Must,Build a dependency graph from system dependency views plus parsed bodies. Cross-database and linked-server references are flagged.,Done,"SqlServerCatalogDataSource.cs, GetDependencies.sql, DependencyGraphAndCoverageTests.cs"
-FR-DB-06,Must,"Generate ERDs deterministically, with no table limit. Large schemas are split into subject areas (by key connectivity, naming prefix or user grouping) plus one overview diagram.",Not started,None
+FR-DB-06,Must,"Generate ERDs deterministically, with no table limit. Large schemas are split into subject areas (by key connectivity, naming prefix or user grouping) plus one overview diagram.",Partial,"SubjectAreaClusterer.cs, SubjectAreaFactWriter.cs, SubjectAreaClustererTests.cs (diagram rendering in M4)"
 FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Partial,"DatabaseCatalogExtractorStage.cs (extended properties extracted to facts)"
 FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Partial,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs (verified SELECT denial)"
 FR-DB-12,Must,"Connect with least privilege. If metadata is hidden by permissions, say which permission is missing and which results are affected.",Done,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs"
@@ -86,9 +86,9 @@ UI-05,Must,"The user can reach any screen from the sidebar once its prerequisite
 UI-06,Must,"Destructive actions (delete workspace, clear cache, overwrite edited text) ask for confirmation and name what will be lost.",Not started,None
 UI-07,Must,"The interface meets WCAG 2.1 level AA for contrast, keyboard operation, focus visibility and screen-reader names.",Not started,None
 UI-08,Must,Fonts are bundled with the installer so the interface and exports look identical with no internet access.,Not started,None
-NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Not started,None
+NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Partial,"Measured peak working set 117.22 MB (0.114 GB < 4 GB) on 500-table database path"
 NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Partial,PipelineProgressReporter throttled snapshotting verified via fake clock; UI pending
-NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Not started,None
+NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Done,"LiveEndToEndPipeline_Db500Fixture measured 11.39s (< 120s) on db500 fixture"
 NFR-PRF-06,Should,"Layout of a 25-node diagram, and export of a 100-page DOCX",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 NFR-REL-01,Must,A crash or power loss leaves the workspace consistent. Writes are atomic and a run resumes from the last completed unit.,Done,WorkspaceService.SaveProjectAsync atomic swap
 NFR-REL-02,Must,"A failing file, table, provider or diagram never stops the whole run. It is recorded and skipped.",Done,PipelineEngineTests.UnitFailureIsolation
@@ -111,7 +111,7 @@ NFR-CMP-02,Must,"Analysis does not require the analysed application to build, an
 NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
 NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
 AT-01,,"Every page, control, handler, project and reference matches the expected-facts file",Not started,None
-AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Not started,"Db500 fixture ready in tests/fixtures/db500; extractor pending in M3"
+AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Partial,"Fact-level coverage verified: 500 tables covered exactly once across 24 subject areas (documents pending in M5)"
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified

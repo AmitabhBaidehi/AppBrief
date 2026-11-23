@@ -9,6 +9,8 @@ using AppBrief.Extractors.Database.Connection;
 using AppBrief.Extractors.Database.Queries;
 using AppBrief.Extractors.Database.Stage;
 using AppBrief.FactStore.Storage;
+using AppBrief.Pipeline.Engine;
+using AppBrief.Pipeline.Planning;
 using Microsoft.Data.SqlClient;
 using NUnit.Framework;
 
@@ -311,6 +313,137 @@ public class SqlServerLiveIntegrationTests
         finally
         {
             DropReadOnlyUser(_sqlServerInstance!, _dbName, testLogin);
+        }
+    }
+
+    [Test]
+    public async Task LiveEndToEndPipeline_Db500Fixture_MeasuresTimeAndPeakWorkingSet_NFR_PRF_05()
+    {
+        // Real least-privilege principal setup: SQL Server Login + User with CONNECT + VIEW DEFINITION only
+        var testLogin = "AppBrief_E2E_" + Guid.NewGuid().ToString("N")[..8];
+        var testPassword = "E2E_Passw0rd!" + Guid.NewGuid().ToString("N")[..6];
+
+        CreateReadOnlyUser(_sqlServerInstance!, _dbName, testLogin, testPassword);
+
+        var e2eTempDir = Path.Combine(Path.GetTempPath(), $"AppBrief_E2E_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(e2eTempDir);
+        var e2eFactStoreDb = Path.Combine(e2eTempDir, "facts.db");
+        var e2eCoverageDb = Path.Combine(e2eTempDir, "coverage.db");
+        var e2eRunStateDb = Path.Combine(e2eTempDir, "runstate.db");
+
+        try
+        {
+            // Snapshot before run for AT-19
+            var beforeSnapshot = GetDatabaseSnapshot(_sqlServerInstance!, _dbName);
+
+            var options = new SqlConnectionOptions(
+                server: _sqlServerInstance!,
+                database: _dbName,
+                authMode: SqlAuthMode.SqlPassword,
+                userName: testLogin,
+                password: testPassword,
+                trustServerCertificate: true,
+                connectTimeoutSeconds: 15,
+                commandTimeoutSeconds: 60);
+
+            await using var factStore = new SqliteFactStore(e2eFactStoreDb);
+            await factStore.InitializeAsync();
+
+            await using var coverageLedger = new SqliteCoverageLedger(e2eCoverageDb);
+            await using var runStateStore = new SqliteRunStateStore(e2eRunStateDb);
+            await runStateStore.InitializeAsync();
+
+            var dataSource = new SqlServerCatalogDataSource(options);
+            var catalogStage = new DatabaseCatalogExtractorStage(dataSource, factStore, _sqlServerInstance!, _dbName);
+            var parsingStage = new DatabaseModuleParsingStage(factStore, coverageLedger, _dbName);
+            var subjectAreaStage = new DatabaseSubjectAreaStage(factStore, _dbName);
+
+            var stages = new IPipelineStage[] { catalogStage, parsingStage, subjectAreaStage };
+
+            var step1 = new PlanStep(new StepId("db_catalog"), new StageId(catalogStage.Name), PipelineLayer.L1FactExtraction, DependsOn: []);
+            var step2 = new PlanStep(new StepId("db_parsing"), new StageId(parsingStage.Name), PipelineLayer.L1FactExtraction, DependsOn: [step1.Id]);
+            var step3 = new PlanStep(new StepId("db_subject_areas"), new StageId(subjectAreaStage.Name), PipelineLayer.L2Analysis, DependsOn: [step1.Id, step2.Id]);
+
+            var runId = new RunId("run_live_e2e_db500");
+            var plan = RunPlanBuilder.Build(runId, [step1, step2, step3]);
+
+            var engine = new PipelineEngine(stages, new PipelineEngineOptions(
+                MaxDegreeOfParallelism: 4,
+                RunStateStore: runStateStore,
+                WorkspaceRoot: e2eTempDir));
+
+            var progress = new DummyProgressReporter();
+
+            // Measure wall time and peak memory
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+
+            var currentProc = Process.GetCurrentProcess();
+            var sw = Stopwatch.StartNew();
+
+            var result = await engine.ExecuteAsync(plan, progress);
+
+            sw.Stop();
+            currentProc.Refresh();
+            long peakWorkingSetBytes = currentProc.PeakWorkingSet64;
+            double peakWorkingSetMb = peakWorkingSetBytes / (1024.0 * 1024.0);
+            double peakWorkingSetGb = peakWorkingSetBytes / (1024.0 * 1024.0 * 1024.0);
+
+            await TestContext.Out.WriteLineAsync($"[Live E2E db500 Benchmark] Wall Time: {sw.Elapsed.TotalSeconds:F2} seconds, Peak Working Set: {peakWorkingSetMb:F2} MB ({peakWorkingSetGb:F3} GB)");
+
+            // NFR-PRF-05: Under 2 minutes (120 seconds)
+            Assert.That(sw.Elapsed.TotalSeconds, Is.LessThan(120.0), "Database extraction for 500 tables with procs and views must complete in under 2 minutes (NFR-PRF-05)");
+
+            // NFR-PRF-02: Peak under 4 GB
+            Assert.That(peakWorkingSetGb, Is.LessThan(4.0), "Peak working set must remain under 4 GB (NFR-PRF-02)");
+
+            var failedSteps = result.StepResults.Where(s => s.Status != StepStatus.Done).ToList();
+            foreach (var fs in failedSteps)
+            {
+                await TestContext.Out.WriteLineAsync($"Step {fs.StepId.Value} status: {fs.Status}");
+                foreach (var ur in fs.UnitResults.Where(u => u.Status != WorkStatus.Done))
+                {
+                    await TestContext.Out.WriteLineAsync($"  Unit {ur.UnitKey}: {ur.Status} - {ur.ErrorMessage}");
+                }
+            }
+
+            Assert.That(result.Status, Is.EqualTo(RunStatus.Completed));
+
+            // Verify fact store output
+            var tables = new List<Fact>();
+            await foreach (var t in factStore.QueryByTypeAsync(EntityType.Table)) tables.Add(t);
+            Assert.That(tables.Count, Is.EqualTo(500), "All 500 tables extracted.");
+
+            var areas = new List<Fact>();
+            await foreach (var a in factStore.QueryByTypeAsync(EntityType.Diagram)) areas.Add(a);
+            Assert.That(areas.Count, Is.GreaterThan(0), "Subject area facts generated.");
+
+            var coverageSummary = await coverageLedger.GetSummaryAsync();
+            Assert.That(coverageSummary.TotalItems, Is.EqualTo(250), "All 250 programmable modules parsed (120 procs + 60 views + 30 functions + 40 triggers).");
+
+            // AT-19 evidence for COMPLETE run
+            var afterSnapshot = GetDatabaseSnapshot(_sqlServerInstance!, _dbName);
+            Assert.That(afterSnapshot.ObjectCount, Is.EqualTo(beforeSnapshot.ObjectCount), "AT-19: sys.objects count unchanged after complete run.");
+            Assert.That(afterSnapshot.MaxModifyDate, Is.EqualTo(beforeSnapshot.MaxModifyDate), "AT-19: max modify_date unchanged after complete run.");
+            Assert.That(afterSnapshot.DefinitionsHash, Is.EqualTo(beforeSnapshot.DefinitionsHash), "AT-19: definitions hash unchanged after complete run.");
+
+            // User-table SELECT denied on least privilege principal
+            var roConnStr = options.BuildConnectionString();
+            await using var roConn = new SqlConnection(roConnStr);
+            await roConn.OpenAsync();
+            using var testCmd = roConn.CreateCommand();
+            testCmd.CommandText = "SELECT TOP 1 * FROM sales.Orders;";
+            var ex = Assert.ThrowsAsync<SqlException>(async () => await testCmd.ExecuteReaderAsync());
+            Assert.That(ex!.Number, Is.EqualTo(229), "AT-19: SELECT denied on user table rows (Error 229).");
+        }
+        finally
+        {
+            DropReadOnlyUser(_sqlServerInstance!, _dbName, testLogin);
+            if (Directory.Exists(e2eTempDir))
+            {
+                try { Directory.Delete(e2eTempDir, recursive: true); } catch (IOException) { }
+            }
         }
     }
 

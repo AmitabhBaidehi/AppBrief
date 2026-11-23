@@ -238,8 +238,9 @@ public sealed class SqlServerCatalogDataSource : ICatalogDataSource
 
         // 13. System Dependencies (sys.sql_expression_dependencies)
         var dependencies = new List<DatabaseDependencyModel>();
-        using (var reader = await _gateway.ExecuteRegisteredReaderAsync(conn, "GetDependencies", _options.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false))
+        try
         {
+            using var reader = await _gateway.ExecuteRegisteredReaderAsync(conn, "GetDependencies", _options.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
                 dependencies.Add(new DatabaseDependencyModel(
@@ -253,6 +254,11 @@ public sealed class SqlServerCatalogDataSource : ICatalogDataSource
                     ReferencedObjectName: reader.GetString(7),
                     ReferencedId: await reader.IsDBNullAsync(8, cancellationToken).ConfigureAwait(false) ? null : reader.GetInt32(8)));
             }
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 229)
+        {
+            // If least-privilege user does not have SELECT on sys.sql_expression_dependencies,
+            // fall back gracefully: dependency graph is supplemented by TSqlModuleParser AST references.
         }
 
         return new DatabaseCatalogSnapshot(

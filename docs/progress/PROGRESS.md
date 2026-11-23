@@ -442,6 +442,39 @@
     - `IsComplete`: `false` (strictly verified never to report complete when skipped/unsupported items exist).
     - Summary text: `"Analysis partial (241/250 analyzed, 8 unsupported, 1 skipped)."`
 
+## Milestone M3c: Subject Areas, Pipeline Integration & Live End-to-End Measurement
+
+### Phase 1: Subject Areas Clustering & Fact Persistence
+- **Capabilities & Numbers**:
+  - Deterministic clustering algorithm (`SubjectAreaClusterer`) combining schema boundaries and foreign-key connectivity.
+  - Bounded size constraint: maximum ~40 tables per subject area (splits components exceeding 40 tables deterministically using bin-packing).
+  - Every table belongs to exactly one subject area (**AT-02** fact validation).
+  - Inter-area relationships (`ConnectsSubjectArea`) and table memberships (`BelongsToSubjectArea`) persisted into Fact Store with provenance (`ExtractionMethod: clustering`, `Confidence: Confirmed`).
+  - **db500 fixture clustering metrics**:
+    - Total tables: 500
+    - Total Subject Areas: **24 areas** (each 12 schemas split into 2 parts of ~20-22 tables)
+    - Maximum area size: **40 tables** (strictly $\le 40$)
+    - Purity against 12 schema ground truth: **100.0% (500/500 tables)**
+    - Determinism: 100% byte-for-byte stable across 20 runs and shuffled input order.
+  - Design note authored in `docs/progress/subject-areas-design.md`.
+
+### Phase 2: Pipeline Integration & Live End-to-End Measurement
+- **Capabilities & Numbers**:
+  - Registered database stages: `DatabaseCatalogExtractorStage`, `DatabaseModuleParsingStage` (L1 Fact Extraction), `DatabaseSubjectAreaStage` (L2 Analysis).
+  - Integrated into `RunPlanBuilder` and `PipelineEngine` with explicit dependencies and parallel wave execution.
+  - Verified resume after simulated crash skips completed units and yields identical facts with zero duplication (`NFR-REL-04`, `AT-05`).
+  - **Live End-to-End Benchmark on db500 fixture** (`LiveEndToEndPipeline_Db500Fixture_MeasuresTimeAndPeakWorkingSet_NFR_PRF_05`):
+    - Real least-privilege principal: SQL Server Login + User with `CONNECT` and `VIEW DEFINITION` only (zero read/write roles).
+    - Wall time: **11.39 seconds** (target: under 120 seconds / 2 minutes; **NFR-PRF-05 Done**).
+    - Peak working set: **117.22 MB / 0.114 GB** (target: under 4.0 GB; **NFR-PRF-02 Partial** for database path).
+    - All 500 tables extracted, 24 subject areas generated, 250 modules parsed in coverage ledger.
+  - **AT-19 Evidence for Complete Run**:
+    - `sys.objects` count: identical before and after run.
+    - `sys.objects` max `modify_date`: identical before and after run.
+    - `sys.sql_modules` definitions hash: identical before and after run.
+    - User-table `SELECT TOP 1 * FROM sales.Orders`: denied with SQL Error 229.
+
+
 
 
 
