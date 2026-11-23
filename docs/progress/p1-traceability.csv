@@ -19,18 +19,18 @@ FR-COD-08,Must,"Configuration files: appSettings, connection strings, authentica
 FR-COD-18,Must,Missing assemblies do not stop analysis. Affected results get a lower confidence and every unresolved reference is listed in the Gaps document.,Not started,None
 FR-DB-01,Must,"Extract tables and columns (type, length, precision, nullability, default, identity, computed), primary and unique keys, indexes, check constraints and foreign keys including composite keys.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
 FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with full definitions and parameters, plus schemas, roles and object permissions.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
-FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Not started,None
-FR-DB-04,Must,Build a dependency graph from system dependency views plus parsed bodies. Cross-database and linked-server references are flagged.,Not started,None
+FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Done,"TSqlModuleParser.cs, TSqlModuleParserTests.cs, TSqlParserOracleComparisonTests.cs"
+FR-DB-04,Must,Build a dependency graph from system dependency views plus parsed bodies. Cross-database and linked-server references are flagged.,Done,"SqlServerCatalogDataSource.cs, GetDependencies.sql, DependencyGraphAndCoverageTests.cs"
 FR-DB-06,Must,"Generate ERDs deterministically, with no table limit. Large schemas are split into subject areas (by key connectivity, naming prefix or user grouping) plus one overview diagram.",Not started,None
 FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Partial,"DatabaseCatalogExtractorStage.cs (extended properties extracted to facts)"
-FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Done,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs"
+FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Partial,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs (verified SELECT denial)"
 FR-DB-12,Must,"Connect with least privilege. If metadata is hidden by permissions, say which permission is missing and which results are affected.",Done,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs"
 FR-DB-13,Must,Every query has a time limit and the user can cancel at any time.,Done,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs"
 FR-FACT-01,Must,"All extractor output is stored in one local Fact Store inside the workspace. Each entity has a stable ID, relationships, source location, confidence and the hash of its source.",Done,SqliteFactStore.cs schema v2
 FR-FACT-02,Must,"Entity types include project, module, type, member, page, control, route, service operation, configuration setting, table, column, view, procedure, document, requirement, test case, feature, rule, role, integration and diagram.",Done,"EntityIdGeneratorTests, FactRepositoryTests"
 FR-FACT-03,Must,Entity IDs stay stable across re-runs so user corrections and references survive.,Not started,None
 FR-FACT-04,Must,"Generators read facts through deterministic queries (by module, layer, feature, table), never by free text search.",Done,SqliteFactStore explicit ORDER BY
-FR-FACT-05,Must,"A coverage ledger records, for every entity, the documents and sections that mention it. Entities mentioned nowhere are flagged.",Not started,None
+FR-FACT-05,Must,"A coverage ledger records, for every entity, the documents and sections that mention it. Entities mentioned nowhere are flagged.",Done,"SqliteCoverageLedger.cs, CoverageLedgerTests.cs"
 FR-GEN-01,Must,"A five-layer pipeline: L0 inventory, L1 fact extraction, L2 analysis, L3 writing, L4 verification.",Partial,PipelineEngine & Layer enum exist; L0-L4 stages pending
 FR-GEN-02,Must,The document catalog (section 8) has a fixed dependency order. The user chooses which documents to produce; the default is every document the inputs can support.,Partial,Subset closure & dependency resolution exist; catalog pending in M5
 FR-GEN-03,Must,"Each document is defined by a template of sections. Each section declares its fact queries, whether it is deterministic or AI-written, and its output schema.",Not started,None
@@ -129,22 +129,22 @@ NFR-MAS-01,Must,Mascot rendering and animation shall not block the UI thread or 
 NFR-MAS-03,Must,Reduced-motion settings shall suppress non-essential mascot animation.,Not started,"Mascot contracts present, 0 implementations"
 FR-SEC-01,Must,Cloud AI use shall be disabled by default for each project. Enabling a cloud provider requires explicit project-level opt-in and a clear disclosure of the information that may be transmitted.,Done,"SecretMasker.cs, BrandLiteral architecture tests"
 FR-SEC-02,Must,The application shall expose the active processing mode (offline/local or cloud) and enforce a project-level restriction that blocks cloud calls when enabled.,Not started,None
-FR-SEC-03,Must,Database analysis shall use documented minimum read-only permissions and shall not modify source database objects or data.,Done,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs"
+FR-SEC-03,Must,Database analysis shall use documented minimum read-only permissions and shall not modify source database objects or data.,Partial,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs (verified SELECT denial)"
 FR-SEC-04,Must,Database connection settings shall support configurable connection and command timeouts and secure certificate validation.,Done,"SqlConnectionOptions.cs, SqlServerLiveIntegrationTests.cs"
 FR-SEC-05,Must,"Secrets and credentials shall not be written to logs, AI prompts, exports, crash reports or diagnostic bundles.",Partial,RunLogger masks secrets on write; prompts/exports/crash reports pending
 FR-FAC-08,Must,"Each fact shall identify its origin, source location, extraction method, confidence/status and analysis-run version.",Not started,None
 FR-FAC-09,Must,"The Fact Store shall distinguish extracted facts, user corrections, AI inferences and human-approved facts.",Not started,None
 FR-FAC-10,Must,"The platform shall define and enforce precedence and conflict-resolution rules for extracted facts, user corrections, inferences and approved facts.",Done,FactRepositoryTests.PrecedenceResolver_HigherLayerWins
-FR-COV-01,Must,"The analysis shall identify unsupported or partially supported patterns including dynamic SQL, reflection, runtime-generated queries, late-bound references and unresolved dependencies.",Not started,None
-FR-COV-02,Must,"The platform shall report analyzed, skipped, failed, unsupported and unresolved items with reasons.",Not started,None
-FR-COV-03,Must,"The platform shall not describe analysis as complete when relevant inputs or patterns were skipped, unsupported or unresolved.",Not started,None
+FR-COV-01,Must,"The analysis shall identify unsupported or partially supported patterns including dynamic SQL, reflection, runtime-generated queries, late-bound references and unresolved dependencies.",Done,"TSqlModuleParser.cs, SqliteCoverageLedger.cs, DependencyGraphAndCoverageTests.cs"
+FR-COV-02,Must,"The platform shall report analyzed, skipped, failed, unsupported and unresolved items with reasons.",Done,"SqliteCoverageLedger.cs, CoverageLedgerTests.cs, DependencyGraphAndCoverageTests.cs"
+FR-COV-03,Must,"The platform shall not describe analysis as complete when relevant inputs or patterns were skipped, unsupported or unresolved.",Done,"SqliteCoverageLedger.cs, DependencyGraphAndCoverageTests.cs"
 FR-REC-03,Must,"Disk-full, export failure, provider failure, database disconnection, corrupt workspace and cancellation conditions shall produce actionable diagnostics without losing previously completed outputs.",Done,MigrationRunner corruption detection
 FR-INP-13,Must,"The accepted input-format list and all format-specific requirements shall be consistent, including an explicit decision on .drawio support.",Not started,None
 NFR-VAL-02,Must,"The project shall define resource benchmarks for CPU, memory, disk, concurrency and cancellation at the agreed reference scale.",Not started,None
 NFR-VAL-03,Must,"Security tests shall cover offline network behaviour, secret leakage and malformed or malicious input parsing.",Not started,None
 NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Not started,None
 AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Not started,None
-AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Not started,"Db500 fixture ready; app_reader role created; extractor pending in M3"
-AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Not started,"Db500 dynamic SQL procs & encrypted proc ready; extractor pending in M3"
+AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Partial,"Db500 verified with CONNECT + VIEW DEFINITION only; SELECT denied (Error 229)"
+AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Done,"DependencyGraphAndCoverageTests.cs (241/250 analyzed, 8 unsupported, 1 skipped)"
 AT-24,,"PDF is searchable, DOCX is editable and diagrams remain consistent across formats.",Not started,None
 AT-25,,Secrets are not exposed and unsafe inputs fail safely with diagnostics.,Not started,None

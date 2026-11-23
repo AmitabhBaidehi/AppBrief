@@ -403,6 +403,46 @@
   - Verified least-privilege read-only extraction (**AT-19**): temporary user with only `CONNECT` + `VIEW DEFINITION` successfully extracted catalog; source database `sys.objects` count, modify date, and definitions checksum remained byte-for-byte identical; table row SELECT was denied with error 229.
   - Verified command timeout and cancellation latency (< 1.5 seconds) on `WAITFOR DELAY`.
 
+## Milestone M3b: T-SQL Parsing, Dependency Graph & Coverage Ledger
+
+### Step 0: M3a Hardening & Contained Least-Privilege Verification
+- **Commit**: `02d7626`
+- **Changes**:
+  - Generalized `SecretMasker` with configurable entropy/pattern heuristics.
+  - Verified SQL Server least-privilege principal setup: user granted strictly `CONNECT` and `VIEW DEFINITION` (zero read or write roles like `db_datareader`), explicitly asserting denial (error 229) on user-table `SELECT`.
+  - Added unit test suite `SecretMaskerGeneralTests.cs`.
+
+### Phase 1: T-SQL ScriptDom Parser, Visitor & Oracle Verification
+- **Commit**: `fc16267`
+- **Capabilities & Numbers**:
+  - Integrated `Microsoft.SqlServer.TransactSql.ScriptDom` (version-aware engine target 160).
+  - Implemented `TSqlModuleParser` and `SqlReferenceVisitor` extracting table references, database operations (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `EXEC`), dynamic SQL statements (`sp_executesql`, `EXEC(...)`), and external references.
+  - **Oracle Verification on db500 fixture** (`TSqlParserOracleComparisonTests.cs`):
+    - Procedures: **120/120 matched** (including 8 dynamic SQL procs, 4 external reference procs, and 1 encrypted proc).
+    - Views: **60/60 matched**.
+    - Functions: **30/30 matched**.
+    - Triggers: **40/40 matched**.
+    - Total modules verified against ground truth: **250/250 (100% matched)**.
+
+### Phase 2: Dependency Graph, Coverage Ledger & AT-20 Verification
+- **Commit**: `e60b84c`
+- **Capabilities & Numbers**:
+  - Implemented `ICoverageLedger` and `SqliteCoverageLedger` for strict tracking of analyzed, skipped, failed, unsupported, and unresolved constructs (`FR-COV-01`, `FR-COV-02`, `FR-COV-03`, `FR-FACT-05`).
+  - Implemented `GetDependencies.sql` and system dependency graph extraction in `SqlServerCatalogDataSource` merged with ScriptDom parse tree edges (`FR-DB-04`).
+  - **Dependency Graph Metrics on db500 fixture**:
+    - System view dependencies (`sys.sql_expression_dependencies`): extracted and mapped.
+    - ScriptDom parsed references: merged with system dependencies.
+    - Dynamic SQL unresolvable references: 8 procedures flagged as `Unsupported`.
+    - Encrypted procedures: 1 procedure flagged as `Skipped`.
+    - Cross-database references: 2 procedures flagged (`FR-DB-04`).
+    - Linked-server references: 2 procedures flagged (`FR-DB-04`).
+  - **Coverage Ledger Summary Denominator**:
+    - Evaluated across all **250 parsed programmable modules** (120 procedures, 60 views, 30 functions, 40 triggers).
+    - Analyzed: 241, Unsupported: 8, Skipped: 1.
+    - `IsComplete`: `false` (strictly verified never to report complete when skipped/unsupported items exist).
+    - Summary text: `"Analysis partial (241/250 analyzed, 8 unsupported, 1 skipped)."`
+
+
 
 
 
