@@ -572,6 +572,40 @@
     - Extractors done: C# AST (M4a), ASP.NET WebForms (M4b), ASP.NET MVC/Core (M4c P1), Web Services (M4c P2), SharePoint 2016 (M4c P3).
     - Milestone-end gate pending (500k-line test, full suite, scans deferred to M7).
 
+## Milestone M5 Part 1: Document Engine Foundation & Database Documentation
+
+### Capabilities & Implementation
+- **Document Model (`AppBrief.Documents.Model`)**:
+  - Headings (levels 1..6), Paragraphs with confidence labels (`Confirmed`, `Inferred`, `Skipped`), Tables with captions and header rows, Page breaks.
+  - Shared semantic model between DOCX and Markdown formats.
+- **Markdown Writer (`MarkdownDocumentWriter`)**:
+  - UTF-8 without BOM (`FR-EXP-05`), CommonMark-compliant table delimiter escaping, deterministic byte-identical serialization (`FR-EXP-07`).
+- **DOCX Writer (`DocxDocumentWriter`)**:
+  - Pure in-memory OpenXml implementation without Microsoft Word dependency (`FR-EXP-03`, `FR-EXP-07`).
+  - Cover page, Document Control table, Table of Contents field, dynamic `PAGE` / `NUMPAGES` header/footer fields, banded zebra tables, and captions.
+  - Strict ECMA-376 schema conformance (0 errors via `OpenXmlValidator`).
+- **Configurable File Naming (`DocumentFileNaming`)**:
+  - Pattern `{project}-{document}-{date}-{rev}` with deterministic filename sanitization (`FR-EXP-09`).
+- **Document 2: Database Documentation Generator (`DatabaseDocumentationGenerator`)**:
+  - Generates technical reference: Purpose, Inputs and Scope, Data Dictionary (500 tables, 5,217 columns), Object Catalog (views, procs, functions, triggers), Keys and Indexes (355 FKs, 341 indexes), Dependencies, Subject Areas (12 schemas, zero duplicate table assignments), Design Observations, Method and Limitations (coverage honesty), Revision Table.
+  - Extended properties prioritized with "No description recorded" fallback (`FR-DB-07`).
+
+### Verification & Performance (db500 Enterprise Fixture)
+- **Object Inventory & Fact Alignment**:
+  - Tables: 500 (100% dictionary coverage, AT-02)
+  - Columns: 5,217
+  - Views: 60 | Stored Procedures: 120 | Functions: 30 | Triggers: 40
+  - Keys and Indexes: 355 FKs, 341 indexes
+  - Subject Areas: 12 schemas covering all 500 tables exactly once with 0 duplicates
+- **Planted Secret Masking (`AT-07`)**:
+  - 0 of 6 planted secrets in db500 leaked in DOCX or Markdown deliverables.
+- **Performance & Sizing**:
+  - Document Model Build Time: 179 ms
+  - Markdown Generation Time: 37 ms | Size: 571,969 bytes
+  - DOCX Generation Time: 1,453 ms | Size: 237,486 bytes
+  - Schema Validation: 0 errors via `OpenXmlValidator` (`FR-EXP-08`).
+
+
 
 
 

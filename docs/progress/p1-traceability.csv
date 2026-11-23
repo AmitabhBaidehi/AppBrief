@@ -12,7 +12,7 @@ FR-COD-01,Must,Parse every C# file in parallel. A failing file is recorded and s
 FR-COD-02,Must,"Read solution and project files (old and SDK style), package references, project references and target frameworks to build a project dependency graph.",Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
 FR-COD-03,Must,"Extract namespaces, types, members, inheritance, interfaces, attributes, partial and nested types, each with file and line.",Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
 FR-COD-04,Must,"ASP.NET WebForms: read aspx, ascx, master, ashx and asmx files, control trees, code-behind links, page directives, event handlers, data binding, user controls and navigation links.",Done,"WebFormsMarkupScanner.cs, WebFormsMarkupStage.cs, WebFormsMarkupExtractorTests.cs"
-FR-COD-05,Must,"ASP.NET MVC and ASP.NET Core: controllers, actions, routes (attribute and conventional), areas, Razor views, models, filters, dependency-injection registrations and the middleware pipeline.",Done,"MvcCoreExtractor.cs, MvcCoreExtractorStage.cs, MvcCoreExtractorTests.cs"
+FR-COD-05,Must,"ASP.NET MVC and ASP.NET Core: controllers, actions, routes (attribute and conventional), areas, Razor views, models, filters, dependency-injection registrations and the middleware pipeline.",Done,"MvcCoreExtractor.cs, MvcCoreExtractorStage.cs, MvcCoreExtractorTests.cs, GoldenFixturesConsistencyTests.cs"
 FR-COD-06,Must,"Web services: ASMX web methods, WCF contracts and endpoints, Web API controllers, producing an interface catalogue with operations and message types.",Done,"WebServicesExtractor.cs, WebServicesExtractorStage.cs, WebServicesExtractorTests.cs"
 FR-COD-07,Must,"SharePoint 2016: solution packages, features, element manifests, web parts, event receivers, timer jobs, application pages, content types, lists, custom actions and workflows read from manifests and code.",Done,"SharePointExtractor.cs, SharePointExtractorStage.cs, SharePointExtractorTests.cs"
 FR-COD-08,Must,"Configuration files: appSettings, connection strings, authentication and authorization sections, modules and handlers, WCF endpoints. Secret values are masked everywhere.",Done,"ConfigFileParser.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
@@ -22,7 +22,7 @@ FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with ful
 FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Done,"TSqlModuleParser.cs, TSqlModuleParserTests.cs, TSqlParserOracleComparisonTests.cs"
 FR-DB-04,Must,Build a dependency graph from system dependency views plus parsed bodies. Cross-database and linked-server references are flagged.,Done,"SqlServerCatalogDataSource.cs, GetDependencies.sql, DependencyGraphAndCoverageTests.cs"
 FR-DB-06,Must,"Generate ERDs deterministically, with no table limit. Large schemas are split into subject areas (by key connectivity, naming prefix or user grouping) plus one overview diagram.",Partial,"SubjectAreaClusterer.cs, SubjectAreaFactWriter.cs, SubjectAreaClustererTests.cs (diagram rendering in M4)"
-FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Partial,"DatabaseCatalogExtractorStage.cs (extended properties extracted to facts)"
+FR-DB-07,Must,Data dictionary covering every table and column. Descriptions come from extended properties first. Any AI-written description is labelled Inferred.,Done,"DatabaseCatalogExtractorStage.cs, DatabaseDocumentationGenerator.cs, DatabaseDocumentationDb500VerificationTests.cs, DocumentEnginePhase1Tests.cs"
 FR-DB-08,Must,"Row contents are never read. Only metadata, and optionally row counts and sizes behind a visible switch.",Partial,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs (verified SELECT denial)"
 FR-DB-12,Must,"Connect with least privilege. If metadata is hidden by permissions, say which permission is missing and which results are affected.",Done,"docs/DB-PERMISSIONS.md, SqlServerLiveIntegrationTests.cs"
 FR-DB-13,Must,Every query has a time limit and the user can cancel at any time.,Done,"ReadOnlyQueryGateway.cs, SqlServerLiveIntegrationTests.cs"
@@ -61,15 +61,15 @@ FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (s
 FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,None
 FR-UI-03,Must,"The viewer shows documents as they will export, including diagrams, tables and cover.",Not started,None
 FR-UI-07,Must,"Full keyboard operation, high-DPI scaling and resizable panels.",Not started,None
-FR-EXP-01,Must,"Export any document as DOCX, PDF or Markdown, and any diagram as SVG, PNG or draw.io (draw.io in P2).",Not started,None
+FR-EXP-01,Must,"Export any document as DOCX, PDF or Markdown, and any diagram as SVG, PNG or draw.io (draw.io in P2).",Partial,"StandardDocumentExporter.cs, DocxDocumentWriter.cs, MarkdownDocumentWriter.cs (DOCX and Markdown done; PDF deferred)"
 FR-EXP-02,Must,"Export one pack or the whole set as a single ZIP in the chosen formats, organised in folders with an index file.",Not started,None
-FR-EXP-03,Must,"DOCX is generated without Microsoft Word installed. It has a cover page, document control table, table of contents, headers, footers, page numbers, banded tables, captions and embedded diagrams.",Not started,None
+FR-EXP-03,Must,"DOCX is generated without Microsoft Word installed. It has a cover page, document control table, table of contents, headers, footers, page numbers, banded tables, captions and embedded diagrams.",Partial,"DocxDocumentWriter.cs, DocxValidator.cs (DOCX valid ECMA-376 without Word; diagrams pending)"
 FR-EXP-04,Must,"PDF has embedded fonts, bookmarks, a linked table of contents, a chosen page size (A4 or Letter) and landscape pages for wide diagrams.",Not started,None
-FR-EXP-05,Must,Markdown is UTF-8 with relative image links in an assets folder and tables that render on common platforms.,Not started,None
+FR-EXP-05,Must,Markdown is UTF-8 with relative image links in an assets folder and tables that render on common platforms.,Done,"MarkdownDocumentWriter.cs, DocumentEnginePhase1Tests.cs"
 FR-EXP-06,Should,"Excel export for catalogs in P1, and for the traceability matrix and test cases in P3.",Not started,None
-FR-EXP-07,Must,Export does not depend on a browser control and can run without a visible window.,Not started,None
-FR-EXP-08,Must,"Export validation: DOCX opens without repair prompts, PDF fonts are embedded and internal links work.",Not started,None
-FR-EXP-09,Should,"File names follow a configurable pattern with project, document, date and revision.",Not started,None
+FR-EXP-07,Must,Export does not depend on a browser control and can run without a visible window.,Done,"DocxDocumentWriter.cs, MarkdownDocumentWriter.cs, DocumentEnginePhase1Tests.cs"
+FR-EXP-08,Must,"Export validation: DOCX opens without repair prompts, PDF fonts are embedded and internal links work.",Partial,"DocxValidator.cs, DocumentEnginePhase1Tests.cs (0 OpenXmlValidator errors; real Word unverified)"
+FR-EXP-09,Should,"File names follow a configurable pattern with project, document, date and revision.",Done,"DocumentFileNaming.cs, DocumentEnginePhase1Tests.cs"
 FR-CUS-01,Must,"The product name is one configuration value used by the interface, installer and exports.",Not started,None
 FR-SET-02,Must,API keys and database passwords are stored encrypted with Windows user-scoped protection and a random per-installation secret. They are never stored in plain text and never exported.,Not started,None
 FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,None
@@ -111,7 +111,7 @@ NFR-CMP-02,Must,"Analysis does not require the analysed application to build, an
 NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
 NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
 AT-01,,Every page control handler project and reference matches expected-facts file,Done,"WebFormsMarkupExtractorTests.AT_01_GoldenWebForms_CompleteVerification verified 100% oracle match"
-AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Partial,"Fact-level coverage verified: 500 tables covered exactly once across 24 subject areas (documents pending in M5)"
+AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Partial,"DatabaseDocumentationDb500VerificationTests.cs (500 tables, all objects, 12 schemas covering all 500 tables exactly once; ERD diagrams pending)"
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified
