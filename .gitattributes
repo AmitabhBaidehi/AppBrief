@@ -1,0 +1,19 @@
+* text=auto eol=lf
+tests/fixtures/** text eol=lf
+tools/** text eol=lf
+
+# Explicit binary patterns
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.snk binary
+*.dll binary
+*.exe binary
+*.db binary
+*.sqlite binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.zip binary

@@ -25,7 +25,7 @@ class LineCountingWriter:
     def current_line(self):
         return len(self.lines) + 1
 
-    def get_content(self, crlf=True):
+    def get_content(self, crlf=False):
         nl = "\r\n" if crlf else "\n"
         return nl.join(self.lines) + nl
 
@@ -128,7 +128,7 @@ def generate_fixture(target_dir):
     sln_writer.write_line("    EndGlobalSection")
     sln_writer.write_line("EndGlobal")
     with open(sln_path, "wb") as f:
-        f.write(sln_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(sln_writer.get_content(crlf=False).encode("utf-8"))
 
     # Write GoldenShop.Common.csproj (SDK style, multi-targeting)
     comm_dir = os.path.join(target_dir, "GoldenShop.Common")
@@ -144,7 +144,7 @@ def generate_fixture(target_dir):
     comm_proj_writer.write_line('  </ItemGroup>')
     comm_proj_writer.write_line('</Project>')
     with open(os.path.join(comm_dir, "GoldenShop.Common.csproj"), "wb") as f:
-        f.write(comm_proj_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(comm_proj_writer.get_content(crlf=False).encode("utf-8"))
 
     # Write GoldenShop.Data.csproj (SDK style)
     data_dir = os.path.join(target_dir, "GoldenShop.Data")
@@ -163,7 +163,7 @@ def generate_fixture(target_dir):
     data_proj_writer.write_line('  </ItemGroup>')
     data_proj_writer.write_line('</Project>')
     with open(os.path.join(data_dir, "GoldenShop.Data.csproj"), "wb") as f:
-        f.write(data_proj_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(data_proj_writer.get_content(crlf=False).encode("utf-8"))
 
     # Write GoldenShop.Core.csproj (old-style)
     core_dir = os.path.join(target_dir, "GoldenShop.Core")
@@ -188,7 +188,7 @@ def generate_fixture(target_dir):
     core_proj_writer.write_line('  </ItemGroup>')
     core_proj_writer.write_line('</Project>')
     with open(os.path.join(core_dir, "GoldenShop.Core.csproj"), "wb") as f:
-        f.write(core_proj_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(core_proj_writer.get_content(crlf=False).encode("utf-8"))
 
     # Write GoldenShop.Web.csproj (old-style, WebForms, packages.config)
     web_dir = os.path.join(target_dir, "GoldenShop.Web")
@@ -226,7 +226,7 @@ def generate_fixture(target_dir):
     web_proj_writer.write_line('  </ItemGroup>')
     web_proj_writer.write_line('</Project>')
     with open(os.path.join(web_dir, "GoldenShop.Web.csproj"), "wb") as f:
-        f.write(web_proj_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(web_proj_writer.get_content(crlf=False).encode("utf-8"))
 
     # Write packages.config for GoldenShop.Web
     web_pkg_writer = LineCountingWriter()
@@ -237,7 +237,7 @@ def generate_fixture(target_dir):
     web_pkg_writer.write_line('  <package id="WebGrease" version="1.6.0" targetFramework="net48" />')
     web_pkg_writer.write_line('</packages>')
     with open(os.path.join(web_dir, "packages.config"), "wb") as f:
-        f.write(web_pkg_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(web_pkg_writer.get_content(crlf=False).encode("utf-8"))
 
     # Config extraction in GoldenShop.Web: web.config
     web_config_path = os.path.join(web_dir, "web.config")
@@ -274,7 +274,7 @@ def generate_fixture(target_dir):
     cfg_writer.write_line('  </system.serviceModel>')
     cfg_writer.write_line('</configuration>')
     with open(web_config_path, "wb") as f:
-        f.write(cfg_writer.get_content(crlf=True).encode("utf-8"))
+        f.write(cfg_writer.get_content(crlf=False).encode("utf-8"))
 
     model_config_entries = [
         {"file": "GoldenShop.Web/web.config", "section": "appSettings", "key": "EnvironmentName", "value": "Production", "is_secret": False, "line": line_app_key},
@@ -353,7 +353,7 @@ def generate_fixture(target_dir):
     def write_cs_file(rel_path, writer):
         full_path = os.path.join(target_dir, rel_path.replace("/", os.sep))
         os.makedirs(os.path.dirname(full_path), exist_ok=True)
-        content = writer.get_content(crlf=True)
+        content = writer.get_content(crlf=False)
         with open(full_path, "wb") as f:
             f.write(content.encode("utf-8"))
         model_files.append({
@@ -636,7 +636,7 @@ def generate_fixture(target_dir):
     full_p = os.path.join(target_dir, "GoldenShop.Common", "Special", "SpecialEncoding.cs")
     os.makedirs(os.path.dirname(full_p), exist_ok=True)
     with open(full_p, "wb") as f:
-        f.write(b'\xef\xbb\xbf' + w.get_content(crlf=True).encode("utf-8"))
+        f.write(b'\xef\xbb\xbf' + w.get_content(crlf=False).encode("utf-8"))
     model_files.append({"path": "GoldenShop.Common/Special/SpecialEncoding.cs", "lines": len(w.lines)})
 
     model_types.append({
@@ -1228,12 +1228,12 @@ def generate_fixture(target_dir):
 
     # Write expected-facts.json
     facts_path = os.path.join(target_dir, "expected-facts.json")
-    with open(facts_path, "w", encoding="utf-8") as f:
+    with open(facts_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(expected_facts, f, indent=2, sort_keys=True)
 
     # Write planted-secrets.json
     secrets_path = os.path.join(target_dir, "planted-secrets.json")
-    with open(secrets_path, "w", encoding="utf-8") as f:
+    with open(secrets_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(model_planted_secrets, f, indent=2, sort_keys=True)
 
     print(f"Generated GoldenShop fixture at {target_dir}")

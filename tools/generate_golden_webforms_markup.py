@@ -20,7 +20,7 @@ def generate_markup_files(target_dir, web_dir, LineCountingWriter):
     def write_markup(rel_path, writer):
         full_path = os.path.join(target_dir, rel_path.replace("/", os.sep))
         os.makedirs(os.path.dirname(full_path), exist_ok=True)
-        content = writer.get_content(crlf=True)
+        content = writer.get_content(crlf=False)
         with open(full_path, "wb") as f:
             f.write(content.encode("utf-8"))
         model_markup_files.append({
@@ -295,7 +295,7 @@ def generate_markup_files(target_dir, web_dir, LineCountingWriter):
     sitemap_w.write_line('</siteMap>')
     full_sm_path = os.path.join(web_dir, "Site.sitemap")
     with open(full_sm_path, "wb") as f:
-        f.write(sitemap_w.get_content(crlf=True).encode("utf-8"))
+        f.write(sitemap_w.get_content(crlf=False).encode("utf-8"))
 
     # ----------------------------------------------------
     # 5. 12 ASPX Pages

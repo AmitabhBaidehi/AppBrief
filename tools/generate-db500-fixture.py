@@ -1147,13 +1147,13 @@ def main():
 
     # 1. expected-facts.json
     expected_facts_path = os.path.join(target_dir, "expected-facts.json")
-    with open(expected_facts_path, "w", encoding="utf-8") as f:
+    with open(expected_facts_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(model, f, indent=2, sort_keys=True)
     print(f"Wrote {expected_facts_path}")
 
     # 2. planted-secrets.json
     planted_secrets_path = os.path.join(target_dir, "planted-secrets.json")
-    with open(planted_secrets_path, "w", encoding="utf-8") as f:
+    with open(planted_secrets_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(model["planted_secrets"], f, indent=2, sort_keys=True)
     print(f"Wrote {planted_secrets_path}")
 

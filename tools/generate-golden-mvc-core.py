@@ -14,7 +14,7 @@ class LineCountingWriter:
     def current_line(self):
         return len(self.lines)
 
-    def get_content(self, crlf=True):
+    def get_content(self, crlf=False):
         nl = "\r\n" if crlf else "\n"
         content = nl.join(self.lines)
         if self.lines:
@@ -717,11 +717,11 @@ def generate_golden_mvc_core(target_dir):
             oracle[k].sort(key=lambda x: json.dumps(x, sort_keys=True))
 
     oracle_path = os.path.join(target_dir, "expected-facts.json")
-    with open(oracle_path, "w", encoding="utf-8") as f:
+    with open(oracle_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(oracle, f, indent=2, sort_keys=True)
 
     secrets_path = os.path.join(target_dir, "planted-secrets.json")
-    with open(secrets_path, "w", encoding="utf-8") as f:
+    with open(secrets_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(oracle["planted_secrets"], f, indent=2, sort_keys=True)
 
     print(f"Generated golden-mvc-core with {len(oracle['projects'])} projects, {len(oracle['controllers'])} controllers, {len(oracle['actions'])} actions.")
