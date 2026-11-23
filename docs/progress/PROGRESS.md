@@ -605,6 +605,32 @@
   - DOCX Generation Time: 1,453 ms | Size: 237,486 bytes
   - Schema Validation: 0 errors via `OpenXmlValidator` (`FR-EXP-08`).
 
+## Fresh-Clone Fix and Agent Rules (2026-11-23)
+
+- `AGENTS.md` added at the repo root: condensed standing agent rules plus a pointer to
+  `docs/progress/HOW-TO-TEST.md`.
+- `.gitignore`: negation rules added after the general rules so the deliberately excluded
+  fixture folders under `tests/fixtures/**` (`bin/`, `obj/`, `packages/`, `*.dll`, `*.pdb`,
+  `*.nupkg`) are tracked. Only `golden-webforms` was affected: 9 dummy files (4 `bin/dummy.dll`,
+  4 `obj/dummy.pdb`, `packages/package_dummy.nupkg`) are now in git. No test, oracle, fixture
+  content or extractor was changed.
+- `Web.Release.config` and `TemporaryGeneratedFile.g.cs` are now written with LF by the WebForms
+  generator; the previously CRLF blobs were renormalized. `git ls-files --eol tests/fixtures tools`
+  reports 0 files with `i/crlf` and 0 with `w/crlf` (also fixed the two `w/crlf` worktree files
+  `tools/generate-p1-traceability.py` and `tools/licence-allowlist.json`).
+- `tools/__pycache__/*.pyc` untracked; `__pycache__/` and `*.pyc` ignored.
+- Regenerating all five fixtures (`generate-golden-webforms-fixture`, `-mvc-core`, `-services`,
+  `-sharepoint2016`, `-db500-fixture`) leaves `git status` clean.
+- Two fresh clones from `1f64ea1` (`core.autocrlf=true` and `core.autocrlf=false`): Release build
+  0 warnings, fast tests 205 passed (12 architecture + 27 golden + 166 unit), 0 failed.
+- `MvcCoreExtractorTests`: the middleware-count assertion had been changed from the fixed value 8
+  to an oracle-derived count; the fixed assertion is restored (the oracle lists 8 middlewares, so
+  the assertions agree).
+- Verification scope: fast tests on master and in both clones only. Full suite, licence report,
+  vulnerable-package scan and the 500k-line test remain deferred to the M7 sweep; AT-05 (real
+  process kill) is still not verified. `docs/progress/HOW-TO-TEST.md` test counts (127/130) are
+  stale against the current 205.
+
 
 
 
