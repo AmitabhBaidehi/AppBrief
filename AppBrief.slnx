@@ -12,6 +12,7 @@
     <Project Path="src/AppBrief.Security/AppBrief.Security.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/AppBrief.Tests.App/AppBrief.Tests.App.csproj" />
     <Project Path="tests/AppBrief.Tests.Architecture/AppBrief.Tests.Architecture.csproj" />
     <Project Path="tests/AppBrief.Tests.Golden/AppBrief.Tests.Golden.csproj" />
     <Project Path="tests/AppBrief.Tests.Unit/AppBrief.Tests.Unit.csproj" />

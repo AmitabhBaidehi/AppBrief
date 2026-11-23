@@ -71,9 +71,16 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// Initializes the shell.
     /// </summary>
     /// <param name="identity">Central product identity (the only source of brand strings).</param>
-    public MainShellViewModel(IProductIdentity identity)
+    /// <param name="inputs">Inputs screen view model.</param>
+    /// <param name="analysisPlan">Analysis plan screen view model.</param>
+    public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan)
     {
         ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(analysisPlan);
+
+        Inputs = inputs;
+        AnalysisPlan = analysisPlan;
 
         ProductName = identity.Name;
         Tagline = identity.Tagline;
@@ -99,32 +106,14 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <summary>Gets the window title.</summary>
     public string WindowTitle { get; }
 
+    /// <summary>Gets the Inputs screen view model.</summary>
+    public InputsViewModel Inputs { get; }
+
+    /// <summary>Gets the Analysis plan screen view model.</summary>
+    public AnalysisPlanViewModel AnalysisPlan { get; }
+
     /// <summary>Gets the sidebar entries.</summary>
     public ObservableCollection<NavigationItem> NavItems { get; }
-
-    partial void OnSelectedItemChanged(NavigationItem? value)
-    {
-        if (value is null || !value.IsEnabled)
-        {
-            return;
-        }
-
-        switch (value.Screen)
-        {
-            case AppScreen.Inputs:
-                ScreenTitle = "Inputs";
-                ScreenSubtitle = "Tell the analysis where the code and database live. Nothing is written to either one.";
-                CurrentContent = "The Inputs screen arrives in the next phase.";
-                break;
-            case AppScreen.AnalysisPlan:
-                ScreenTitle = "Analysis plan";
-                ScreenSubtitle = "What the run will do, based on the inputs that are valid right now.";
-                CurrentContent = "The Analysis plan screen arrives in the next phase.";
-                break;
-            default:
-                break;
-        }
-    }
 
     /// <summary>
     /// Navigates to a screen when it is available.
@@ -139,5 +128,30 @@ public sealed partial class MainShellViewModel : ObservableObject
         }
 
         SelectedItem = item;
+    }
+
+    partial void OnSelectedItemChanged(NavigationItem? value)
+    {
+        if (value is null || !value.IsEnabled)
+        {
+            return;
+        }
+
+        switch (value.Screen)
+        {
+            case AppScreen.Inputs:
+                ScreenTitle = "Inputs";
+                ScreenSubtitle = "Tell the analysis where the code and database live. Nothing is written to either one.";
+                CurrentContent = Inputs;
+                break;
+            case AppScreen.AnalysisPlan:
+                AnalysisPlan.Refresh();
+                ScreenTitle = "Analysis plan";
+                ScreenSubtitle = "What the run will do, based on the inputs that are valid right now.";
+                CurrentContent = AnalysisPlan;
+                break;
+            default:
+                break;
+        }
     }
 }

@@ -268,4 +268,6 @@
         <Setter Property="Padding" Value="8,6" />
     </Style>
 
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+
 </ResourceDictionary>

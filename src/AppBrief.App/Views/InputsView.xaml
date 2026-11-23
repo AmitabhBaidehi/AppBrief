@@ -1,0 +1,253 @@
+<UserControl x:Class="AppBrief.App.Views.InputsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:InputsViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             FontFamily="{StaticResource InterFont}"
+             AutomationProperties.Name="Inputs screen">
+    <StackPanel>
+
+        <!-- Project -->
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Text="Project" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
+                <TextBlock Text="A project stores every result in one workspace folder. Create one, or open an existing one."
+                           Style="{StaticResource MutedText}" Margin="0,0,0,16" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Project name" Style="{StaticResource FieldLabelText}" />
+                        <TextBox Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource StandardTextBox}"
+                                 AutomationProperties.Name="Project name" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Client or application label (optional)" Style="{StaticResource FieldLabelText}" />
+                        <TextBox Text="{Binding ClientLabel, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource StandardTextBox}"
+                                 AutomationProperties.Name="Client or application label" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Workspace folder" Style="{StaticResource FieldLabelText}" Margin="0,14,0,4" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding WorkspaceFolder, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource StandardTextBox}"
+                             AutomationProperties.Name="Workspace folder" />
+                    <ComboBox Grid.Column="1" Width="180" Margin="8,0,0,0"
+                              ItemsSource="{Binding RecentWorkspaces}"
+                              SelectedItem="{Binding WorkspaceFolder, Mode=TwoWay}"
+                              Style="{StaticResource StandardComboBox}"
+                              AutomationProperties.Name="Recent workspace folders">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="2" Content="Browse…" Margin="8,0,0,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding BrowseWorkspaceFolderCommand}"
+                            AutomationProperties.Name="Browse for workspace folder" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button Content="Create project" Style="{StaticResource PrimaryButton}"
+                            Command="{Binding CreateProjectCommand}"
+                            AutomationProperties.Name="Create project" />
+                    <Button Content="Open project" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                            Command="{Binding OpenProjectCommand}"
+                            AutomationProperties.Name="Open project" />
+                    <Button Content="Save project" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                            Command="{Binding SaveProjectCommand}"
+                            AutomationProperties.Name="Save project" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding ProjectStatusText}" Style="{StaticResource MutedText}"
+                           Margin="0,10,0,0" AutomationProperties.Name="Project status" />
+            </StackPanel>
+        </Border>
+
+        <!-- Source code -->
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Text="Source code" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
+                <TextBlock Text="AppBrief reads this folder only. It never edits, moves or creates files inside it."
+                           Style="{StaticResource MutedText}" Margin="0,0,0,16" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding SourceRoot, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource StandardTextBox}"
+                             AutomationProperties.Name="Source code folder" />
+                    <ComboBox Grid.Column="1" Width="200" Margin="8,0,0,0"
+                              ItemsSource="{Binding RecentSourceFolders}"
+                              SelectedItem="{Binding SourceRoot, Mode=TwoWay}"
+                              Style="{StaticResource StandardComboBox}"
+                              AutomationProperties.Name="Recent source folders">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="2" Content="Browse…" Margin="8,0,0,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding BrowseSourceFolderCommand}"
+                            AutomationProperties.Name="Browse for source folder" />
+                    <Button Grid.Column="3" Content="Scan folder" Margin="8,0,0,0"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding ScanSourceCommand}"
+                            AutomationProperties.Name="Scan source folder" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <ProgressBar Width="240" Height="6" IsIndeterminate="True" Margin="0,0,12,0"
+                                 Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibility}}"
+                                 AutomationProperties.Name="Scan in progress" />
+                    <Button Content="Cancel scan" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding CancelScanCommand}"
+                            IsEnabled="{Binding IsScanning}"
+                            AutomationProperties.Name="Cancel scan" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding ScanStatusText}" Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                           AutomationProperties.Name="Scan status" />
+                <TextBlock Text="{Binding SourceCountsText}" Style="{StaticResource BodyText}" Margin="0,4,0,0" FontWeight="SemiBold"
+                           AutomationProperties.Name="Source counts" />
+            </StackPanel>
+        </Border>
+
+        <!-- Database -->
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Text="Database" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
+                <TextBlock Text="Type the server name. Server discovery is not built yet, so recent servers are offered instead."
+                           Style="{StaticResource MutedText}" Margin="0,0,0,16" />
+
+                <TextBlock Text="Server" Style="{StaticResource FieldLabelText}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource StandardTextBox}"
+                             AutomationProperties.Name="SQL Server name" />
+                    <ComboBox Grid.Column="1" Width="200" Margin="8,0,0,0"
+                              ItemsSource="{Binding RecentServers}"
+                              SelectedItem="{Binding Server, Mode=TwoWay}"
+                              Style="{StaticResource StandardComboBox}"
+                              AutomationProperties.Name="Recent servers">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="2" Content="Test connection" Margin="8,0,0,0"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding TestConnectionCommand}"
+                            AutomationProperties.Name="Test database connection" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <RadioButton Content="Windows authentication" GroupName="AuthMode"
+                                 IsChecked="{Binding IsWindowsAuth, Mode=TwoWay}"
+                                 FontSize="13" Margin="0,0,24,0"
+                                 AutomationProperties.Name="Windows authentication" />
+                    <RadioButton Content="SQL Server authentication" GroupName="AuthMode"
+                                 IsChecked="{Binding IsSqlAuth, Mode=TwoWay}"
+                                 FontSize="13"
+                                 AutomationProperties.Name="SQL Server authentication" />
+                </StackPanel>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="User name" Style="{StaticResource FieldLabelText}" />
+                        <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource StandardTextBox}"
+                                 IsEnabled="{Binding IsSqlAuth}"
+                                 AutomationProperties.Name="SQL user name" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Password" Style="{StaticResource FieldLabelText}" />
+                        <PasswordBox x:Name="SqlPasswordBox"
+                                     Style="{StaticResource StandardPasswordBox}"
+                                     PasswordChanged="OnPasswordChanged"
+                                     IsEnabled="{Binding IsSqlAuth}"
+                                     AutomationProperties.Name="SQL password" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <CheckBox Content="Trust the server certificate"
+                              IsChecked="{Binding TrustServerCertificate, Mode=TwoWay}"
+                              Style="{StaticResource StandardCheckBox}"
+                              AutomationProperties.Name="Trust server certificate" />
+                    <TextBlock Text="The password is kept in memory for this session only. It is never saved to disk or written to logs."
+                               Style="{StaticResource MutedText}" Margin="20,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Text="Database" Style="{StaticResource FieldLabelText}" Margin="0,14,0,4" />
+                <ComboBox ItemsSource="{Binding Databases}"
+                          SelectedItem="{Binding SelectedDatabase, Mode=TwoWay}"
+                          Style="{StaticResource StandardComboBox}"
+                          MinWidth="320" HorizontalAlignment="Left"
+                          AutomationProperties.Name="Database list" />
+
+                <TextBlock Text="{Binding ConnectionStatusText}" Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                           AutomationProperties.Name="Connection status" />
+            </StackPanel>
+        </Border>
+
+        <!-- Supplied documents -->
+        <Border Style="{StaticResource CardStyle}" IsEnabled="False">
+            <StackPanel>
+                <TextBlock Text="Supplied documents" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
+                <TextBlock Text="Supplied documents: parsing arrives in Phase 3."
+                           Style="{StaticResource MutedText}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Validation -->
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Text="Before you run" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
+                <TextBlock Text="{Binding ValidationSummary}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0" AutomationProperties.Name="Validation findings">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ValidationIssue}">
+                            <TextBlock Text="{Binding Display}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

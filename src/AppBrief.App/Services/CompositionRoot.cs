@@ -38,9 +38,17 @@ public static class CompositionRoot
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.AddSingleton<IProductIdentity>(ProductIdentity.Instance);
+        IProductIdentity identity = ProductIdentity.Instance;
+
+        services.AddSingleton(identity);
         services.AddSingleton<IWorkspaceService, WorkspaceService>();
         services.AddSingleton<SqlConnectionTester>();
+        services.AddSingleton<IFolderPicker, FolderPicker>();
+        services.AddSingleton<IUserPreferencesStore>(_ => new JsonUserPreferencesStore(preferencesDirectory, identity));
+        services.AddSingleton<ICodeInventoryService, CodeInventoryService>();
+
+        services.AddSingleton<InputsViewModel>();
+        services.AddSingleton<AnalysisPlanViewModel>();
         services.AddSingleton<MainShellViewModel>();
         services.AddSingleton<MainWindow>();
 
