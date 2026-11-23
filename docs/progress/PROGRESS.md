@@ -557,6 +557,22 @@
   - Oracle Consistency Guard:
     - Added `GoldenFixtures_OracleFileLineGuard_SymbolsMatchSource` in `GoldenFixturesConsistencyTests.cs` verifying file+line symbol alignment across golden fixtures. Fixed minor generator line misalignments in `golden-services` without touching source code.
 
+### Phase 3: SharePoint 2016 Extractor & Milestone M4 Completion
+- **Commits**: `a749433`, `f76440d`
+- **Capabilities & Implementation**:
+  - `MvcCoreExtractor` general middleware extraction across top-level statements in `Program.cs` and `Configure` in `Startup.cs`, tested with synthetic in-memory Startup. Verified models, areas, and global filters (`FR-COD-05`).
+  - `SharePointExtractor` & `SharePointExtractorStage` (`FR-COD-07`):
+    - Syntactic and manifest-level extraction of SharePoint 2016 full-trust solution artifacts: solution package (`Package.package` / `manifest.xml`), features (`*.feature` / `Feature.xml`), element manifests (`Elements.xml`), fields, content types, list templates, list instances, custom actions, event receivers, timer jobs (`SPJobDefinition`), web parts (`.webpart`), application pages (`.aspx` under `Layouts`), and workflow declarations.
+    - Unresolved event receivers recorded with lowered confidence (`Confidence.Inferred`) and logged to `ICoverageLedger` as `Unresolved` (`FR-COD-18`).
+    - Failure isolation: malformed XML files and unparsed elements recorded as `Unsupported` in `ICoverageLedger` (`AT-20`).
+    - Planted secret masking (`AT-07`) verified. Idempotent re-run verified.
+    - Exact oracle match against `golden-sharepoint2016` (1 package, 3 features, 2 fields, 1 content type, 1 list template, 1 list instance, 2 custom actions, 2 receivers [1 resolved, 1 unresolved], 1 timer job, 1 web part, 1 application page).
+    - Added synthetic test verifying workflow declaration extraction.
+  - **Milestone M4 Status**:
+    - Extractors done: C# AST (M4a), ASP.NET WebForms (M4b), ASP.NET MVC/Core (M4c P1), Web Services (M4c P2), SharePoint 2016 (M4c P3).
+    - Milestone-end gate pending (500k-line test, full suite, scans deferred to M7).
+
+
 
 
 
