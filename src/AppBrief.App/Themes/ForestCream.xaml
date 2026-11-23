@@ -49,6 +49,8 @@
     <FontFamily x:Key="SerifFont">pack://application:,,,/Assets/Fonts/#Source Serif 4, Georgia</FontFamily>
 
     <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    <controls:WidthToColumnsConverter x:Key="WidthToColumns" />
+    <controls:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
 
     <!-- Type scale -->
     <Style x:Key="PageTitleText" TargetType="TextBlock">
@@ -111,8 +113,8 @@
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
-        <Setter Property="Padding" Value="24" />
-        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
 
     <!-- Text input -->

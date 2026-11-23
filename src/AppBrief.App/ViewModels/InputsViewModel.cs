@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.IO;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Workspace;
@@ -11,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AppBrief.App.ViewModels;
 
 /// <summary>
-/// A validation finding shown before a run (FR-INP-12, NFR-USA-02).
+/// A finding shown before a run (FR-INP-12, NFR-USA-02).
 /// </summary>
 /// <param name="Message">What is wrong.</param>
 /// <param name="Fix">What to do about it.</param>
@@ -25,7 +26,7 @@ public sealed record ValidationIssue(string Message, string Fix, bool IsError)
 }
 
 /// <summary>
-/// Inputs screen: project, source code, database and supplied documents (FR-INP-01 to FR-INP-04, FR-INP-11, FR-INP-12).
+/// Inputs screen: project, source code and database (FR-INP-01 to FR-INP-04, FR-INP-11, FR-INP-12).
 /// </summary>
 public sealed partial class InputsViewModel : ObservableObject, IDisposable
 {
@@ -36,6 +37,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly SqlConnectionTester _connectionTester;
 
     private CancellationTokenSource? _scanCancellation;
+    private object? _activeScan;
 
     [ObservableProperty]
     private string _projectName = string.Empty;
@@ -47,19 +49,37 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private string _workspaceFolder = string.Empty;
 
     [ObservableProperty]
-    private string _projectStatusText = "No project yet. Create one to store the results.";
+    private string _projectStatusText = "No project yet. Creating one keeps every result in the folder you choose.";
+
+    [ObservableProperty]
+    private string _autoSaveText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasProject;
 
     [ObservableProperty]
     private string _sourceRoot = string.Empty;
 
     [ObservableProperty]
-    private string _sourceCountsText = "No source folder scanned yet.";
-
-    [ObservableProperty]
-    private string _scanStatusText = "Not scanned.";
+    private string _scanStatusText = "Choose a source folder to see how much code there is.";
 
     [ObservableProperty]
     private bool _isScanning;
+
+    [ObservableProperty]
+    private int _projectsCount;
+
+    [ObservableProperty]
+    private int _filesCount;
+
+    [ObservableProperty]
+    private int _linesOfCode;
+
+    [ObservableProperty]
+    private string _targetFrameworks = "—";
+
+    [ObservableProperty]
+    private bool _hasScanResults;
 
     [ObservableProperty]
     private string _server = string.Empty;
@@ -74,13 +94,16 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private bool _trustServerCertificate;
 
     [ObservableProperty]
-    private string _connectionStatusText = "Not tested.";
+    private string _connectionStatusText = "Windows authentication is used by default.";
 
     [ObservableProperty]
     private bool _connectionFailed;
 
     [ObservableProperty]
     private bool _isTestingConnection;
+
+    [ObservableProperty]
+    private bool _connectionSucceeded;
 
     [ObservableProperty]
     private string? _selectedDatabase;
@@ -112,7 +135,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         var stored = preferences.Load();
         foreach (var item in stored.RecentWorkspaces)
         {
-            RecentWorkspaces.Add(item);
+            RecentProjectFolders.Add(item);
         }
 
         foreach (var item in stored.RecentSourceFolders)
@@ -125,11 +148,18 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             RecentServers.Add(item);
         }
 
+        RecentProjectFolders.CollectionChanged += OnRecentProjectFolderChanged;
+        RecentSourceFolders.CollectionChanged += OnRecentSourceChanged;
+        RecentServers.CollectionChanged += OnRecentServersChanged;
+
         RefreshValidation();
     }
 
-    /// <summary>Gets the recently used workspace folders.</summary>
-    public ObservableCollection<string> RecentWorkspaces { get; } = new();
+    /// <summary>Raised when the user asks to move on to the analysis plan.</summary>
+    public event EventHandler? ContinueRequested;
+
+    /// <summary>Gets the recently used project folders.</summary>
+    public ObservableCollection<string> RecentProjectFolders { get; } = new();
 
     /// <summary>Gets the recently used source folders.</summary>
     public ObservableCollection<string> RecentSourceFolders { get; } = new();
@@ -143,17 +173,11 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <summary>Gets the current validation findings.</summary>
     public ObservableCollection<ValidationIssue> Issues { get; } = new();
 
-    /// <summary>Gets a value indicating whether a source folder was inventoried successfully.</summary>
-    public bool HasScannedInventory { get; private set; }
-
     /// <summary>Gets a value indicating whether the last connection test succeeded.</summary>
-    public bool ConnectionSucceeded { get; private set; }
-
-    /// <summary>Gets a value indicating whether at least one input is usable for a run.</summary>
-    public bool HasValidCodeInput => !string.IsNullOrWhiteSpace(SourceRoot) && Directory.Exists(SourceRoot) && IsReadable(SourceRoot);
-
-    /// <summary>Gets a value indicating whether the database input is usable for a run.</summary>
     public bool HasValidDatabaseInput => ConnectionSucceeded && !string.IsNullOrWhiteSpace(SelectedDatabase);
+
+    /// <summary>Gets a value indicating whether a source folder was inventoried successfully.</summary>
+    public bool HasValidCodeInput => !string.IsNullOrWhiteSpace(SourceRoot) && Directory.Exists(SourceRoot) && IsReadable(SourceRoot);
 
     /// <summary>Gets a value indicating whether a run could start from the current inputs.</summary>
     public bool CanRun => HasValidCodeInput || HasValidDatabaseInput;
@@ -161,12 +185,30 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <summary>Gets a value indicating whether any validation finding blocks progress.</summary>
     public bool HasErrors => Issues.Any(issue => issue.IsError);
 
-    /// <summary>Gets a one-line validation summary.</summary>
+    /// <summary>Gets a value indicating whether the findings card should be shown.</summary>
+    public bool ShowFindings => HasErrors &&
+        (HasProject || !string.IsNullOrWhiteSpace(SourceRoot) || !string.IsNullOrWhiteSpace(Server));
+
+    /// <summary>Gets a value indicating whether recent project folders should be offered.</summary>
+    public bool HasRecentProjectFolders => RecentProjectFolders.Count > 0;
+
+    /// <summary>Gets a value indicating whether recent source folders should be offered.</summary>
+    public bool HasRecentSourceFolders => RecentSourceFolders.Count > 0;
+
+    /// <summary>Gets a value indicating whether recent servers should be offered.</summary>
+    public bool HasRecentServers => RecentServers.Count > 0;
+
+    /// <summary>Gets the one-line hint shown in the footer.</summary>
+    public string FooterHint => CanRun
+        ? "Ready when you are. Nothing is written to your code or database."
+        : "Add a source folder or a database to continue.";
+
+    /// <summary>Gets the one-line validation summary.</summary>
     public string ValidationSummary => Issues.Count == 0
-        ? "✔ Inputs look complete."
+        ? "✔ No problems found."
         : Issues.Count == 1
-            ? "▲ 1 finding to review."
-            : $"▲ {Issues.Count} findings to review.";
+            ? "▲ 1 item needs your attention."
+            : $"▲ {Issues.Count} items need your attention.";
 
     /// <summary>Gets a value indicating whether Windows authentication is selected.</summary>
     public bool IsWindowsAuth
@@ -201,7 +243,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public bool CanTestConnection => !IsTestingConnection && !string.IsNullOrWhiteSpace(Server);
 
     /// <summary>
-    /// Chooses the workspace folder.
+    /// Chooses the project folder.
     /// </summary>
     [RelayCommand]
     public void BrowseWorkspaceFolder()
@@ -214,7 +256,13 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Chooses the source code folder.
+    /// Changes the folder results are saved in.
+    /// </summary>
+    [RelayCommand]
+    public void ChangeResultsFolder() => BrowseWorkspaceFolder();
+
+    /// <summary>
+    /// Chooses the source code folder; the scan starts as soon as a folder is chosen.
     /// </summary>
     [RelayCommand]
     public void BrowseSourceFolder()
@@ -228,7 +276,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Creates a new workspace project (FR-INP-01).
+    /// Creates a new project (FR-INP-01).
     /// </summary>
     [RelayCommand]
     public void CreateProject()
@@ -243,7 +291,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         {
             var layout = _workspace.CreateWorkspace(WorkspaceFolder, ProjectName, ClientLabel, InputPaths());
             WorkspaceFolder = layout.RootDirectory;
-            RememberWorkspace(layout.RootDirectory);
+            RememberProjectFolder(layout.RootDirectory);
+            HasProject = true;
+            AutoSaveText = "Saved automatically";
             ProjectStatusText = $"✔ Project created. Results are saved in {layout.RootDirectory}.";
         }
         catch (IOException ex)
@@ -257,7 +307,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Opens an existing workspace project (FR-INP-11).
+    /// Opens an existing project (FR-INP-11).
     /// </summary>
     [RelayCommand]
     public void OpenProject()
@@ -283,49 +333,14 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 SourceRoot = firstInput;
             }
 
-            RememberWorkspace(layout.RootDirectory);
+            RememberProjectFolder(layout.RootDirectory);
+            HasProject = true;
+            AutoSaveText = "Saved automatically";
             ProjectStatusText = $"✔ Opened {project.ProjectName} from {layout.RootDirectory}.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
         {
             ProjectStatusText = $"✖ The project could not be opened: {ex.Message}";
-        }
-    }
-
-    /// <summary>
-    /// Saves the current project settings (FR-INP-11). Credentials are never written.
-    /// </summary>
-    [RelayCommand]
-    public void SaveProject()
-    {
-        if (string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
-        {
-            ProjectStatusText = "✖ Enter a project name and choose where to save the results before saving.";
-            return;
-        }
-
-        try
-        {
-            var existing = File.Exists(Path.Combine(WorkspaceFolder, WorkspaceService.ProjectFileName))
-                ? _workspace.ReadProjectFile(WorkspaceFolder)
-                : null;
-
-            var project = new WorkspaceProjectFile(
-                ProjectName: ProjectName.Trim(),
-                FormatVersion: _workspace.CurrentFormatVersion,
-                ClientLabel: string.IsNullOrWhiteSpace(ClientLabel) ? null : ClientLabel.Trim(),
-                InputPaths: InputPaths(),
-                CreatedAtUtc: existing?.CreatedAtUtc,
-                LastOpenedAtUtc: DateTimeOffset.UtcNow);
-
-            _workspace.SaveProjectFile(WorkspaceFolder, project);
-            RememberWorkspace(WorkspaceFolder);
-            var savedPath = Path.Combine(WorkspaceFolder, WorkspaceService.ProjectFileName);
-            ProjectStatusText = $"✔ Saved to {savedPath}.";
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            ProjectStatusText = $"✖ The project could not be saved: {ex.Message}";
         }
     }
 
@@ -336,25 +351,33 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public async Task ScanSourceAsync()
     {
         IsScanning = true;
-        ScanStatusText = "… Scanning the source folder.";
-        _scanCancellation = new CancellationTokenSource();
+        ScanStatusText = "… Reading the source folder. You can cancel at any time.";
+
+        var cancellation = new CancellationTokenSource();
+        var scanToken = new object();
+        _scanCancellation = cancellation;
+        _activeScan = scanToken;
 
         try
         {
             var progress = new Progress<InventoryScanProgress>(item =>
             {
-                if (IsScanning)
+                if (IsScanning && ReferenceEquals(_activeScan, scanToken))
                 {
                     ScanStatusText = $"… {item.Message}";
                 }
             });
+
             var inventory = await _inventoryService
-                .ScanAsync(SourceRoot, progress, _scanCancellation.Token)
+                .ScanAsync(SourceRoot, progress, cancellation.Token)
                 .ConfigureAwait(true);
 
-            HasScannedInventory = true;
-            SourceCountsText = Describe(inventory);
-            ScanStatusText = $"✔ Scanned {inventory.TotalFiles} files in {inventory.Projects.Count} projects.";
+            ProjectsCount = inventory.Projects.Count;
+            FilesCount = inventory.TotalFiles;
+            LinesOfCode = inventory.TotalLinesOfCode;
+            TargetFrameworks = DescribeFrameworks(inventory);
+            HasScanResults = true;
+            ScanStatusText = $"✔ Scanned {inventory.TotalFiles} files in {inventory.Projects.Count} {(inventory.Projects.Count == 1 ? "project" : "projects")}.";
         }
         catch (OperationCanceledException)
         {
@@ -378,8 +401,17 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            _scanCancellation.Dispose();
-            _scanCancellation = null;
+            if (ReferenceEquals(_scanCancellation, cancellation))
+            {
+                _scanCancellation = null;
+            }
+
+            if (ReferenceEquals(_activeScan, scanToken))
+            {
+                _activeScan = null;
+            }
+
+            cancellation.Dispose();
             IsScanning = false;
             RefreshValidation();
         }
@@ -427,8 +459,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                     Databases.Add(name);
                 }
 
-                SelectedDatabase ??= Databases.Count > 0 ? Databases[0] : null;
-                ConnectionStatusText = $"✔ Connected to {result.ServerEdition} ({result.ServerVersion}). {Databases.Count} databases are accessible.";
+                SelectedDatabase = Databases.Count > 0 ? Databases[0] : null;
+                ConnectionStatusText = $"✔ Connected. {Databases.Count} databases found.";
                 RememberServer(Server);
             }
             else
@@ -450,7 +482,16 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Recomputes validation findings, enabled states and the plan inputs (FR-INP-12).
+    /// Moves on to the analysis plan.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    public void Continue()
+    {
+        ContinueRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Recomputes validation findings, enabled states and step inputs (FR-INP-12).
     /// </summary>
     public void RefreshValidation()
     {
@@ -467,7 +508,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
         else if (!Directory.Exists(WorkspaceFolder))
         {
-            Issues.Add(new ValidationIssue("The results folder does not exist.", "Choose an existing folder, or create it and choose it again.", true));
+            Issues.Add(new ValidationIssue("The results folder does not exist yet.", "It is created when you create the project.", false));
         }
 
         if (!string.IsNullOrWhiteSpace(SourceRoot))
@@ -491,19 +532,22 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
             if (AuthMode == SqlAuthMode.SqlPassword && string.IsNullOrEmpty(Password))
             {
-                Issues.Add(new ValidationIssue("SQL Server authentication needs a password.", "Type the password. It is held in memory for this session only.", true));
+                Issues.Add(new ValidationIssue("SQL Server authentication needs a password.", "Type the password. It stays in memory for this session only.", true));
             }
         }
 
         OnPropertyChanged(nameof(HasErrors));
+        OnPropertyChanged(nameof(ShowFindings));
         OnPropertyChanged(nameof(ValidationSummary));
         OnPropertyChanged(nameof(HasValidCodeInput));
         OnPropertyChanged(nameof(HasValidDatabaseInput));
         OnPropertyChanged(nameof(CanRun));
+        OnPropertyChanged(nameof(FooterHint));
         OnPropertyChanged(nameof(CanScanSource));
         OnPropertyChanged(nameof(CanTestConnection));
         ScanSourceCommand.NotifyCanExecuteChanged();
         TestConnectionCommand.NotifyCanExecuteChanged();
+        ContinueCommand.NotifyCanExecuteChanged();
     }
 
     /// <inheritdoc />
@@ -513,11 +557,28 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _scanCancellation = null;
     }
 
-    partial void OnProjectNameChanged(string value) => RefreshValidation();
+    partial void OnProjectNameChanged(string value)
+    {
+        SuggestResultsFolder();
+        AutoSaveProject();
+        RefreshValidation();
+    }
 
-    partial void OnWorkspaceFolderChanged(string value) => RefreshValidation();
+    partial void OnClientLabelChanged(string value) => AutoSaveProject();
 
-    partial void OnSourceRootChanged(string value) => RefreshValidation();
+    partial void OnWorkspaceFolderChanged(string value)
+    {
+        HasProject = !string.IsNullOrWhiteSpace(value) && File.Exists(Path.Combine(value, WorkspaceService.ProjectFileName));
+        AutoSaveProject();
+        RefreshValidation();
+    }
+
+    partial void OnSourceRootChanged(string value)
+    {
+        AutoSaveProject();
+        RefreshValidation();
+        StartScanIfPossible();
+    }
 
     partial void OnServerChanged(string value) => RefreshValidation();
 
@@ -532,6 +593,68 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsWindowsAuth));
         OnPropertyChanged(nameof(IsSqlAuth));
         RefreshValidation();
+    }
+
+    partial void OnConnectionSucceededChanged(bool value) => RefreshValidation();
+
+    private void StartScanIfPossible()
+    {
+        if (!IsScanning && !string.IsNullOrWhiteSpace(SourceRoot) && Directory.Exists(SourceRoot))
+        {
+            ScanSourceCommand.Execute(null);
+        }
+    }
+
+    private void AutoSaveProject()
+    {
+        if (!HasProject || string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
+        {
+            return;
+        }
+
+        try
+        {
+            var existing = _workspace.ReadProjectFile(WorkspaceFolder);
+            var project = new WorkspaceProjectFile(
+                ProjectName: ProjectName.Trim(),
+                FormatVersion: _workspace.CurrentFormatVersion,
+                ClientLabel: string.IsNullOrWhiteSpace(ClientLabel) ? null : ClientLabel.Trim(),
+                InputPaths: InputPaths(),
+                CreatedAtUtc: existing.CreatedAtUtc,
+                LastOpenedAtUtc: DateTimeOffset.UtcNow);
+
+            _workspace.SaveProjectFile(WorkspaceFolder, project);
+            AutoSaveText = "Saved automatically";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            AutoSaveText = "Not saved: " + ex.Message;
+        }
+    }
+
+    private void SuggestResultsFolder()
+    {
+        if (!string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
+        {
+            return;
+        }
+
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (!string.IsNullOrEmpty(documents))
+        {
+            WorkspaceFolder = Path.Combine(documents, ProjectName.Trim());
+        }
+    }
+
+    private static string DescribeFrameworks(SourceInventory inventory)
+    {
+        var frameworks = inventory.Projects
+            .SelectMany(project => project.TargetFrameworks)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
+
+        return frameworks.Count == 0 ? "—" : string.Join(", ", frameworks);
     }
 
     private static bool IsReadable(string path)
@@ -552,32 +675,39 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static string Describe(SourceInventory inventory)
-    {
-        var frameworks = inventory.Projects
-            .SelectMany(project => project.TargetFrameworks)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(name => name, StringComparer.Ordinal)
-            .ToList();
-
-        var frameworkText = frameworks.Count == 0 ? "no target frameworks detected" : string.Join(", ", frameworks);
-        return $"✔ {inventory.Projects.Count} projects · {inventory.TotalFiles} files · {inventory.TotalLinesOfCode:N0} lines · {frameworkText}";
-    }
-
     private IReadOnlyList<string> InputPaths()
     {
-        return string.IsNullOrWhiteSpace(SourceRoot)
-            ? Array.Empty<string>()
-            : new[] { SourceRoot };
+        return string.IsNullOrWhiteSpace(SourceRoot) ? Array.Empty<string>() : new[] { SourceRoot };
     }
 
-    private void RememberWorkspace(string path)
+    private void OnRecentProjectFolderChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        OnPropertyChanged(nameof(HasRecentProjectFolders));
+    }
+
+    private void OnRecentSourceChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        OnPropertyChanged(nameof(HasRecentSourceFolders));
+    }
+
+    private void OnRecentServersChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        OnPropertyChanged(nameof(HasRecentServers));
+    }
+
+    private void RememberProjectFolder(string path)
     {
         var stored = _preferences.RememberWorkspace(path);
-        RecentWorkspaces.Clear();
+        RecentProjectFolders.Clear();
         foreach (var item in stored.RecentWorkspaces)
         {
-            RecentWorkspaces.Add(item);
+            RecentProjectFolders.Add(item);
         }
     }
 

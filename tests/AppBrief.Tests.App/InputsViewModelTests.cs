@@ -43,6 +43,8 @@ public class InputsViewModelTests
         Assert.That(text, Does.Not.Contain("SuperSecret!42"), "Passwords must never be written to the project file.");
         Assert.That(text, Does.Not.Contain("reader"), "SQL user names must never be written to the project file.");
         Assert.That(viewModel.ProjectStatusText, Does.StartWith("✔"));
+        Assert.That(viewModel.HasProject, Is.True);
+        Assert.That(viewModel.AutoSaveText, Is.EqualTo("Saved automatically"));
     }
 
     [Test]
@@ -124,10 +126,11 @@ public class InputsViewModelTests
         await viewModel.ScanSourceAsync();
 
         Assert.That(viewModel.ScanStatusText, Does.StartWith("✔"));
-        Assert.That(viewModel.SourceCountsText, Does.Contain("1 projects"));
-        Assert.That(viewModel.SourceCountsText, Does.Contain("68 files"));
-        Assert.That(viewModel.SourceCountsText, Does.Contain("4,410"));
-        Assert.That(viewModel.SourceCountsText, Does.Contain("net472"));
+        Assert.That(viewModel.ProjectsCount, Is.EqualTo(1));
+        Assert.That(viewModel.FilesCount, Is.EqualTo(68));
+        Assert.That(viewModel.LinesOfCode, Is.EqualTo(4410));
+        Assert.That(viewModel.TargetFrameworks, Does.Contain("net472"));
+        Assert.That(viewModel.HasScanResults, Is.True);
         Assert.That(viewModel.IsScanning, Is.False);
     }
 
@@ -196,5 +199,81 @@ public class InputsViewModelTests
         Assert.That(shell.NavItems.Where(item => !item.IsEnabled).All(item => item.Reason!.Length < 70), Is.True,
             "Locked steps must show one short reason, never a paragraph.");
         Assert.That(shell.CurrentContent, Is.SameAs(harness.ViewModel));
+    }
+
+    [Test]
+    public void SourceFolderChange_StartsTheScanWithoutAScanButton()
+    {
+        using var harness = new TestHarness();
+        harness.ViewModel.SourceRoot = harness.CreateFolder("source");
+
+        Assert.That(harness.ViewModel.HasScanResults, Is.True, "Choosing a folder must start the scan.");
+        Assert.That(harness.ViewModel.ProjectsCount, Is.EqualTo(0));
+        Assert.That(harness.ViewModel.IsScanning, Is.False);
+    }
+
+    [Test]
+    public void AutoSave_WritesChangesWithoutASaveButton()
+    {
+        using var harness = new TestHarness();
+        var viewModel = harness.ViewModel;
+        viewModel.ProjectName = "First name";
+        viewModel.WorkspaceFolder = Path.Combine(harness.Root, "project");
+        viewModel.CreateProjectCommand.Execute(null);
+
+        viewModel.ProjectName = "Second name";
+
+        var projectFile = Path.Combine(viewModel.WorkspaceFolder, "appbrief.json");
+        Assert.That(File.ReadAllText(projectFile), Does.Contain("Second name"), "Changes must be saved automatically.");
+        Assert.That(viewModel.AutoSaveText, Is.EqualTo("Saved automatically"));
+    }
+
+    [Test]
+    public void Continue_IsDisabledWithoutAValidInput_AndRaisesTheEventWithOne()
+    {
+        using var harness = new TestHarness();
+        var viewModel = harness.ViewModel;
+        var raised = 0;
+        viewModel.ContinueRequested += (_, _) => raised++;
+
+        Assert.That(viewModel.ContinueCommand.CanExecute(null), Is.False);
+        Assert.That(viewModel.FooterHint, Is.EqualTo("Add a source folder or a database to continue."));
+
+        viewModel.SourceRoot = harness.CreateFolder("source");
+
+        Assert.That(viewModel.ContinueCommand.CanExecute(null), Is.True);
+        Assert.That(viewModel.FooterHint, Does.Contain("Ready"));
+        viewModel.ContinueCommand.Execute(null);
+        Assert.That(raised, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void RecentLists_AreHiddenUntilTheyHaveEntries()
+    {
+        using var harness = new TestHarness();
+        var viewModel = harness.ViewModel;
+
+        Assert.That(viewModel.HasRecentSourceFolders, Is.False);
+        Assert.That(viewModel.HasRecentServers, Is.False);
+
+        harness.Picker.Result = harness.CreateFolder("picked");
+        viewModel.BrowseSourceFolderCommand.Execute(null);
+
+        Assert.That(viewModel.HasRecentSourceFolders, Is.True);
+        Assert.That(viewModel.HasRecentServers, Is.False);
+    }
+
+    [Test]
+    public void Shell_ContinuesToThePlanWhenTheInputsScreenAsks()
+    {
+        using var harness = new TestHarness();
+        harness.ViewModel.SourceRoot = harness.CreateFolder("source");
+        var plan = new AnalysisPlanViewModel(harness.ViewModel);
+        var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan);
+
+        harness.ViewModel.ContinueCommand.Execute(null);
+
+        Assert.That(shell.SelectedItem?.Screen, Is.EqualTo(AppScreen.AnalysisPlan));
+        Assert.That(shell.CurrentContent, Is.SameAs(plan));
     }
 }

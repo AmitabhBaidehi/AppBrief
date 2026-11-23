@@ -111,16 +111,14 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <StackPanel Margin="40,28,40,20">
+            <StackPanel Margin="40,24,40,16">
                 <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource PageTitleText}" />
                 <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource HelperText}"
                            FontSize="14" Margin="0,6,0,0" />
             </StackPanel>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Padding="40,0,40,24">
-                <ContentControl Content="{Binding CurrentContent}" Focusable="False" MaxWidth="960" HorizontalAlignment="Stretch" />
-            </ScrollViewer>
+            <ContentControl Grid.Row="1" Content="{Binding CurrentContent}" Focusable="False"
+                            MaxWidth="1008" HorizontalAlignment="Stretch" />
         </Grid>
     </Grid>
 </ui:FluentWindow>

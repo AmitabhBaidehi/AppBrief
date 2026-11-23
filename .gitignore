@@ -40,3 +40,6 @@ __pycache__/
 !tests/fixtures/**/*.dll
 !tests/fixtures/**/*.pdb
 !tests/fixtures/**/*.nupkg
+
+## Rendered UI snapshots
+artifacts/

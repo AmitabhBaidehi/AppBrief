@@ -106,6 +106,7 @@ public sealed partial class MainShellViewModel : ObservableObject
         };
 
         Inputs.PropertyChanged += OnInputsChanged;
+        Inputs.ContinueRequested += (_, _) => ShowAnalysisPlan();
 
         SelectedItem = NavItems[0];
         UpdateStepStates();
@@ -182,7 +183,7 @@ public sealed partial class MainShellViewModel : ObservableObject
     {
         _ = sender;
 
-        if (e.PropertyName is nameof(InputsViewModel.CanRun) or nameof(InputsViewModel.HasScannedInventory))
+        if (e.PropertyName is nameof(InputsViewModel.CanRun) or nameof(InputsViewModel.HasScanResults))
         {
             UpdateStepStates();
         }
@@ -190,7 +191,7 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     private void UpdateStepStates()
     {
-        NavItems[0].IsComplete = Inputs.HasScannedInventory || Inputs.HasValidDatabaseInput;
-        NavItems[1].IsComplete = Inputs.CanRun && Inputs.HasScannedInventory;
+        NavItems[0].IsComplete = Inputs.HasScanResults || Inputs.HasValidDatabaseInput;
+        NavItems[1].IsComplete = Inputs.CanRun && Inputs.HasScanResults;
     }
 }
