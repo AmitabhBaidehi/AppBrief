@@ -506,6 +506,28 @@
     - Coverage summary strictly non-complete (`FR-COV-03`).
     - Idempotent re-run yields identical fact counts with zero duplication (`NFR-REL-03/04`).
 
+## Milestone M4b: ASP.NET WebForms Markup Extraction & AT-01 Completion
+
+### Phase 1: Golden WebForms Markup Extension & Oracle Models
+- **Commit**: `e3cba03`
+- **Capabilities & Fixture Specs**:
+  - Extended synthetic WebForms fixture generator (`tools/generate-golden-webforms-fixture.py` and `tools/generate_golden_webforms_markup.py`, seed 42).
+  - Generated 21 markup files: 12 `.aspx` pages, 1 `Site.Master`, 4 `.ascx` controls, 2 `.ashx` handlers, 1 `.asmx` service, 1 `Global.asax`, 1 `Site.sitemap`.
+  - Rich control hierarchies and directives: 24 directives, 97 controls, 15 event bindings (including exactly 3 unresolved: `NonExistingMethod_Click`, `MissingReorderMethod_Click`, `NonExistingAdminSync_Click`), 8 data bindings (Eval, Bind, Container.DataItem, ItemExpression, MethodCall, OutputBlock), 2 expression builders (AppSettings, ConnectionStrings), 17 navigation links (including 1 broken target `~/NonExistingPage.aspx` and 1 external URL), and 6 markup edge cases (ServerComment, ServerInclude, MissingMasterPage, UnclosedTag, InlineServerScript, CDataWithAspTag).
+  - Preserved exact M4a baseline counts: 4 projects, 67 C# files, 54 types, 102 members, 8 config entries, 6 planted secrets.
+  - Total fixture disk size: 130.4 KB (< 2 MB).
+  - Verified 100% byte-identical determinism and manifest oracle consistency in `GoldenWebFormsFixtureConsistencyTests.cs`.
+
+### Phase 2: Tolerant WebForms Markup Extractor & AT-01 Verification
+- **Capabilities & Implementation**:
+  - `WebFormsMarkupScanner`: Tolerant tokenizer and parser for WebForms markup files (`.aspx`, `.ascx`, `.master`, `.ashx`, `.asmx`, `.asax`, `.sitemap`) without external HTML dependencies. Defensively enforces a 5 MB file size limit and disables XML external entities (`DtdProcessing.Prohibit`, `NFR-SEC-03`). Extracts nested server control trees, code-behind links, directives, data bindings, expression builders, and navigation links.
+  - Masking sensitive attributes via `SecretMasker` (`AT-07`).
+  - `WebFormsMarkupStage`: Pipeline stage L1 processing work units per project (`markup-project:<projectName>`), linking markup pages and controls to C# types and members in `FactStore`, and reporting unresolved handlers, broken routes, and unsupported edge cases to `ICoverageLedger`.
+  - Comprehensive unit test verification in `WebFormsMarkupExtractorTests.cs`:
+    - Directive attribute extraction, nested control hierarchy, unclosed tag tolerance, data-binding classification, expression builders, sitemap parsing, and planted secret masking.
+    - `AT_01_GoldenWebForms_CompleteVerification`: 100% exact oracle match across projects (4), C# files (67), types (54), members (102), config entries (8), markup pages (21), controls (97), navigation routes (17), exactly 3 unresolved event handlers, 1 broken link, and 6 unsupported edge cases in coverage ledger.
+    - Idempotent re-run yields identical fact counts with zero duplication (`NFR-REL-03/04`).
+
 
 
 

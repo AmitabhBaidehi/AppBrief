@@ -11,7 +11,7 @@ FR-INP-12,Must,"Before a run, inputs are validated. Unreadable files, missing pe
 FR-COD-01,Must,Parse every C# file in parallel. A failing file is recorded and skipped without stopping the run. Results are cached by file hash.,Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
 FR-COD-02,Must,"Read solution and project files (old and SDK style), package references, project references and target frameworks to build a project dependency graph.",Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
 FR-COD-03,Must,"Extract namespaces, types, members, inheritance, interfaces, attributes, partial and nested types, each with file and line.",Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
-FR-COD-04,Must,"ASP.NET WebForms: read aspx, ascx, master, ashx and asmx files, control trees, code-behind links, page directives, event handlers, data binding, user controls and navigation links.",Not started,None
+FR-COD-04,Must,"ASP.NET WebForms: read aspx, ascx, master, ashx and asmx files, control trees, code-behind links, page directives, event handlers, data binding, user controls and navigation links.",Done,"WebFormsMarkupScanner.cs, WebFormsMarkupStage.cs, WebFormsMarkupExtractorTests.cs"
 FR-COD-05,Must,"ASP.NET MVC and ASP.NET Core: controllers, actions, routes (attribute and conventional), areas, Razor views, models, filters, dependency-injection registrations and the middleware pipeline.",Not started,None
 FR-COD-06,Must,"Web services: ASMX web methods, WCF contracts and endpoints, Web API controllers, producing an interface catalogue with operations and message types.",Not started,None
 FR-COD-07,Must,"SharePoint 2016: solution packages, features, element manifests, web parts, event receivers, timer jobs, application pages, content types, lists, custom actions and workflows read from manifests and code.",Not started,None
@@ -110,13 +110,13 @@ NFR-CMP-01,Must,"Windows 10 (current servicing versions) and Windows 11, 64-bit.
 NFR-CMP-02,Must,"Analysis does not require the analysed application to build, and does not require its SDKs, vendor assemblies or runtime.",Not started,None
 NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
 NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
-AT-01,,Every page control handler project and reference matches expected-facts file,Partial,"Verified in M4a for projects, files, references, types, members, config; markup pages/controls come in M4b"
+AT-01,,Every page control handler project and reference matches expected-facts file,Done,"WebFormsMarkupExtractorTests.AT_01_GoldenWebForms_CompleteVerification verified 100% oracle match"
 AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Partial,"Fact-level coverage verified: 500 tables covered exactly once across 24 subject areas (documents pending in M5)"
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified
 AT-06,,Run completes and no external connection is attempted,Done,"BrandLiteral_DoesNotAppearInSourceFiles, CloudGuardTests"
-AT-07,,"Plant fake secrets in code, configuration and database",Partial,"Planted secrets in DB (M3) and Golden WebForms code/config (M4a) verified masked; pipeline run masks secrets"
+AT-07,,"Plant fake secrets in code, configuration and database",Done,"Planted secrets in DB (M3), Golden WebForms code/config (M4a), and markup attributes (M4b) verified masked"
 FR-MAS-01,Must,The application shall provide a centralized MascotService that controls the mascot state and contextual tooltip.,Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-02,Must,"The service shall support Idle, RandomIdle, Scanning, Generating, Success and Warning states with the behaviours defined in this section.",Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-03,Must,"The service shall respond to analysis start/progress/completion, generation start/progress/completion, warning, error and cancellation events.",Not started,"Mascot contracts present, 0 implementations"
