@@ -166,4 +166,105 @@ public class UiSnapshotTests
 
         throw new DirectoryNotFoundException("Repository root not found from the test directory.");
     }
+
+    [Test]
+    public void RenderLiveRunStates()
+    {
+        EnsureApplication();
+
+        var outputDirectory = Path.Combine(FindRepositoryRoot(), "artifacts", "ui-snapshots");
+        Directory.CreateDirectory(outputDirectory);
+
+        var written = new List<string>();
+
+        foreach (var scale in Scales)
+        {
+            written.Add(RenderLiveRun(scale, outputDirectory, "live-run-running",
+                AppBrief.App.Run.RunHeaderState.Running,
+                AppBrief.App.Run.AppRunState.Scanning,
+                "… Parsing GoldenShop.Web",
+                AppBrief.Contracts.Pipeline.StepStatus.Done,
+                AppBrief.Contracts.Pipeline.StepStatus.Running,
+                AppBrief.Contracts.Pipeline.StepStatus.Queued));
+
+            written.Add(RenderLiveRun(scale, outputDirectory, "live-run-paused",
+                AppBrief.App.Run.RunHeaderState.Paused,
+                AppBrief.App.Run.AppRunState.Scanning,
+                "Paused",
+                AppBrief.Contracts.Pipeline.StepStatus.Done,
+                AppBrief.Contracts.Pipeline.StepStatus.Running,
+                AppBrief.Contracts.Pipeline.StepStatus.Queued));
+
+            written.Add(RenderLiveRun(scale, outputDirectory, "live-run-completed-with-warnings",
+                AppBrief.App.Run.RunHeaderState.CompletedWithWarnings,
+                AppBrief.App.Run.AppRunState.Warning,
+                "Finished",
+                AppBrief.Contracts.Pipeline.StepStatus.Done,
+                AppBrief.Contracts.Pipeline.StepStatus.Warning,
+                AppBrief.Contracts.Pipeline.StepStatus.Done));
+
+            written.Add(RenderLiveRun(scale, outputDirectory, "live-run-failed",
+                AppBrief.App.Run.RunHeaderState.Failed,
+                AppBrief.App.Run.AppRunState.Failed,
+                "Finished",
+                AppBrief.Contracts.Pipeline.StepStatus.Done,
+                AppBrief.Contracts.Pipeline.StepStatus.Failed,
+                AppBrief.Contracts.Pipeline.StepStatus.Skipped));
+        }
+
+        TestContext.Out.WriteLine("Snapshots written to: " + outputDirectory);
+        Assert.That(written, Is.Not.Empty);
+    }
+
+    private static string RenderLiveRun(
+        double scale,
+        string outputDirectory,
+        string name,
+        AppBrief.App.Run.RunHeaderState header,
+        AppBrief.App.Run.AppRunState runState,
+        string currentItem,
+        params AppBrief.Contracts.Pipeline.StepStatus[] statuses)
+    {
+        var host = new FakeRunHost();
+        using var viewModel = new LiveRunViewModel(host, new RecordingDispatcher(), new FakeConfirmation(), new TestTimeProvider())
+        {
+            HeaderState = header,
+            RunState = runState,
+            CurrentItem = currentItem,
+            OverallProgress = header is AppBrief.App.Run.RunHeaderState.CompletedWithWarnings or AppBrief.App.Run.RunHeaderState.Failed ? 100 : 62,
+            ProgressText = header is AppBrief.App.Run.RunHeaderState.CompletedWithWarnings or AppBrief.App.Run.RunHeaderState.Failed ? "100%" : "62%",
+            EtaText = "About 01:20",
+            ElapsedText = "02:14",
+            Entities = 41,
+            Warnings = 3,
+            CompletionMessage = header switch
+            {
+                AppBrief.App.Run.RunHeaderState.CompletedWithWarnings => "Finished with items that need review: 86 items, 66 covered, 20 need review.",
+                AppBrief.App.Run.RunHeaderState.Failed => "Finished with a failed stage. What it affects: later results for that stage are missing.",
+                AppBrief.App.Run.RunHeaderState.Paused => "Paused. Resume when you are ready.",
+                _ => "Preparing the analysis."
+            }
+        };
+
+        var names = new[] { "extractors.code.inventory", "extractors.code.csharp", "extractors.code.webforms", "extractors.code.mvccore", "extractors.code.webservices" };
+        for (var index = 0; index < names.Length; index++)
+        {
+            var row = new AppBrief.App.Run.LiveStageRow(
+                new AppBrief.Contracts.Pipeline.StepId(names[index]),
+                names[index],
+                AppBrief.Contracts.Pipeline.PipelineLayer.L1FactExtraction)
+            {
+                Status = index < statuses.Length ? statuses[index] : AppBrief.Contracts.Pipeline.StepStatus.Queued,
+                CurrentItem = index == 1 ? currentItem : (index < statuses.Length && statuses[index] != AppBrief.Contracts.Pipeline.StepStatus.Queued ? "Finished" : "Waiting"),
+                ElapsedText = index == 0 ? "00:12" : "—"
+            };
+
+            viewModel.Stages.Add(row);
+        }
+
+        viewModel.HasArtifacts = false;
+        viewModel.LogsPath = Path.Combine(Path.GetTempPath(), "GoldenShop", "logs");
+
+        return RenderView(new LiveRunView { DataContext = viewModel }, scale, outputDirectory, name);
+    }
 }

@@ -1,4 +1,6 @@
 using System.IO;
+using AppBrief.App.Services;
+using AppBrief.Extractors.Database.Connection;
 using AppBrief.App.ViewModels;
 using AppBrief.Extractors.Code.Models;
 using NUnit.Framework;
@@ -177,7 +179,7 @@ public class InputsViewModelTests
 
         plan.RunCommand.Execute(null);
 
-        Assert.That(plan.RunMessage, Does.Contain("not available in this version"));
+        Assert.That(plan.RunMessage, Does.Contain("Choose a project folder"));
     }
 
     [Test]
@@ -185,7 +187,8 @@ public class InputsViewModelTests
     {
         using var harness = new TestHarness();
         var plan = new AnalysisPlanViewModel(harness.ViewModel);
-        var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan);
+        using var liveRun = new LiveRunViewModel(new FakeRunHost(), new RecordingDispatcher(), new FakeConfirmation());
+        var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan, liveRun);
 
         Assert.That(shell.NavItems.Count, Is.EqualTo(4));
         Assert.That(shell.NavItems.Select(item => item.Number), Is.EqualTo(ExpectedStepNumbers));
@@ -222,10 +225,55 @@ public class InputsViewModelTests
         viewModel.CreateProjectCommand.Execute(null);
 
         viewModel.ProjectName = "Second name";
+        viewModel.FlushAutoSave();
 
         var projectFile = Path.Combine(viewModel.WorkspaceFolder, "appbrief.json");
         Assert.That(File.ReadAllText(projectFile), Does.Contain("Second name"), "Changes must be saved automatically.");
         Assert.That(viewModel.AutoSaveText, Is.EqualTo("Saved automatically"));
+    }
+
+    [Test]
+    public void AutoSave_CoalescesRapidEdits_AndFlushesOnClose()
+    {
+        using var harness = new TestHarness();
+        var clock = new TestTimeProvider();
+        using var viewModel = new InputsViewModel(harness.Workspace, harness.Picker, harness.Preferences, harness.Inventory, new SqlConnectionTester(), clock);
+
+        viewModel.ProjectName = "First name";
+        viewModel.WorkspaceFolder = Path.Combine(harness.Root, "project");
+        viewModel.CreateProjectCommand.Execute(null);
+
+        var projectFile = Path.Combine(viewModel.WorkspaceFolder, "appbrief.json");
+
+        viewModel.ProjectName = "N";
+        viewModel.ProjectName = "Ne";
+        viewModel.ProjectName = "New name";
+
+        Assert.That(clock.TimersCreated, Is.GreaterThan(0), "Each edit must schedule a delayed save.");
+        Assert.That(File.ReadAllText(projectFile), Does.Not.Contain("New name"), "Rapid edits must not write on every keystroke.");
+
+        // Closing the app flushes whatever is pending.
+        viewModel.FlushAutoSave();
+        Assert.That(File.ReadAllText(projectFile), Does.Contain("New name"));
+    }
+
+    [Test]
+    public void Continue_FlushesPendingChanges()
+    {
+        using var harness = new TestHarness();
+        var clock = new TestTimeProvider();
+        using var viewModel = new InputsViewModel(harness.Workspace, harness.Picker, harness.Preferences, harness.Inventory, new SqlConnectionTester(), clock);
+
+        viewModel.ProjectName = "First name";
+        viewModel.WorkspaceFolder = Path.Combine(harness.Root, "project");
+        viewModel.CreateProjectCommand.Execute(null);
+        viewModel.SourceRoot = harness.CreateFolder("source");
+        viewModel.ProjectName = "Saved on navigation";
+
+        viewModel.ContinueCommand.Execute(null);
+
+        var projectFile = Path.Combine(viewModel.WorkspaceFolder, "appbrief.json");
+        Assert.That(File.ReadAllText(projectFile), Does.Contain("Saved on navigation"));
     }
 
     [Test]
@@ -269,7 +317,8 @@ public class InputsViewModelTests
         using var harness = new TestHarness();
         harness.ViewModel.SourceRoot = harness.CreateFolder("source");
         var plan = new AnalysisPlanViewModel(harness.ViewModel);
-        var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan);
+        using var liveRun = new LiveRunViewModel(new FakeRunHost(), new RecordingDispatcher(), new FakeConfirmation());
+        var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan, liveRun);
 
         harness.ViewModel.ContinueCommand.Execute(null);
 
