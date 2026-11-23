@@ -8,6 +8,8 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public class InputsViewModelTests
 {
+    private static readonly int[] ExpectedStepNumbers = { 1, 2, 3, 4 };
+
     private static readonly SourceInventory SampleInventory = new(
         new[] { "Shop.sln" },
         new[]
@@ -44,14 +46,14 @@ public class InputsViewModelTests
     }
 
     [Test]
-    public void Validation_MissingProjectAndWorkspace_ReportsFixWithErrorMessage()
+    public void Validation_MissingProjectAndResultsFolder_ReportsFixWithErrorMessage()
     {
         using var harness = new TestHarness();
 
         var issues = harness.ViewModel.Issues;
 
         Assert.That(issues.Any(issue => issue.Message.Contains("project name", StringComparison.OrdinalIgnoreCase) && issue.Fix.Length > 0), Is.True);
-        Assert.That(issues.Any(issue => issue.Message.Contains("workspace folder", StringComparison.OrdinalIgnoreCase) && issue.Fix.Length > 0), Is.True);
+        Assert.That(issues.Any(issue => issue.Message.Contains("results folder", StringComparison.OrdinalIgnoreCase) && issue.Fix.Length > 0), Is.True);
         Assert.That(issues[0].Display, Does.StartWith("✖"), "Status must be labelled, never colour alone.");
         Assert.That(harness.ViewModel.HasErrors, Is.True);
         Assert.That(harness.ViewModel.CanRun, Is.False);
@@ -164,7 +166,7 @@ public class InputsViewModelTests
     }
 
     [Test]
-    public void Plan_RunCommandExplainsThatLiveRunIsNext()
+    public void Plan_RunCommandExplainsThatRunningIsNotAvailableYet()
     {
         using var harness = new TestHarness();
         harness.ViewModel.SourceRoot = harness.CreateFolder("source");
@@ -172,7 +174,7 @@ public class InputsViewModelTests
 
         plan.RunCommand.Execute(null);
 
-        Assert.That(plan.RunMessage, Does.Contain("Live run arrives in the next step"));
+        Assert.That(plan.RunMessage, Does.Contain("not available in this version"));
     }
 
     [Test]
@@ -183,12 +185,16 @@ public class InputsViewModelTests
         var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan);
 
         Assert.That(shell.NavItems.Count, Is.EqualTo(4));
+        Assert.That(shell.NavItems.Select(item => item.Number), Is.EqualTo(ExpectedStepNumbers));
         Assert.That(shell.NavItems[0].IsEnabled, Is.True);
         Assert.That(shell.NavItems[1].IsEnabled, Is.True);
         Assert.That(shell.NavItems[2].IsEnabled, Is.False);
-        Assert.That(shell.NavItems[2].Reason, Is.EqualTo("Available after you start a run"));
+        Assert.That(shell.NavItems[2].Reason, Is.EqualTo("Available after a run starts"));
         Assert.That(shell.NavItems[3].IsEnabled, Is.False);
+        Assert.That(shell.NavItems[3].Reason, Is.EqualTo("Available after the first run"));
         Assert.That(shell.NavItems[3].AccessibleName, Does.Contain("Unavailable"));
+        Assert.That(shell.NavItems.Where(item => !item.IsEnabled).All(item => item.Reason!.Length < 70), Is.True,
+            "Locked steps must show one short reason, never a paragraph.");
         Assert.That(shell.CurrentContent, Is.SameAs(harness.ViewModel));
     }
 }

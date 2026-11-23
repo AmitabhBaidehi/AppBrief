@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
                  MinWidth="1280" MinHeight="720"
-                 Width="1400" Height="860"
+                 Width="1400" Height="880"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="False"
                  WindowBackdropType="None"
@@ -15,13 +15,12 @@
                  AutomationProperties.Name="Main window">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="264" MinWidth="220" />
+            <ColumnDefinition Width="272" MinWidth="240" />
             <ColumnDefinition Width="*" MinWidth="720" />
         </Grid.ColumnDefinitions>
 
-        <!-- Sidebar -->
         <Border Grid.Column="0" Background="{StaticResource ForestBrush}">
-            <Grid Margin="16,24,16,16">
+            <Grid Margin="20,28,20,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -32,12 +31,13 @@
                 <TextBlock Text="{Binding ProductName}"
                            FontFamily="{StaticResource SerifFont}"
                            FontSize="24"
+                           FontWeight="Bold"
                            Foreground="{StaticResource SidebarTextBrush}"
                            AutomationProperties.Name="Product name" />
                 <TextBlock Grid.Row="1"
                            Text="{Binding Tagline}"
                            FontSize="12"
-                           Margin="0,2,0,20"
+                           Margin="0,4,0,28"
                            Foreground="{StaticResource SidebarMutedBrush}"
                            TextWrapping="Wrap" />
 
@@ -45,28 +45,46 @@
                          ItemsSource="{Binding NavItems}"
                          SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
                          Style="{StaticResource SidebarListBox}"
-                         AutomationProperties.Name="Screens">
+                         AutomationProperties.Name="Steps">
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:NavigationItem}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" AutomationProperties.Name="{Binding AccessibleName}" />
-                                <TextBlock Text="{Binding Reason}"
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Margin="0,3,0,0"
-                                           Foreground="{StaticResource SidebarMutedBrush}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
+                            <Grid AutomationProperties.Name="{Binding AccessibleName}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Style="{StaticResource SidebarBadge}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Number}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}" />
+                                </Border>
+
+                                <ui:SymbolIcon Grid.Column="1" x:Name="StepIcon" Symbol="Circle24" FontSize="16"
+                                               Margin="10,0,10,0" VerticalAlignment="Center"
+                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}" />
+
+                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                                <ui:SymbolIcon Grid.Column="3" x:Name="StateIcon" Symbol="ChevronRight24" FontSize="14"
+                                               VerticalAlignment="Center"
+                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}" />
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsComplete}" Value="True">
+                                    <Setter TargetName="StateIcon" Property="Symbol" Value="Checkmark24" />
+                                    <Setter TargetName="StepIcon" Property="Symbol" Value="CheckmarkCircle24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                    <Setter TargetName="StateIcon" Property="Symbol" Value="LockClosed24" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                     <ListBox.ItemContainerStyle>
@@ -80,27 +98,28 @@
                 </ListBox>
 
                 <TextBlock Grid.Row="3"
-                           Text="Read-only analysis. Source folders and databases are never modified."
+                           Text="Read-only analysis. Your code and database are never changed."
                            FontSize="11"
                            TextWrapping="Wrap"
                            Foreground="{StaticResource SidebarMutedBrush}" />
             </Grid>
         </Border>
 
-        <!-- Content -->
         <Grid Grid.Column="1" Background="{StaticResource CreamBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <StackPanel Margin="32,24,32,12">
-                <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource ScreenTitleText}" />
-                <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+            <StackPanel Margin="40,28,40,20">
+                <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource PageTitleText}" />
+                <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource HelperText}"
+                           FontSize="14" Margin="0,6,0,0" />
             </StackPanel>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="32,0,32,24">
-                <ContentControl Content="{Binding CurrentContent}" Focusable="False" />
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Padding="40,0,40,24">
+                <ContentControl Content="{Binding CurrentContent}" Focusable="False" MaxWidth="960" HorizontalAlignment="Stretch" />
             </ScrollViewer>
         </Grid>
     </Grid>

@@ -206,7 +206,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     public void BrowseWorkspaceFolder()
     {
-        var chosen = _folderPicker.PickFolder("Choose the workspace folder", WorkspaceFolder);
+        var chosen = _folderPicker.PickFolder("Choose where to save the results", WorkspaceFolder);
         if (!string.IsNullOrWhiteSpace(chosen))
         {
             WorkspaceFolder = chosen;
@@ -235,7 +235,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(ProjectName) || string.IsNullOrWhiteSpace(WorkspaceFolder))
         {
-            ProjectStatusText = "✖ A project name and a workspace folder are required.";
+            ProjectStatusText = "✖ Enter a project name and choose where to save the results.";
             return;
         }
 
@@ -244,15 +244,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             var layout = _workspace.CreateWorkspace(WorkspaceFolder, ProjectName, ClientLabel, InputPaths());
             WorkspaceFolder = layout.RootDirectory;
             RememberWorkspace(layout.RootDirectory);
-            ProjectStatusText = $"✔ Created workspace in {layout.RootDirectory}.";
+            ProjectStatusText = $"✔ Project created. Results are saved in {layout.RootDirectory}.";
         }
         catch (IOException ex)
         {
-            ProjectStatusText = $"✖ The workspace could not be created: {ex.Message} What to do: choose a folder you can write to.";
+            ProjectStatusText = $"✖ The project folder could not be created: {ex.Message} What to do: choose a folder you can write to.";
         }
         catch (UnauthorizedAccessException ex)
         {
-            ProjectStatusText = $"✖ The workspace could not be created: {ex.Message} What to do: choose a folder you can write to.";
+            ProjectStatusText = $"✖ The project folder could not be created: {ex.Message} What to do: choose a folder you can write to.";
         }
     }
 
@@ -264,7 +264,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(WorkspaceFolder))
         {
-            ProjectStatusText = "✖ Choose the workspace folder to open first.";
+            ProjectStatusText = "✖ Choose the project folder to open first.";
             return;
         }
 
@@ -288,7 +288,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
         {
-            ProjectStatusText = $"✖ The workspace could not be opened: {ex.Message}";
+            ProjectStatusText = $"✖ The project could not be opened: {ex.Message}";
         }
     }
 
@@ -300,7 +300,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
         {
-            ProjectStatusText = "✖ A project name and a workspace folder are required before saving.";
+            ProjectStatusText = "✖ Enter a project name and choose where to save the results before saving.";
             return;
         }
 
@@ -320,7 +320,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
             RememberWorkspace(WorkspaceFolder);
-            ProjectStatusText = $"✔ Saved {Path.Combine(WorkspaceFolder, WorkspaceService.ProjectFileName)}.";
+            var savedPath = Path.Combine(WorkspaceFolder, WorkspaceService.ProjectFileName);
+            ProjectStatusText = $"✔ Saved to {savedPath}.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -340,7 +341,13 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         try
         {
-            var progress = new Progress<InventoryScanProgress>(item => ScanStatusText = $"… {item.Message}");
+            var progress = new Progress<InventoryScanProgress>(item =>
+            {
+                if (IsScanning)
+                {
+                    ScanStatusText = $"… {item.Message}";
+                }
+            });
             var inventory = await _inventoryService
                 .ScanAsync(SourceRoot, progress, _scanCancellation.Token)
                 .ConfigureAwait(true);
@@ -456,11 +463,11 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         if (string.IsNullOrWhiteSpace(WorkspaceFolder))
         {
-            Issues.Add(new ValidationIssue("The workspace folder is not set.", "Choose the folder where results may be written.", true));
+            Issues.Add(new ValidationIssue("The results folder is not set.", "Choose the folder where results may be written.", true));
         }
         else if (!Directory.Exists(WorkspaceFolder))
         {
-            Issues.Add(new ValidationIssue("The workspace folder does not exist.", "Choose an existing folder, or create it and choose it again.", true));
+            Issues.Add(new ValidationIssue("The results folder does not exist.", "Choose an existing folder, or create it and choose it again.", true));
         }
 
         if (!string.IsNullOrWhiteSpace(SourceRoot))

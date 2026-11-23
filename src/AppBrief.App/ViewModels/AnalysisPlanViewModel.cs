@@ -66,7 +66,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         Stages.Add(new PlanStageItem("Code extraction", "L1", "Reads C#, WebForms, MVC, services and SharePoint markup; syntax only, no build.", codeReason is null, codeReason));
         Stages.Add(new PlanStageItem("Database inventory", "L0", "Reads schema objects through the read-only query gateway.", databaseReason is null, databaseReason));
         Stages.Add(new PlanStageItem("Database analysis", "L2", "Keys, indexes, dependencies and subject areas.", databaseReason is null, databaseReason));
-        Stages.Add(new PlanStageItem("Documents", "L4", "Writes the documentation pack. Document export arrives in a later milestone.", false, "Not built yet."));
+        Stages.Add(new PlanStageItem("Documents", "L4", "Writes the documentation pack. Available later.", false, "Available later."));
 
         Summary = DescribeSummary();
         OnPropertyChanged(nameof(CanRun));
@@ -80,7 +80,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRun))]
     public void Run()
     {
-        RunMessage = "Live run arrives in the next step. Nothing has started.";
+        RunMessage = "Running an analysis is not available in this version yet.";
     }
 
     private string DescribeSummary()

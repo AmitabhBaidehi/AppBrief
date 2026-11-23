@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using AppBrief.Contracts.Configuration;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AppBrief.App.ViewModels;
 
 /// <summary>
-/// The four screens of the flow (FR-UI-01).
+/// The four steps of the flow (FR-UI-01).
 /// </summary>
 public enum AppScreen
 {
@@ -17,22 +18,30 @@ public enum AppScreen
 }
 
 /// <summary>
-/// A sidebar entry. Unavailable screens carry a plain-English reason (UI-05).
+/// A numbered sidebar step. Unavailable steps carry one short reason (UI-05).
 /// </summary>
-public sealed class NavigationItem
+public sealed partial class NavigationItem : ObservableObject
 {
+    [ObservableProperty]
+    private bool _isComplete;
+
     /// <summary>
     /// Initializes a navigation item.
     /// </summary>
+    /// <param name="number">Step number shown in the sidebar badge.</param>
     /// <param name="screen">Target screen.</param>
     /// <param name="title">Sidebar label.</param>
-    /// <param name="reason">Why the screen is unavailable, or null when it is available.</param>
-    public NavigationItem(AppScreen screen, string title, string? reason = null)
+    /// <param name="reason">One short sentence explaining why the step is unavailable, or null.</param>
+    public NavigationItem(int number, AppScreen screen, string title, string? reason = null)
     {
+        Number = number;
         Screen = screen;
         Title = title;
         Reason = reason;
     }
+
+    /// <summary>Gets the step number.</summary>
+    public int Number { get; }
 
     /// <summary>Gets the target screen.</summary>
     public AppScreen Screen { get; }
@@ -40,18 +49,20 @@ public sealed class NavigationItem
     /// <summary>Gets the sidebar label.</summary>
     public string Title { get; }
 
-    /// <summary>Gets the reason the screen is unavailable, or null.</summary>
+    /// <summary>Gets the short reason the step is unavailable, or null.</summary>
     public string? Reason { get; }
 
-    /// <summary>Gets a value indicating whether the screen can be opened.</summary>
+    /// <summary>Gets a value indicating whether the step can be opened.</summary>
     public bool IsEnabled => Reason is null;
 
-    /// <summary>Gets the accessibility name combining label and state.</summary>
-    public string AccessibleName => IsEnabled ? Title : $"{Title}. Unavailable: {Reason}";
+    /// <summary>Gets the accessibility name combining label, step number and state.</summary>
+    public string AccessibleName => IsEnabled
+        ? $"Step {Number}, {Title}"
+        : $"Step {Number}, {Title}. Unavailable. {Reason}";
 }
 
 /// <summary>
-/// Root shell view model: central branding, sidebar navigation and screen hosting (FR-UI-01, UI-05).
+/// Root shell view model: central branding, numbered steps and screen hosting (FR-UI-01, UI-05).
 /// </summary>
 public sealed partial class MainShellViewModel : ObservableObject
 {
@@ -88,13 +99,16 @@ public sealed partial class MainShellViewModel : ObservableObject
 
         NavItems = new ObservableCollection<NavigationItem>
         {
-            new(AppScreen.Inputs, "Inputs"),
-            new(AppScreen.AnalysisPlan, "Analysis plan"),
-            new(AppScreen.LiveRun, "Live run", "Available after you start a run"),
-            new(AppScreen.Documents, "Documents", "Available after the first run; the document viewer arrives in the next milestone")
+            new(1, AppScreen.Inputs, "Inputs"),
+            new(2, AppScreen.AnalysisPlan, "Analysis plan"),
+            new(3, AppScreen.LiveRun, "Live run", "Available after a run starts"),
+            new(4, AppScreen.Documents, "Documents", "Available after the first run")
         };
 
+        Inputs.PropertyChanged += OnInputsChanged;
+
         SelectedItem = NavItems[0];
+        UpdateStepStates();
     }
 
     /// <summary>Gets the product name from the central identity.</summary>
@@ -112,11 +126,20 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <summary>Gets the Analysis plan screen view model.</summary>
     public AnalysisPlanViewModel AnalysisPlan { get; }
 
-    /// <summary>Gets the sidebar entries.</summary>
+    /// <summary>Gets the sidebar steps.</summary>
     public ObservableCollection<NavigationItem> NavItems { get; }
 
     /// <summary>
-    /// Navigates to a screen when it is available.
+    /// Opens the Analysis plan step (used by the Continue action on the Inputs screen).
+    /// </summary>
+    [RelayCommand]
+    public void ShowAnalysisPlan()
+    {
+        SelectedItem = NavItems[1];
+    }
+
+    /// <summary>
+    /// Navigates to a step when it is available.
     /// </summary>
     /// <param name="item">Sidebar entry chosen by the user.</param>
     [RelayCommand]
@@ -141,17 +164,33 @@ public sealed partial class MainShellViewModel : ObservableObject
         {
             case AppScreen.Inputs:
                 ScreenTitle = "Inputs";
-                ScreenSubtitle = "Tell the analysis where the code and database live. Nothing is written to either one.";
+                ScreenSubtitle = "Point the analysis at your code and database. Both stay read-only.";
                 CurrentContent = Inputs;
                 break;
             case AppScreen.AnalysisPlan:
                 AnalysisPlan.Refresh();
                 ScreenTitle = "Analysis plan";
-                ScreenSubtitle = "What the run will do, based on the inputs that are valid right now.";
+                ScreenSubtitle = "What the run will cover, based on the inputs that are valid now.";
                 CurrentContent = AnalysisPlan;
                 break;
             default:
                 break;
         }
+    }
+
+    private void OnInputsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        _ = sender;
+
+        if (e.PropertyName is nameof(InputsViewModel.CanRun) or nameof(InputsViewModel.HasScannedInventory))
+        {
+            UpdateStepStates();
+        }
+    }
+
+    private void UpdateStepStates()
+    {
+        NavItems[0].IsComplete = Inputs.HasScannedInventory || Inputs.HasValidDatabaseInput;
+        NavItems[1].IsComplete = Inputs.CanRun && Inputs.HasScannedInventory;
     }
 }

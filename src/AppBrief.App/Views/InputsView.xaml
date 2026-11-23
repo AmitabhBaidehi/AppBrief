@@ -14,7 +14,7 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
                 <TextBlock Text="Project" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
-                <TextBlock Text="A project stores every result in one workspace folder. Create one, or open an existing one."
+                <TextBlock Text="A project keeps every result in one folder. Create one, or open an existing one."
                            Style="{StaticResource MutedText}" Margin="0,0,0,16" />
 
                 <Grid>
@@ -37,7 +37,7 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Workspace folder" Style="{StaticResource FieldLabelText}" Margin="0,14,0,4" />
+                <TextBlock Text="Where to save the results" Style="{StaticResource FieldLabelText}" Margin="0,14,0,4" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -46,12 +46,12 @@
                     </Grid.ColumnDefinitions>
                     <TextBox Text="{Binding WorkspaceFolder, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource StandardTextBox}"
-                             AutomationProperties.Name="Workspace folder" />
+                             AutomationProperties.Name="Where to save the results" />
                     <ComboBox Grid.Column="1" Width="180" Margin="8,0,0,0"
                               ItemsSource="{Binding RecentWorkspaces}"
                               SelectedItem="{Binding WorkspaceFolder, Mode=TwoWay}"
                               Style="{StaticResource StandardComboBox}"
-                              AutomationProperties.Name="Recent workspace folders">
+                              AutomationProperties.Name="Recent project folders">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
@@ -61,7 +61,7 @@
                     <Button Grid.Column="2" Content="Browse…" Margin="8,0,0,0"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding BrowseWorkspaceFolderCommand}"
-                            AutomationProperties.Name="Browse for workspace folder" />
+                            AutomationProperties.Name="Browse for the results folder" />
                 </Grid>
 
                 <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
@@ -140,7 +140,7 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
                 <TextBlock Text="Database" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
-                <TextBlock Text="Type the server name. Server discovery is not built yet, so recent servers are offered instead."
+                <TextBlock Text="Type the server name. Recent servers appear once you have connected."
                            Style="{StaticResource MutedText}" Margin="0,0,0,16" />
 
                 <TextBlock Text="Server" Style="{StaticResource FieldLabelText}" />
@@ -229,7 +229,7 @@
         <Border Style="{StaticResource CardStyle}" IsEnabled="False">
             <StackPanel>
                 <TextBlock Text="Supplied documents" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
-                <TextBlock Text="Supplied documents: parsing arrives in Phase 3."
+                <TextBlock Text="Available later."
                            Style="{StaticResource MutedText}" />
             </StackPanel>
         </Border>
@@ -237,7 +237,7 @@
         <!-- Validation -->
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
-                <TextBlock Text="Before you run" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
+                <TextBlock Text="Before you run the analysis" Style="{StaticResource SectionHeadingText}" Margin="0,0,0,4" />
                 <TextBlock Text="{Binding ValidationSummary}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
                 <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0" AutomationProperties.Name="Validation findings">
                     <ItemsControl.ItemTemplate>
