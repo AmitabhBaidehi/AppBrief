@@ -126,7 +126,18 @@ public sealed class ReadOnlyQueryGateway
         // Register cancellation to also cancel server-side command execution
         await using (cancellationToken.Register(() =>
         {
-            try { cmd.Cancel(); } catch (ObjectDisposedException) { } catch (SqlException) { }
+            try
+            {
+                cmd.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Command or underlying connection already disposed during cancellation
+            }
+            catch (SqlException)
+            {
+                // Server-side network connection closed or already cancelled
+            }
         }))
         {
             return await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);

@@ -1,0 +1,547 @@
+using System.Text.Json;
+using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Facts;
+using AppBrief.Contracts.Pipeline;
+using AppBrief.Extractors.Code.Models;
+using AppBrief.Extractors.Code.Parsing;
+using AppBrief.Extractors.Code.Scanning;
+
+namespace AppBrief.Extractors.Code.Stage;
+
+/// <summary>
+/// Pipeline stage L0 that scans the source repository inventory (solutions, projects, files, exclusions)
+/// and writes project and file inventory facts (FR-INP-03, FR-INP-08, FR-INP-09).
+/// </summary>
+public sealed class CodeInventoryStage : IPipelineStage
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false };
+
+    public const string StageName = "extractors.code.inventory";
+    public string Name => StageName;
+    public PipelineLayer Layer => PipelineLayer.L0Inventory;
+
+    private readonly IFactStore _factStore;
+    private readonly ICoverageLedger _coverageLedger;
+    private readonly string _sourceRoot;
+    private readonly CodeExtractorOptions _options;
+    private readonly string _runVersion;
+
+    public CodeInventoryStage(
+        IFactStore factStore,
+        ICoverageLedger coverageLedger,
+        string sourceRoot,
+        CodeExtractorOptions? options = null,
+        string runVersion = "1.0")
+    {
+        _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
+        _coverageLedger = coverageLedger ?? throw new ArgumentNullException(nameof(coverageLedger));
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceRoot);
+        _sourceRoot = sourceRoot;
+        _options = options ?? new CodeExtractorOptions();
+        _runVersion = runVersion ?? "1.0";
+    }
+
+    public async ValueTask<WorkStatus> ExecuteAsync(IRunProgressReporter progress, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        progress?.ReportProgress(new RunProgressSnapshot(Name, 0, 1, "Scanning source inventory"));
+
+        var inventory = await SourceInventoryScanner.ScanAsync(_sourceRoot, _options, cancellationToken).ConfigureAwait(false);
+
+        var batch = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>();
+
+        // 1. Projects
+        foreach (var proj in inventory.Projects)
+        {
+            var projId = EntityIdGenerator.Compute(EntityType.Project, proj.ProjectName);
+            var loc = new SourceLocation(FilePath: proj.RelativePath);
+            var displayData = JsonSerializer.Serialize(new
+            {
+                proj.ProjectName,
+                proj.RelativePath,
+                proj.ProjectStyle,
+                proj.TargetFrameworks,
+                proj.ProjectReferences,
+                PackageReferences = proj.PackageReferences.Select(p => $"{p.PackageId}@{p.Version}").ToList()
+            }, JsonOptions);
+
+            var projFact = new Fact(
+                projId,
+                EntityType.Project,
+                proj.ProjectName,
+                proj.ProjectName,
+                FactKind.Extracted,
+                Confidence.Confirmed,
+                loc,
+                ExtractionMethod: "Roslyn",
+                _runVersion,
+                SourceHash: "",
+                displayData);
+
+            var rels = new List<Relationship>();
+
+            // Project references
+            foreach (var pref in proj.ProjectReferences)
+            {
+                var targetId = EntityIdGenerator.Compute(EntityType.Project, pref);
+                rels.Add(new Relationship(
+                    projId,
+                    targetId,
+                    "References",
+                    MetadataJson: null,
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    "Roslyn",
+                    _runVersion,
+                    SourceHash: "",
+                    loc));
+            }
+
+            // Package references
+            foreach (var pkg in proj.PackageReferences)
+            {
+                var pkgKey = $"nuget:{pkg.PackageId}:{pkg.Version}";
+                var pkgId = EntityIdGenerator.Compute(EntityType.Module, pkgKey);
+                var pkgFact = new Fact(
+                    pkgId,
+                    EntityType.Module,
+                    pkgKey,
+                    pkg.PackageId,
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    loc,
+                    "Roslyn",
+                    _runVersion,
+                    "",
+                    JsonSerializer.Serialize(pkg, JsonOptions));
+
+                batch.Add((pkgFact, null));
+
+                rels.Add(new Relationship(
+                    projId,
+                    pkgId,
+                    "References",
+                    MetadataJson: null,
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    "Roslyn",
+                    _runVersion,
+                    "",
+                    loc));
+            }
+
+            // Missing assembly references (FR-COD-18)
+            foreach (var asm in proj.AssemblyReferences)
+            {
+                if (asm.IsMissingRequired)
+                {
+                    await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                        $"{proj.RelativePath}:{asm.AssemblyName}",
+                        "AssemblyReference",
+                        CoverageItemStatus.Unresolved,
+                        $"Missing required assembly: '{asm.AssemblyName}' (HintPath: {asm.HintPath ?? "none"}).",
+                        projId), cancellationToken).ConfigureAwait(false);
+                }
+            }
+
+            batch.Add((projFact, rels));
+        }
+
+        // 2. Included Files
+        foreach (var file in inventory.IncludedFiles)
+        {
+            var fileId = EntityIdGenerator.Compute(EntityType.Document, file.RelativePath);
+            var loc = new SourceLocation(FilePath: file.RelativePath);
+            var fileFact = new Fact(
+                fileId,
+                EntityType.Document,
+                file.RelativePath,
+                Path.GetFileName(file.RelativePath),
+                FactKind.Extracted,
+                Confidence.Confirmed,
+                loc,
+                "Roslyn",
+                _runVersion,
+                file.Sha256Hash,
+                JsonSerializer.Serialize(new
+                {
+                    file.RelativePath,
+                    file.ProjectName,
+                    file.LineCount,
+                    file.Sha256Hash,
+                    file.IsDesignerFile
+                }, JsonOptions));
+
+            var projId = EntityIdGenerator.Compute(EntityType.Project, file.ProjectName);
+            var rels = new List<Relationship>
+            {
+                new(
+                    projId,
+                    fileId,
+                    "Contains",
+                    null,
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    "Roslyn",
+                    _runVersion,
+                    file.Sha256Hash,
+                    loc)
+            };
+
+            batch.Add((fileFact, rels));
+        }
+
+        // 3. Excluded items (FR-INP-09)
+        foreach (var excl in inventory.ExcludedItems)
+        {
+            await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                excl.RelativePath,
+                excl.IsDirectory ? "DirectoryExclusion" : "FileExclusion",
+                CoverageItemStatus.Skipped,
+                $"Excluded by default exclusion rule: '{excl.ExclusionRule}'"), cancellationToken).ConfigureAwait(false);
+        }
+
+        // Save batch
+        await _factStore.SaveBatchAsync(batch, cancellationToken).ConfigureAwait(false);
+        progress?.ReportProgress(new RunProgressSnapshot(Name, 1, 1, "Completed source inventory"));
+
+        return WorkStatus.Done;
+    }
+}
+
+/// <summary>
+/// Pipeline stage L1 that performs syntax tree analysis and config parsing per project (FR-COD-01, FR-COD-03, FR-COD-08).
+/// Emits types, members, configuration facts, and reflection pattern coverage entries (FR-COV-01, AT-01, AT-20).
+/// Supports work units per project, deterministic SHA-256 caching per file (FR-INP-11), and parallel file parsing.
+/// </summary>
+public sealed class CSharpExtractorStage : IWorkUnitStage
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false };
+
+    public const string StageName = "extractors.code.csharp";
+    public string Name => StageName;
+    public PipelineLayer Layer => PipelineLayer.L1FactExtraction;
+
+    private readonly IFactStore _factStore;
+    private readonly ICoverageLedger _coverageLedger;
+    private readonly string _sourceRoot;
+    private readonly CodeExtractorOptions _options;
+    private readonly string _runVersion;
+
+    public CSharpExtractorStage(
+        IFactStore factStore,
+        ICoverageLedger coverageLedger,
+        string sourceRoot,
+        CodeExtractorOptions? options = null,
+        string runVersion = "1.0")
+    {
+        _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
+        _coverageLedger = coverageLedger ?? throw new ArgumentNullException(nameof(coverageLedger));
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceRoot);
+        _sourceRoot = sourceRoot;
+        _options = options ?? new CodeExtractorOptions();
+        _runVersion = runVersion ?? "1.0";
+    }
+
+    public ValueTask<WorkStatus> ExecuteAsync(IRunProgressReporter progress, CancellationToken cancellationToken = default)
+    {
+        return ValueTask.FromResult(WorkStatus.Done);
+    }
+
+    public async ValueTask<IReadOnlyList<string>> GetWorkUnitsAsync(CancellationToken cancellationToken = default)
+    {
+        var units = new List<string>();
+        await foreach (var fact in _factStore.QueryByTypeAsync(EntityType.Project, cancellationToken).ConfigureAwait(false))
+        {
+            units.Add($"extract-project:{fact.Name}");
+        }
+
+        if (units.Count == 0)
+        {
+            var inventory = await SourceInventoryScanner.ScanAsync(_sourceRoot, _options, cancellationToken).ConfigureAwait(false);
+            foreach (var p in inventory.Projects)
+            {
+                units.Add($"extract-project:{p.ProjectName}");
+            }
+        }
+
+        units.Sort(StringComparer.Ordinal);
+        return units;
+    }
+
+    public async ValueTask<WorkUnitResult> ExecuteUnitAsync(
+        string unitKey,
+        IRunProgressReporter progress,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(unitKey);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var projectName = unitKey.StartsWith("extract-project:", StringComparison.Ordinal)
+            ? unitKey["extract-project:".Length..]
+            : unitKey;
+
+        progress?.ReportProgress(new RunProgressSnapshot(Name, 0, 1, $"Extracting code for project {projectName}"));
+
+        var batch = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>();
+
+        // 1. Parse config files for this project (web.config, app.config)
+        var projDir = Path.Combine(_sourceRoot, projectName);
+        if (Directory.Exists(projDir))
+        {
+            var configFiles = Directory.EnumerateFiles(projDir, "*.config", SearchOption.AllDirectories)
+                .OrderBy(c => c, StringComparer.Ordinal);
+
+            foreach (var cfg in configFiles)
+            {
+                var relCfg = Path.GetRelativePath(_sourceRoot, cfg).Replace('\\', '/');
+                var entries = await ConfigFileParser.ParseConfigFileAsync(cfg, relCfg, projectName, cancellationToken).ConfigureAwait(false);
+                foreach (var e in entries)
+                {
+                    var naturalKey = $"{e.OwningProject}:{e.Section}:{e.Key}";
+                    var cfgId = EntityIdGenerator.Compute(EntityType.ConfigurationSetting, naturalKey);
+                    var loc = new SourceLocation(FilePath: e.RelativeFilePath);
+                    var cfgFact = new Fact(
+                        cfgId,
+                        EntityType.ConfigurationSetting,
+                        naturalKey,
+                        e.Key,
+                        FactKind.Extracted,
+                        Confidence.Confirmed,
+                        loc,
+                        "ConfigFileParser",
+                        _runVersion,
+                        "",
+                        JsonSerializer.Serialize(e, JsonOptions));
+
+                    batch.Add((cfgFact, null));
+                }
+            }
+        }
+
+        // 2. Discover C# files for this project
+        var filesToParse = new List<(string relativePath, string fullPath, string hash)>();
+        await foreach (var f in _factStore.QueryByTypeAsync(EntityType.Document, cancellationToken).ConfigureAwait(false))
+        {
+            if (f.Location.FilePath != null && f.Location.FilePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            {
+                if (f.DisplayDataJson != null && f.DisplayDataJson.Contains($"\"ProjectName\":\"{projectName}\"", StringComparison.OrdinalIgnoreCase))
+                {
+                    var fullPath = Path.Combine(_sourceRoot, f.Location.FilePath.Replace('/', Path.DirectorySeparatorChar));
+                    filesToParse.Add((f.Location.FilePath, fullPath, f.SourceHash));
+                }
+            }
+        }
+
+        if (filesToParse.Count == 0 && Directory.Exists(projDir))
+        {
+            // Direct discovery fallback
+            var csFiles = Directory.EnumerateFiles(projDir, "*.cs", SearchOption.AllDirectories)
+                .OrderBy(f => f, StringComparer.Ordinal);
+
+            foreach (var cs in csFiles)
+            {
+                var rel = Path.GetRelativePath(_sourceRoot, cs).Replace('\\', '/');
+                filesToParse.Add((rel, cs, ""));
+            }
+        }
+
+        // 3. Parallel extraction of C# files (FR-COD-01, NFR-PRF-02)
+        var extractionResults = new System.Collections.Concurrent.ConcurrentBag<FileExtractionResult>();
+        var parallelOptions = new ParallelOptions
+        {
+            MaxDegreeOfParallelism = _options.MaxDegreeOfParallelism,
+            CancellationToken = cancellationToken
+        };
+
+        await Parallel.ForEachAsync(filesToParse, parallelOptions, async (file, ct) =>
+        {
+            if (!File.Exists(file.fullPath)) return;
+
+            var text = await File.ReadAllTextAsync(file.fullPath, ct).ConfigureAwait(false);
+            var result = CSharpSyntaxExtractor.ExtractFile(file.fullPath, file.relativePath, projectName, text, ct);
+            extractionResults.Add(result);
+        }).ConfigureAwait(false);
+
+        // 4. Deterministic sorting and fact emission
+        var sortedResults = extractionResults.OrderBy(r => r.RelativeFilePath, StringComparer.Ordinal).ToList();
+
+        foreach (var res in sortedResults)
+        {
+            var fileLoc = new SourceLocation(FilePath: res.RelativeFilePath);
+            var fileId = EntityIdGenerator.Compute(EntityType.Document, res.RelativeFilePath);
+
+            // Record syntax errors if any
+            if (res.HasSyntaxErrors)
+            {
+                await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                    res.RelativeFilePath,
+                    "SyntaxError",
+                    CoverageItemStatus.Failed,
+                    $"C# syntax error: {string.Join("; ", res.ErrorMessages)}",
+                    fileId), cancellationToken).ConfigureAwait(false);
+                // Do not emit types from files with syntax errors (skip broken AST fragments)
+                continue;
+            }
+
+            // Record reflection patterns as coverage entries (FR-COV-01, AT-20)
+            foreach (var refl in res.ReflectionPatterns)
+            {
+                await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                    $"{refl.RelativeFilePath}:{refl.LineNumber}",
+                    "ReflectionPattern",
+                    CoverageItemStatus.Unsupported,
+                    $"Unsupported reflection pattern '{refl.PatternType}' at line {refl.LineNumber}: {refl.Reason}",
+                    fileId), cancellationToken).ConfigureAwait(false);
+            }
+
+            // Record Analyzed entry in coverage ledger if no errors
+            if (!res.HasSyntaxErrors)
+            {
+                await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                    res.RelativeFilePath,
+                    "SourceFile",
+                    CoverageItemStatus.Analyzed,
+                    null,
+                    fileId), cancellationToken).ConfigureAwait(false);
+            }
+
+            // Persist types and members
+            foreach (var type in res.Types)
+            {
+                var typeId = EntityIdGenerator.Compute(EntityType.Type, type.TypeFqn);
+                var typeLoc = new SourceLocation(FilePath: type.RelativeFilePath, LineNumber: type.LineNumber);
+                var typeFact = new Fact(
+                    typeId,
+                    EntityType.Type,
+                    type.TypeFqn,
+                    type.Name,
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    typeLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(type, JsonOptions));
+
+                var typeRels = new List<Relationship>
+                {
+                    new(
+                        fileId,
+                        typeId,
+                        "Contains",
+                        null,
+                        FactKind.Extracted,
+                        Confidence.Confirmed,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        typeLoc)
+                };
+
+                // Base types & interfaces (record unresolved or external types under UnresolvedReference or let metadata record them)
+                foreach (var bt in type.BaseTypes)
+                {
+                    var baseId = EntityIdGenerator.Compute(EntityType.UnresolvedReference, bt);
+                    var baseFact = new Fact(
+                        baseId,
+                        EntityType.UnresolvedReference,
+                        bt,
+                        bt,
+                        FactKind.Extracted,
+                        Confidence.Inferred,
+                        typeLoc,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        null);
+                    batch.Add((baseFact, null));
+
+                    typeRels.Add(new Relationship(
+                        typeId,
+                        baseId,
+                        "Inherits",
+                        null,
+                        FactKind.Extracted,
+                        Confidence.Confirmed,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        typeLoc));
+                }
+
+                foreach (var iface in type.Interfaces)
+                {
+                    var ifaceId = EntityIdGenerator.Compute(EntityType.UnresolvedReference, iface);
+                    var ifaceFact = new Fact(
+                        ifaceId,
+                        EntityType.UnresolvedReference,
+                        iface,
+                        iface,
+                        FactKind.Extracted,
+                        Confidence.Inferred,
+                        typeLoc,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        null);
+                    batch.Add((ifaceFact, null));
+
+                    typeRels.Add(new Relationship(
+                        typeId,
+                        ifaceId,
+                        "Implements",
+                        null,
+                        FactKind.Extracted,
+                        Confidence.Confirmed,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        typeLoc));
+                }
+
+                batch.Add((typeFact, typeRels));
+
+                // Members
+                foreach (var m in type.Members)
+                {
+                    var memberKey = $"{type.TypeFqn}.{m.Name}#{m.LineNumber}";
+                    var memberId = EntityIdGenerator.Compute(EntityType.Member, memberKey);
+                    var memberLoc = new SourceLocation(FilePath: type.RelativeFilePath, LineNumber: m.LineNumber);
+                    var memberFact = new Fact(
+                        memberId,
+                        EntityType.Member,
+                        memberKey,
+                        m.Name,
+                        FactKind.Extracted,
+                        Confidence.Confirmed,
+                        memberLoc,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        JsonSerializer.Serialize(m, JsonOptions));
+
+                    var memberRels = new List<Relationship>
+                    {
+                        new(
+                            typeId,
+                            memberId,
+                            "Contains",
+                            null,
+                            FactKind.Extracted,
+                            Confidence.Confirmed,
+                            "Roslyn",
+                            _runVersion,
+                            res.Sha256Hash,
+                            memberLoc)
+                    };
+
+                    batch.Add((memberFact, memberRels));
+                }
+            }
+        }
+
+        await _factStore.SaveBatchAsync(batch, cancellationToken).ConfigureAwait(false);
+        return new WorkUnitResult(unitKey, WorkStatus.Done);
+    }
+}

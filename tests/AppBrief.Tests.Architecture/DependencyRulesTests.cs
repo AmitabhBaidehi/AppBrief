@@ -283,4 +283,30 @@ public class DependencyRulesTests
         Assert.That(violatingAssemblies, Is.Empty,
             "Only AppBrief.Extractors.Database is permitted to reference Microsoft.Data.SqlClient or Microsoft.SqlServer.TransactSql.ScriptDom.");
     }
+
+    [Test]
+    public void Rule11_Roslyn_OnlyReferencedByExtractorsCode()
+    {
+        var allAssemblies = new[]
+        {
+            ContractsAssembly,
+            CoreAssembly,
+            SecurityAssembly,
+            FactStoreAssembly,
+            PipelineAssembly,
+            ExtractorsDatabaseAssembly,
+            DiagramsAssembly,
+            DocumentsAssembly,
+            AppAssembly
+        };
+
+        var violatingAssemblies = allAssemblies
+            .Where(asm => asm.GetReferencedAssemblies()
+                .Any(r => r.Name != null && r.Name.StartsWith("Microsoft.CodeAnalysis", StringComparison.OrdinalIgnoreCase)))
+            .Select(asm => asm.GetName().Name)
+            .ToList();
+
+        Assert.That(violatingAssemblies, Is.Empty,
+            "Only AppBrief.Extractors.Code is permitted to reference Microsoft.CodeAnalysis assemblies.");
+    }
 }

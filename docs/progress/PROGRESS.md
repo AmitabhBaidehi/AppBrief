@@ -474,6 +474,38 @@
     - `sys.sql_modules` definitions hash: identical before and after run.
     - User-table `SELECT TOP 1 * FROM sales.Orders`: denied with SQL Error 229.
 
+## Milestone M4a: Synthetic Golden WebForms Fixture & C# Extractor Core
+
+### Phase 1: Synthetic Golden WebForms Fixture
+- **Commit**: `d511138`
+- **Capabilities & Fixture Specs**:
+  - Deterministic Python generator (`tools/generate-golden-webforms-fixture.py`, seed 42) creating `tests/fixtures/golden-webforms/`.
+  - Solutions and Projects: `GoldenShop.sln` with 4 projects:
+    - `GoldenShop.Web` (old-style csproj, WebForms, net48, packages.config with 3 packages).
+    - `GoldenShop.Core` (old-style class library, net48).
+    - `GoldenShop.Data` (SDK-style, PackageReference, netstandard2.0).
+    - `GoldenShop.Common` (SDK-style, multi-target netstandard2.0;net48).
+  - Scope: 67 C# files, 54 types, 102 members, 8 config entries.
+  - Edge cases: 6 planted fake secrets (`planted-secrets.json`), 4 reflection/late-bound patterns (`Activator.CreateInstance` / `Type.GetType`, `Assembly.Load`, `MethodInfo.Invoke`, `dynamic`), 1 syntax error file (`SyntaxErrorFile.cs`), 1 empty file, 1 BOM/CRLF/non-ASCII file (`SpecialEncoding.cs`).
+  - Excluded folders and files: `bin/`, `obj/`, `packages/`, `.min.js`, `.min.css`, `.g.cs`.
+  - Fixture disk footprint: 111 files, 81.8 KB (< 2 MB).
+  - 4 consistency unit tests passing (`GoldenWebFormsFixtureConsistencyTests.cs`).
+
+### Phase 2: C# Extractor Core, Project Graph, Config, and Reflection Detection
+- **Capabilities & Implementation**:
+  - `SourceInventoryScanner`: Read-only, defensive XML parsing (no DTD, no external entity resolution, `NFR-SEC-03`), project dependencies, package references, target frameworks, and line counting.
+  - `CSharpSyntaxExtractor`: Pure Roslyn syntax tree parsing (`CSharpSyntaxTree.ParseText`), zero semantic model or MSBuild dependency, failure isolation (broken syntax does not throw, records diagnostics), member and type hierarchy extraction.
+  - `ConfigFileParser`: Defensive parsing of `web.config` / `app.config`, extracting `appSettings`, `connectionStrings`, `authentication`, `authorization`, `httpModules`, `httpHandlers`, and `system.serviceModel` endpoints with automated masking of secrets (`SecretMasker`).
+  - Pipeline integration: `CodeInventoryStage` (L0 Inventory) and `CSharpExtractorStage` (L1 Fact Extraction) with work units per project, deterministic SHA-256 caching, parallel file parsing (`MaxDegreeOfParallelism`), and `ICoverageLedger` integration.
+  - Verification on Golden WebForms fixture (`CSharpExtractorTests.cs`):
+    - 4 projects, 67 C# files, 54 types, 102 members, 8 config entries extracted.
+    - Zero planted secrets leaked in facts or display JSON (`AT-07`).
+    - Missing assembly `MissingLegacyLib` recorded as `Unresolved` (`FR-COD-18`).
+    - 4 reflection patterns recorded as `Unsupported` (`AT-20`).
+    - Exclusions recorded as `Skipped` (`FR-INP-09`).
+    - Coverage summary strictly non-complete (`FR-COV-03`).
+    - Idempotent re-run yields identical fact counts with zero duplication (`NFR-REL-03/04`).
+
 
 
 

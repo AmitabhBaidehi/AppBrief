@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-22 22:43:39 +05:30
+Generated on: 2026-11-23 10:37:16 +05:30
 
 ## Package Licences
 
@@ -9,6 +9,9 @@ Generated on: 2026-11-22 22:43:39 +05:30
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | OK |
 | Microsoft.ApplicationInsights | 2.22.0 | MIT | OK |
 | Microsoft.Bcl.Cryptography | 9.0.21 | MIT | OK |
+| Microsoft.CodeAnalysis.Analyzers | 3.3.4 | MIT | OK |
+| Microsoft.CodeAnalysis.Common | 4.12.0 | MIT | OK |
+| Microsoft.CodeAnalysis.CSharp | 4.12.0 | MIT | OK |
 | Microsoft.CodeCoverage | 17.13.0 | MIT | OK |
 | Microsoft.Data.SqlClient | 7.1.2 | MIT | OK |
 | Microsoft.Data.SqlClient.Extensions.Abstractions | 7.1.2 | MIT | OK |

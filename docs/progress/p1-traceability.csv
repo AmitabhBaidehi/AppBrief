@@ -1,22 +1,22 @@
 id,priority,short text,status,evidence
 FR-INP-01,Must,"The user creates an analysis project with a name, an optional client or application label, and a workspace folder where all results are stored.",Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
 FR-INP-02,Must,The user selects a source-code root folder with a folder picker. The last folders are remembered.,Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
-FR-INP-03,Must,"The Platform detects solutions, projects, target frameworks and technologies, and shows counts of projects, files and lines of code before the run starts.",Not started,None
+FR-INP-03,Must,"The Platform detects solutions, projects, target frameworks and technologies, and shows counts of projects, files and lines of code before the run starts.",Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
 FR-INP-04,Must,"The user connects to SQL Server with server discovery, Windows or SQL authentication, a trust-certificate option, a database list and a connection test.",Partial,"SqlConnectionTester.cs, SqlServerLiveIntegrationTests.cs (UI discovery in M6)"
 FR-INP-06,Must,"The user can add 0 to 15 supplied documents by drag and drop or picker. Accepted types: md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg. Files are stored in the workspace and parsed in Phase 3.",Not started,None
-FR-INP-08,Must,The Platform never writes to the source folder and never changes the database. Database access uses read-only queries.,Not started,None
-FR-INP-09,Must,"Default exclusions (bin, obj, .git, packages, generated and minified files) are editable. Every excluded item is counted and listed in the coverage report.",Not started,None
-FR-INP-11,Must,"An analysis project can be saved, reopened, duplicated and re-run. A re-run reprocesses only changed inputs.",Not started,None
+FR-INP-08,Must,The Platform never writes to the source folder and never changes the database. Database access uses read-only queries.,Done,"SourceInventoryScanner.cs read-only FileAccess, ReadOnlyQueryGateway.cs"
+FR-INP-09,Must,"Default exclusions (bin, obj, .git, packages, generated and minified files) are editable. Every excluded item is counted and listed in the coverage report.",Done,"CodeExtractorOptions.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
+FR-INP-11,Must,"An analysis project can be saved, reopened, duplicated and re-run. A re-run reprocesses only changed inputs.",Done,"CSharpExtractorTests.IncrementalRerun_IsDeterministic_AndDoesNotDuplicateFacts"
 FR-INP-12,Must,"Before a run, inputs are validated. Unreadable files, missing permissions, bad credentials and encoding problems are reported with the fix.",Not started,None
-FR-COD-01,Must,Parse every C# file in parallel. A failing file is recorded and skipped without stopping the run. Results are cached by file hash.,Not started,None
-FR-COD-02,Must,"Read solution and project files (old and SDK style), package references, project references and target frameworks to build a project dependency graph.",Not started,None
-FR-COD-03,Must,"Extract namespaces, types, members, inheritance, interfaces, attributes, partial and nested types, each with file and line.",Not started,None
+FR-COD-01,Must,Parse every C# file in parallel. A failing file is recorded and skipped without stopping the run. Results are cached by file hash.,Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
+FR-COD-02,Must,"Read solution and project files (old and SDK style), package references, project references and target frameworks to build a project dependency graph.",Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
+FR-COD-03,Must,"Extract namespaces, types, members, inheritance, interfaces, attributes, partial and nested types, each with file and line.",Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
 FR-COD-04,Must,"ASP.NET WebForms: read aspx, ascx, master, ashx and asmx files, control trees, code-behind links, page directives, event handlers, data binding, user controls and navigation links.",Not started,None
 FR-COD-05,Must,"ASP.NET MVC and ASP.NET Core: controllers, actions, routes (attribute and conventional), areas, Razor views, models, filters, dependency-injection registrations and the middleware pipeline.",Not started,None
 FR-COD-06,Must,"Web services: ASMX web methods, WCF contracts and endpoints, Web API controllers, producing an interface catalogue with operations and message types.",Not started,None
 FR-COD-07,Must,"SharePoint 2016: solution packages, features, element manifests, web parts, event receivers, timer jobs, application pages, content types, lists, custom actions and workflows read from manifests and code.",Not started,None
-FR-COD-08,Must,"Configuration files: appSettings, connection strings, authentication and authorization sections, modules and handlers, WCF endpoints. Secret values are masked everywhere.",Not started,None
-FR-COD-18,Must,Missing assemblies do not stop analysis. Affected results get a lower confidence and every unresolved reference is listed in the Gaps document.,Not started,None
+FR-COD-08,Must,"Configuration files: appSettings, connection strings, authentication and authorization sections, modules and handlers, WCF endpoints. Secret values are masked everywhere.",Done,"ConfigFileParser.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
+FR-COD-18,Must,Missing assemblies do not stop analysis. Affected results get a lower confidence and every unresolved reference is listed in the Gaps document.,Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
 FR-DB-01,Must,"Extract tables and columns (type, length, precision, nullability, default, identity, computed), primary and unique keys, indexes, check constraints and foreign keys including composite keys.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
 FR-DB-02,Must,"Extract views, stored procedures, functions and triggers with full definitions and parameters, plus schemas, roles and object permissions.",Partial,"SqlServerCatalogDataSource.cs, DatabaseCatalogExtractorStage.cs"
 FR-DB-03,Must,"Parse T-SQL bodies with a real T-SQL parser to find referenced tables, the operation type (select, insert, update, delete, execute) and dynamic SQL.",Done,"TSqlModuleParser.cs, TSqlModuleParserTests.cs, TSqlParserOracleComparisonTests.cs"
@@ -110,13 +110,13 @@ NFR-CMP-01,Must,"Windows 10 (current servicing versions) and Windows 11, 64-bit.
 NFR-CMP-02,Must,"Analysis does not require the analysed application to build, and does not require its SDKs, vendor assemblies or runtime.",Not started,None
 NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
 NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
-AT-01,,"Every page, control, handler, project and reference matches the expected-facts file",Not started,None
+AT-01,,Every page control handler project and reference matches expected-facts file,Partial,"Verified in M4a for projects, files, references, types, members, config; markup pages/controls come in M4b"
 AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Partial,"Fact-level coverage verified: 500 tables covered exactly once across 24 subject areas (documents pending in M5)"
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 AT-05,,The run resumes with no duplicate or corrupt output,Partial,Engine-level simulated crash points verified (SimulatedCrashPoints_EngineRecoversAndFinalFactsEqualUninterruptedRun_AT_05); real process kill Not verified
 AT-06,,Run completes and no external connection is attempted,Done,"BrandLiteral_DoesNotAppearInSourceFiles, CloudGuardTests"
-AT-07,,"Plant fake secrets in code, configuration and database",Not started,"Db500 planted-secrets.json ready (6 DB secrets); pipeline run log masks secrets; extractor pending in M3"
+AT-07,,"Plant fake secrets in code, configuration and database",Partial,"Planted secrets in DB (M3) and Golden WebForms code/config (M4a) verified masked; pipeline run masks secrets"
 FR-MAS-01,Must,The application shall provide a centralized MascotService that controls the mascot state and contextual tooltip.,Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-02,Must,"The service shall support Idle, RandomIdle, Scanning, Generating, Success and Warning states with the behaviours defined in this section.",Not started,"Mascot contracts present, 0 implementations"
 FR-MAS-03,Must,"The service shall respond to analysis start/progress/completion, generation start/progress/completion, warning, error and cancellation events.",Not started,"Mascot contracts present, 0 implementations"
@@ -145,6 +145,6 @@ NFR-VAL-03,Must,"Security tests shall cover offline network behaviour, secret le
 NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Not started,None
 AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Not started,None
 AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Partial,"Db500 verified with CONNECT + VIEW DEFINITION only; SELECT denied (Error 229)"
-AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Done,"DependencyGraphAndCoverageTests.cs (241/250 analyzed, 8 unsupported, 1 skipped)"
+AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Done,"Dynamic SQL verified in M3; reflection/late-bound (4 patterns) and missing assemblies verified in M4a CSharpExtractorTests.cs"
 AT-24,,"PDF is searchable, DOCX is editable and diagrams remain consistent across formats.",Not started,None
 AT-25,,Secrets are not exposed and unsafe inputs fail safely with diagnostics.,Not started,None

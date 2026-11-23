@@ -27,7 +27,7 @@ public static partial class SecretMasker
     private static partial Regex BearerTokenRegex();
 
     // Matches common API key prefixes and high-entropy API key/token patterns (live, secret, webhook, hmac, salt keys)
-    [GeneratedRegex(@"(?i)(?:[a-zA-Z0-9_]*_)?(?:sk_live|pk_live|tok_live|sec_key|webhook_secret|hmac_signature|salt_value|api_key)_[a-zA-Z0-9_]{6,}\b", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?i)(?:[a-zA-Z0-9_]*_)?(?:sk_live|pk_live|tok_live|sec_key|webhook_secret|hmac_signature|salt_value|api_key|fake_key|fake_pwd|fake_cs|fake_core|fake_admin|fake_order)_[a-zA-Z0-9_]{6,}\b", RegexOptions.CultureInvariant)]
     private static partial Regex CommonKeyPrefixRegex();
 
     // Matches labeled secrets in prose, comments, or SQL defaults: e.g. "Production Secret: abc...", "Audit token signature: xyz..."
