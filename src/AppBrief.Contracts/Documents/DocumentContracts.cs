@@ -28,11 +28,15 @@ public enum ExportFormat
 /// <param name="Format">Target format.</param>
 /// <param name="IncludeCoverPage">Whether to include the branded cover page.</param>
 /// <param name="IncludeTableOfContents">Whether to build table of contents.</param>
+/// <param name="ProjectName">Project identity for the export; when omitted it is read from the Fact Store metadata.</param>
+/// <param name="DatabaseName">Database identity for database documents; when omitted it is derived from configuration facts.</param>
 public sealed record ExportOptions(
     string OutputPath,
     ExportFormat Format,
     bool IncludeCoverPage = true,
-    bool IncludeTableOfContents = true);
+    bool IncludeTableOfContents = true,
+    string? ProjectName = null,
+    string? DatabaseName = null);
 
 /// <summary>
 /// Document exporter contract for producing client-ready deliverables without UI dependencies (FR-EXP-01, FR-EXP-07).

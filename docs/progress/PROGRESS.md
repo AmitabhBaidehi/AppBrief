@@ -681,3 +681,39 @@
   `HOW-TO-TEST.md` counts and the `LAYOUT-DEBT.md` NFR-PRF-06 line now quote this measured output.
 - Not verified: cold-start layout benchmark, 100-page DOCX export, real offline-mode test, PO decision on the
   1 s threshold and on the mascot acceptance tests being Phase-1 gate items.
+
+## M7-2 - Cancellation timer and document 1 (Inventory and Technology Stack) (2026-11-23)
+- NFR-VAL-02: `CancellationLatency_ReachesCancelledUnderOneSecond_NFR_VAL_02` now starts its stopwatch at the
+  `cts.Cancel()` call inside unit `f2` and stops at the `Cancelled` result, matching the 1 s target's intent and
+  the phase 1 measurement (cancel request -> Cancelled 24-26 ms). Threshold, test name and category unchanged.
+  Passed alone 5/5 (290-305 ms per run including fixture setup).
+- Section template (FR-GEN-03): `Documents/Model/DocumentTemplate.cs` declares `SectionTemplate` (fact queries,
+  deterministic flag, output schema) and `InventoryDocumentTemplate` for doc 1. All eight sections are
+  deterministic; no AI-written section is emitted.
+- Doc 1 generator (FR-GEN-04, FR-GEN-10, FR-QG-04, FR-QG-10): `InventoryAndTechnologyStackGenerator` builds
+  Projects, Files and lines of code by project, Target frameworks, Packages and versions, Third-party libraries,
+  Build and deployment artefacts, Revision table and Method and limitations (last). Facts used: `Project`
+  (name, path, style, target frameworks, project/package references), `Document` (included `.cs` files with line
+  counts and designer flag), `Module` (NuGet package facts) and `ConfigurationSetting` (config artefacts). Every
+  statement and table carries a confidence label; ordering is ordinal. Categories with no facts are listed under
+  "Not determined" (always: build and deployment artefacts, because `bin`/`obj`/publish outputs are excluded by
+  the inventory rules).
+- Exporter (FR-EXP-03, FR-EXP-05): `StandardDocumentExporter` routes document ids 1 and 2, resolves the project
+  name from `ExportOptions.ProjectName` or the ordinal-first `Project` fact, and the database name from
+  `ExportOptions.DatabaseName` or a `Database=` token in configuration facts. The hardcoded
+  "AppBrief Enterprise"/"EnterpriseDb" literals are gone. Also fixed the output stream to `ReadWrite`: OpenXml
+  packages need a readable stream, which the previous write-only stream would have broken for DOCX export.
+  No existing test asserted the hardcoded names, so no test edit was needed.
+- New `InventoryDocumentTests` (11 tests): projects/files/LOC tables equal the inventory facts (and project/file
+  counts equal the fixture oracle) for `golden-webforms` and `golden-mvc-core`; byte-identical Markdown across two
+  generations; UTF-8 without BOM; DOCX `OpenXmlValidator` 0 errors; Method and limitations last with every
+  statement labelled; template declares queries/determinism/schema and matches generated sections; exporter
+  document 1 for DOCX and Markdown with project identity from facts; exporter document 2 with supplied database
+  name and no hardcoded literals; unsupported document id throws.
+- Fast tests 243 + 11 = 254 passed, 0 failed, three identical runs; full suite 252 + 11 = 263 passed, 0 failed,
+  0 skipped. `HOW-TO-TEST.md` counts updated from this output.
+- Traceability: FR-GEN-03 Not started -> Partial (template exists for doc 1 only); FR-GEN-04, FR-GEN-10,
+  FR-QG-04, FR-QG-10, FR-EXP-03, FR-EXP-05, NFR-VAL-02 stay Partial with updated evidence. Scoreboard: Done 26,
+  Partial 82, Not started 39, Parked 10 (158 rows including header).
+- Not verified: real Word rendering, 100-page DOCX, embedded diagrams/image assets, PDF, a real third-party
+  library classification beyond NuGet package references, and any document other than 1 and 2.

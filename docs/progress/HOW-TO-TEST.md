@@ -24,9 +24,9 @@ dotnet test -c Release --no-restore --filter "Category!=Slow"
 ### Fast Run Breakdown
 - `AppBrief.Tests.Architecture`: ~1 s (12 tests)
 - `AppBrief.Tests.App`: ~5 s (35 fast tests; 2 Slow snapshot tests excluded)
-- `AppBrief.Tests.Unit`: ~20 s (169 fast tests)
+- `AppBrief.Tests.Unit`: ~25 s (180 fast tests)
 - `AppBrief.Tests.Golden`: ~7 s (27 fast tests)
-- Total test count: 243 tests passed (measured 2026-11-23, m7 phase 2, filter `Category!=Slow & Category!=Integration`).
+- Total test count: 254 tests passed (measured 2026-11-23, m7 phase 4, filter `Category!=Slow & Category!=Integration`).
 
 ---
 
@@ -46,9 +46,9 @@ dotnet test -c Release --no-restore
 ### Full Run Coverage
 - `AppBrief.Tests.Architecture`: 12 tests
 - `AppBrief.Tests.App`: 35 fast tests (37 total; 2 Slow snapshot tests)
-- `AppBrief.Tests.Unit`: 169 fast tests (174 total: Slow scaling benchmarks plus the Integration SQL Server tests)
+- `AppBrief.Tests.Unit`: 180 fast tests (185 total: Slow scaling benchmarks plus the Integration SQL Server tests)
 - `AppBrief.Tests.Golden`: 27 fast tests (29 total; 2 Slow layout benchmarks)
-- Fast total measured on 2026-11-23: 243 tests passed (12 + 35 + 169 + 27). Full suite the same day: 252 passed (12 architecture + 37 app + 29 golden + 174 unit), 0 failed, 0 skipped.
+- Fast total measured on 2026-11-23: 254 tests passed (12 + 35 + 180 + 27). Full suite the same day: 263 passed (12 architecture + 37 app + 29 golden + 185 unit), 0 failed, 0 skipped.
 
 ---
 
