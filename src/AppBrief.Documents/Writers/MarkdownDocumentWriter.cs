@@ -1,0 +1,145 @@
+using System.Text;
+using AppBrief.Documents.Model;
+
+namespace AppBrief.Documents.Writers;
+
+/// <summary>
+/// CommonMark-compliant Markdown writer producing UTF-8 without BOM with relative assets convention (FR-EXP-01, FR-EXP-05).
+/// Content is structurally and semantically identical to the DOCX deliverable.
+/// </summary>
+public static class MarkdownDocumentWriter
+{
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+
+    public static async Task WriteAsync(
+        DocumentModel document,
+        Stream outputStream,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(outputStream);
+
+        using var writer = new StreamWriter(outputStream, Utf8NoBom, bufferSize: 8192, leaveOpen: true);
+
+        // Header / Cover / Front Matter
+        await writer.WriteLineAsync($"# {EscapeMarkdown(document.Metadata.Title)}").ConfigureAwait(false);
+        await writer.WriteLineAsync().ConfigureAwait(false);
+
+        // Document Control Table
+        await writer.WriteLineAsync("| Document Property | Value |").ConfigureAwait(false);
+        await writer.WriteLineAsync("| :--- | :--- |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Project** | {EscapeTableCell(document.Metadata.ProjectName)} |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Document ID** | {EscapeTableCell(document.Metadata.DocumentId)} |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Revision** | {EscapeTableCell(document.Metadata.Revision)} |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Date** | {document.Metadata.CreatedAtUtc:yyyy-MM-dd} |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Author** | {EscapeTableCell(document.Metadata.Author)} |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Status** | {EscapeTableCell(document.Metadata.Status)} |").ConfigureAwait(false);
+        await writer.WriteLineAsync().ConfigureAwait(false);
+
+        // Render Sections
+        foreach (var section in document.Sections)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await writer.WriteLineAsync($"## {EscapeMarkdown(section.Title)}").ConfigureAwait(false);
+            await writer.WriteLineAsync().ConfigureAwait(false);
+
+            foreach (var element in section.Elements)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                switch (element)
+                {
+                    case HeadingElement h:
+                        var prefix = new string('#', Math.Min(6, Math.Max(1, h.Level)));
+                        await writer.WriteLineAsync($"{prefix} {EscapeMarkdown(h.Text)}").ConfigureAwait(false);
+                        await writer.WriteLineAsync().ConfigureAwait(false);
+                        break;
+
+                    case ParagraphElement p:
+                        var labelText = FormatConfidence(p.Confidence);
+                        if (!string.IsNullOrEmpty(labelText))
+                        {
+                            await writer.WriteLineAsync($"**[{labelText}]** {EscapeMarkdown(p.Text)}").ConfigureAwait(false);
+                        }
+                        else
+                        {
+                            await writer.WriteLineAsync(EscapeMarkdown(p.Text)).ConfigureAwait(false);
+                        }
+                        await writer.WriteLineAsync().ConfigureAwait(false);
+                        break;
+
+                    case TableElement tbl:
+                        if (!string.IsNullOrWhiteSpace(tbl.Caption))
+                        {
+                            var capLabel = FormatConfidence(tbl.Confidence);
+                            var fullCaption = string.IsNullOrEmpty(capLabel)
+                                ? tbl.Caption
+                                : $"[{capLabel}] {tbl.Caption}";
+                            await writer.WriteLineAsync($"*Table: {EscapeMarkdown(fullCaption)}*").ConfigureAwait(false);
+                            await writer.WriteLineAsync().ConfigureAwait(false);
+                        }
+
+                        if (tbl.Headers.Count > 0)
+                        {
+                            await writer.WriteAsync("| ").ConfigureAwait(false);
+                            for (int i = 0; i < tbl.Headers.Count; i++)
+                            {
+                                await writer.WriteAsync($"{EscapeTableCell(tbl.Headers[i])} | ").ConfigureAwait(false);
+                            }
+                            await writer.WriteLineAsync().ConfigureAwait(false);
+
+                            await writer.WriteAsync("| ").ConfigureAwait(false);
+                            for (int i = 0; i < tbl.Headers.Count; i++)
+                            {
+                                await writer.WriteAsync(":--- | ").ConfigureAwait(false);
+                            }
+                            await writer.WriteLineAsync().ConfigureAwait(false);
+
+                            foreach (var row in tbl.Rows)
+                            {
+                                await writer.WriteAsync("| ").ConfigureAwait(false);
+                                for (int i = 0; i < tbl.Headers.Count; i++)
+                                {
+                                    var cellText = i < row.Cells.Count ? row.Cells[i].Text : string.Empty;
+                                    await writer.WriteAsync($"{EscapeTableCell(cellText)} | ").ConfigureAwait(false);
+                                }
+                                await writer.WriteLineAsync().ConfigureAwait(false);
+                            }
+                            await writer.WriteLineAsync().ConfigureAwait(false);
+                        }
+                        break;
+
+                    case PageBreakElement:
+                        await writer.WriteLineAsync("---").ConfigureAwait(false);
+                        await writer.WriteLineAsync().ConfigureAwait(false);
+                        break;
+                }
+            }
+        }
+
+        await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public static string EscapeMarkdown(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        return text;
+    }
+
+    public static string EscapeTableCell(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        return text
+            .Replace("\r\n", " ", StringComparison.Ordinal)
+            .Replace("\n", " ", StringComparison.Ordinal)
+            .Replace("\r", " ", StringComparison.Ordinal)
+            .Replace("|", "\\|", StringComparison.Ordinal);
+    }
+
+    private static string FormatConfidence(DocumentElementConfidence conf) => conf switch
+    {
+        DocumentElementConfidence.Confirmed => "Confirmed",
+        DocumentElementConfidence.Inferred => "Inferred",
+        DocumentElementConfidence.Skipped => "Skipped",
+        _ => string.Empty
+    };
+}
