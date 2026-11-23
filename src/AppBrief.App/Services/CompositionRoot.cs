@@ -1,3 +1,4 @@
+using AppBrief.App.Run;
 using AppBrief.App.ViewModels;
 using AppBrief.Contracts.Configuration;
 using AppBrief.Contracts.Workspace;
@@ -46,9 +47,14 @@ public static class CompositionRoot
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IUserPreferencesStore>(_ => new JsonUserPreferencesStore(preferencesDirectory, identity));
         services.AddSingleton<ICodeInventoryService, CodeInventoryService>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IUiDispatcher, WpfDispatcher>();
+        services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
+        services.AddSingleton<IRunHost, PipelineRunHost>();
 
         services.AddSingleton<InputsViewModel>();
         services.AddSingleton<AnalysisPlanViewModel>();
+        services.AddSingleton<LiveRunViewModel>();
         services.AddSingleton<MainShellViewModel>();
         services.AddSingleton<MainWindow>();
 

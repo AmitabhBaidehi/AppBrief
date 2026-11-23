@@ -19,6 +19,10 @@
             <DataTemplate DataType="{x:Type vm:AnalysisPlanViewModel}">
                 <views:AnalysisPlanView />
             </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:LiveRunViewModel}">
+                <views:LiveRunView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

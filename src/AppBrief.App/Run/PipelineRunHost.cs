@@ -1,0 +1,168 @@
+using System.IO;
+using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Pipeline;
+using AppBrief.Contracts.Workspace;
+using AppBrief.Extractors.Code.Stage;
+using AppBrief.Extractors.Database.Catalog;
+using AppBrief.Extractors.Database.Stage;
+using AppBrief.FactStore.Storage;
+using AppBrief.Pipeline.Engine;
+using AppBrief.Pipeline.Planning;
+
+namespace AppBrief.App.Run;
+
+/// <summary>
+/// Builds plans from the existing stages and runs them through <see cref="PipelineEngine"/>.
+/// Resume after a cancel needs the engine run-state store, which is not wired yet (FR-PRG-06 partial).
+/// </summary>
+public sealed class PipelineRunHost : IRunHost, IDisposable
+{
+    private readonly IWorkspaceService _workspace;
+    private readonly SemaphoreSlim _initLock = new(1, 1);
+
+    private RunRequest? _request;
+    private SqliteFactStore? _factStore;
+    private SqliteCoverageLedger? _coverageLedger;
+    private bool _disposed;
+
+    /// <summary>
+    /// Initializes the host.
+    /// </summary>
+    /// <param name="workspace">Workspace service.</param>
+    public PipelineRunHost(IWorkspaceService workspace)
+    {
+        _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
+    }
+
+    /// <inheritdoc />
+    public bool CanResume => false;
+
+    /// <inheritdoc />
+    public RunPlan CreatePlan(RunRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        _request = request;
+        var steps = new List<PlanStep>();
+
+        if (!string.IsNullOrWhiteSpace(request.SourceRoot))
+        {
+            steps.Add(new PlanStep(new StepId("code.inventory"), new StageId(CodeInventoryStage.StageName), PipelineLayer.L0Inventory, Array.Empty<StepId>()));
+            steps.Add(new PlanStep(new StepId("code.csharp"), new StageId(CSharpExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { new StepId("code.inventory") }));
+        }
+
+        if (request.Database is not null)
+        {
+            steps.Add(new PlanStep(new StepId("db.catalog"), new StageId("extractors.database.catalog"), PipelineLayer.L1FactExtraction, Array.Empty<StepId>()));
+            steps.Add(new PlanStep(new StepId("db.modules"), new StageId(DatabaseModuleParsingStage.StageName), PipelineLayer.L1FactExtraction, new[] { new StepId("db.catalog") }));
+            steps.Add(new PlanStep(new StepId("db.subjectareas"), new StageId(DatabaseSubjectAreaStage.StageName), PipelineLayer.L2Analysis, new[] { new StepId("db.modules") }));
+        }
+
+        if (steps.Count == 0)
+        {
+            throw new InvalidOperationException("There is nothing to analyse. What to do: add a source folder or a database on the Inputs screen.");
+        }
+
+        return RunPlanBuilder.Build(new RunId("run-" + Guid.NewGuid().ToString("N")), steps);
+    }
+
+    /// <inheritdoc />
+    public async Task<RunExecutionResult> ExecuteAsync(RunPlan plan, IRunProgressReporter reporter, PipelinePauseTokenSource pauseToken, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var request = _request ?? throw new InvalidOperationException("No run request was prepared. What to do: start the analysis again from the Inputs screen.");
+        await EnsureStoresAsync(request.WorkspaceRoot, cancellationToken).ConfigureAwait(false);
+
+        var factStore = _factStore!;
+        var ledger = _coverageLedger!;
+        var stages = new List<IPipelineStage>();
+
+        if (!string.IsNullOrWhiteSpace(request.SourceRoot))
+        {
+            stages.Add(new CodeInventoryStage(factStore, ledger, request.SourceRoot));
+            stages.Add(new CSharpExtractorStage(factStore, ledger, request.SourceRoot));
+        }
+
+        if (request.Database is not null)
+        {
+            var databaseName = string.IsNullOrWhiteSpace(request.DatabaseName) ? request.Database.Database : request.DatabaseName;
+            stages.Add(new DatabaseCatalogExtractorStage(new SqlServerCatalogDataSource(request.Database), factStore, request.Database.Server, databaseName));
+            stages.Add(new DatabaseModuleParsingStage(factStore, ledger, databaseName));
+            stages.Add(new DatabaseSubjectAreaStage(factStore, databaseName));
+        }
+
+        var engine = new PipelineEngine(stages);
+        return await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public Task<RunExecutionResult> ResumeAsync(IRunProgressReporter reporter, PipelinePauseTokenSource pauseToken, CancellationToken cancellationToken)
+    {
+        _ = reporter;
+        _ = pauseToken;
+        _ = cancellationToken;
+        throw new InvalidOperationException("Resuming a stopped run is not available yet. What to do: start the analysis again from the Inputs screen.");
+    }
+
+    /// <inheritdoc />
+    public async Task<CoverageSummary> ReadCoverageAsync(CancellationToken cancellationToken)
+    {
+        if (_coverageLedger is null)
+        {
+            return new CoverageSummary(0, 0, 0, 0, 0, 0, true, "No coverage recorded yet.");
+        }
+
+        return await _coverageLedger.GetSummaryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public string LogsDirectory(string workspaceRoot)
+    {
+        return _workspace.OpenWorkspace(workspaceRoot).LogsDirectory;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _coverageLedger?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        _factStore?.Dispose();
+        _initLock.Dispose();
+        _disposed = true;
+    }
+
+    private async Task EnsureStoresAsync(string workspaceRoot, CancellationToken cancellationToken)
+    {
+        if (_factStore is not null && _coverageLedger is not null)
+        {
+            return;
+        }
+
+        await _initLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (_factStore is not null && _coverageLedger is not null)
+            {
+                return;
+            }
+
+            var layout = _workspace.OpenWorkspace(workspaceRoot);
+            var factStore = new SqliteFactStore(layout.FactStorePath);
+            await factStore.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            var ledger = new SqliteCoverageLedger(Path.Combine(layout.RootDirectory, "coverage.db"));
+            await ledger.InitializeAsync(cancellationToken).ConfigureAwait(false);
+
+            _factStore = factStore;
+            _coverageLedger = ledger;
+        }
+        finally
+        {
+            _initLock.Release();
+        }
+    }
+}

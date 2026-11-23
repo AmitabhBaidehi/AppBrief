@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using AppBrief.App.Run;
 using AppBrief.Contracts.Configuration;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -50,10 +51,21 @@ public sealed partial class NavigationItem : ObservableObject
     public string Title { get; }
 
     /// <summary>Gets the short reason the step is unavailable, or null.</summary>
-    public string? Reason { get; }
+    [ObservableProperty]
+    private string? _reason;
 
     /// <summary>Gets a value indicating whether the step can be opened.</summary>
     public bool IsEnabled => Reason is null;
+
+    /// <summary>
+    /// Makes the step available.
+    /// </summary>
+    public void Unlock()
+    {
+        Reason = null;
+        OnPropertyChanged(nameof(IsEnabled));
+        OnPropertyChanged(nameof(AccessibleName));
+    }
 
     /// <summary>Gets the accessibility name combining label, step number and state.</summary>
     public string AccessibleName => IsEnabled
@@ -84,11 +96,13 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <param name="identity">Central product identity (the only source of brand strings).</param>
     /// <param name="inputs">Inputs screen view model.</param>
     /// <param name="analysisPlan">Analysis plan screen view model.</param>
-    public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan)
+    /// <param name="liveRun">Live run screen view model.</param>
+    public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan, LiveRunViewModel liveRun)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(analysisPlan);
+        ArgumentNullException.ThrowIfNull(liveRun);
 
         Inputs = inputs;
         AnalysisPlan = analysisPlan;
@@ -97,6 +111,7 @@ public sealed partial class MainShellViewModel : ObservableObject
         Tagline = identity.Tagline;
         WindowTitle = identity.Name;
 
+        LiveRun = liveRun;
         NavItems = new ObservableCollection<NavigationItem>
         {
             new(1, AppScreen.Inputs, "Inputs"),
@@ -107,6 +122,8 @@ public sealed partial class MainShellViewModel : ObservableObject
 
         Inputs.PropertyChanged += OnInputsChanged;
         Inputs.ContinueRequested += (_, _) => ShowAnalysisPlan();
+        AnalysisPlan.RunRequested += (_, e) => _ = StartRunAsync(e.Request);
+        liveRun.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
 
         SelectedItem = NavItems[0];
         UpdateStepStates();
@@ -126,6 +143,9 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     /// <summary>Gets the Analysis plan screen view model.</summary>
     public AnalysisPlanViewModel AnalysisPlan { get; }
+
+    /// <summary>Gets the Live run screen view model.</summary>
+    public LiveRunViewModel LiveRun { get; }
 
     /// <summary>Gets the sidebar steps.</summary>
     public ObservableCollection<NavigationItem> NavItems { get; }
@@ -154,6 +174,13 @@ public sealed partial class MainShellViewModel : ObservableObject
         SelectedItem = item;
     }
 
+    private async Task StartRunAsync(RunRequest request)
+    {
+        NavItems[2].Unlock();
+        SelectedItem = NavItems[2];
+        await LiveRun.StartAsync(request).ConfigureAwait(true);
+    }
+
     partial void OnSelectedItemChanged(NavigationItem? value)
     {
         if (value is null || !value.IsEnabled)
@@ -173,6 +200,11 @@ public sealed partial class MainShellViewModel : ObservableObject
                 ScreenTitle = "Analysis plan";
                 ScreenSubtitle = "What the run will cover, based on the inputs that are valid now.";
                 CurrentContent = AnalysisPlan;
+                break;
+            case AppScreen.LiveRun:
+                ScreenTitle = "Live run";
+                ScreenSubtitle = "Progress, stages and the log for the analysis that is running.";
+                CurrentContent = LiveRun;
                 break;
             default:
                 break;

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
+using AppBrief.App.Run;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Workspace;
 using AppBrief.Core.Workspace;
@@ -36,8 +37,12 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly ICodeInventoryService _inventoryService;
     private readonly SqlConnectionTester _connectionTester;
 
+    private readonly TimeProvider _timeProvider;
+
     private CancellationTokenSource? _scanCancellation;
     private object? _activeScan;
+    private ITimer? _saveTimer;
+    private bool _savePending;
 
     [ObservableProperty]
     private string _projectName = string.Empty;
@@ -119,18 +124,21 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <param name="preferences">Recent location store.</param>
     /// <param name="inventoryService">Source inventory scanner.</param>
     /// <param name="connectionTester">SQL connection tester.</param>
+    /// <param name="timeProvider">Time provider driving the auto-save delay.</param>
     public InputsViewModel(
         IWorkspaceService workspace,
         IFolderPicker folderPicker,
         IUserPreferencesStore preferences,
         ICodeInventoryService inventoryService,
-        SqlConnectionTester connectionTester)
+        SqlConnectionTester connectionTester,
+        TimeProvider? timeProvider = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
         _preferences = preferences ?? throw new ArgumentNullException(nameof(preferences));
         _inventoryService = inventoryService ?? throw new ArgumentNullException(nameof(inventoryService));
         _connectionTester = connectionTester ?? throw new ArgumentNullException(nameof(connectionTester));
+        _timeProvider = timeProvider ?? TimeProvider.System;
 
         var stored = preferences.Load();
         foreach (var item in stored.RecentWorkspaces)
@@ -320,6 +328,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         try
         {
+            FlushAutoSave();
             var layout = _workspace.OpenWorkspace(WorkspaceFolder);
             var project = _workspace.ReadProjectFile(layout.RootDirectory);
 
@@ -481,13 +490,63 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Gets the delay used to coalesce auto-save writes.</summary>
+    public const int AutoSaveDelayMilliseconds = 500;
+
+    /// <summary>
+    /// Builds the run request from the current inputs (FR-PRG-01).
+    /// </summary>
+    /// <returns>The request, or null when no usable input exists.</returns>
+    public RunRequest? BuildRunRequest()
+    {
+        if (string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
+        {
+            return null;
+        }
+
+        var database = ConnectionSucceeded && !string.IsNullOrWhiteSpace(SelectedDatabase)
+            ? new SqlConnectionOptions(
+                Server,
+                SelectedDatabase,
+                AuthMode,
+                AuthMode == SqlAuthMode.SqlPassword ? UserName : null,
+                AuthMode == SqlAuthMode.SqlPassword ? Password : null,
+                TrustServerCertificate)
+            : null;
+
+        return new RunRequest(
+            WorkspaceFolder,
+            ProjectName,
+            HasValidCodeInput ? SourceRoot : null,
+            database,
+            SelectedDatabase);
+    }
+
     /// <summary>
     /// Moves on to the analysis plan.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     public void Continue()
     {
+        FlushAutoSave();
         ContinueRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Writes any pending project change now (navigation, project switch, app close).
+    /// </summary>
+    public void FlushAutoSave()
+    {
+        _saveTimer?.Dispose();
+        _saveTimer = null;
+
+        if (!_savePending)
+        {
+            return;
+        }
+
+        _savePending = false;
+        SaveProjectNow();
     }
 
     /// <summary>
@@ -555,6 +614,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         _scanCancellation?.Dispose();
         _scanCancellation = null;
+        _saveTimer?.Dispose();
+        _saveTimer = null;
     }
 
     partial void OnProjectNameChanged(string value)
@@ -606,6 +667,23 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     private void AutoSaveProject()
+    {
+        if (!HasProject || string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
+        {
+            return;
+        }
+
+        // Coalesce keystrokes into one write about half a second later (FR-SET-02, NFR-PRF-03).
+        _savePending = true;
+        _saveTimer?.Dispose();
+        _saveTimer = _timeProvider.CreateTimer(
+            _ => FlushAutoSave(),
+            null,
+            TimeSpan.FromMilliseconds(AutoSaveDelayMilliseconds),
+            Timeout.InfiniteTimeSpan);
+    }
+
+    private void SaveProjectNow()
     {
         if (!HasProject || string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
         {

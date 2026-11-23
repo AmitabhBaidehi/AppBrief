@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using AppBrief.App.Run;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -62,6 +63,9 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     /// <summary>Gets the validation findings carried over from the Inputs screen.</summary>
     public ObservableCollection<ValidationIssue> Issues => _inputs.Issues;
 
+    /// <summary>Raised when the user starts an analysis.</summary>
+    public event EventHandler<RunRequestedEventArgs>? RunRequested;
+
     /// <summary>Gets a value indicating whether a run could start.</summary>
     public bool CanRun => _inputs.CanRun;
 
@@ -98,12 +102,20 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Explains that running an analysis is not available in this version.
+    /// Starts an analysis with the current inputs.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     public void Run()
     {
-        RunMessage = "Running an analysis is not available in this version yet.";
+        var request = _inputs.BuildRunRequest();
+        if (request is null)
+        {
+            RunMessage = "Choose a project folder on the Inputs screen first.";
+            return;
+        }
+
+        RunMessage = "Starting the analysis…";
+        RunRequested?.Invoke(this, new RunRequestedEventArgs(request));
     }
 
     private string DescribeSummary()
