@@ -165,6 +165,44 @@ public class DatabaseDocumentationDb500VerificationTests
         var trigCatalog = catalogSection.Elements.OfType<TableElement>().FirstOrDefault(t => t.Caption == "Triggers Catalog");
         Assert.That(trigCatalog?.Rows.Count, Is.EqualTo(40));
 
+        // AT-02 / FR-DB-07: Verify Keys and Indexes section, Dependencies section, and Subject Areas section
+        var keysAndIndexesSection = doc.Sections.FirstOrDefault(s => s.Title == "5. Keys and Indexes");
+        Assert.That(keysAndIndexesSection, Is.Not.Null, "5. Keys and Indexes section must exist.");
+        var fkTable = keysAndIndexesSection!.Elements.OfType<TableElement>().FirstOrDefault(t => t.Caption == "Foreign Key Constraints");
+        var idxTable = keysAndIndexesSection.Elements.OfType<TableElement>().FirstOrDefault(t => t.Caption == "Indexes and Primary/Unique Constraints");
+        Assert.That(fkTable, Is.Not.Null, "Foreign Key Constraints table must exist.");
+        Assert.That(idxTable, Is.Not.Null, "Indexes table must exist.");
+        Assert.That(fkTable!.Rows.Count, Is.EqualTo(355), "FK count must match db500 expected-facts (355).");
+        Assert.That(idxTable!.Rows.Count, Is.EqualTo(341), "Index count must match db500 expected-facts (341).");
+
+        var dependenciesSection = doc.Sections.FirstOrDefault(s => s.Title == "6. Dependencies");
+        Assert.That(dependenciesSection, Is.Not.Null, "6. Dependencies section must exist.");
+        var depTable = dependenciesSection!.Elements.OfType<TableElement>().FirstOrDefault(t => t.Caption == "Sample Cross-Object Dependency Edges");
+        Assert.That(depTable, Is.Not.Null, "Sample Cross-Object Dependency Edges table must exist.");
+        Assert.That(depTable!.Rows.Count, Is.GreaterThan(0), "Dependency edges must be populated from facts.");
+
+        var subjectAreasSection = doc.Sections.FirstOrDefault(s => s.Title == "7. Subject Areas");
+        Assert.That(subjectAreasSection, Is.Not.Null, "7. Subject Areas section must exist.");
+        var subjectAreaTable = subjectAreasSection!.Elements.OfType<TableElement>().FirstOrDefault(t => t.Caption == "Subject Area Clustering Breakdown");
+        Assert.That(subjectAreaTable, Is.Not.Null, "Subject Area Clustering Breakdown table must exist.");
+        Assert.That(subjectAreaTable!.Rows.Count, Is.EqualTo(12), "Subject areas count must match db500 schemas (12).");
+
+        // Verify every table appears in exactly one subject area with zero duplicate assignments
+        var allAssignedTables = new List<string>();
+        foreach (var row in subjectAreaTable.Rows)
+        {
+            var memberCell = row.Cells[2].Text;
+            var members = memberCell.Split(", ", StringSplitOptions.RemoveEmptyEntries);
+            allAssignedTables.AddRange(members);
+        }
+        Assert.That(allAssignedTables.Count, Is.EqualTo(500), "All 500 tables must be assigned across subject areas.");
+        Assert.That(allAssignedTables.Distinct().Count(), Is.EqualTo(500), "Every table must appear in exactly one subject area (no duplicates).");
+
+        // FR-DB-07: Verify extended properties priority and 'No description recorded' fallback
+        var allTableColumns = tableSection.Elements.OfType<TableElement>().SelectMany(t => t.Rows).ToList();
+        var columnsWithDefaultFallback = allTableColumns.Where(r => r.Cells[5].Text == "No description recorded").ToList();
+        Assert.That(columnsWithDefaultFallback.Count, Is.EqualTo(5217), "All columns in db500 catalog facts without column-level extended properties must have 'No description recorded' fallback.");
+
         // Generate Markdown
         using var mdMs = new MemoryStream();
         sw.Restart();
@@ -339,6 +377,36 @@ public class DatabaseDocumentationDb500VerificationTests
                             DeleteAction: "NO_ACTION",
                             UpdateAction: "NO_ACTION"));
                     }
+                }
+            }
+
+            // Indexes
+            if (t.TryGetProperty("indexes", out var idxs))
+            {
+                int curIdxId = 1;
+                foreach (var idx in idxs.EnumerateArray())
+                {
+                    var idxName = idx.GetProperty("name").GetString()!;
+                    var isUnique = idx.GetProperty("is_unique").GetBoolean();
+                    var cols = idx.GetProperty("columns").EnumerateArray().Select(x => x.GetString()!).ToList();
+
+                    for (int ord = 0; ord < cols.Count; ord++)
+                    {
+                        indexKeysList.Add(new IndexKeyModel(
+                            ObjectId: curTblId,
+                            SchemaName: schema,
+                            TableName: name,
+                            IndexId: curIdxId,
+                            IndexName: idxName,
+                            IndexType: "NONCLUSTERED",
+                            IsUnique: isUnique,
+                            IsPrimaryKey: false,
+                            IsUniqueConstraint: false,
+                            KeyOrdinal: (byte)(ord + 1),
+                            IsIncludedColumn: false,
+                            ColumnName: cols[ord]));
+                    }
+                    curIdxId++;
                 }
             }
         }

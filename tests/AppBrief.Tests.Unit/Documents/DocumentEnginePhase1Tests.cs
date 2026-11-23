@@ -1,8 +1,12 @@
 using System.Text;
+using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Facts;
+using AppBrief.Documents.Generators;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
 using AppBrief.Documents.Validation;
 using AppBrief.Documents.Writers;
+using AppBrief.FactStore.Storage;
 using NUnit.Framework;
 
 namespace AppBrief.Tests.Unit.Documents;
@@ -120,5 +124,70 @@ public class DocumentEnginePhase1Tests
         Assert.That(result.HasTocField, Is.True);
         Assert.That(result.HasPageNumberField, Is.True);
         Assert.That(result.IsValid, Is.True);
+    }
+
+    [Test]
+    public async Task DatabaseDocumentationGenerator_DataDictionary_ExtendedPropertyPriorityAndFallback_FR_DB_07()
+    {
+        var dbPath = Path.Combine(Path.GetTempPath(), $"test_facts_{Guid.NewGuid():N}.db");
+        var covPath = Path.Combine(Path.GetTempPath(), $"test_cov_{Guid.NewGuid():N}.db");
+        await using var store = new SqliteFactStore(dbPath);
+        await using var ledger = new SqliteCoverageLedger(covPath);
+        try
+        {
+            // 1. Table with extended property on column and 2. Column without extended property
+            var col1 = new { ColumnName = "Id", DataTypeName = "int", IsNullable = false, IsIdentity = true, DefaultDefinition = (string?)null, Description = (string?)"Primary record identifier" };
+            var col2 = new { ColumnName = "Notes", DataTypeName = "nvarchar", IsNullable = true, IsIdentity = false, DefaultDefinition = (string?)null, Description = (string?)null };
+            var tableJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                Columns = new[] { col1, col2 },
+                HasPk = true,
+                Indexes = Array.Empty<object>(),
+                ForeignKeys = Array.Empty<object>(),
+                CheckConstraints = Array.Empty<object>()
+            });
+
+            var tableFact = new Fact(
+                Id: new EntityId("Table:SqlServer:dbo.Customers"),
+                Type: EntityType.Table,
+                NaturalKey: "SqlServer:dbo.Customers",
+                Name: "dbo.Customers",
+                Kind: FactKind.Extracted,
+                Confidence: Confidence.Confirmed,
+                Location: new SourceLocation(DatabaseObject: "dbo.Customers"),
+                ExtractionMethod: "Catalog",
+                RunVersion: "1.0",
+                SourceHash: "abc",
+                DisplayDataJson: tableJson);
+
+            await store.SaveFactAsync(tableFact);
+
+            var generator = new DatabaseDocumentationGenerator(store, ledger);
+            var doc = await generator.BuildDocumentAsync("TestApp", "TestDb", "v1.0");
+
+            var dictSection = doc.Sections.FirstOrDefault(s => s.Title == "3. Data Dictionary");
+            Assert.That(dictSection, Is.Not.Null);
+
+            var tblElement = dictSection!.Elements.OfType<TableElement>().FirstOrDefault(t => t.Caption == "Columns for dbo.Customers");
+            Assert.That(tblElement, Is.Not.Null);
+            Assert.That(tblElement!.Rows.Count, Is.EqualTo(2));
+
+            // Row 1: Extended property present
+            Assert.That(tblElement.Rows[0].Cells[5].Text, Is.EqualTo("Primary record identifier"), "Extended property description must be prioritized.");
+
+            // Row 2: No extended property, fallback applied
+            Assert.That(tblElement.Rows[1].Cells[5].Text, Is.EqualTo("No description recorded"), "Columns without descriptions must fall back to 'No description recorded'.");
+        }
+        finally
+        {
+            if (File.Exists(dbPath))
+            {
+                try { File.Delete(dbPath); } catch (IOException) { }
+            }
+            if (File.Exists(covPath))
+            {
+                try { File.Delete(covPath); } catch (IOException) { }
+            }
+        }
     }
 }
