@@ -22,10 +22,11 @@ dotnet test -c Release --no-restore --filter "Category!=Slow"
 ```
 
 ### Fast Run Breakdown
-- `AppBrief.Tests.Architecture`: ~300 ms (10 tests)
-- `AppBrief.Tests.Unit`: ~2-3 s (90 tests)
-- `AppBrief.Tests.Golden`: ~4-5 s (27 tests)
-- Total test count: 127 tests passed.
+- `AppBrief.Tests.Architecture`: ~3 s (12 tests)
+- `AppBrief.Tests.App`: ~5 s (12 tests, desktop view models and composition root)
+- `AppBrief.Tests.Unit`: ~30 s (166 tests)
+- `AppBrief.Tests.Golden`: ~12 s (27 tests)
+- Total test count: 217 tests passed (last measured 2026-11-23, M6-1a).
 
 ---
 
@@ -43,10 +44,11 @@ dotnet test -c Release --no-restore
 ```
 
 ### Full Run Coverage
-- `AppBrief.Tests.Architecture`: 10 tests
-- `AppBrief.Tests.Unit`: 91 tests (includes `BulkScaling_TenThousandEntities_AcrossThreeRuns_MaintainsConstantRowCount`)
-- `AppBrief.Tests.Golden`: 29 tests (includes `Benchmark_NfrPrf06_True25NodeDiagrams` and `MeasureCompactionOptions_Ref04_and_Ref06`)
-- Total test count: 130 tests passed.
+- `AppBrief.Tests.Architecture`: 12 tests
+- `AppBrief.Tests.App`: 12 tests
+- `AppBrief.Tests.Unit`: 166 fast tests plus the Slow scaling benchmarks
+- `AppBrief.Tests.Golden`: 27 fast tests plus the Slow layout benchmarks
+- Fast total measured on 2026-11-23: 217 tests passed. The full-suite total has not been re-measured since.
 
 ---
 
@@ -60,6 +62,11 @@ dotnet test tests/AppBrief.Tests.Architecture/AppBrief.Tests.Architecture.csproj
 ### Unit Tests:
 ```powershell
 dotnet test tests/AppBrief.Tests.Unit/AppBrief.Tests.Unit.csproj -c Release --no-build
+```
+
+### Desktop View Model Tests:
+```powershell
+dotnet test tests/AppBrief.Tests.App/AppBrief.Tests.App.csproj -c Release --no-build
 ```
 
 ### Golden Spike & Layout Tests:

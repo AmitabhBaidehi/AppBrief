@@ -1,0 +1,76 @@
+# M6-1a - Desktop shell, Inputs and Analysis plan
+
+Milestone M6, task M6-1a. Built on master after the unreviewed `m6-ui-shell` worktree was
+inspected, saved to `%TEMP%\m6-old.patch` (with copies of its untracked folders), removed, and its
+branch deleted.
+
+## Built
+
+- **Shell (phase 1, commit `be881b1`)**: WPF-UI `FluentWindow` shell, MVVM with CommunityToolkit.Mvvm,
+  Forest and Cream theme dictionary (`src/AppBrief.App/Themes/ForestCream.xaml`) with the agreed
+  tokens (Forest #12372A sidebar, Green #1F6B4A, Sage #E4EDE0, Cream #FAF6EC, Paper #FFFDF8,
+  Ink #1C2B24, Muted #5F6B62, Border #E3DCC8, Ochre #B7791F, warning text #8A5A00, 8 px control and
+  14 px card radii, no shadows, no gradients). Sidebar lists Inputs, Analysis plan, and the disabled
+  Live run ("Available after you start a run") and Documents ("Available after the first run; the
+  document viewer arrives in the next milestone"). Minimum window 1280x720.
+- **Composition root** (`Services/CompositionRoot.cs`): `IProductIdentity`, `IWorkspaceService`,
+  `SqlConnectionTester`, folder picker, preferences store, inventory service, view models, window.
+  Brand strings come only from `IProductIdentity`.
+- **Inputs screen (phase 2, commit `a968f14`)**: project card (name, optional client label, workspace
+  folder with folder picker and recently used workspaces, create/open/save through `IWorkspaceService`);
+  source card (folder picker, recent folders, inventory scan off the UI thread with progress and
+  Cancel, then projects, files, lines of code and target frameworks); database card (typed server plus
+  recent servers, Windows/SQL auth, trust-certificate checkbox, real `SqlConnectionTester` test,
+  database list after success, password-in-memory note); disabled supplied-documents card
+  ("Supplied documents: parsing arrives in Phase 3"); validation card with findings and fixes.
+- **Analysis plan screen**: summary of code-only / database-only / both, the planned stages with
+  reasons when unavailable, validation carried over from Inputs, and a Run button enabled only when at
+  least one input is valid that reports "Live run arrives in the next step. Nothing has started."
+
+## Numbers
+
+- Release build: 0 warnings, 0 errors.
+- Fast tests (`Category!=Slow&Category!=Integration`): 205 before + 12 new = **217 passed, 0 failed**
+  (Architecture 12, App 12, Golden 27, Unit 166). New project `tests/AppBrief.Tests.App`.
+- Code counts on screen were exercised with `tests/fixtures/golden-webforms` (68 C# files) through a
+  stubbed inventory in tests; a real scan is read-only.
+
+## Proposed statuses
+
+| Requirement | Proposed | Reason |
+| --- | --- | --- |
+| FR-UI-01 | Partial | Shell and two screens; Live run and Documents are disabled placeholders. |
+| FR-INP-01 | Done | `CreateProject_WritesProjectFileWithoutCredentials` asserts name, label and workspace file. |
+| FR-INP-02 | Done | Folder picker plus `RecentSourceFolders_DeduplicatesAndPersistsAcrossSessions`. |
+| FR-INP-03 | Done | `Scan_ShowsProjectsFilesLinesAndFrameworks` asserts counts and target frameworks. |
+| FR-INP-04 | Partial | Typed server and recent servers, no server discovery; no live server connection. |
+| FR-INP-11 | Partial | Save is asserted; open is implemented but not asserted. |
+| FR-INP-12 | Partial | Name, workspace, source folder, unreadable folder and SQL credential errors have tests and fixes; encoding and bad credentials untested. |
+| FR-SET-02 / FR-SET-03 | Not started | No encrypted credential persistence; passwords are session memory only. |
+| UI-01 | Partial | Empty/loading/error/success text on both screens; not verified visually. |
+| UI-02 | Partial | Status strings carry a glyph and a word; asserted in tests; no screen-reader check. |
+| UI-03 | Partial | 1280x720 minimum set; 100-200% scaling not verified. |
+| UI-04 | Partial | Async scans and connection tests with progress and Cancel; responsiveness not measured. |
+| UI-05 | Partial | Sidebar with reasons; `Shell_Navigation_DisabledStepsCarryReasons` asserts them. |
+| UI-07 | Partial | AutomationProperties.Name on interactive controls and focus styles; keyboard walk-through not done. |
+
+## Not verified
+
+- Visual appearance, DPI scaling, keyboard-only operation and screen-reader output: not checked.
+- Real SQL Server connection through the screen: not run (no server available here).
+- Fonts: OFL files for Inter and Source Serif 4 are already bundled in `assets/fonts` and embedded as
+  `Assets/Fonts` resources; glyph rendering not inspected.
+- Application startup was attempted once; see the task report for the result.
+
+## Manual check list for the product owner (10 lines)
+
+1. Launch the app: Forest sidebar, Cream content area, Source Serif 4 headings.
+2. Confirm Live run and Documents are dimmed, with the reason under the label and on hover.
+3. Type a project name, browse a workspace folder, press Create project: a ✔ message appears.
+4. Open `appbrief.json` in that workspace: it holds the project name and no password.
+5. Browse to `tests/fixtures/golden-webforms`, press Scan folder: counts and target frameworks appear; Cancel works mid-scan.
+6. Press Test connection with an empty server: the button stays disabled.
+7. Switch to SQL Server authentication: user name and password enable, and an empty password adds a finding with a fix.
+8. Open the Analysis plan screen: code stages show "✔ Will run", database stages show "— Skipped" with a reason.
+9. Press Run analysis: the message says the live run arrives in the next step.
+10. Tab through both screens and confirm a visible focus outline on every control.

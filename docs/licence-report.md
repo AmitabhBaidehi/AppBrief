@@ -1,12 +1,14 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-23 10:37:16 +05:30
+Generated on: 2026-11-23 16:25:00 +05:30
 
 ## Package Licences
 
 | Package | Version | Licence | Status |
 | :--- | :--- | :--- | :--- |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | OK |
+| DocumentFormat.OpenXml | 3.2.0 | MIT | OK |
+| DocumentFormat.OpenXml.Framework | 3.2.0 | MIT | OK |
 | Microsoft.ApplicationInsights | 2.22.0 | MIT | OK |
 | Microsoft.Bcl.Cryptography | 9.0.21 | MIT | OK |
 | Microsoft.CodeAnalysis.Analyzers | 3.3.4 | MIT | OK |
@@ -61,9 +63,12 @@ Generated on: 2026-11-23 10:37:16 +05:30
 | System.Configuration.ConfigurationManager | 9.0.21 | MIT | OK |
 | System.Diagnostics.EventLog | 9.0.21 | MIT | OK |
 | System.IdentityModel.Tokens.Jwt | 8.16.0 | MIT | OK |
+| System.IO.Packaging | 8.0.1 | MIT | OK |
 | System.Security.Cryptography.Pkcs | 9.0.21 | MIT | OK |
 | System.Security.Cryptography.ProtectedData | 9.0.21 | MIT | OK |
 | System.Threading.RateLimiting | 9.0.21 | MIT | OK |
+| WPF-UI | 4.0.3 | MIT | OK |
+| WPF-UI.Abstractions | 4.0.3 | MIT | OK |
 
 ## Vulnerability Check Results
 
@@ -84,6 +89,7 @@ The given project `AppBrief.Extractors.Database` has no vulnerable packages give
 The given project `AppBrief.FactStore` has no vulnerable packages given the current sources.
 The given project `AppBrief.Pipeline` has no vulnerable packages given the current sources.
 The given project `AppBrief.Security` has no vulnerable packages given the current sources.
+The given project `AppBrief.Tests.App` has no vulnerable packages given the current sources.
 The given project `AppBrief.Tests.Architecture` has no vulnerable packages given the current sources.
 The given project `AppBrief.Tests.Golden` has no vulnerable packages given the current sources.
 The given project `AppBrief.Tests.Unit` has no vulnerable packages given the current sources.

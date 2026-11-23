@@ -1,13 +1,13 @@
 id,priority,short text,status,evidence
-FR-INP-01,Must,"The user creates an analysis project with a name, an optional client or application label, and a workspace folder where all results are stored.",Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
-FR-INP-02,Must,The user selects a source-code root folder with a folder picker. The last folders are remembered.,Partial,"WorkspaceService.cs, WorkspaceContracts.cs"
-FR-INP-03,Must,"The Platform detects solutions, projects, target frameworks and technologies, and shows counts of projects, files and lines of code before the run starts.",Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
-FR-INP-04,Must,"The user connects to SQL Server with server discovery, Windows or SQL authentication, a trust-certificate option, a database list and a connection test.",Partial,"SqlConnectionTester.cs, SqlServerLiveIntegrationTests.cs (UI discovery in M6)"
+FR-INP-01,Must,"The user creates an analysis project with a name, an optional client or application label, and a workspace folder where all results are stored.",Done,InputsViewModelTests.CreateProject_WritesProjectFileWithoutCredentials
+FR-INP-02,Must,The user selects a source-code root folder with a folder picker. The last folders are remembered.,Done,InputsViewModelTests.RecentSourceFolders_DeduplicatesAndPersistsAcrossSessions
+FR-INP-03,Must,"The Platform detects solutions, projects, target frameworks and technologies, and shows counts of projects, files and lines of code before the run starts.",Done,InputsViewModelTests.Scan_ShowsProjectsFilesLinesAndFrameworks
+FR-INP-04,Must,"The user connects to SQL Server with server discovery, Windows or SQL authentication, a trust-certificate option, a database list and a connection test.",Partial,"InputsViewModel.cs, SqlConnectionTester.cs (typed server and recent servers; no server discovery, no live server)"
 FR-INP-06,Must,"The user can add 0 to 15 supplied documents by drag and drop or picker. Accepted types: md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg. Files are stored in the workspace and parsed in Phase 3.",Not started,None
 FR-INP-08,Must,The Platform never writes to the source folder and never changes the database. Database access uses read-only queries.,Done,"SourceInventoryScanner.cs read-only FileAccess, ReadOnlyQueryGateway.cs"
 FR-INP-09,Must,"Default exclusions (bin, obj, .git, packages, generated and minified files) are editable. Every excluded item is counted and listed in the coverage report.",Done,"CodeExtractorOptions.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
-FR-INP-11,Must,"An analysis project can be saved, reopened, duplicated and re-run. A re-run reprocesses only changed inputs.",Done,"CSharpExtractorTests.IncrementalRerun_IsDeterministic_AndDoesNotDuplicateFacts"
-FR-INP-12,Must,"Before a run, inputs are validated. Unreadable files, missing permissions, bad credentials and encoding problems are reported with the fix.",Not started,None
+FR-INP-11,Must,"An analysis project can be saved, reopened, duplicated and re-run. A re-run reprocesses only changed inputs.",Partial,InputsViewModelTests.CreateProject_WritesProjectFileWithoutCredentials (save asserted; open not asserted)
+FR-INP-12,Must,"Before a run, inputs are validated. Unreadable files, missing permissions, bad credentials and encoding problems are reported with the fix.",Partial,"InputsViewModelTests validation tests (name, workspace, source folder, permission, SQL credentials; encoding untested)"
 FR-COD-01,Must,Parse every C# file in parallel. A failing file is recorded and skipped without stopping the run. Results are cached by file hash.,Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
 FR-COD-02,Must,"Read solution and project files (old and SDK style), package references, project references and target frameworks to build a project dependency graph.",Done,"SourceInventoryScanner.cs, CodeInventoryStage.cs, CSharpExtractorTests.cs"
 FR-COD-03,Must,"Extract namespaces, types, members, inheritance, interfaces, attributes, partial and nested types, each with file and line.",Done,"CSharpSyntaxExtractor.cs, CSharpExtractorStage.cs, CSharpExtractorTests.cs"
@@ -57,7 +57,7 @@ FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and
 FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Done,ProgressReporterAndLogTests
 FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Done,ProgressReporterAndLogTests
 FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Done,PipelineRecoveryAndPauseTests.Pause_StopsAtUnitBoundary
-FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Not started,None
+FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Partial,"MainShellViewModel.cs, InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons (Live run and Documents are disabled placeholders)"
 FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,None
 FR-UI-03,Must,"The viewer shows documents as they will export, including diagrams, tables and cover.",Not started,None
 FR-UI-07,Must,"Full keyboard operation, high-DPI scaling and resizable panels.",Not started,None
@@ -71,24 +71,24 @@ FR-EXP-07,Must,Export does not depend on a browser control and can run without a
 FR-EXP-08,Must,"Export validation: DOCX opens without repair prompts, PDF fonts are embedded and internal links work.",Partial,"DocxValidator.cs, DocumentEnginePhase1Tests.cs (0 OpenXmlValidator errors; real Word unverified)"
 FR-EXP-09,Should,"File names follow a configurable pattern with project, document, date and revision.",Done,"DocumentFileNaming.cs, DocumentEnginePhase1Tests.cs"
 FR-CUS-01,Must,"The product name is one configuration value used by the interface, installer and exports.",Not started,None
-FR-SET-02,Must,API keys and database passwords are stored encrypted with Windows user-scoped protection and a random per-installation secret. They are never stored in plain text and never exported.,Not started,None
-FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,None
+FR-SET-02,Must,API keys and database passwords are stored encrypted with Windows user-scoped protection and a random per-installation secret. They are never stored in plain text and never exported.,Not started,No encrypted credential persistence; passwords are session memory only
+FR-SET-03,Must,"Secrets never appear in logs, prompts, exports or crash reports.",Not started,No encrypted credential persistence; passwords are session memory only
 FR-SET-04,Must,"Connection tests for each provider and database, with a clear failure reason.",Done,"SqlConnectionTester.cs, ReadOnlyGatewayAndConnectionTests.cs"
 FR-SET-06,Must,The Platform sends no telemetry off the machine.,Not started,None
 FR-SET-07,Should,The workspace location is configurable and cache and output cleanup tools are provided.,Not started,None
 FR-INT-01,Must,The Platform runs standalone with no ScanSharp installation.,Not started,None
 FR-INT-02,Should,"A ScanSharp menu item launches the separate executable. No code, process or settings are shared.",Not started,None
-UI-01,Must,"Every screen has a defined empty, loading, partial, error and success state with plain-English messages that say what happened and what to do.",Not started,None
-UI-02,Must,Status is never shown by colour alone. Each status has a label and an icon.,Not started,None
-UI-03,Must,The minimum supported window is 1280 by 720 at 100 to 200 percent display scaling.,Not started,None
-UI-04,Must,Long operations never block the interface. Every one shows progress and offers Cancel.,Not started,None
-UI-05,Must,"The user can reach any screen from the sidebar once its prerequisites are met, and unmet steps explain why they are unavailable.",Not started,None
+UI-01,Must,"Every screen has a defined empty, loading, partial, error and success state with plain-English messages that say what happened and what to do.",Partial,"InputsView.xaml, AnalysisPlanView.xaml (empty, loading, error and success text; not verified visually)"
+UI-02,Must,Status is never shown by colour alone. Each status has a label and an icon.,Partial,ValidationIssue.Display and PlanStageItem.StatusLabel carry a glyph and a word; asserted in tests
+UI-03,Must,The minimum supported window is 1280 by 720 at 100 to 200 percent display scaling.,Partial,MainWindow.xaml MinWidth 1280 MinHeight 720; scaling not verified
+UI-04,Must,Long operations never block the interface. Every one shows progress and offers Cancel.,Partial,"CodeInventoryService.cs, InputsViewModel.ScanSourceAsync (async, progress, cancel; not measured)"
+UI-05,Must,"The user can reach any screen from the sidebar once its prerequisites are met, and unmet steps explain why they are unavailable.",Partial,"MainShellViewModel.cs, InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons"
 UI-06,Must,"Destructive actions (delete workspace, clear cache, overwrite edited text) ask for confirmation and name what will be lost.",Not started,None
-UI-07,Must,"The interface meets WCAG 2.1 level AA for contrast, keyboard operation, focus visibility and screen-reader names.",Not started,None
+UI-07,Must,"The interface meets WCAG 2.1 level AA for contrast, keyboard operation, focus visibility and screen-reader names.",Partial,"AutomationProperties.Name in the views, focus triggers in ForestCream.xaml; keyboard and screen reader not verified"
 UI-08,Must,Fonts are bundled with the installer so the interface and exports look identical with no internet access.,Not started,None
-NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Partial,"Measured peak working set 117.22 MB (0.114 GB < 4 GB) on 500-table database path"
+NFR-PRF-02,Must,"Memory use while analysing a 500,000-line solution. Processing is per project and streamed, never whole-repository in memory",Partial,Measured peak working set 117.22 MB (0.114 GB < 4 GB) on 500-table database path
 NFR-PRF-03,Must,"Interface responsiveness. No work on the interface thread blocks it, and progress refreshes at least once per second",Partial,PipelineProgressReporter throttled snapshotting verified via fake clock; UI pending
-NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Done,"LiveEndToEndPipeline_Db500Fixture measured 11.39s (< 120s) on db500 fixture"
+NFR-PRF-05,Must,Database extraction for 500 tables with their procedures and views,Done,LiveEndToEndPipeline_Db500Fixture measured 11.39s (< 120s) on db500 fixture
 NFR-PRF-06,Should,"Layout of a 25-node diagram, and export of a 100-page DOCX",Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
 NFR-REL-01,Must,A crash or power loss leaves the workspace consistent. Writes are atomic and a run resumes from the last completed unit.,Done,WorkspaceService.SaveProjectAsync atomic swap
 NFR-REL-02,Must,"A failing file, table, provider or diagram never stops the whole run. It is recorded and skipped.",Done,PipelineEngineTests.UnitFailureIsolation
@@ -110,7 +110,7 @@ NFR-CMP-01,Must,"Windows 10 (current servicing versions) and Windows 11, 64-bit.
 NFR-CMP-02,Must,"Analysis does not require the analysed application to build, and does not require its SDKs, vendor assemblies or runtime.",Not started,None
 NFR-CMP-03,Must,The user interface and every generated document are in English. Source paths and content in other scripts are handled correctly as Unicode.,Not started,None
 NFR-LIC-01,Must,"Every dependency has a permissive licence (MIT, BSD, Apache 2.0) or a purchased commercial licence that covers client work. Copyleft licences and non-commercial community licences are not allowed. The earlier module's document library is the example to avoid.",Done,"tools/licence-report.ps1, licence-allowlist.json"
-AT-01,,Every page control handler project and reference matches expected-facts file,Done,"WebFormsMarkupExtractorTests.AT_01_GoldenWebForms_CompleteVerification verified 100% oracle match"
+AT-01,,Every page control handler project and reference matches expected-facts file,Done,WebFormsMarkupExtractorTests.AT_01_GoldenWebForms_CompleteVerification verified 100% oracle match
 AT-02,,Dictionary lists every object. ERD subject areas together cover every table,Partial,"DatabaseDocumentationDb500VerificationTests.cs (500 tables, all objects, 12 schemas covering all 500 tables exactly once; ERD diagrams pending)"
 AT-03,,"DOCX opens without repair, PDF fonts embedded, Markdown tables render, diagrams identical in all three",Not started,None
 AT-04,,Zero automated check failures and approval by the product owner,Parked,Parked in M1e; docs/progress/LAYOUT-DEBT.md
@@ -144,7 +144,7 @@ NFR-VAL-02,Must,"The project shall define resource benchmarks for CPU, memory, d
 NFR-VAL-03,Must,"Security tests shall cover offline network behaviour, secret leakage and malformed or malicious input parsing.",Not started,None
 NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Not started,None
 AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Not started,None
-AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Partial,"Db500 verified with CONNECT + VIEW DEFINITION only; SELECT denied (Error 229)"
-AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Done,"Dynamic SQL verified in M3; reflection/late-bound (4 patterns) and missing assemblies verified in M4a CSharpExtractorTests.cs"
+AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Partial,Db500 verified with CONNECT + VIEW DEFINITION only; SELECT denied (Error 229)
+AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Done,Dynamic SQL verified in M3; reflection/late-bound (4 patterns) and missing assemblies verified in M4a CSharpExtractorTests.cs
 AT-24,,"PDF is searchable, DOCX is editable and diagrams remain consistent across formats.",Not started,None
 AT-25,,Secrets are not exposed and unsafe inputs fail safely with diagnostics.,Not started,None

@@ -631,13 +631,13 @@
   process kill) is still not verified. `docs/progress/HOW-TO-TEST.md` test counts (127/130) are
   stale against the current 205.
 
+## M6-1a: Desktop Shell, Inputs and Analysis Plan (2026-11-23)
 
-
-
-
-
-
-
-
-
-
+- Shell: WPF-UI FluentWindow, CommunityToolkit.Mvvm, Forest and Cream theme dictionary, sidebar with
+  Inputs and Analysis plan available and Live run / Documents disabled with reasons (`be881b1`).
+- Inputs and Analysis plan screens with validation, recent folders and servers, off-thread inventory
+  scan with progress and Cancel, real `SqlConnectionTester` connection test, and a plan preview with
+  stage reasons (`a968f14`).
+- Tests: new `tests/AppBrief.Tests.App` (12 tests). Fast suite 205 + 12 = 217 passed, 0 failed.
+- Not verified: visual appearance, DPI scaling, keyboard-only operation, screen reader, and a real
+  SQL Server connection through the screen. FR-SET-02/03 remain Not started. See `M6-NOTES.md`.
