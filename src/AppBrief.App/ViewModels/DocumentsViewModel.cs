@@ -1,124 +1,417 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Text.Json;
 using AppBrief.Contracts.Documents;
 using AppBrief.Documents.Catalog;
+using AppBrief.Documents.Model;
+using AppBrief.Documents.Preview;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AppBrief.App.ViewModels;
 
 /// <summary>
-/// One row of the document list (FR-GEN-02).
+/// One document in the pack tree (FR-GEN-02, FR-UI-02).
 /// </summary>
-/// <param name="Number">Catalog number.</param>
-/// <param name="Title">Document title.</param>
-/// <param name="Content">What the document contains.</param>
-/// <param name="Phase">Delivery phase.</param>
-/// <param name="Status">Ready when a generator is registered, otherwise Planned.</param>
-public sealed record DocumentRow(int Number, string Title, string Content, string Phase, string Status)
+public sealed partial class DocumentRow : ObservableObject
 {
-    /// <summary>Gets a value indicating whether the document is ready.</summary>
-    public bool IsReady => Status == "Ready";
+    [ObservableProperty]
+    private bool _isNew;
 
-    /// <summary>Gets the planned delivery stage shown in the list.</summary>
+    /// <summary>
+    /// Initializes a row.
+    /// </summary>
+    /// <param name="number">Catalog number.</param>
+    /// <param name="title">Document title.</param>
+    /// <param name="content">What the document contains.</param>
+    /// <param name="phase">Delivery phase.</param>
+    public DocumentRow(int number, string title, string content, string phase)
+    {
+        Number = number;
+        Title = title;
+        Content = content;
+        Phase = phase;
+    }
+
+    /// <summary>Gets the catalog number.</summary>
+    public int Number { get; }
+
+    /// <summary>Gets the document title.</summary>
+    public string Title { get; }
+
+    /// <summary>Gets what the document contains.</summary>
+    public string Content { get; }
+
+    /// <summary>Gets the delivery phase.</summary>
+    public string Phase { get; }
+
+    /// <summary>Gets or sets a value indicating whether this build can generate the document.</summary>
+    public bool IsReady { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the document exists in the outputs folder.</summary>
+    public bool Exists { get; set; }
+
+    /// <summary>Gets the row label shown in the tree.</summary>
+    public string Label => $"{Number} - {Title}";
+
+    /// <summary>Gets the status label; never colour alone (UI-02).</summary>
+    public string StatusText => Exists ? "Ready" : IsReady ? "Not produced yet" : "Planned";
+
+    /// <summary>Gets the delivery-stage label.</summary>
     public string StageText => $"Stage {Phase}";
 }
 
 /// <summary>
-/// One row of the diagram list (SRS section 9).
+/// One pack group of the tree.
 /// </summary>
-/// <param name="Name">Diagram name.</param>
-/// <param name="Shows">What the diagram shows.</param>
-/// <param name="Phase">Delivery phase.</param>
-/// <param name="Status">Ready when this build can draw it, otherwise Planned.</param>
-public sealed record DiagramRow(string Name, string Shows, string Phase, string Status)
+/// <param name="Title">Pack name.</param>
+/// <param name="Rows">Documents in pack order.</param>
+public sealed record DocumentGroupNode(string Title, IReadOnlyList<DocumentRow> Rows);
+
+/// <summary>
+/// Loads the document model a row points at. The default implementation rebuilds it from the project's Fact Store,
+/// so the preview shows what the exporter writes and still works after the project is reopened (FR-UI-03).
+/// </summary>
+public interface IDocumentPreviewSource
 {
-    /// <summary>Gets the planned delivery stage shown in the list.</summary>
-    public string StageText => $"Stage {Phase}";
+    /// <summary>
+    /// Loads a document model.
+    /// </summary>
+    /// <param name="documentNumber">Catalog number.</param>
+    /// <param name="workspaceFolder">Project folder.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The document, or null when it cannot be produced from the stored facts.</returns>
+    Task<DocumentModel?> LoadAsync(int documentNumber, string? workspaceFolder, CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Documents screen: the full deliverable catalog (FR-GEN-02). Readiness comes from
-/// <see cref="DocumentGeneratorRegistry"/>, the single list of documents this build can write; supplied documents
-/// are kept and edited on the Inputs screen only.
+/// Documents screen: the pack tree, the document viewer and the quality panel (FR-UI-02, FR-UI-03, FR-UI-07).
 /// </summary>
 public sealed partial class DocumentsViewModel : ObservableObject
 {
     private readonly InputsViewModel _inputs;
+    private readonly IDocumentPreviewSource _previewSource;
+    private readonly HashSet<int> _seenPreviously = new();
+
+    [ObservableProperty]
+    private DocumentRow? _selectedDocument;
 
     [ObservableProperty]
     private string _catalogSummary = string.Empty;
 
     [ObservableProperty]
-    private string _diagramSummary = string.Empty;
+    private int _selectedTabIndex;
 
     [ObservableProperty]
-    private bool _hasProducedDocuments;
+    private string _viewerTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _viewerMeta = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasPreview;
+
+    [ObservableProperty]
+    private int _confirmedCount;
+
+    [ObservableProperty]
+    private int _inferredCount;
+
+    [ObservableProperty]
+    private int _needsReviewCount;
 
     /// <summary>
     /// Initializes the Documents screen.
     /// </summary>
     /// <param name="inputs">Inputs view model, used for the current project folder.</param>
-    public DocumentsViewModel(InputsViewModel inputs)
+    /// <param name="previewSource">Preview loader; the default rebuilds the model from the project Fact Store.</param>
+    public DocumentsViewModel(InputsViewModel inputs, IDocumentPreviewSource? previewSource = null)
     {
         _inputs = inputs ?? throw new ArgumentNullException(nameof(inputs));
+        _previewSource = previewSource ?? new WorkspaceDocumentPreviewSource();
         Refresh();
     }
 
-    /// <summary>Gets the document catalog.</summary>
-    public ObservableCollection<DocumentRow> Documents { get; } = new();
+    /// <summary>Gets the pack tree.</summary>
+    public ObservableCollection<DocumentGroupNode> Tree { get; } = new();
 
-    /// <summary>Gets the diagram catalog.</summary>
-    public ObservableCollection<DiagramRow> Diagrams { get; } = new();
+    /// <summary>Gets every document in catalog order, regardless of pack.</summary>
+    public IReadOnlyList<DocumentRow> Documents => Tree.SelectMany(group => group.Rows)
+        .OrderBy(row => row.Number)
+        .ToList();
+
+    /// <summary>Gets the preview blocks of the selected document.</summary>
+    public ObservableCollection<PreviewBlock> PreviewBlocks { get; } = new();
+
+    /// <summary>Gets the fact identifiers the selected document relies on.</summary>
+    public ObservableCollection<SourceFactRow> Sources { get; } = new();
+
+    /// <summary>Gets the revision table blocks of the selected document.</summary>
+    public ObservableCollection<PreviewBlock> RevisionBlocks { get; } = new();
+
+    /// <summary>Gets the items the method and limitations section says could not be determined.</summary>
+    public ObservableCollection<string> CouldNotDetermine { get; } = new();
 
     /// <summary>Gets the line shown while no document has been written yet.</summary>
     public string EmptyStateText => "No documents yet. Run the analysis to produce them.";
 
+    /// <summary>Gets a value indicating whether the project has no written document.</summary>
+    public bool ShowEmptyState => !Tree.SelectMany(group => group.Rows).Any(row => row.Exists);
+
     /// <summary>
-    /// Rebuilds the catalog rows and their readiness from the generator registry.
+    /// Rebuilds the tree and marks which documents already exist in the outputs folder.
     /// </summary>
     public void Refresh()
     {
-        Documents.Clear();
-        foreach (var entry in DeliverableCatalog.Documents)
+        var produced = ReadProducedNumbers(_inputs.WorkspaceFolder);
+
+        Tree.Clear();
+        foreach (var pack in DeliverableCatalog.Packs)
+
         {
-            Documents.Add(new DocumentRow(
-                entry.Id,
-                entry.Title,
-                entry.Content,
-                entry.Phase,
-                DocumentGeneratorRegistry.IsRegistered(entry.Id) ? "Ready" : "Planned"));
+            var rows = new List<DocumentRow>();
+            foreach (var number in pack.DocumentIds)
+            {
+                var entry = DeliverableCatalog.Documents.Single(document => document.Id == number);
+                var row = new DocumentRow(entry.Id, entry.Title, entry.Content, entry.Phase)
+                {
+                    IsReady = DocumentGeneratorRegistry.IsRegistered(entry.Id),
+                    Exists = produced.Contains(entry.Id)
+                };
+
+                row.IsNew = row.Exists && !_seenPreviously.Contains(entry.Id);
+                rows.Add(row);
+            }
+
+            Tree.Add(new DocumentGroupNode(pack.Name, rows));
         }
 
-        Diagrams.Clear();
-        foreach (var entry in DeliverableCatalog.Diagrams)
-        {
-            Diagrams.Add(new DiagramRow(entry.Name, entry.Shows, entry.Phase, "Planned"));
-        }
-
-        var ready = Documents.Count(row => row.IsReady);
         CatalogSummary =
-            $"{ready} of {Documents.Count} documents can be generated now. Every document is listed so the full pack is always visible.";
+            $"{Tree.Sum(group => group.Rows.Count)} documents in {Tree.Count} packs. "
+            + $"{DocumentGeneratorRegistry.RegisteredDocumentIds.Count} of them can be generated in this build.";
 
-        DiagramSummary =
-            $"0 of {Diagrams.Count} diagrams can be drawn in this build. Every diagram type is listed so the full pack is always visible.";
+        OnPropertyChanged(nameof(ShowEmptyState));
 
-        HasProducedDocuments = HasWrittenDocuments(_inputs.WorkspaceFolder);
     }
 
-    private static class WorkspaceServiceStages
+    /// <summary>
+    /// Opens a document in the viewer and clears its New marker.
+    /// </summary>
+    /// <param name="row">Row chosen in the tree.</param>
+    [RelayCommand]
+    public async Task OpenAsync(DocumentRow? row)
     {
-        /// <summary>Revision folder written by the document stage.</summary>
-        public const string RevisionFolder = "1.0";
+        if (row is null)
+        {
+            return;
+        }
+
+        SelectedDocument = row;
+        row.IsNew = false;
+        _seenPreviously.Add(row.Number);
+
+        PreviewBlocks.Clear();
+        Sources.Clear();
+        RevisionBlocks.Clear();
+        CouldNotDetermine.Clear();
+        HasPreview = false;
+        ConfirmedCount = 0;
+        InferredCount = 0;
+        NeedsReviewCount = 0;
+
+        var document = await _previewSource.LoadAsync(row.Number, _inputs.WorkspaceFolder, CancellationToken.None)
+            .ConfigureAwait(true);
+
+        if (document is null)
+        {
+            ViewerTitle = row.Label;
+            ViewerMeta = row.IsReady
+                ? "This document has not been written yet. Run the analysis to produce it."
+                : "This document is planned for a later release.";
+            OnPropertyChanged(nameof(SelectedDocument));
+            return;
+        }
+
+        ViewerTitle = document.Metadata.Title;
+        ViewerMeta = $"{document.Metadata.ProjectName}  ·  Revision {document.Metadata.Revision}  ·  {document.Sections.Count} sections";
+        HasPreview = true;
+
+        foreach (var block in DocumentPreviewFactory.ToBlocks(document))
+        {
+            PreviewBlocks.Add(block);
+        }
+
+        foreach (var section in document.Sections)
+        {
+            foreach (var factId in section.FactIds ?? Array.Empty<string>())
+            {
+                Sources.Add(new SourceFactRow(section.Title, factId));
+            }
+        }
+
+        CountConfidence(document);
+        CollectCouldNotDetermine(document);
+        CollectRevision(document);
+
+        OnPropertyChanged(nameof(SelectedDocument));
+        OnPropertyChanged(nameof(ShowEmptyState));
     }
 
-    private static bool HasWrittenDocuments(string? workspaceFolder)
+    private void CountConfidence(DocumentModel document)
     {
+        foreach (var element in document.Sections.SelectMany(section => section.Elements))
+        {
+            var confidence = element switch
+            {
+                ParagraphElement paragraph => paragraph.Confidence,
+                TableElement table => table.Confidence,
+                _ => DocumentElementConfidence.None
+            };
+
+            switch (confidence)
+            {
+                case DocumentElementConfidence.Confirmed:
+                    ConfirmedCount++;
+                    break;
+                case DocumentElementConfidence.Inferred:
+                    InferredCount++;
+                    break;
+                default:
+                    NeedsReviewCount++;
+                    break;
+            }
+        }
+    }
+
+    private void CollectCouldNotDetermine(DocumentModel document)
+    {
+        var method = document.Sections.FirstOrDefault(section =>
+            section.Title.Contains("Method and limitations", StringComparison.OrdinalIgnoreCase));
+
+        if (method is null)
+        {
+            return;
+        }
+
+        foreach (var paragraph in method.Elements.OfType<ParagraphElement>())
+        {
+            CouldNotDetermine.Add(paragraph.Text);
+        }
+    }
+
+    private void CollectRevision(DocumentModel document)
+    {
+        var revision = document.Sections.FirstOrDefault(section =>
+            section.Title.Contains("Revision", StringComparison.OrdinalIgnoreCase));
+
+        if (revision is null)
+        {
+            return;
+        }
+
+        foreach (var table in revision.Elements.OfType<TableElement>())
+        {
+            var headers = new List<string>(table.Headers) { "Confidence" };
+            var rows = table.Rows
+                .Select(row => (IReadOnlyList<string>)row.Cells.Select(cell => cell.Text).Append(LabelFor(table.Confidence)).ToList())
+                .ToList();
+            RevisionBlocks.Add(new PreviewBlock("table", table.Caption ?? "Revision", 0, LabelFor(table.Confidence), headers, rows));
+        }
+    }
+
+    private static string LabelFor(DocumentElementConfidence confidence) => confidence switch
+    {
+        DocumentElementConfidence.Confirmed => "Confirmed",
+        DocumentElementConfidence.Inferred => "Inferred",
+        DocumentElementConfidence.Skipped => "Needs review",
+        _ => "—"
+    };
+
+    private static HashSet<int> ReadProducedNumbers(string? workspaceFolder)
+    {
+        var produced = new HashSet<int>();
         if (string.IsNullOrWhiteSpace(workspaceFolder))
         {
-            return false;
+            return produced;
         }
 
-        var outputs = Path.Combine(workspaceFolder, "outputs", WorkspaceServiceStages.RevisionFolder);
-        return Directory.Exists(outputs) && Directory.EnumerateFiles(outputs).Any();
+        var revisionFolder = Path.Combine(workspaceFolder, "outputs", "1.0");
+        var indexPath = Path.Combine(revisionFolder, DocumentOutputIndex.FileName);
+        if (!File.Exists(indexPath))
+        {
+            return produced;
+        }
+
+        try
+        {
+            var entries = JsonSerializer.Deserialize<List<DocumentOutputIndexEntry>>(File.ReadAllText(indexPath));
+            foreach (var entry in entries ?? new List<DocumentOutputIndexEntry>())
+            {
+                if (entry.Files.Any(File.Exists))
+                {
+                    produced.Add(entry.DocumentNumber);
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            return produced;
+        }
+        catch (IOException)
+        {
+            return produced;
+        }
+
+        return produced;
+    }
+}
+
+/// <summary>
+/// Default preview source: rebuilds the document from the project's own Fact Store through the same generators the
+/// exporter uses (FR-UI-03).
+/// </summary>
+public sealed class WorkspaceDocumentPreviewSource : IDocumentPreviewSource
+{
+    private readonly Core.Workspace.WorkspaceService _workspace = new();
+    private readonly TimeProvider _timeProvider;
+
+    /// <summary>
+    /// Initializes the source.
+    /// </summary>
+    /// <param name="timeProvider">Time provider used by the generators.</param>
+    public WorkspaceDocumentPreviewSource(TimeProvider? timeProvider = null)
+    {
+        _timeProvider = timeProvider ?? TimeProvider.System;
+    }
+
+    /// <inheritdoc />
+    public async Task<DocumentModel?> LoadAsync(int documentNumber, string? workspaceFolder, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(workspaceFolder) || !Directory.Exists(workspaceFolder))
+        {
+            return null;
+        }
+
+        var layout = _workspace.OpenWorkspace(workspaceFolder);
+        if (!File.Exists(layout.FactStorePath))
+        {
+            return null;
+        }
+
+        var project = _workspace.ReadProjectFile(layout.RootDirectory);
+
+        await using var factStore = new FactStore.Storage.SqliteFactStore(layout.FactStorePath);
+        await factStore.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        await using var coverage = new FactStore.Storage.SqliteCoverageLedger(Path.Combine(layout.RootDirectory, "coverage.db"));
+        await coverage.InitializeAsync(cancellationToken).ConfigureAwait(false);
+
+        return await DocumentPreviewFactory.BuildAsync(
+            documentNumber,
+            factStore,
+            coverage,
+            project.ProjectName,
+            null,
+            _timeProvider,
+            cancellationToken).ConfigureAwait(false);
     }
 }

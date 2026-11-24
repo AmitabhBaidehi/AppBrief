@@ -841,3 +841,23 @@
 - Observed flake: `PlanCatalogTests.Status_BecomesWillBeProduced_WhenTheSourceInputIsValid` failed once in fast run 2 of
   5 solution-wide runs and passed in 9 subsequent App-only runs; message not captured. It is untouched by this task.
 - Counts: fast 298 - 12 + 4 = 290 (12 + 48 + 203 + 27); full 307 - 12 + 4 = 299 (12 + 29 + 204 + 50 + 4 skipped).
+
+## M12
+
+- Phase 1 flaky test loop: fast subset 10 times and full suite twice produced 0 failures (12 TRX files, 0 failed
+  results); the historical `PlanCatalogTests` flake was not reproduced. CancellationLatency NFR-VAL-02 measured
+  0.40-0.70 s across those 12 runs. No src change was needed, so no stabilisation commit was made.
+- Unresolved anomaly: in fast run 3 of 3 on the solution, the App assembly reported 40 tests instead of 55 with no
+  failures and exit code 0; the App project alone then reported 55 in three consecutive runs. Cause not found.
+- Phase 2: Documents screen rebuilt around the pack tree (280 px, GridSplitter), a viewer with Preview / Sources /
+  Revision history tabs, and a 320 px quality panel; `Docs` readiness comes from the registry, a green dot plus a text
+  status marks written documents, a New chip clears when the row is opened, and the empty state shows until a run
+  writes something. The preview rebuilds the model through the same generators as the exporter from the project Fact
+  Store, so it survives reopening; Sources lists `DocumentSection.FactIds`; the revision tab shows the revision table.
+  Export card is disabled with a Planned chip (actions come next).
+- `DocumentWritingStage` now writes `documents.index.json` in the revision folder (only when at least one document was
+  written) so the screen can list documents after reopening without parsing file names.
+- Tests: `DocumentsScreenTests` (7) and Slow `DocumentsScreenSnapshotTests` (1). Snapshot:
+  artifacts/ui-snapshots/documents-open-100.png.
+- Counts: fast 290 + 7 = 297 (12 + 55 + 203 + 27) in runs 1 and 2, run 3 App reported 40; full 299 + 8 = 307
+  (12 + 58 + 208 + 29), exit 0, 4 skipped.

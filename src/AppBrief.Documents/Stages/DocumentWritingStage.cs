@@ -1,3 +1,4 @@
+using System.IO;
 using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Documents.Catalog;
@@ -197,6 +198,23 @@ public sealed class DocumentWritingStage : IPipelineStage
         }
 
         var orderedProduced = produced.OrderBy(item => item.DocumentNumber).ToList();
+
+        try
+        {
+            if (orderedProduced.Count > 0)
+            {
+                await WriteIndexAsync(orderedProduced, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex) when (IsRecoverable(ex))
+        {
+            failed.Add(new DocumentFailure(
+                0,
+                "Document index",
+                $"The list of written documents could not be saved: {ex.Message}",
+                "Open the log, then run the analysis again."));
+        }
+
         var status = cancellationToken.IsCancellationRequested
             ? WorkStatus.Cancelled
             : failed.Count > 0
@@ -205,6 +223,22 @@ public sealed class DocumentWritingStage : IPipelineStage
 
         LastOutcome = new DocumentStageOutcome(orderedProduced, skipped, failed, status);
         return status;
+    }
+
+    private async Task WriteIndexAsync(IReadOnlyList<DocumentArtifact> documents, CancellationToken cancellationToken)
+    {
+        var entries = documents
+            .Select(document => new DocumentOutputIndexEntry(
+                document.DocumentNumber,
+                document.Title,
+                document.Paths,
+                document.ReadyAtUtc))
+            .ToList();
+
+        var path = Path.Combine(_outputDirectory, DocumentOutputIndex.FileName);
+        await using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        await System.Text.Json.JsonSerializer.SerializeAsync(stream, entries, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private static bool IsRecoverable(Exception ex) =>

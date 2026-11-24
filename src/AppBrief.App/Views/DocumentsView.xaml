@@ -3,91 +3,271 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
+             xmlns:views="clr-namespace:AppBrief.App.Views"
+             xmlns:preview="clr-namespace:AppBrief.Documents.Preview;assembly=AppBrief.Documents"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              d:DataContext="{d:DesignInstance Type=vm:DocumentsViewModel}"
              mc:Ignorable="d"
              FontFamily="{StaticResource InterFont}"
              AutomationProperties.Name="Documents screen">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
-        <StackPanel>
+    <UserControl.Resources>
+        <DataTemplate x:Key="CoverTemplate" DataType="{x:Type preview:PreviewBlock}">
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="{Binding Text}" FontFamily="{StaticResource SerifFont}" FontSize="30"
+                           FontWeight="SemiBold" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" />
+                <Border Height="2" Background="{StaticResource AccentBrush}" Margin="0,10,0,0" HorizontalAlignment="Left" Width="96" />
+            </StackPanel>
+        </DataTemplate>
 
-            <!-- Document catalog -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="Document catalog" Style="{StaticResource CardTitleText}" />
-                    <TextBlock Text="{Binding CatalogSummary}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
-                               TextWrapping="Wrap" AutomationProperties.Name="Document catalog summary" />
-                    <TextBlock Text="{Binding EmptyStateText}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
-                               TextWrapping="Wrap" AutomationProperties.Name="No documents yet"
-                               Visibility="{Binding HasProducedDocuments, Converter={StaticResource InverseBooleanToVisibility}}" />
+        <DataTemplate x:Key="HeadingTemplate" DataType="{x:Type preview:PreviewBlock}">
+            <TextBlock Text="{Binding Text}" FontFamily="{StaticResource SerifFont}" FontSize="19" FontWeight="SemiBold"
+                       Foreground="{StaticResource InkBrush}" Margin="0,18,0,6" TextWrapping="Wrap" />
+        </DataTemplate>
 
-                    <ItemsControl ItemsSource="{Binding Documents}" Margin="0,12,0,0"
-                                  AutomationProperties.Name="Document catalog">
+        <DataTemplate x:Key="CaptionTemplate" DataType="{x:Type preview:PreviewBlock}">
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,4">
+                <TextBlock Text="{Binding Text}" Style="{StaticResource HelperText}" FontWeight="SemiBold" />
+                <Border Style="{StaticResource ChipNeutral}" Margin="8,0,0,0"
+                        Visibility="{Binding HasConfidence, Converter={StaticResource BooleanToVisibility}}">
+                    <TextBlock Text="{Binding Confidence}" Style="{StaticResource HelperText}" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TableTemplate" DataType="{x:Type preview:PreviewBlock}">
+            <StackPanel Margin="0,4,0,14">
+                <TextBlock Text="{Binding HeaderText}" Style="{StaticResource HelperText}" FontWeight="SemiBold"
+                           TextWrapping="Wrap" Margin="8,0,8,4" />
+                <Border BorderThickness="1" BorderBrush="{StaticResource BorderBrush}" CornerRadius="8">
+                    <ItemsControl ItemsSource="{Binding RowTexts}" AlternationCount="2">
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:DocumentRow}">
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="36" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border Background="{StaticResource SageBrush}" CornerRadius="{StaticResource ControlCornerRadius}"
-                                            Width="28" Height="28" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding Number}" FontSize="12" FontWeight="SemiBold"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <StackPanel Grid.Column="1" Margin="12,0,12,0">
-                                        <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding Content}" Style="{StaticResource HelperText}"
-                                                   TextWrapping="Wrap" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding StageText}" Style="{StaticResource StatLabelText}"
-                                                   Margin="0,2,0,0" />
-                                    </StackPanel>
-
-                                    <Border Grid.Column="2" VerticalAlignment="Top" Padding="8,2"
-                                            CornerRadius="{StaticResource ControlCornerRadius}"
-                                            Background="{StaticResource NeutralBrush}">
-                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" />
-                                    </Border>
-                                </Grid>
+                            <DataTemplate>
+                                <Border x:Name="Band" Padding="8,5"
+                                        Background="{StaticResource CreamBrush}">
+                                    <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                        <Setter TargetName="Band" Property="Background" Value="{StaticResource PaperBrush}" />
+                                    </Trigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
 
-            <!-- Diagram catalog -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="Diagram catalog" Style="{StaticResource CardTitleText}" />
-                    <TextBlock Text="{Binding DiagramSummary}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
-                               TextWrapping="Wrap" AutomationProperties.Name="Diagram catalog summary" />
+        <DataTemplate x:Key="ParagraphTemplate" DataType="{x:Type preview:PreviewBlock}">
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="{Binding Text}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+                <Border Style="{StaticResource ChipNeutral}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                        Visibility="{Binding HasConfidence, Converter={StaticResource BooleanToVisibility}}">
+                    <TextBlock Text="{Binding Confidence}" Style="{StaticResource HelperText}" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
 
-                    <ItemsControl ItemsSource="{Binding Diagrams}" Margin="0,12,0,0"
-                                  AutomationProperties.Name="Diagram catalog">
+        <views:PreviewBlockTemplateSelector x:Key="PreviewBlockSelector"
+                                            CoverTemplate="{StaticResource CoverTemplate}"
+                                            HeadingTemplate="{StaticResource HeadingTemplate}"
+                                            TableTemplate="{StaticResource TableTemplate}"
+                                            CaptionTemplate="{StaticResource CaptionTemplate}"
+                                            ParagraphTemplate="{StaticResource ParagraphTemplate}" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" MinWidth="200" />
+            <ColumnDefinition Width="6" />
+            <ColumnDefinition Width="*" MinWidth="320" />
+            <ColumnDefinition Width="6" />
+            <ColumnDefinition Width="320" MinWidth="240" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Pack tree -->
+        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Documents" Style="{StaticResource CardTitleText}" Margin="0,0,0,8" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding CatalogSummary}" Style="{StaticResource HelperText}"
+                           TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.Name="Document catalog summary" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Tree}" AutomationProperties.Name="Pack tree">
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:DiagramRow}">
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding Shows}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="{Binding StageText}"
-                                               Style="{StaticResource StatLabelText}" Margin="12,0,0,0" VerticalAlignment="Top" />
-                                </Grid>
+                            <DataTemplate DataType="{x:Type vm:DocumentGroupNode}">
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource HelperText}" FontWeight="SemiBold"
+                                               Margin="0,6,0,4" />
+                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:DocumentRow}">
+                                                <Button Style="{StaticResource LinkButton}" HorizontalContentAlignment="Left"
+                                                        Padding="4,3" Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        AutomationProperties.Name="{Binding Label}"
+                                                        ToolTip="{Binding StatusText}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Fill" Value="{StaticResource MutedBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Exists}" Value="True">
+                                                                            <Setter Property="Fill" Value="{StaticResource GreenBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Exists}" Value="False">
+                                                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Border Style="{StaticResource ChipSuccess}" Margin="6,0,0,0"
+                                                                Visibility="{Binding IsNew, Converter={StaticResource BooleanToVisibility}}">
+                                                            <TextBlock Text="New" Style="{StaticResource HelperText}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </StackPanel>
-            </Border>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
 
-        </StackPanel>
-    </ScrollViewer>
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      Background="Transparent" AutomationProperties.Name="Resize the pack tree" />
+
+        <!-- Viewer -->
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding ViewerTitle}" FontFamily="{StaticResource SerifFont}" FontSize="22"
+                               FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource InkBrush}" />
+                    <TextBlock Text="{Binding ViewerMeta}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <TabControl SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0">
+                    <TabItem Header="Preview" AutomationProperties.Name="Preview tab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding EmptyStateText}" Style="{StaticResource HelperText}"
+                                           TextWrapping="Wrap" Margin="0,12,0,0"
+                                           Visibility="{Binding ShowEmptyState, Converter={StaticResource BooleanToVisibility}}"
+                                           AutomationProperties.Name="No documents yet" />
+                                <ItemsControl ItemsSource="{Binding PreviewBlocks}"
+                                              ItemTemplateSelector="{StaticResource PreviewBlockSelector}"
+                                              AutomationProperties.Name="Document preview" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="Sources" AutomationProperties.Name="Sources tab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
+                            <ItemsControl ItemsSource="{Binding Sources}" AutomationProperties.Name="Section sources">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type preview:SourceFactRow}">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding Section}" Style="{StaticResource BodyText}" Width="220" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding FactId}" Style="{StaticResource HelperText}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="Revision history" AutomationProperties.Name="Revision history tab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
+                            <ItemsControl ItemsSource="{Binding RevisionBlocks}"
+                                          ItemTemplateSelector="{StaticResource PreviewBlockSelector}" />
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      Background="Transparent" AutomationProperties.Name="Resize the quality panel" />
+
+        <!-- Quality panel -->
+        <ScrollViewer Grid.Column="4" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <StackPanel>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Quality" Style="{StaticResource CardTitleText}" />
+                        <TextBlock Text="Confidence mix of the open document." Style="{StaticResource HelperText}"
+                                   TextWrapping="Wrap" Margin="0,6,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Confirmed" Style="{StaticResource BodyText}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ConfirmedCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                        </Grid>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Inferred" Style="{StaticResource BodyText}" />
+                            <TextBlock Grid.Column="1" Text="{Binding InferredCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                        </Grid>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Needs review" Style="{StaticResource BodyText}" />
+                            <TextBlock Grid.Column="1" Text="{Binding NeedsReviewCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Could not be determined" Style="{StaticResource CardTitleText}" />
+                        <TextBlock Text="Taken from Method and limitations in the open document." Style="{StaticResource HelperText}"
+                                   TextWrapping="Wrap" Margin="0,6,0,8" />
+                        <ItemsControl ItemsSource="{Binding CouldNotDetermine}" AutomationProperties.Name="Could not be determined">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Export" Style="{StaticResource CardTitleText}" />
+                        <TextBlock Text="Export actions come in a later release." Style="{StaticResource HelperText}"
+                                   TextWrapping="Wrap" Margin="0,6,0,8" />
+                        <Button Content="Export DOCX" Style="{StaticResource SecondaryButton}" IsEnabled="False"
+                                AutomationProperties.Name="Export DOCX, planned" />
+                        <Button Content="Export Markdown" Style="{StaticResource SecondaryButton}" IsEnabled="False"
+                                Margin="0,6,0,0" AutomationProperties.Name="Export Markdown, planned" />
+                        <Border Style="{StaticResource ChipNeutral}" HorizontalAlignment="Left" Margin="0,8,0,0">
+                            <TextBlock Text="Planned" Style="{StaticResource HelperText}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>
