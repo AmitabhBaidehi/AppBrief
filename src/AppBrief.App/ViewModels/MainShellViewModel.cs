@@ -149,7 +149,7 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <param name="analysisPlan">Analysis plan screen view model.</param>
     /// <param name="liveRun">Live run screen view model.</param>
     public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan, LiveRunViewModel liveRun)
-        : this(identity, inputs, analysisPlan, liveRun, new DocumentsViewModel(inputs, new SuppliedDocumentLibrary(), new NoFilePicker()))
+        : this(identity, inputs, analysisPlan, liveRun, new DocumentsViewModel(inputs))
     {
     }
 
@@ -270,8 +270,4 @@ public sealed partial class MainShellViewModel : ObservableObject
         NavItems[1].IsComplete = Inputs.CanRun && Inputs.HasScanResults;
     }
 
-    private sealed class NoFilePicker : IFilePicker
-    {
-        public IReadOnlyList<string> PickFiles(string title) => Array.Empty<string>();
-    }
 }

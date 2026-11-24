@@ -164,49 +164,6 @@ public sealed class SuppliedDocumentStore
         }
     }
 
-    /// <summary>
-    /// Detects a starting class from the file name. This only seeds the dropdown; automatic classification is
-    /// a later release, so the column is called Type and the user can change it.
-    /// </summary>
-    /// <param name="fileName">File name.</param>
-    /// <returns>The starting class.</returns>
-    public static SuppliedDocumentType SuggestType(string fileName)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
-
-        var name = Path.GetFileNameWithoutExtension(fileName);
-
-        if (Contains(name, "test", "testcase", "test-case"))
-        {
-            return SuppliedDocumentType.TestCases;
-        }
-
-        if (Contains(name, "manual", "guide", "user"))
-        {
-            return SuppliedDocumentType.UserManual;
-        }
-
-        if (Contains(name, "flow", "process", "diagram", "swimlane"))
-        {
-            return SuppliedDocumentType.FlowDiagram;
-        }
-
-        if (Contains(name, "design", "note", "architecture", "decision"))
-        {
-            return SuppliedDocumentType.DesignNote;
-        }
-
-        if (Contains(name, "requirement", "spec", "srs"))
-        {
-            return SuppliedDocumentType.RequirementDocument;
-        }
-
-        return SuppliedDocumentType.Other;
-    }
-
-    private static bool Contains(string value, params string[] tokens) =>
-        tokens.Any(token => value.Contains(token, StringComparison.OrdinalIgnoreCase));
-
     private static string UniqueName(string directory, string fileName)
     {
         var name = Path.GetFileNameWithoutExtension(fileName);

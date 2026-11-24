@@ -12,62 +12,15 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
         <StackPanel>
 
-            <!-- Supplied documents -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <Grid>
-                        <TextBlock Text="Supplied documents" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding SuppliedCountText}" Style="{StaticResource HelperText}"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   AutomationProperties.Name="Supplied document count" />
-                    </Grid>
-
-                    <TextBlock Text="{Binding SuppliedStatus}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
-                               TextWrapping="Wrap" AutomationProperties.Name="Supplied documents status" />
-
-                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <Button Content="Add documents…" Style="{StaticResource PrimaryButton}"
-                                Command="{Binding AddSuppliedDocumentsCommand}"
-                                AutomationProperties.Name="Add supplied documents" />
-                        <TextBlock Text="Accepted: md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg"
-                                   Style="{StaticResource HelperText}" Margin="12,0,0,0" VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <ItemsControl ItemsSource="{Binding SuppliedDocuments}" Margin="0,12,0,0"
-                                  Visibility="{Binding HasSuppliedDocuments, Converter={StaticResource BooleanToVisibility}}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:SuppliedDocumentRow}">
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding FileName}" Style="{StaticResource BodyText}"
-                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{Binding KindLabel}" Style="{StaticResource HelperText}"
-                                               Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource HelperText}"
-                                               Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    <Button Grid.Column="3" Content="Remove" Style="{StaticResource LinkButton}"
-                                            Margin="12,0,0,0"
-                                            Command="{Binding DataContext.RemoveSuppliedDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}"
-                                            AutomationProperties.Name="Remove supplied document" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
             <!-- Document catalog -->
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Text="Document catalog" Style="{StaticResource CardTitleText}" />
                     <TextBlock Text="{Binding CatalogSummary}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
                                TextWrapping="Wrap" AutomationProperties.Name="Document catalog summary" />
+                    <TextBlock Text="{Binding EmptyStateText}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
+                               TextWrapping="Wrap" AutomationProperties.Name="No documents yet"
+                               Visibility="{Binding HasProducedDocuments, Converter={StaticResource InverseBooleanToVisibility}}" />
 
                     <ItemsControl ItemsSource="{Binding Documents}" Margin="0,12,0,0"
                                   AutomationProperties.Name="Document catalog">
