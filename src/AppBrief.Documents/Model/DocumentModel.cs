@@ -30,7 +30,40 @@ public sealed record PageBreakElement : DocumentElement;
 
 public sealed record DocumentSection(
     string Title,
-    IReadOnlyList<DocumentElement> Elements);
+    IReadOnlyList<DocumentElement> Elements,
+    IReadOnlyList<string>? FactIds = null);
+
+/// <summary>
+/// Attaches the Fact Store identifiers a section relies on (FR-FACT-05). The list is the one the generator
+/// already used for the section, so sections and mentions can never drift apart.
+/// </summary>
+public static class SectionFacts
+{
+    /// <summary>
+    /// Returns the document with each section's fact identifiers filled in from the supplied map.
+    /// </summary>
+    /// <param name="document">Generated document.</param>
+    /// <param name="factIdsBySectionTitle">Identifiers per section title.</param>
+    /// <returns>The document with fact identifiers attached.</returns>
+    public static DocumentModel Attach(
+        DocumentModel document,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> factIdsBySectionTitle)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(factIdsBySectionTitle);
+
+        var sections = document.Sections
+            .Select(section => section with
+            {
+                FactIds = factIdsBySectionTitle.TryGetValue(section.Title, out var ids)
+                    ? ids.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList()
+                    : Array.Empty<string>()
+            })
+            .ToList();
+
+        return document with { Sections = sections };
+    }
+}
 
 public sealed record DocumentMetadata(
     string Title,

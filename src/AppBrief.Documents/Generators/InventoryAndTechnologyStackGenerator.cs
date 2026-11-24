@@ -78,8 +78,27 @@ public sealed class InventoryAndTechnologyStackGenerator
             });
         }
 
-        return new DocumentModel(metadata, sections);
+        var allFactIds = projectFacts.Concat(documentFacts).Concat(moduleFacts).Concat(configFacts)
+            .Select(fact => fact.Id.Value)
+            .ToList();
+
+        var factIdsBySection = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+        {
+            ["1. Projects"] = Ids(projectFacts),
+            ["2. Files and lines of code by project"] = Ids(documentFacts).Concat(Ids(projectFacts)).ToList(),
+            ["3. Target frameworks"] = Ids(projectFacts),
+            ["4. Packages and versions"] = Ids(projectFacts).Concat(Ids(moduleFacts)).ToList(),
+            ["5. Third-party libraries"] = Ids(moduleFacts),
+            ["6. Build and deployment artefacts"] = Ids(configFacts),
+            ["7. Revision table"] = allFactIds,
+            ["8. Method and limitations"] = allFactIds
+        };
+
+        return SectionFacts.Attach(new DocumentModel(metadata, sections), factIdsBySection);
     }
+
+    private static IReadOnlyList<string> Ids(IEnumerable<Fact> facts) =>
+        facts.Select(fact => fact.Id.Value).ToList();
 
     private async Task<List<Fact>> LoadAsync(EntityType type, CancellationToken cancellationToken)
     {

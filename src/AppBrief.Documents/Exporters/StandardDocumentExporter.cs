@@ -2,6 +2,7 @@ using System.Text.Json;
 using AppBrief.Contracts.Coverage;
 using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Facts;
+using AppBrief.Documents.Coverage;
 using AppBrief.Documents.Generators;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
@@ -18,6 +19,7 @@ public sealed class StandardDocumentExporter : IDocumentExporter
 {
     private readonly IFactStore _factStore;
     private readonly ICoverageLedger? _coverageLedger;
+    private readonly IEntityCoverageLedger? _entityCoverage;
     private readonly TimeProvider _timeProvider;
 
     public ExportFormat Format { get; }
@@ -26,12 +28,14 @@ public sealed class StandardDocumentExporter : IDocumentExporter
         ExportFormat format,
         IFactStore factStore,
         ICoverageLedger? coverageLedger = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IEntityCoverageLedger? entityCoverageLedger = null)
     {
         Format = format;
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
         _coverageLedger = coverageLedger;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _entityCoverage = entityCoverageLedger;
     }
 
     public async ValueTask ExportAsync(int documentCatalogId, ExportOptions options, CancellationToken cancellationToken = default)
@@ -63,6 +67,11 @@ public sealed class StandardDocumentExporter : IDocumentExporter
             default:
                 throw new NotSupportedException(
                     $"Document catalog item {documentCatalogId} is not supported in milestone M7 (documents 1: Inventory and Technology Stack, 2: Database Documentation).");
+        }
+
+        if (_entityCoverage is not null)
+        {
+            await DocumentMentionRecorder.RecordAsync(documentCatalogId, doc, _entityCoverage, cancellationToken).ConfigureAwait(false);
         }
 
         var destination = options.OutputPath;

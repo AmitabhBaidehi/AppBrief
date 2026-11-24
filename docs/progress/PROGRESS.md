@@ -800,3 +800,20 @@
   in the full suite.
 - NOT STARTED: phase 2 (Documents screen, export, ZIP) and phase 3 (Live run redesign). The golden and db500
   end-to-end document runs are also not done, because they depend on the blocked wiring.
+
+## M10
+
+- Phase 1 delivered: `Contracts/Coverage/EntityCoverageContracts.cs` adds `EntityMention`, per-type coverage rows,
+  `UnmentionedEntity`, `EntityCoverageReport` and `IEntityCoverageLedger`; `FactStore/Storage/SqliteEntityCoverageLedger`
+  stores (entity, document, section) in its own table, idempotently; `Documents/Model/DocumentModel.DocumentSection`
+  now carries `FactIds`, filled by `SectionFacts.Attach` from the facts the generator already read (documents 1 and 2);
+  `DocumentMentionRecorder` records a document's mentions and `StandardDocumentExporter` calls it when a mention
+  ledger is supplied; `EntityCoverageReportBuilder` derives found/documented/excluded per entity type and lists every
+  entity no section mentions, with type and location.
+- Tests: `EntityCoverageTests` (4) on golden-webforms: sections carry fact ids and documented counts are derived
+  from the store, an entity mentioned nowhere is flagged with type and location, exclusions keep their reasons,
+  recording the same mentions twice leaves one row.
+- Fast tests 294 + 4 = 298 (12 + 44 + 215 + 27), three identical runs; full suite 303 + 4 = 307
+  (12 + 46 + 220 + 29), 0 failed, 0 skipped.
+- NOT STARTED: phase 2 (document 15) and phase 3 (document 3 and the 100-page measurement). Neither generator,
+  its registration, nor its tests exist; NFR-PRF-06 is therefore unmeasured.

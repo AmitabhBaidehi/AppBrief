@@ -152,8 +152,29 @@ public sealed class DatabaseDocumentationGenerator
         // Section 11: Revision Table
         sections.Add(BuildRevisionTableSection(metadata));
 
-        return new DocumentModel(metadata, sections);
+        var allFactIds = tableFacts.Concat(viewFacts).Concat(procFacts).Concat(diagramFacts).Concat(unresolvedFacts)
+            .Select(fact => fact.Id.Value)
+            .ToList();
+
+        var factIdsBySection = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+        {
+            ["2. Inputs and scope"] = allFactIds,
+            ["3. Data Dictionary"] = Ids(tableFacts),
+            ["4. Object Catalog"] = Ids(tableFacts).Concat(Ids(viewFacts)).Concat(Ids(procFacts)).ToList(),
+            ["5. Keys and Indexes"] = Ids(tableFacts),
+            ["6. Dependencies"] = Ids(tableFacts).Concat(Ids(procFacts)).Concat(Ids(unresolvedFacts)).ToList(),
+            ["7. Subject Areas"] = Ids(tableFacts).Concat(Ids(diagramFacts)).ToList(),
+            ["8. Entity-Relationship Diagrams (ERD)"] = Ids(diagramFacts),
+            ["9. Design Observations"] = Ids(tableFacts),
+            ["10. Method and limitations"] = allFactIds,
+            ["11. Revision table"] = allFactIds
+        };
+
+        return SectionFacts.Attach(new DocumentModel(metadata, sections), factIdsBySection);
     }
+
+    private static IReadOnlyList<string> Ids(IEnumerable<Fact> facts) =>
+        facts.Select(fact => fact.Id.Value).ToList();
 
     private static DocumentSection BuildPurposeSection()
     {
