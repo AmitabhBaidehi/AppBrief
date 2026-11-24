@@ -870,3 +870,17 @@
 - Count anomaly re-checked: a fourth solution-wide fast run reported App 55/55 again (TRX `artifacts/trx/repro-1.trx`),
   so the 40/55 line is not reproducible; no TRX from the anomalous run exists and no source change was made for it.
 - Counts after the fix: fast 297 (12 + 55 + 203 + 27) unchanged, exit 0; Snapshot filter 4 tests pass.
+
+## Analysis pass (2026-11-24)
+
+- Read SRS v2.0 end to end and reconciled it with the code base, the traceability CSV and a fresh full run. Report:
+  `docs/progress/ANALYSIS-REPORT-2026-11-24.md` — product scope, repository map, per-area coverage, blockers, how to
+  verify, next steps.
+- Numbers measured in this pass: Release build 0 warnings; full suite 308 (12 + 29 + 59 + 208) with 0 failed and
+  0 skipped; fast suite 297 (12 + 27 + 55 + 203). Document generators: 2 of 16. Diagram renderer, AI router and
+  supplied-document parsers: absent.
+- Coverage bookkeeping: the CSV tracks 157 IDs — 26 Done, 87 Partial, 34 Not started, 10 Parked. **98 requirement IDs
+  from SRS v2 have no row at all** (all FR-AI-*, FR-DOC-*, FR-RTM-*, plus most FR-QG/FR-CUS/FR-COD/FR-REV/FR-AUD
+  work); the report lists them by family. This is a bookkeeping gap, not a claim that the work exists.
+- Stale rows corrected against existing tests: UI-01 (four screens), UI-05 (Documents reachable, Plan and Documents
+  agree) and FR-PRG-05 (the tree shows a New chip and clears it when the row is opened). All three stay Partial.
