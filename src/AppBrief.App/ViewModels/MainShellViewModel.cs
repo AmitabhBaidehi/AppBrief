@@ -133,6 +133,7 @@ public sealed partial class MainShellViewModel : ObservableObject
         Inputs.PropertyChanged += OnInputsChanged;
         Inputs.ContinueRequested += (_, _) => ShowAnalysisPlan();
         AnalysisPlan.RunRequested += (_, e) => _ = StartRunAsync(e.Request);
+        AnalysisPlan.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
         liveRun.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
 
         SelectedItem = NavItems[0];

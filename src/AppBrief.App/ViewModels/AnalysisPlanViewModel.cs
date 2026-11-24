@@ -1,5 +1,8 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using AppBrief.App.Run;
+using AppBrief.Contracts.Documents;
+using AppBrief.Documents.Catalog;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,6 +32,48 @@ public sealed record PlanStageItem(string Name, string Layer, string Detail, boo
 /// <param name="Label">Tile label.</param>
 /// <param name="Value">Tile value.</param>
 public sealed record PlanStatItem(string Label, string Value);
+
+/// <summary>
+/// One document row on the plan screen, with a status derived from reality (FR-GEN-02).
+/// </summary>
+/// <param name="Number">Catalog number.</param>
+/// <param name="Title">Document title.</param>
+/// <param name="Pack">Download pack.</param>
+/// <param name="BuiltFrom">Inputs the document is built from.</param>
+/// <param name="Status">Truthful status text.</param>
+/// <param name="IsLater">True when no generator exists in this release.</param>
+/// <param name="UsesSupplied">True when the document reads supplied documents.</param>
+public sealed record PlanDocumentRow(
+    int Number,
+    string Title,
+    string Pack,
+    string BuiltFrom,
+    string Status,
+    bool IsLater,
+    bool UsesSupplied)
+{
+    /// <summary>Gets a value indicating whether the document will be produced by this run.</summary>
+    public bool WillBeProduced => Status == "Will be produced";
+
+    /// <summary>Gets a value indicating whether a registered document is missing its input.</summary>
+    public bool NeedsInput => Status.StartsWith("Needs", StringComparison.Ordinal);
+}
+
+/// <summary>
+/// One diagram row on the plan screen (SRS section 9).
+/// </summary>
+/// <param name="Name">Diagram name.</param>
+/// <param name="Status">Current status text.</param>
+/// <param name="IsLater">True when this release cannot draw it.</param>
+public sealed record PlanDiagramRow(string Name, string Status, bool IsLater);
+
+/// <summary>
+/// One readiness check on the plan screen.
+/// </summary>
+/// <param name="Label">What is checked.</param>
+/// <param name="IsDone">Whether the check passes.</param>
+/// <param name="Hint">What to do when it does not pass.</param>
+public sealed record PlanChecklistItem(string Label, bool IsDone, string Hint);
 
 /// <summary>
 /// Analysis plan screen: what the run will cover with the current inputs.
@@ -63,6 +108,45 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     /// <summary>Gets the validation findings carried over from the Inputs screen.</summary>
     public ObservableCollection<ValidationIssue> Issues => _inputs.Issues;
 
+    /// <summary>Gets the document rows in catalog order.</summary>
+    public ObservableCollection<PlanDocumentRow> Documents { get; } = new();
+
+    /// <summary>Gets the diagram rows shown on this screen.</summary>
+    public ObservableCollection<PlanDiagramRow> Diagrams { get; } = new();
+
+    /// <summary>Gets the readiness checklist.</summary>
+    public ObservableCollection<PlanChecklistItem> Checklist { get; } = new();
+
+    /// <summary>Gets the documents card title with real counts.</summary>
+    public string DocumentsTitle
+    {
+        get
+        {
+            var now = Documents.Count(row => row.WillBeProduced);
+            var later = Documents.Count - now;
+            return $"Documents - {now} now, {later} in later releases";
+        }
+    }
+
+    /// <summary>Gets the muted line listing the diagrams left for later releases.</summary>
+    public string DiagramsNote => $"{DeliverableCatalog.Diagrams.Count - Diagrams.Count} more in later releases.";
+
+    /// <summary>Gets a value indicating whether the supplied-documents note is shown.</summary>
+    public bool HasSuppliedNote => _inputs.SuppliedDocuments.Count > 0;
+
+    /// <summary>Gets the note explaining that supplied documents are stored but not read.</summary>
+    public string SuppliedNote =>
+        $"{_inputs.SuppliedDocuments.Count} of your documents are saved. They are not read in this release.";
+
+    /// <summary>Raised when the user asks to go back to the inputs screen.</summary>
+    public event EventHandler? BackToInputsRequested;
+
+    /// <summary>
+    /// Returns to the inputs screen.
+    /// </summary>
+    [RelayCommand]
+    public void BackToInputs() => BackToInputsRequested?.Invoke(this, EventArgs.Empty);
+
     /// <summary>Raised when the user starts an analysis.</summary>
     public event EventHandler<RunRequestedEventArgs>? RunRequested;
 
@@ -89,10 +173,12 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         Stages.Add(new PlanStageItem("Documents", "L4", "The documentation pack.", false, "Available later."));
 
         Stats.Clear();
-        Stats.Add(new PlanStatItem("Projects", _inputs.HasScanResults ? _inputs.ProjectsCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—"));
-        Stats.Add(new PlanStatItem("Files", _inputs.HasScanResults ? _inputs.FilesCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "—"));
-        Stats.Add(new PlanStatItem("Lines of code", _inputs.HasScanResults ? _inputs.LinesOfCode.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "—"));
+        Stats.Add(new PlanStatItem("Projects", _inputs.HasScanResults ? _inputs.ProjectsCount.ToString(CultureInfo.InvariantCulture) : "—"));
+        Stats.Add(new PlanStatItem("Files", _inputs.HasScanResults ? _inputs.FilesCount.ToString("N0", CultureInfo.InvariantCulture) : "—"));
+        Stats.Add(new PlanStatItem("Lines of code", _inputs.HasScanResults ? _inputs.LinesOfCode.ToString("N0", CultureInfo.InvariantCulture) : "—"));
         Stats.Add(new PlanStatItem("Databases", _inputs.HasValidDatabaseInput ? "1" : "—"));
+
+        RefreshCatalog();
 
         Summary = DescribeSummary();
         OnPropertyChanged(nameof(CanRun));
@@ -116,6 +202,73 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
 
         RunMessage = "Starting the analysis…";
         RunRequested?.Invoke(this, new RunRequestedEventArgs(request));
+    }
+
+    private void RefreshCatalog()
+    {
+        Documents.Clear();
+
+        foreach (var entry in DeliverableCatalog.Documents)
+        {
+            var registered = DocumentGeneratorRegistry.IsRegistered(entry.Id);
+            Documents.Add(new PlanDocumentRow(
+                entry.Id,
+                entry.Title,
+                PackName(entry.Id),
+                entry.BuiltFrom,
+                DescribeDocumentStatus(entry, registered),
+                !registered,
+                entry.BuiltFrom.Contains("supplied", StringComparison.OrdinalIgnoreCase)));
+        }
+
+        Diagrams.Clear();
+        foreach (var diagram in DeliverableCatalog.Diagrams.Where(item => item.Phase == "P1"))
+        {
+            Diagrams.Add(new PlanDiagramRow(diagram.Name, "Planned", true));
+        }
+
+        Checklist.Clear();
+        Checklist.Add(new PlanChecklistItem("Project saved", _inputs.HasProject,
+            "Create the project on the Inputs screen."));
+        Checklist.Add(new PlanChecklistItem("Source code scanned", _inputs.HasScanResults,
+            "Choose a source folder on the Inputs screen."));
+        Checklist.Add(new PlanChecklistItem("Database connected", _inputs.HasValidDatabaseInput,
+            "Test the connection and choose a database on the Inputs screen."));
+
+        OnPropertyChanged(nameof(DocumentsTitle));
+        OnPropertyChanged(nameof(DiagramsNote));
+        OnPropertyChanged(nameof(HasSuppliedNote));
+        OnPropertyChanged(nameof(SuppliedNote));
+    }
+
+    private string DescribeDocumentStatus(DocumentCatalogEntry entry, bool registered)
+    {
+        if (!registered)
+        {
+            return entry.Phase.StartsWith("P1", StringComparison.Ordinal) ? "Planned" : "Later release";
+        }
+
+        var satisfied = DocumentGeneratorRegistry.RequirementFor(entry.Id) switch
+        {
+            DocumentInputRequirement.SourceCode => _inputs.HasValidCodeInput,
+            DocumentInputRequirement.Database => _inputs.HasValidDatabaseInput,
+            _ => true
+        };
+
+        if (satisfied)
+        {
+            return "Will be produced";
+        }
+
+        return DocumentGeneratorRegistry.RequirementFor(entry.Id) == DocumentInputRequirement.Database
+            ? "Needs a database"
+            : "Needs source code";
+    }
+
+    private static string PackName(int documentId)
+    {
+        var pack = DeliverableCatalog.Packs.FirstOrDefault(item => item.DocumentIds.Contains(documentId));
+        return pack?.Name ?? "Other";
     }
 
     private string DescribeSummary()

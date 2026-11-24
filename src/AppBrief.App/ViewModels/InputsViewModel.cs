@@ -855,13 +855,25 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _savePending = true;
         _saveTimer?.Dispose();
         _saveTimer = _timeProvider.CreateTimer(
-            _ => FlushAutoSave(),
+            _ => SaveProjectFromTimer(),
             null,
             TimeSpan.FromMilliseconds(AutoSaveDelayMilliseconds),
             Timeout.InfiniteTimeSpan);
     }
 
-    private void SaveProjectNow()
+    private void SaveProjectFromTimer()
+    {
+        // The timer runs off the UI thread, so it writes the file without raising bound-property changes.
+        if (!_savePending)
+        {
+            return;
+        }
+
+        _savePending = false;
+        SaveProjectNow(notifyUser: false);
+    }
+
+    private void SaveProjectNow(bool notifyUser = true)
     {
         if (!HasProject || string.IsNullOrWhiteSpace(WorkspaceFolder) || string.IsNullOrWhiteSpace(ProjectName))
         {
@@ -881,11 +893,17 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 SuppliedDocuments: SuppliedDocuments.Select(row => row.Entry).ToList());
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
-            AutoSaveText = "Saved automatically";
+            if (notifyUser)
+            {
+                AutoSaveText = "Saved automatically";
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            AutoSaveText = "Not saved: " + ex.Message;
+            if (notifyUser)
+            {
+                AutoSaveText = "Not saved: " + ex.Message;
+            }
         }
     }
 

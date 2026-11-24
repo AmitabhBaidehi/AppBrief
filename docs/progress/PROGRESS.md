@@ -748,3 +748,32 @@
   Not started 38, Parked 10 (158 rows including header).
 - Not verified: the Documents screen was not launched or clicked through; drag and drop is not implemented;
   document selection per run and the supplied-document parse are not implemented.
+
+## M8
+
+- Phase 1 (theme and shell): `Themes/Colors.xaml` holds every colour token; `Themes/Styles.xaml` holds the shared
+  styles (cards, chips, primary/secondary/ghost/danger buttons, text fields, segmented control, progress, nav).
+  `Themes/ForestCream.xaml` is now a merge-only alias so hosts that load that path still resolve every key.
+  `Brand/AppBriefMark.xaml` holds the two vector paths; the shell uses them in a 1000x703 Canvas inside a
+  44 px Viewbox. Sidebar is 248 px, top bar 56 px with breadcrumb and the offline chip. `PageTitleText` and
+  `CardTitleText` are Inter now; `StatLabelText` never wraps, so the mid-word break is gone. WPF-UI stays 4.0.3.
+- Phase 2 (inputs and supplied documents): `Contracts/Workspace/SuppliedDocumentEntry.cs` adds the record and the
+  six classes (User manual is the PO addition). `Core/Workspace/SuppliedDocumentStore.cs` copies 0 to 15 files
+  into `inputs/`, rejects legacy doc/vsd/xls/ppt with the conversion message, unsupported types, the 16th file,
+  the same-name-same-size duplicate, and returns cause plus fix instead of exception text; collisions get a
+  deterministic ` (2)` suffix; removal deletes only our copy. The list is persisted in `appbrief.json` as an
+  optional field, so older files load with an empty list and no format bump was needed. The Inputs screen has the
+  drop zone, picker, Type column and counter.
+- Phase 3 (plan screen): `Documents/Catalog/DocumentGeneratorRegistry.cs` registers documents 1 and 2 with their
+  required input. `AnalysisPlanViewModel` now builds the 16-document catalog with pack names, truthful status
+  ("Will be produced", "Needs source code"/"Needs a database", "Planned", "Later release"), the 5 P1 diagram
+  rows, the readiness checklist, the supplied-document note and a Back to inputs command. Stage logic stays on the
+  view model for the engine; the view no longer renders stages or layer codes.
+- Fixes carried in: auto-save no longer raises bound-property changes from the timer thread (it wrote from the
+  thread pool, which crashed the snapshot host when the plan list was bound).
+- Deviations from the prompt text, forced by the copy-rule test: the status chip says "Planned" instead of
+  "Coming soon", and the info note says "comes later" instead of "arrives in a later release".
+- Tests: 283 fast before phase 3 (12 + 38 + 27 + 206), 289 after (12 + 44 + 27 + 206). Full suite 298 passed
+  (12 architecture + 46 app + 29 golden + 211 unit), 0 failed, 0 skipped. `HOW-TO-TEST.md` updated.
+- Not verified: visual quality, DPI scaling, keyboard walk-through and screen reader; the drag-and-drop path was
+  not exercised with real Explorer drag data.
