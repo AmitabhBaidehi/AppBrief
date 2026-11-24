@@ -8,19 +8,20 @@
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="False"
                  WindowBackdropType="None"
-                 Background="{StaticResource CreamBrush}"
-                 Foreground="{StaticResource InkBrush}"
+                 Background="{StaticResource AppBackgroundBrush}"
+                 Foreground="{StaticResource TextBrush}"
                  FontFamily="{StaticResource InterFont}"
                  Title="{Binding WindowTitle}"
                  AutomationProperties.Name="Main window">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="272" MinWidth="240" />
+            <ColumnDefinition Width="248" />
             <ColumnDefinition Width="*" MinWidth="720" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="{StaticResource ForestBrush}">
-            <Grid Margin="20,28,20,20">
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <Grid Margin="20,24,20,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -28,16 +29,26 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="{Binding ProductName}"
-                           FontFamily="{StaticResource SerifFont}"
-                           FontSize="24"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource SidebarTextBrush}"
-                           AutomationProperties.Name="Product name" />
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Width="44" Height="31" VerticalAlignment="Center">
+                        <Canvas Width="1000" Height="703">
+                            <Path Data="{StaticResource AbMarkLetters}" Fill="{StaticResource BrandOnDarkBrush}" />
+                            <Path Data="{StaticResource AbMarkFold}" Fill="{StaticResource AccentBrush}" />
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="{Binding ProductName}"
+                               FontSize="19"
+                               FontWeight="SemiBold"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource BrandOnDarkBrush}"
+                               AutomationProperties.Name="Product name" />
+                </StackPanel>
+
                 <TextBlock Grid.Row="1"
                            Text="{Binding Tagline}"
                            FontSize="12"
-                           Margin="0,4,0,28"
+                           Margin="0,10,0,28"
                            Foreground="{StaticResource SidebarMutedBrush}"
                            TextWrapping="Wrap" />
 
@@ -51,35 +62,36 @@
                             <Grid AutomationProperties.Name="{Binding AccessibleName}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <Border Style="{StaticResource SidebarBadge}" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Number}"
+                                <Border x:Name="StepCircle" Style="{StaticResource SidebarBadge}">
+                                    <TextBlock x:Name="StepNumber"
+                                               Text="{Binding Number}"
                                                FontSize="11"
                                                FontWeight="SemiBold"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
-                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}" />
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                                 </Border>
 
-                                <ui:SymbolIcon Grid.Column="1" x:Name="StepIcon" Symbol="Circle24" FontSize="16"
-                                               Margin="10,0,10,0" VerticalAlignment="Center"
-                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium"
+                                           Margin="10,0,8,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
 
-                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-
-                                <ui:SymbolIcon Grid.Column="3" x:Name="StateIcon" Symbol="ChevronRight24" FontSize="14"
+                                <ui:SymbolIcon Grid.Column="2" x:Name="StateIcon" Symbol="ChevronRight24" FontSize="12"
                                                VerticalAlignment="Center"
-                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}" />
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                             </Grid>
                             <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="StepCircle" Property="Background" Value="{StaticResource AccentBrush}" />
+                                    <Setter TargetName="StepCircle" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                    <Setter TargetName="StepNumber" Property="Foreground" Value="{StaticResource OnAccentBrush}" />
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding IsComplete}" Value="True">
                                     <Setter TargetName="StateIcon" Property="Symbol" Value="Checkmark24" />
-                                    <Setter TargetName="StepIcon" Property="Symbol" Value="CheckmarkCircle24" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsEnabled}" Value="False">
                                     <Setter TargetName="StateIcon" Property="Symbol" Value="LockClosed24" />
@@ -105,20 +117,46 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Column="1" Background="{StaticResource CreamBrush}">
+        <Grid Grid.Column="1" Background="{StaticResource AppBackgroundBrush}">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="56" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <StackPanel Margin="40,24,40,16">
-                <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource PageTitleText}" />
-                <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource HelperText}"
-                           FontSize="14" Margin="0,6,0,0" />
-            </StackPanel>
+            <!-- Top bar -->
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,0,1">
+                <Grid Margin="32,0">
+                    <TextBlock Text="{Binding Breadcrumb}"
+                               Style="{StaticResource HelperText}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.Name="Breadcrumb" />
+                    <Border Style="{StaticResource ChipSuccess}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            AutomationProperties.Name="Offline mode">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,5,0"
+                                           Foreground="{StaticResource SuccessChipTextBrush}" />
+                            <TextBlock Text="Offline - no data leaves this PC" Style="{StaticResource ChipTextSuccess}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
 
-            <ContentControl Grid.Row="1" Content="{Binding CurrentContent}" Focusable="False"
-                            MaxWidth="1008" HorizontalAlignment="Stretch" />
+            <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="32,24,32,16">
+                    <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource PageTitleText}" />
+                    <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource HelperText}"
+                               FontSize="14" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <ContentControl Grid.Row="1" Content="{Binding CurrentContent}" Focusable="False"
+                                Margin="32,0,32,24" HorizontalAlignment="Stretch" />
+            </Grid>
         </Grid>
     </Grid>
 </ui:FluentWindow>

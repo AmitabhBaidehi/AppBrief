@@ -161,6 +161,11 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <summary>Gets the window title.</summary>
     public string WindowTitle { get; }
 
+    /// <summary>Gets the top-bar breadcrumb: the screen group and the current project.</summary>
+    public string Breadcrumb => string.IsNullOrWhiteSpace(Inputs.ProjectName)
+        ? "Projects"
+        : $"Projects / {Inputs.ProjectName.Trim()}";
+
     /// <summary>Gets the Inputs screen view model.</summary>
     public InputsViewModel Inputs { get; }
 
@@ -250,6 +255,11 @@ public sealed partial class MainShellViewModel : ObservableObject
         if (e.PropertyName is nameof(InputsViewModel.CanRun) or nameof(InputsViewModel.HasScanResults))
         {
             UpdateStepStates();
+        }
+
+        if (e.PropertyName is nameof(InputsViewModel.ProjectName))
+        {
+            OnPropertyChanged(nameof(Breadcrumb));
         }
     }
 

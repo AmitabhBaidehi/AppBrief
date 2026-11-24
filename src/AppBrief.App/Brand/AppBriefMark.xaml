@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Traced placeholder of the product owner's mark. Vector only, replaceable: swap the two geometries. -->
+    <StreamGeometry x:Key="AbMarkLetters">M515,0 L515,217 L631,501 L635,394 L790,394 L817,399 L839,407 L853,417 L869,437 L878,458 L882,480 L882,499 L876,526 L861,552 L838,570 L818,578 L787,584 L665,584 L710,694 L799,694 L829,691 L874,680 L911,663 L935,647 L955,627 L973,603 L984,581 L993,555 L1000,521 L1000,469 L988,421 L966,382 L935,352 L892,328 L928,306 L945,289 L958,272 L968,255 L976,232 L981,209 L982,182 L863,229 L850,248 L839,260 L809,276 L778,282 L635,282 L633,112 L757,112 L798,0 Z M285,0 L0,703 L129,703 L202,521 L440,521 L392,403 L248,401 L338,175 L340,176 L547,703 L676,703 L390,0 Z</StreamGeometry>
+    <StreamGeometry x:Key="AbMarkFold">M799,2 L797,12 L767,91 L763,108 L799,114 L800,180 L980,179 L804,4 Z</StreamGeometry>
+
+</ResourceDictionary>
