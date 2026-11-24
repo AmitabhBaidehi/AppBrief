@@ -196,9 +196,9 @@ public class InputsViewModelTests
         Assert.That(shell.NavItems[1].IsEnabled, Is.True);
         Assert.That(shell.NavItems[2].IsEnabled, Is.False);
         Assert.That(shell.NavItems[2].Reason, Is.EqualTo("Available after a run starts"));
-        Assert.That(shell.NavItems[3].IsEnabled, Is.False);
-        Assert.That(shell.NavItems[3].Reason, Is.EqualTo("Available after the first run"));
-        Assert.That(shell.NavItems[3].AccessibleName, Does.Contain("Unavailable"));
+        Assert.That(shell.NavItems[3].IsEnabled, Is.True,
+            "The document catalog must be visible before the first run so the full pack is known up front.");
+        Assert.That(shell.NavItems[3].AccessibleName, Does.Contain("Documents"));
         Assert.That(shell.NavItems.Where(item => !item.IsEnabled).All(item => item.Reason!.Length < 70), Is.True,
             "Locked steps must show one short reason, never a paragraph.");
         Assert.That(shell.CurrentContent, Is.SameAs(harness.ViewModel));

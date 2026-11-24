@@ -23,6 +23,10 @@
             <DataTemplate DataType="{x:Type vm:LiveRunViewModel}">
                 <views:LiveRunView />
             </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:DocumentsViewModel}">
+                <views:DocumentsView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

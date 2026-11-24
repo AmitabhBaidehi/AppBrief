@@ -42,6 +42,40 @@ public sealed class FolderPicker : IFolderPicker
 }
 
 /// <summary>
+/// Picks one or more files for the user (FR-INP-06).
+/// </summary>
+public interface IFilePicker
+{
+    /// <summary>
+    /// Shows a multi-select file picker.
+    /// </summary>
+    /// <param name="title">Dialog title.</param>
+    /// <returns>The chosen files, or an empty list when cancelled.</returns>
+    IReadOnlyList<string> PickFiles(string title);
+}
+
+/// <inheritdoc />
+public sealed class FilePicker : IFilePicker
+{
+    private const string Filter =
+        "Supported documents|*.md;*.txt;*.docx;*.xlsx;*.pptx;*.pdf;*.vsdx;*.png;*.jpg;*.jpeg|All files|*.*";
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> PickFiles(string title)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = title,
+            Multiselect = true,
+            CheckFileExists = true,
+            Filter = Filter
+        };
+
+        return dialog.ShowDialog() == true ? dialog.FileNames : Array.Empty<string>();
+    }
+}
+
+/// <summary>
 /// Recently used locations (FR-INP-02). Never holds credentials.
 /// </summary>
 /// <param name="RecentWorkspaces">Workspace folders, most recent first.</param>

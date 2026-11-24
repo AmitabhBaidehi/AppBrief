@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AppBrief.App.Run;
+using AppBrief.App.Services;
 using AppBrief.Contracts.Configuration;
+using AppBrief.Core.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -97,12 +99,19 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <param name="inputs">Inputs screen view model.</param>
     /// <param name="analysisPlan">Analysis plan screen view model.</param>
     /// <param name="liveRun">Live run screen view model.</param>
-    public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan, LiveRunViewModel liveRun)
+    /// <param name="documents">Documents screen view model.</param>
+    public MainShellViewModel(
+        IProductIdentity identity,
+        InputsViewModel inputs,
+        AnalysisPlanViewModel analysisPlan,
+        LiveRunViewModel liveRun,
+        DocumentsViewModel documents)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(analysisPlan);
         ArgumentNullException.ThrowIfNull(liveRun);
+        ArgumentNullException.ThrowIfNull(documents);
 
         Inputs = inputs;
         AnalysisPlan = analysisPlan;
@@ -112,12 +121,13 @@ public sealed partial class MainShellViewModel : ObservableObject
         WindowTitle = identity.Name;
 
         LiveRun = liveRun;
+        Documents = documents;
         NavItems = new ObservableCollection<NavigationItem>
         {
             new(1, AppScreen.Inputs, "Inputs"),
             new(2, AppScreen.AnalysisPlan, "Analysis plan"),
             new(3, AppScreen.LiveRun, "Live run", "Available after a run starts"),
-            new(4, AppScreen.Documents, "Documents", "Available after the first run")
+            new(4, AppScreen.Documents, "Documents")
         };
 
         Inputs.PropertyChanged += OnInputsChanged;
@@ -127,6 +137,19 @@ public sealed partial class MainShellViewModel : ObservableObject
 
         SelectedItem = NavItems[0];
         UpdateStepStates();
+    }
+
+    /// <summary>
+    /// Initializes the shell without a Documents screen dependency (test and design-time hosting).
+    /// The Documents step uses a picker that reports no files.
+    /// </summary>
+    /// <param name="identity">Central product identity.</param>
+    /// <param name="inputs">Inputs screen view model.</param>
+    /// <param name="analysisPlan">Analysis plan screen view model.</param>
+    /// <param name="liveRun">Live run screen view model.</param>
+    public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan, LiveRunViewModel liveRun)
+        : this(identity, inputs, analysisPlan, liveRun, new DocumentsViewModel(inputs, new SuppliedDocumentLibrary(), new NoFilePicker()))
+    {
     }
 
     /// <summary>Gets the product name from the central identity.</summary>
@@ -146,6 +169,9 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     /// <summary>Gets the Live run screen view model.</summary>
     public LiveRunViewModel LiveRun { get; }
+
+    /// <summary>Gets the Documents screen view model.</summary>
+    public DocumentsViewModel Documents { get; }
 
     /// <summary>Gets the sidebar steps.</summary>
     public ObservableCollection<NavigationItem> NavItems { get; }
@@ -206,6 +232,12 @@ public sealed partial class MainShellViewModel : ObservableObject
                 ScreenSubtitle = "Progress, stages and the log for the analysis that is running.";
                 CurrentContent = LiveRun;
                 break;
+            case AppScreen.Documents:
+                Documents.Refresh();
+                ScreenTitle = "Documents";
+                ScreenSubtitle = "Every document and diagram the pack can contain, and the documents you supply for it.";
+                CurrentContent = Documents;
+                break;
             default:
                 break;
         }
@@ -225,5 +257,10 @@ public sealed partial class MainShellViewModel : ObservableObject
     {
         NavItems[0].IsComplete = Inputs.HasScanResults || Inputs.HasValidDatabaseInput;
         NavItems[1].IsComplete = Inputs.CanRun && Inputs.HasScanResults;
+    }
+
+    private sealed class NoFilePicker : IFilePicker
+    {
+        public IReadOnlyList<string> PickFiles(string title) => Array.Empty<string>();
     }
 }

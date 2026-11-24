@@ -717,3 +717,34 @@
   Partial 82, Not started 39, Parked 10 (158 rows including header).
 - Not verified: real Word rendering, 100-page DOCX, embedded diagrams/image assets, PDF, a real third-party
   library classification beyond NuGet package references, and any document other than 1 and 2.
+
+## M7-3
+
+- Delivered the first P1-close chunk: the document catalog and the supplied-documents store.
+- Catalog (FR-GEN-02): `Contracts/Documents/DeliverableCatalog.cs` lists all 16 documents (SRS section 8) with
+  title, content, inputs, method, delivery stage and dependencies in generation order, all 22 diagram types
+  (SRS section 9) and the 6 download packs. `AvailableDocumentIds` is the single source for "can be generated
+  today" (documents 1 and 2).
+- Documents screen: `DocumentsViewModel` + `Views/DocumentsView.xaml` show the full catalog with Ready/Planned
+  per document, the diagram list with its stage, and the supplied-document card. The step is now available
+  before the first run, because the whole pack must be visible while the project is being set up. `AppScreen.
+  Documents` was already in the shell but had no view; the 4-argument `MainShellViewModel` overload keeps the
+  existing test hosts compiling, and the 5-argument one is what the container resolves.
+- Supplied documents (FR-INP-06, FR-INP-07): `Core/Workspace/SuppliedDocumentLibrary.cs` copies up to 15 files
+  per project into `supplied-documents/`, accepts md, txt, docx, xlsx, pptx, pdf, vsdx, png and jpg, caps a
+  single file at 50 MB, rejects duplicates, keeps a JSON manifest with class, size and added-at, and deletes
+  both copy and manifest entry on removal. Source files are only ever read. Class detection uses file-name
+  tokens first (test, flow/process, design, requirement/manual/spec) and the extension second.
+- New tests (12): `DeliverableCatalogTests` (5) checks 16 numbered documents, dependencies pointing only to
+  earlier documents, 22 unique diagrams, 6 packs referencing real documents and the availability list;
+  `SuppliedDocumentLibraryTests` (7) checks the 15-document limit, unsupported types, copy-not-move plus
+  persistence across instances, duplicate rejection, removal, and class detection for 7 names.
+- Contract change: `InputsViewModelTests.Shell_Navigation_DisabledStepsCarryReasons` now expects step 4
+  (Documents) to be enabled before the first run; the catalog is a planning surface, not a run result.
+- Fast tests 271 passed (12 + 35 + 197 + 27), 0 failed; full suite 280 passed (12 architecture + 37 app +
+  29 golden + 202 unit), 0 failed, 0 skipped. `HOW-TO-TEST.md` counts updated from this output.
+- Traceability: FR-INP-06 Not started -> Partial (store, limit, types and classification exist; drag and drop
+  and Phase 3 parsing absent); FR-GEN-02 stays Partial with catalog evidence. Scoreboard: Done 26, Partial 83,
+  Not started 38, Parked 10 (158 rows including header).
+- Not verified: the Documents screen was not launched or clicked through; drag and drop is not implemented;
+  document selection per run and the supplied-document parse are not implemented.

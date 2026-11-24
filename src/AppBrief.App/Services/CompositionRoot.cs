@@ -45,6 +45,8 @@ public static class CompositionRoot
         services.AddSingleton<IWorkspaceService, WorkspaceService>();
         services.AddSingleton<SqlConnectionTester>();
         services.AddSingleton<IFolderPicker, FolderPicker>();
+        services.AddSingleton<IFilePicker, FilePicker>();
+        services.AddSingleton<SuppliedDocumentLibrary>();
         services.AddSingleton<IUserPreferencesStore>(_ => new JsonUserPreferencesStore(preferencesDirectory, identity));
         services.AddSingleton<ICodeInventoryService, CodeInventoryService>();
         services.AddSingleton(TimeProvider.System);
@@ -55,6 +57,7 @@ public static class CompositionRoot
         services.AddSingleton<InputsViewModel>();
         services.AddSingleton<AnalysisPlanViewModel>();
         services.AddSingleton<LiveRunViewModel>();
+        services.AddSingleton<DocumentsViewModel>();
         services.AddSingleton<MainShellViewModel>();
         services.AddSingleton<MainWindow>();
 
