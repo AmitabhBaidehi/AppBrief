@@ -777,3 +777,26 @@
   (12 architecture + 46 app + 29 golden + 211 unit), 0 failed, 0 skipped. `HOW-TO-TEST.md` updated.
 - Not verified: visual quality, DPI scaling, keyboard walk-through and screen reader; the drag-and-drop path was
   not exercised with real Explorer drag data.
+
+## M9
+
+- Phase 1, delivered in the document layer only: `Contracts/Documents/DocumentArtifact.cs` adds `DocumentArtifact`
+  (number, title, paths, ready time) and `IDocumentArtifactSink`; `Documents/Stages/DocumentWritingStage.cs`
+  writes every registered document whose input is valid, publishes each artifact the moment it is written,
+  isolates a failing generator, skips a document with a missing input with a stated reason, honours cancellation
+  between and inside documents (finished files stay on disk) and records what it did in `LastOutcome`.
+  `Documents/Stages/ExporterDocumentProducer.cs` writes documents 1 and 2 with the existing generators, writers
+  and `DocumentFileNaming`, so files match an on-demand export.
+- Revision folder: Step 0 found no folder convention (the exporter only names files from metadata), so the stage
+  writes to `outputs/1.0/` and reuses it on every run.
+- `LiveRunViewModel` implements `IDocumentArtifactSink` and keeps `ReadyDocuments` for the run's documents.
+- BLOCKED: wiring the stage into the run plan was reverted because the existing App test
+  `RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters` asserts exactly 2 stages for the golden run and
+  must not be edited. The stage, the producers and the artifact contract exist and are unit-tested, but no run
+  writes documents yet.
+- Tests: 5 new stage tests (publish order and timestamps, failure isolation, skip with reason, cancel keeps
+  written files, byte-identical re-run). Fast 289 + 5 = 294 (12 + 44 + 27 + 211); full suite 298 + 5 = 303
+  (12 + 46 + 29 + 216). One fast run showed a single flaky Unit failure that did not reproduce on the next run or
+  in the full suite.
+- NOT STARTED: phase 2 (Documents screen, export, ZIP) and phase 3 (Live run redesign). The golden and db500
+  end-to-end document runs are also not done, because they depend on the blocked wiring.

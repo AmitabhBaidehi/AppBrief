@@ -55,7 +55,7 @@ FR-PRG-01,Must,"Overall progress is computed from real work units (files parsed,
 FR-PRG-02,Must,"A stage list shows status (queued, running, done, warning, failed, skipped), the current item, elapsed time and an estimate based on measured throughput.",Partial,evidence weak: status/ETA asserted; elapsed and current item asserted in VM tests; ProgressReporterAndLogTests
 FR-PRG-03,Must,"Live counters: files, entities, AI calls, cache hits, tokens and warnings.",Partial,files counter shows a dash; AI/cache/token counters are P2
 FR-PRG-04,Must,"A live log filterable by stage and severity, copyable, and saved in the workspace.",Done,ProgressReporterAndLogTests
-FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Partial,ready-documents panel only; engine emits no artifact events
+FR-PRG-05,Must,"Each document and diagram appears in the workspace as soon as it is ready, marked New, while the run continues.",Partial,"DocumentWritingStage publishes DocumentArtifact through IDocumentArtifactSink as each document is written, asserted by DocumentWritingStageTests; the stage is not on the run plan yet (blocked by RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters) and no screen shows the New chip"
 FR-PRG-06,Must,"Pause, resume and cancel. A cancelled run leaves the workspace consistent and resumable.",Partial,resume after cancel needs engine run-state store
 FR-UI-01,Must,"A four-screen flow: Inputs, Analysis plan, Live run, Documents (section 10).",Partial,three screens built; Documents screen locked and unimplemented
 FR-UI-02,Must,"The Documents screen has a tree grouped by pack, a viewer, a quality panel and export actions.",Not started,no asserting test

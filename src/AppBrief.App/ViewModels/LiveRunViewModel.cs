@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using AppBrief.App.Run;
 using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Core.Security;
 using AppBrief.Pipeline.Engine;
@@ -16,7 +17,7 @@ namespace AppBrief.App.ViewModels;
 /// <summary>
 /// Live run screen: overall progress, stage list, counters, log and the run outcome (FR-PRG-01 to FR-PRG-06).
 /// </summary>
-public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressReporter, IDisposable
+public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressReporter, IDocumentArtifactSink, IDisposable
 {
     /// <summary>Maximum number of log lines kept in memory.</summary>
     public const int MaxLogLines = 5000;
@@ -121,6 +122,31 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     /// <summary>Gets the produced artifacts.</summary>
     public ObservableCollection<ArtifactRow> Artifacts { get; } = new();
+
+    /// <summary>Gets the documents written so far in this run, in catalog order (FR-PRG-05).</summary>
+    public ObservableCollection<DocumentArtifact> ReadyDocuments { get; } = new();
+
+    /// <inheritdoc />
+    public void Publish(DocumentArtifact artifact)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+
+        _dispatcher.Invoke(() =>
+        {
+            var index = ReadyDocuments.ToList().FindIndex(item => item.DocumentNumber == artifact.DocumentNumber);
+            if (index >= 0)
+            {
+                ReadyDocuments[index] = artifact;
+            }
+            else
+            {
+                ReadyDocuments.Add(artifact);
+            }
+
+            HasArtifacts = true;
+            OnPropertyChanged(nameof(ReadyDocuments));
+        });
+    }
 
     /// <summary>Gets the stage filter options.</summary>
     public ObservableCollection<string> StageFilters { get; } = new() { "All stages" };
@@ -522,6 +548,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         Log.Clear();
         VisibleLog.Clear();
         Artifacts.Clear();
+        ReadyDocuments.Clear();
         HasArtifacts = false;
         Files = 0;
         Entities = 0;
