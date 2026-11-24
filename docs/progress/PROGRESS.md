@@ -861,3 +861,12 @@
   artifacts/ui-snapshots/documents-open-100.png.
 - Counts: fast 290 + 7 = 297 (12 + 55 + 203 + 27) in runs 1 and 2, run 3 App reported 40; full 299 + 8 = 307
   (12 + 58 + 208 + 29), exit 0, 4 skipped.
+- Phase 2 review follow-up: the empty-state line ("No documents yet...") was rendered inside the Preview tab whenever no
+  document had been written, even with a document open, because it keyed only off the tree's `Exists` flags. It is now
+  `!HasPreview && no row exists`, raised from `OnHasPreviewChanged`, so it disappears as soon as the viewer holds a
+  document. New Slow snapshot `DocumentsScreenDpiSnapshotTests` renders the screen at 150% (`documents-open-150.png`);
+  both snapshots were inspected: layout, wrapping and confidence chips hold at 100% and 150%, the tree titles are
+  complete, and no horizontal clipping or overlap was found.
+- Count anomaly re-checked: a fourth solution-wide fast run reported App 55/55 again (TRX `artifacts/trx/repro-1.trx`),
+  so the 40/55 line is not reproducible; no TRX from the anomalous run exists and no source change was made for it.
+- Counts after the fix: fast 297 (12 + 55 + 203 + 27) unchanged, exit 0; Snapshot filter 4 tests pass.

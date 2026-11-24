@@ -155,8 +155,10 @@ public sealed partial class DocumentsViewModel : ObservableObject
     /// <summary>Gets the line shown while no document has been written yet.</summary>
     public string EmptyStateText => "No documents yet. Run the analysis to produce them.";
 
-    /// <summary>Gets a value indicating whether the project has no written document.</summary>
-    public bool ShowEmptyState => !Tree.SelectMany(group => group.Rows).Any(row => row.Exists);
+    /// <summary>
+    /// Gets a value indicating whether the project has no written document and nothing is open in the viewer.
+    /// </summary>
+    public bool ShowEmptyState => !HasPreview && !Tree.SelectMany(group => group.Rows).Any(row => row.Exists);
 
     /// <summary>
     /// Rebuilds the tree and marks which documents already exist in the outputs folder.
@@ -256,6 +258,8 @@ public sealed partial class DocumentsViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedDocument));
         OnPropertyChanged(nameof(ShowEmptyState));
     }
+
+    partial void OnHasPreviewChanged(bool value) => OnPropertyChanged(nameof(ShowEmptyState));
 
     private void CountConfidence(DocumentModel document)
     {
