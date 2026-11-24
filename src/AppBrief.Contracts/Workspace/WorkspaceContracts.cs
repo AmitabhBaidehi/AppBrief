@@ -15,7 +15,8 @@ public sealed record WorkspaceProjectFile(
     string? ClientLabel = null,
     IReadOnlyList<string>? InputPaths = null,
     DateTimeOffset? CreatedAtUtc = null,
-    DateTimeOffset? LastOpenedAtUtc = null);
+    DateTimeOffset? LastOpenedAtUtc = null,
+    IReadOnlyList<SuppliedDocumentEntry>? SuppliedDocuments = null);
 
 /// <summary>
 /// Resolved paths within an initialized or opened workspace folder layout (SRS Section 12).

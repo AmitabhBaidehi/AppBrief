@@ -47,6 +47,7 @@ public static class CompositionRoot
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton<SuppliedDocumentLibrary>();
+        services.AddSingleton<SuppliedDocumentStore>();
         services.AddSingleton<IUserPreferencesStore>(_ => new JsonUserPreferencesStore(preferencesDirectory, identity));
         services.AddSingleton<ICodeInventoryService, CodeInventoryService>();
         services.AddSingleton(TimeProvider.System);

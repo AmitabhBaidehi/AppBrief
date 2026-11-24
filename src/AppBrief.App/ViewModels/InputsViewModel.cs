@@ -13,6 +13,27 @@ using CommunityToolkit.Mvvm.Input;
 namespace AppBrief.App.ViewModels;
 
 /// <summary>
+/// One selectable supplied-document class.
+/// </summary>
+/// <param name="Value">Class value.</param>
+/// <param name="Label">Name shown in the list.</param>
+public sealed record SuppliedDocumentTypeOption(SuppliedDocumentType Value, string Label);
+
+/// <summary>
+/// One supplied-document row (FR-INP-06).
+/// </summary>
+/// <param name="Entry">Stored document.</param>
+/// <param name="SizeText">Human-readable size.</param>
+public sealed record SuppliedDocumentItem(SuppliedDocumentEntry Entry, string SizeText)
+{
+    /// <summary>Gets the original file name.</summary>
+    public string FileName => Entry.OriginalFileName;
+
+    /// <summary>Gets the stored class.</summary>
+    public SuppliedDocumentType Type => Entry.Type;
+}
+
+/// <summary>
 /// A finding shown before a run (FR-INP-12, NFR-USA-02).
 /// </summary>
 /// <param name="Message">What is wrong.</param>
@@ -24,6 +45,9 @@ public sealed record ValidationIssue(string Message, string Fix, bool IsError)
     public string Display => IsError
         ? $"✖ {Message} What to do: {Fix}"
         : $"▲ {Message} What to do: {Fix}";
+
+    /// <summary>Gets the neutral hint shown before the user has taken an action.</summary>
+    public string Hint => $"{Message} {Fix}";
 }
 
 /// <summary>
@@ -36,6 +60,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly IUserPreferencesStore _preferences;
     private readonly ICodeInventoryService _inventoryService;
     private readonly SqlConnectionTester _connectionTester;
+    private readonly SuppliedDocumentStore _suppliedStore;
+    private readonly IFilePicker _filePicker;
 
     private readonly TimeProvider _timeProvider;
 
@@ -116,6 +142,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private SqlAuthMode _authMode = SqlAuthMode.Windows;
 
+    [ObservableProperty]
+    private string _suppliedStatusText = "Files are saved with the project. Reading them comes in a later release.";
+
     /// <summary>
     /// Initializes the Inputs view model.
     /// </summary>
@@ -131,7 +160,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         IUserPreferencesStore preferences,
         ICodeInventoryService inventoryService,
         SqlConnectionTester connectionTester,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        SuppliedDocumentStore? suppliedDocumentStore = null,
+        IFilePicker? filePicker = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
@@ -139,6 +170,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _inventoryService = inventoryService ?? throw new ArgumentNullException(nameof(inventoryService));
         _connectionTester = connectionTester ?? throw new ArgumentNullException(nameof(connectionTester));
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _suppliedStore = suppliedDocumentStore ?? new SuppliedDocumentStore();
+        _filePicker = filePicker ?? new NoFilePicker();
 
         var stored = preferences.Load();
         foreach (var item in stored.RecentWorkspaces)
@@ -180,6 +213,30 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets the current validation findings.</summary>
     public ObservableCollection<ValidationIssue> Issues { get; } = new();
+
+    /// <summary>Gets the supplied documents stored with the project, in add order (FR-INP-06).</summary>
+    public ObservableCollection<SuppliedDocumentItem> SuppliedDocuments { get; } = new();
+
+    /// <summary>Gets the classes the Type column offers.</summary>
+    public IReadOnlyList<SuppliedDocumentTypeOption> SuppliedTypeOptions { get; } = new[]
+    {
+        new SuppliedDocumentTypeOption(SuppliedDocumentType.RequirementDocument, "Requirement document"),
+        new SuppliedDocumentTypeOption(SuppliedDocumentType.TestCases, "Test cases"),
+        new SuppliedDocumentTypeOption(SuppliedDocumentType.FlowDiagram, "Flow diagram"),
+        new SuppliedDocumentTypeOption(SuppliedDocumentType.DesignNote, "Design note"),
+        new SuppliedDocumentTypeOption(SuppliedDocumentType.UserManual, "User manual"),
+        new SuppliedDocumentTypeOption(SuppliedDocumentType.Other, "Other")
+    };
+
+    /// <summary>Gets the counter chip text.</summary>
+    public string SuppliedCountText => $"{SuppliedDocuments.Count} of {SuppliedDocumentStore.MaxDocuments} files";
+
+    /// <summary>Gets a value indicating whether the supplied-document table is shown.</summary>
+    public bool HasSuppliedDocuments => SuppliedDocuments.Count > 0;
+
+    /// <summary>Gets the accepted types line.</summary>
+    public string SuppliedTypesText => "md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg" +
+        ". Old formats such as doc, xls, ppt and vsd are not accepted.";
 
     /// <summary>Gets a value indicating whether the last connection test succeeded.</summary>
     public bool HasValidDatabaseInput => ConnectionSucceeded && !string.IsNullOrWhiteSpace(SelectedDatabase);
@@ -334,6 +391,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
             ProjectName = project.ProjectName;
             ClientLabel = project.ClientLabel ?? string.Empty;
+            LoadSuppliedDocuments(project.SuppliedDocuments);
 
             var inputPaths = project.InputPaths;
             var firstInput = inputPaths is { Count: > 0 } ? inputPaths[0] : null;
@@ -523,6 +581,126 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Adds files chosen with the picker (FR-INP-06).
+    /// </summary>
+    [RelayCommand]
+    public async Task AddSuppliedDocumentsAsync()
+    {
+        if (!HasProject)
+        {
+            SuppliedStatusText = "Create the project first so the files have a place to live.";
+            return;
+        }
+
+        var files = _filePicker.PickFiles("Choose existing project documents");
+        await AddSuppliedFilesAsync(files).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Adds files dropped on the drop zone or chosen with the picker (FR-INP-06).
+    /// </summary>
+    /// <param name="paths">Files to copy into the project.</param>
+    /// <returns>A task that completes when every file has been handled.</returns>
+    public async Task AddSuppliedFilesAsync(IReadOnlyList<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        if (!HasProject || string.IsNullOrWhiteSpace(WorkspaceFolder))
+        {
+            SuppliedStatusText = "Create the project first so the files have a place to live.";
+            return;
+        }
+
+        var messages = new List<string>();
+        var added = 0;
+
+        foreach (var path in paths)
+        {
+            var existing = SuppliedDocuments.Select(row => row.Entry).ToList();
+            var result = await _suppliedStore.AddAsync(WorkspaceFolder, existing, path).ConfigureAwait(true);
+
+            if (result is { IsAccepted: true, Entry: not null })
+            {
+                SuppliedDocuments.Add(new SuppliedDocumentItem(result.Entry, FormatSize(result.Entry.SizeBytes)));
+                added++;
+            }
+            else if (!string.IsNullOrWhiteSpace(result.Message))
+            {
+                messages.Add(result.Message);
+            }
+        }
+
+        SuppliedStatusText = (added, messages.Count) switch
+        {
+            (0, 0) => "No files were chosen.",
+            (0, _) => messages[0],
+            (_, 0) => $"Saved {added} of {SuppliedDocuments.Count} files with the project.",
+            _ => $"Saved {added}. {messages[0]}"
+        };
+
+        NotifySuppliedChanged();
+        PersistSuppliedDocuments();
+    }
+
+    /// <summary>
+    /// Removes a supplied document from the project, leaving the original file untouched.
+    /// </summary>
+    /// <param name="row">Row chosen by the user.</param>
+    [RelayCommand]
+    public void RemoveSuppliedDocument(SuppliedDocumentItem? row)
+    {
+        if (row is null || string.IsNullOrWhiteSpace(WorkspaceFolder))
+        {
+            return;
+        }
+
+        if (!_suppliedStore.Remove(WorkspaceFolder, row.Entry))
+        {
+            SuppliedStatusText = "The copy could not be removed. Close any program using it and try again.";
+            return;
+        }
+
+        SuppliedDocuments.Remove(row);
+        SuppliedStatusText = $"Removed {row.FileName} from the project. The original file was not changed.";
+        NotifySuppliedChanged();
+        PersistSuppliedDocuments();
+    }
+
+    /// <summary>
+    /// Changes the class of a supplied document and saves it.
+    /// </summary>
+    /// <param name="row">Row being edited.</param>
+    /// <param name="type">New class.</param>
+    public void ChangeSuppliedType(SuppliedDocumentItem? row, SuppliedDocumentType type)
+    {
+        if (row is null || row.Entry.Type == type)
+        {
+            return;
+        }
+
+        var index = SuppliedDocuments.IndexOf(row);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var updated = row.Entry with { Type = type };
+        SuppliedDocuments[index] = new SuppliedDocumentItem(updated, row.SizeText);
+        PersistSuppliedDocuments();
+    }
+
+    /// <summary>
+    /// Saves the current supplied-document list in the project file.
+    /// </summary>
+    public void PersistSuppliedDocuments()
+    {
+        if (HasProject)
+        {
+            SaveProjectNow();
+        }
+    }
+
+    /// <summary>
     /// Moves on to the analysis plan.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -699,7 +877,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 ClientLabel: string.IsNullOrWhiteSpace(ClientLabel) ? null : ClientLabel.Trim(),
                 InputPaths: InputPaths(),
                 CreatedAtUtc: existing.CreatedAtUtc,
-                LastOpenedAtUtc: DateTimeOffset.UtcNow);
+                LastOpenedAtUtc: DateTimeOffset.UtcNow,
+                SuppliedDocuments: SuppliedDocuments.Select(row => row.Entry).ToList());
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
             AutoSaveText = "Saved automatically";
@@ -708,6 +887,43 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         {
             AutoSaveText = "Not saved: " + ex.Message;
         }
+    }
+
+    private void LoadSuppliedDocuments(IReadOnlyList<SuppliedDocumentEntry>? entries)
+    {
+        SuppliedDocuments.Clear();
+
+        foreach (var entry in entries ?? Array.Empty<SuppliedDocumentEntry>())
+        {
+            SuppliedDocuments.Add(new SuppliedDocumentItem(entry, FormatSize(entry.SizeBytes)));
+        }
+
+        SuppliedStatusText = SuppliedDocuments.Count == 0
+            ? "Files are saved with the project. Reading them comes in a later release."
+            : $"{SuppliedDocuments.Count} files are saved with this project.";
+        NotifySuppliedChanged();
+    }
+
+    private void NotifySuppliedChanged()
+    {
+        OnPropertyChanged(nameof(SuppliedDocuments));
+        OnPropertyChanged(nameof(SuppliedCountText));
+        OnPropertyChanged(nameof(HasSuppliedDocuments));
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024)
+        {
+            return $"{bytes} B";
+        }
+
+        if (bytes < 1024 * 1024)
+        {
+            return $"{bytes / 1024} KB";
+        }
+
+        return $"{bytes / (1024 * 1024)} MB";
     }
 
     private void SuggestResultsFolder()
@@ -807,5 +1023,10 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         {
             RecentServers.Add(item);
         }
+    }
+
+    private sealed class NoFilePicker : IFilePicker
+    {
+        public IReadOnlyList<string> PickFiles(string title) => Array.Empty<string>();
     }
 }

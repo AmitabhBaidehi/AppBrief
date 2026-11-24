@@ -38,6 +38,36 @@ public partial class InputsView : UserControl
         }
     }
 
+    private void OnSuppliedDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void OnSuppliedDrop(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+
+        if (DataContext is not InputsViewModel viewModel || !e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            return;
+        }
+
+        var paths = e.Data.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
+        await viewModel.AddSuppliedFilesAsync(paths);
+    }
+
+    private void OnSuppliedTypeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox box
+            && box.DataContext is SuppliedDocumentItem row
+            && box.SelectedItem is SuppliedDocumentTypeOption option
+            && DataContext is InputsViewModel viewModel)
+        {
+            viewModel.ChangeSuppliedType(row, option.Value);
+        }
+    }
+
     private void OnRecentSourceSelected(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ListBox list && list.SelectedItem is string path)

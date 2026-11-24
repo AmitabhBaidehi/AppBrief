@@ -304,13 +304,97 @@
                 </UniformGrid>
 
                 <!-- Supplied documents -->
-                <Border Style="{StaticResource CardStyle}" IsEnabled="False" Padding="16">
-                    <Grid>
-                        <TextBlock Text="Supplied documents" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
-                        <Border Style="{StaticResource ChipOptional}" HorizontalAlignment="Right">
-                            <TextBlock Text="Available later" FontSize="11" FontWeight="SemiBold" />
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Existing documents (optional)" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource ChipInfo}" HorizontalAlignment="Right"
+                                    AutomationProperties.Name="Document count">
+                                <TextBlock Text="{Binding SuppliedCountText}" Style="{StaticResource ChipTextInfo}" />
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource InlineMessage}" Margin="0,12,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{StaticResource InfoChipTextBrush}"
+                                               Margin="0,0,8,0" VerticalAlignment="Top" />
+                                <TextBlock Text="Files are saved with the project now. Reading them and checking them against the code comes later."
+                                           Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </Border>
-                    </Grid>
+
+                        <Grid Margin="0,12,0,0" AllowDrop="True" Drop="OnSuppliedDrop" DragOver="OnSuppliedDragOver"
+                              AutomationProperties.Name="Drop documents here">
+                            <Rectangle RadiusX="8" RadiusY="8" Stroke="{StaticResource ControlBorderBrush}"
+                                       StrokeThickness="1" StrokeDashArray="4 3" Fill="{StaticResource AppBackgroundBrush}" />
+                            <StackPanel Margin="16,20" HorizontalAlignment="Center">
+                                <TextBlock Text="Drag test cases, user manuals, requirement documents or flow diagrams here"
+                                           Style="{StaticResource BodyText}" HorizontalAlignment="Center" TextAlignment="Center" />
+                                <Button Content="Choose files..." Style="{StaticResource SecondaryButton}" Margin="0,10,0,0"
+                                        HorizontalAlignment="Center"
+                                        Command="{Binding AddSuppliedDocumentsCommand}"
+                                        AutomationProperties.Name="Choose existing project documents" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding SuppliedTypesText}" Style="{StaticResource HelperText}" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding SuppliedStatusText}" Style="{StaticResource HelperText}" Margin="0,6,0,0"
+                                   AutomationProperties.Name="Supplied documents status" />
+
+                        <Grid Margin="0,14,0,0"
+                              Visibility="{Binding HasSuppliedDocuments, Converter={StaticResource BooleanToVisibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="File" Style="{StaticResource LabelText}" />
+                            <TextBlock Grid.Column="1" Text="Type" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
+                            <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
+                            <TextBlock Grid.Column="3" Text="Status" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
+                            <TextBlock Grid.Column="4" Text="Remove" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding SuppliedDocuments}" Margin="0,4,0,0"
+                                      AutomationProperties.Name="Supplied documents">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:SuppliedDocumentItem}">
+                                    <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding FileName}" Style="{StaticResource BodyText}"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <ComboBox Grid.Column="1" Margin="12,0,0,0" Height="32" FontSize="13"
+                                                      Style="{StaticResource ComboBoxInput}"
+                                                      ItemsSource="{Binding DataContext.SuppliedTypeOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                      SelectedValue="{Binding Type, Mode=OneWay}"
+                                                      SelectionChanged="OnSuppliedTypeChanged"
+                                                      AutomationProperties.Name="Document type" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource HelperText}"
+                                                       Margin="12,0,0,0" VerticalAlignment="Center" />
+                                            <Border Grid.Column="3" Style="{StaticResource ChipSuccess}" Margin="12,0,0,0">
+                                                <TextBlock Text="Saved" Style="{StaticResource ChipTextSuccess}" />
+                                            </Border>
+                                            <Button Grid.Column="4" Content="Remove" Style="{StaticResource DangerButton}"
+                                                    Height="30" Margin="12,0,0,0"
+                                                    Command="{Binding DataContext.RemoveSuppliedDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    AutomationProperties.Name="Remove this document" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </Border>
 
                 <!-- Findings -->
