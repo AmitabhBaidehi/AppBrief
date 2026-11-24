@@ -1,6 +1,7 @@
 using AppBrief.Contracts.Coverage;
 using AppBrief.Contracts.Facts;
 using AppBrief.Documents.Catalog;
+using AppBrief.Documents.Coverage;
 using AppBrief.Documents.Generators;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
@@ -19,6 +20,7 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
 
     private readonly IFactStore _factStore;
     private readonly ICoverageLedger? _coverageLedger;
+    private readonly IEntityCoverageLedger? _mentionLedger;
     private readonly string _projectName;
     private readonly string? _databaseName;
     private readonly TimeProvider _timeProvider;
@@ -32,13 +34,15 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
     /// <param name="projectName">Project identity.</param>
     /// <param name="databaseName">Database identity for document 2.</param>
     /// <param name="timeProvider">Time provider used by the generators.</param>
+    /// <param name="mentionLedger">Optional ledger that records which section mentions which entity (FR-FACT-05).</param>
     public ExporterDocumentProducer(
         int documentNumber,
         IFactStore factStore,
         ICoverageLedger? coverageLedger,
         string projectName,
         string? databaseName,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IEntityCoverageLedger? mentionLedger = null)
     {
         if (documentNumber is not (1 or 2))
         {
@@ -47,6 +51,7 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
 
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
         _coverageLedger = coverageLedger;
+        _mentionLedger = mentionLedger;
         _projectName = projectName ?? throw new ArgumentNullException(nameof(projectName));
         _databaseName = databaseName;
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -74,6 +79,11 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
 
         var document = await BuildDocumentAsync(cancellationToken).ConfigureAwait(false);
         Directory.CreateDirectory(outputDirectory);
+
+        if (_mentionLedger is not null)
+        {
+            await DocumentMentionRecorder.RecordAsync(DocumentNumber, document, _mentionLedger, cancellationToken).ConfigureAwait(false);
+        }
 
         var paths = new List<string>();
         foreach (var extension in new[] { "docx", "md" })

@@ -817,3 +817,27 @@
   (12 + 46 + 220 + 29), 0 failed, 0 skipped.
 - NOT STARTED: phase 2 (document 15) and phase 3 (document 3 and the 100-page measurement). Neither generator,
   its registration, nor its tests exist; NFR-PRF-06 is therefore unmeasured.
+
+## M11
+
+- Phase 1 single source of truth: `SuppliedDocumentLibrary` and its 12 tests are gone; supplied documents are kept only
+  by `SuppliedDocumentStore` behind the project file and edited only on Inputs. The Documents screen lost its card,
+  its commands and its file-picker dependency, and takes readiness from `DocumentGeneratorRegistry` (Plan and
+  Documents now agree for all 16 documents, asserted). The 50 MB cap and the file-name classification were removed
+  with the library (classification is P3, FR-INP-07). No migration: the app is unreleased.
+  Blocked: `DeliverableCatalog.AvailableDocumentIds`/`IsAvailable` still exist because the existing
+  `DeliverableCatalogTests.Availability_ListsOnlyDocumentsWithAGenerator` asserts them and is not in the approved
+  test-change list; the application no longer reads them.
+- Phase 2 wiring: `PipelineRunHost` plans a `documents.write` step (L3Writing) after every extraction stage and runs
+  `DocumentWritingStage` with documents 1 and 2, an `SqliteEntityCoverageLedger`, and the live sink attached in
+  `CompositionRoot` (`AttachArtifactSink`), so `LiveRunViewModel.Publish` fires per written document. Plan screen shows
+  "Writing documents". Revision folder stays `outputs/1.0`.
+- Tests: `DocumentStageWiringTests` (2) and `SingleSourceOfTruthTests` (2). Approved existing-test changes:
+  `RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters` now asserts stage names in plan order and Entities 7
+  (the document stage adds one work unit); `SuppliedDocumentLibraryTests` removed. No other test changed.
+- End to end (golden-webforms, real host): 1 document written — DOCX 6,068 B and Markdown 4,990 B, OpenXmlValidator 0
+  errors, Markdown byte-identical on a second run, document 2 skipped with a database reason, entity_mentions rows
+  present. db500 was NOT run: the Integration tests that need SQL Server are skipped on this machine (4 skipped).
+- Observed flake: `PlanCatalogTests.Status_BecomesWillBeProduced_WhenTheSourceInputIsValid` failed once in fast run 2 of
+  5 solution-wide runs and passed in 9 subsequent App-only runs; message not captured. It is untouched by this task.
+- Counts: fast 298 - 12 + 4 = 290 (12 + 48 + 203 + 27); full 307 - 12 + 4 = 299 (12 + 29 + 204 + 50 + 4 skipped).

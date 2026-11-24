@@ -170,7 +170,10 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         Stages.Add(new PlanStageItem("Code extraction", "L1", "C#, WebForms, MVC, services and SharePoint markup, read without building.", codeReason is null, codeReason));
         Stages.Add(new PlanStageItem("Database inventory", "L0", "Schema objects, read through a read-only connection.", databaseReason is null, databaseReason));
         Stages.Add(new PlanStageItem("Database analysis", "L2", "Keys, indexes, dependencies and subject areas.", databaseReason is null, databaseReason));
-        Stages.Add(new PlanStageItem("Documents", "L4", "The documentation pack.", false, "Available later."));
+        var documentReason = _inputs.HasValidCodeInput || _inputs.HasValidDatabaseInput
+            ? null
+            : "Add a source folder or a database on the Inputs screen.";
+        Stages.Add(new PlanStageItem("Writing documents", "L3", "Writes every document whose inputs are valid.", documentReason is null, documentReason));
 
         Stats.Clear();
         Stats.Add(new PlanStatItem("Projects", _inputs.HasScanResults ? _inputs.ProjectsCount.ToString(CultureInfo.InvariantCulture) : "—"));

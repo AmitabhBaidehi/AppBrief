@@ -1,7 +1,9 @@
 using System.IO;
 using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Workspace;
+using AppBrief.Documents.Stages;
 using AppBrief.Extractors.Code.Stage;
 using AppBrief.Extractors.Database.Catalog;
 using AppBrief.Extractors.Database.Stage;
@@ -17,12 +19,17 @@ namespace AppBrief.App.Run;
 /// </summary>
 public sealed class PipelineRunHost : IRunHost, IDisposable
 {
+    /// <summary>Plan step that writes the documents.</summary>
+    public const string DocumentsStepId = "documents.write";
+
     private readonly IWorkspaceService _workspace;
     private readonly SemaphoreSlim _initLock = new(1, 1);
 
     private RunRequest? _request;
     private SqliteFactStore? _factStore;
     private SqliteCoverageLedger? _coverageLedger;
+    private SqliteEntityCoverageLedger? _entityCoverage;
+    private IDocumentArtifactSink? _sink;
     private bool _disposed;
 
     /// <summary>
@@ -32,6 +39,18 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     public PipelineRunHost(IWorkspaceService workspace)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
+    }
+
+    /// <summary>Gets what the document stage did in the last run.</summary>
+    public DocumentStageOutcome? LastDocumentOutcome { get; private set; }
+
+    /// <summary>
+    /// Attaches the receiver that publishes each document as soon as it is ready (FR-PRG-05).
+    /// </summary>
+    /// <param name="sink">Receiver, usually the live run view model.</param>
+    public void AttachArtifactSink(IDocumentArtifactSink sink)
+    {
+        _sink = sink ?? throw new ArgumentNullException(nameof(sink));
     }
 
     /// <inheritdoc />
@@ -63,6 +82,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             throw new InvalidOperationException("There is nothing to analyse. What to do: add a source folder or a database on the Inputs screen.");
         }
 
+        steps.Add(new PlanStep(
+            new StepId(DocumentsStepId),
+            new StageId(DocumentWritingStage.StageName),
+            PipelineLayer.L3Writing,
+            steps.Select(step => step.Id).ToList()));
+
         return RunPlanBuilder.Build(new RunId("run-" + Guid.NewGuid().ToString("N")), steps);
     }
 
@@ -92,8 +117,35 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             stages.Add(new DatabaseSubjectAreaStage(factStore, databaseName));
         }
 
+        var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
+        var databaseForDocuments = request.Database is null
+            ? null
+            : string.IsNullOrWhiteSpace(request.DatabaseName) ? request.Database.Database : request.DatabaseName;
+
+        var producers = new List<IDocumentProducer>
+        {
+            new ExporterDocumentProducer(1, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(2, factStore, ledger, request.ProjectName, databaseForDocuments, TimeProvider.System, _entityCoverage)
+        };
+
+        var documentInputs = new DocumentStageInputs(
+            !string.IsNullOrWhiteSpace(request.SourceRoot),
+            request.Database is not null,
+            request.ProjectName,
+            databaseForDocuments);
+
+        var documentStage = new DocumentWritingStage(
+            producers,
+            documentInputs,
+            Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder),
+            _sink,
+            TimeProvider.System);
+        stages.Add(documentStage);
+
         var engine = new PipelineEngine(stages);
-        return await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
+        var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
+        LastDocumentOutcome = documentStage.LastOutcome;
+        return result;
     }
 
     /// <inheritdoc />
@@ -130,6 +182,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             return;
         }
 
+        _entityCoverage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _coverageLedger?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _factStore?.Dispose();
         _initLock.Dispose();
@@ -156,9 +209,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             await factStore.InitializeAsync(cancellationToken).ConfigureAwait(false);
             var ledger = new SqliteCoverageLedger(Path.Combine(layout.RootDirectory, "coverage.db"));
             await ledger.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            var entityCoverage = new SqliteEntityCoverageLedger(Path.Combine(layout.RootDirectory, "entity-coverage.db"));
+            await entityCoverage.InitializeAsync(cancellationToken).ConfigureAwait(false);
 
             _factStore = factStore;
             _coverageLedger = ledger;
+            _entityCoverage = entityCoverage;
         }
         finally
         {

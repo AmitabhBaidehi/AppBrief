@@ -46,14 +46,14 @@ public static class CompositionRoot
         services.AddSingleton<SqlConnectionTester>();
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
-        services.AddSingleton<SuppliedDocumentLibrary>();
         services.AddSingleton<SuppliedDocumentStore>();
         services.AddSingleton<IUserPreferencesStore>(_ => new JsonUserPreferencesStore(preferencesDirectory, identity));
         services.AddSingleton<ICodeInventoryService, CodeInventoryService>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IUiDispatcher, WpfDispatcher>();
         services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
-        services.AddSingleton<IRunHost, PipelineRunHost>();
+        services.AddSingleton<PipelineRunHost>();
+        services.AddSingleton<IRunHost>(provider => provider.GetRequiredService<PipelineRunHost>());
 
         services.AddSingleton<InputsViewModel>();
         services.AddSingleton<AnalysisPlanViewModel>();
@@ -74,6 +74,12 @@ public static class CompositionRoot
     {
         var services = new ServiceCollection();
         AddAppServices(services, preferencesDirectory);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        // Each document is published to the live run screen as soon as it is ready (FR-PRG-05).
+        provider.GetRequiredService<PipelineRunHost>()
+            .AttachArtifactSink(provider.GetRequiredService<LiveRunViewModel>());
+
+        return provider;
     }
 }

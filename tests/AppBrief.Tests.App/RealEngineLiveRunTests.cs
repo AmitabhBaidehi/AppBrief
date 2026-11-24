@@ -14,6 +14,8 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public sealed class RealEngineLiveRunTests
 {
+    private static readonly string[] ExpectedStageNames = { "extractors.code.inventory", "extractors.code.csharp", "documents.write" };
+
     [Test]
     public void RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters()
     {
@@ -32,12 +34,16 @@ public sealed class RealEngineLiveRunTests
         vm.StartAsync(request).GetAwaiter().GetResult();
 
         Assert.That(vm.HeaderState, Is.EqualTo(RunHeaderState.CompletedWithWarnings), "Files=" + vm.Files + " Entities=" + vm.Entities + " Warnings=" + vm.Warnings + " || " + vm.CompletionMessage + " || " + string.Join(" | ", vm.Stages.Select(s => s.Name + "=" + s.StatusLabel + ":" + s.Detail)) + " || " + vm.BuildLogText());
-        Assert.That(vm.Stages.Count, Is.EqualTo(2));
+        Assert.That(
+            vm.Stages.Select(stage => stage.Name).ToList(),
+            Is.EqualTo(ExpectedStageNames),
+            "Stages must run in plan order and end with the document stage");
         Assert.That(vm.Stages.All(stage => stage.Status == StepStatus.Done), Is.True, string.Join(", ", vm.Stages.Select(stage => stage.Name + "=" + stage.StatusLabel)));
         Assert.That(vm.ProgressText, Is.EqualTo("100%"));
         // The engine reports work units per project (1 inventory unit + 5 project units), not per file:
         // file-level counters need stage telemetry that does not exist yet (FR-PRG-03 partial).
-        Assert.That(vm.Entities, Is.EqualTo(6), "Entities=" + vm.Entities);
+        // The document stage adds one work unit of its own (the engine counts units per stage).
+        Assert.That(vm.Entities, Is.EqualTo(7), "Entities=" + vm.Entities);
         Assert.That(vm.FilesText, Is.EqualTo("—"));
         Assert.That(vm.CompletionMessage, Does.Contain("items that need review"));
 
