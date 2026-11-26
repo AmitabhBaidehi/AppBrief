@@ -10,5 +10,6 @@
   <ItemGroup>
     <Content Include="../../appbrief.providers.json" Link="appbrief.providers.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../fixtures/ai/sample-evidence-bundle.json" Link="fixtures/ai/sample-evidence-bundle.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="README.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

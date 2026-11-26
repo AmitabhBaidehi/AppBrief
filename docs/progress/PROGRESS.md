@@ -1173,3 +1173,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Added the self-contained 8-fact synthetic EvidenceBundle fixture. The tool requests one 500–800 word AISectionOutput, writes one timestamped verification JSON file without credentials, reports token/timing/schema/citation/probe metrics, and samples `nvidia-smi` during Ollama runs when available.
 - Offline mock run: 636 words; schema valid; citations structural 8/8 and anchors 8/8; fake-ID rejected Y; wrong-anchor flagged Y; artifact emitted. Peak VRAM N/A for mock. No live provider calls; live: Not verified.
 - Final requested verification: Release build 0 warnings, 0 errors; provider/guardrail tests **24 passed, 0 failed, 0 skipped**; visible-copy test **1 passed, 0 failed, 0 skipped**. No full suite or live calls.
+
+### Recovery thin-slice Step 0 / ProviderCheck package (2026-11-26)
+
+- Published `tools/AppBrief.ProviderCheck` as self-contained `win-x64` into ignored `artifacts/ProviderCheck/` (203 files). Verified the executable, profile JSON, sample fixture and five-line README are present. Existing `.gitignore` already excludes `artifacts/`.
+- Launched the published EXE with `--profile mock` from a separate output directory: 636 words, schema valid, structural/anchor citations 8/8, fake-ID and wrong-anchor probes Y. No live provider call.
+- Package `README.txt` and publish content wiring are source-controlled; the generated package remains local in the ignored artifacts folder for Product Owner transfer.
