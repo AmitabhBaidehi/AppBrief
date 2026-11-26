@@ -50,3 +50,10 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - Cloud profiles require the explicit `--synthetic` switch. The CLI can override model/base URL, and resolves an empty Ollama model from gated `/api/tags` discovery. Remote Ollama endpoints are blocked in LocalOnly unless the operator explicitly selects synthetic mode.
 - Each run creates one `verify-<profile>-<yyyyMMdd-HHmm>.json` artifact using `CreateNew`; output contains no API key. The summary reports model, elapsed time, token counts/rate, schema/citation counts, injected fake-ID and wrong-anchor checks, and optional nvidia-smi peak VRAM.
 - The mock-profile offline smoke run returned a schema-valid 636-word section, 8/8 structurally valid and anchor-valid statements, and successful fake-ID/wrong-anchor probes. Live Ollama/cloud calls remain Not verified; the Product Owner must run production checks.
+
+## Recovery deliverable mapping — thin-slice Phase A
+
+- `RecoveryDeliverableMapping` maps legacy generator IDs 1, 2, 3, 4, 5, 15 to D02, D06, D07, D08, D09, D10. D01/D03/D04/D05 are currently unmapped because no generator was registered for those items at this step.
+- The registry-driven plan uses `Planned` for registered generators and `NotSupportedYet` for unmapped documents. Runtime status overrides are restricted to the deliverable-plan schema enum and known IDs.
+- Existing D06 output may embed database ERD imagery under Section 8; G01 maps to that current output reference. G02/G03 have no equivalent existing output. All diagram plan rows remain `Planned` until a workspace run reports otherwise.
+- `RecoveryDeliverablePlanBuilder.CountRows` derives status totals from document and diagram rows; totals reconcile with the contract's ten documents and three diagrams.

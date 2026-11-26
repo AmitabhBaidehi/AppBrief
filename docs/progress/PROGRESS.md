@@ -1179,3 +1179,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Published `tools/AppBrief.ProviderCheck` as self-contained `win-x64` into ignored `artifacts/ProviderCheck/` (203 files). Verified the executable, profile JSON, sample fixture and five-line README are present. Existing `.gitignore` already excludes `artifacts/`.
 - Launched the published EXE with `--profile mock` from a separate output directory: 636 words, schema valid, structural/anchor citations 8/8, fake-ID and wrong-anchor probes Y. No live provider call.
 - Package `README.txt` and publish content wiring are source-controlled; the generated package remains local in the ignored artifacts folder for Product Owner transfer.
+
+### Recovery thin-slice Phase A / deliverable mapping (2026-11-26)
+
+- Added the legacy-to-recovery mapping and registry-driven plan builder. Legacy IDs 1/2/3/4/5/15 map to D02/D06/D07/D08/D09/D10; D01/D03/D04/D05 have no legacy generator in this phase.
+- D06 currently embeds ERD images in Section 8, so G01 records that source mapping; G01–G03 plan rows remain Planned pending per-workspace outputs. D03/D04/D05 are NotSupportedYet; existing registered documents default Planned.
+- Added allowed per-row status overrides and row-derived status counts. Release build: 0 warnings, 0 errors. New plan tests: **3 passed, 0 failed, 0 skipped**; plan validates against the fixed 10-document + 3-diagram schema and status totals reconcile to 13 rows.
