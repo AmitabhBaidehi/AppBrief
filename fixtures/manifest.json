@@ -1,0 +1,622 @@
+{
+  "manifestVersion": "1.0",
+  "recordedDate": "2026-11-26",
+  "fixtureOwner": "Amitabh (Product Owner)",
+  "fixtures": [
+    {
+      "id": "golden-webforms",
+      "path": "tests/fixtures/golden-webforms",
+      "source": "Synthetic in-repository test fixture",
+      "sourceCommit": "d511138369dd545f4c576b8c6cb59b67d04e2e96",
+      "fileCount": 111,
+      "aggregateSha256": "96f16d0671f2faf2a14acaad87804dc30e4c577c13411072f5af3eee90922d42",
+      "fixtureLicenseFiles": [],
+      "licenseStatus": "Not verified; no fixture-specific LICENSE/COPYING/NOTICE file found",
+      "files": [
+        {
+          "path": "expected-facts.json",
+          "sizeBytes": 90619,
+          "sha256": "05d759d95ab5b13518c9dc1fae92ba4df799b7b03be8e9be4dc1e40aa349e4a2"
+        },
+        {
+          "path": "GoldenShop.Common/bin/dummy.dll",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Common/Diagnostics/NestedContainer.cs",
+          "sizeBytes": 303,
+          "sha256": "810748678f53e9b18c78a383b6560d3e1feed5394b8baf7e9b6300198e07b8a6"
+        },
+        {
+          "path": "GoldenShop.Common/EmptyFile.cs",
+          "sizeBytes": 1,
+          "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        {
+          "path": "GoldenShop.Common/Errors/SyntaxErrorFile.cs",
+          "sizeBytes": 124,
+          "sha256": "1a34269c1ad9ab031be652f94979c028ba2f58e3f2666ab39d3837e369d30f4f"
+        },
+        {
+          "path": "GoldenShop.Common/Extensions/StringExtensions.cs",
+          "sizeBytes": 176,
+          "sha256": "71e14d02c422ef999cdd38bd477fc5aa6e119534a61ba85abd404925c47b7881"
+        },
+        {
+          "path": "GoldenShop.Common/GoldenShop.Common.csproj",
+          "sizeBytes": 274,
+          "sha256": "8568024944d18b7bd892a8eb82e8df4e4a412b5be60067944ee98db615d7c2d0"
+        },
+        {
+          "path": "GoldenShop.Common/Interfaces/IAuditable.cs",
+          "sizeBytes": 184,
+          "sha256": "fe4dfe095ba239011a088fb180d7498914e85d040c0ed407b7fe2a882fbbeb82"
+        },
+        {
+          "path": "GoldenShop.Common/Interfaces/IRepository.cs",
+          "sizeBytes": 294,
+          "sha256": "bd5d0eea5d2791cf5af43f1f7147b8943416e45688148a4fd6565558a2a9f5a4"
+        },
+        {
+          "path": "GoldenShop.Common/Models/Enums.cs",
+          "sizeBytes": 165,
+          "sha256": "64bf059c638a72a8f599d5671785f827a8042d93dd643a699e8a7dff33429018"
+        },
+        {
+          "path": "GoldenShop.Common/Models/Money.cs",
+          "sizeBytes": 449,
+          "sha256": "895ca7ccf047d77673eed2f84fd25af1259d4f3e08258150280e59f7c9210a15"
+        },
+        {
+          "path": "GoldenShop.Common/obj/dummy.pdb",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Common/Plugins/ReflectionPatterns.cs",
+          "sizeBytes": 751,
+          "sha256": "9d8e0a81f8f228eeb8857dda9d13c1fcce560bc1b9f1fea2c74116be1a2df025"
+        },
+        {
+          "path": "GoldenShop.Common/Special/SpecialEncoding.cs",
+          "sizeBytes": 115,
+          "sha256": "cbe6b8a8d5565a0bdb346fc4988ce71decb70bc407eba96f6ad47a855204f4dd"
+        },
+        {
+          "path": "GoldenShop.Core/Attributes/CustomAttributes.cs",
+          "sizeBytes": 451,
+          "sha256": "40bd3fb14061413cacfb94092fd8bc1278355254fa0825a76ba245bfd02ddc5b"
+        },
+        {
+          "path": "GoldenShop.Core/bin/dummy.dll",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Core/Configuration/PaymentConfig.cs",
+          "sizeBytes": 253,
+          "sha256": "9a18c125c8cb7120fe893d7c9f6ee0a43830a5013be6e4a2da289c6633bb9d3f"
+        },
+        {
+          "path": "GoldenShop.Core/Entities/BaseEntity.cs",
+          "sizeBytes": 325,
+          "sha256": "31930274f80db5e666fe0db4f2048e34b73167af261f669d378a7fa3f2d84dbc"
+        },
+        {
+          "path": "GoldenShop.Core/Entities/Customer.cs",
+          "sizeBytes": 250,
+          "sha256": "47ac3b23bccf5fa4a4434c3fcd6a0907ac77b391e7869aee8e6e6c43aa8cb6a5"
+        },
+        {
+          "path": "GoldenShop.Core/Entities/Order.cs",
+          "sizeBytes": 416,
+          "sha256": "76d9765441b10aaa325164159f692401c2f15d4ce5bbb3795d3f9d43545e1aaf"
+        },
+        {
+          "path": "GoldenShop.Core/Entities/OrderItem.cs",
+          "sizeBytes": 210,
+          "sha256": "e65ff736f2d14be5d271b853af1033a3eafc8b6c04d1cbc7fc0490f3c86d4213"
+        },
+        {
+          "path": "GoldenShop.Core/Entities/PremiumCustomer.cs",
+          "sizeBytes": 248,
+          "sha256": "54314780e7f4ac9028e7d30f0b2583ea9405c202c54b0863e69c72480012882f"
+        },
+        {
+          "path": "GoldenShop.Core/Entities/Product.cs",
+          "sizeBytes": 346,
+          "sha256": "56d860a11805408e2d099b1995cff2c5b47a64498b73cfa25000b8abbbd13b9d"
+        },
+        {
+          "path": "GoldenShop.Core/GoldenShop.Core.csproj",
+          "sizeBytes": 658,
+          "sha256": "302aec743b47eb43a09193736c3e37baa226164e5dc5213453df56b0190c00e5"
+        },
+        {
+          "path": "GoldenShop.Core/obj/dummy.pdb",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Core/Policies/CustomerValidationPolicy.cs",
+          "sizeBytes": 133,
+          "sha256": "a13690aa36c9991fc9a83989e20f256bab03de4629aa8826837e385d15987979"
+        },
+        {
+          "path": "GoldenShop.Core/Policies/InventoryPolicy.cs",
+          "sizeBytes": 124,
+          "sha256": "49d06b164afda20acbc7b386faccc4fd508fca866c0b2bf815819cbcdaa7233e"
+        },
+        {
+          "path": "GoldenShop.Core/Policies/PricingRule.cs",
+          "sizeBytes": 120,
+          "sha256": "ac90955b6e24d6ccc398d42228e5e8d4c925eda8b64c8bd197a11c51543e674f"
+        },
+        {
+          "path": "GoldenShop.Core/Services/OrderService.cs",
+          "sizeBytes": 491,
+          "sha256": "67a9d1e969f3abc2f45ca889017984e2710cb7701443004c64a9691700bc83c6"
+        },
+        {
+          "path": "GoldenShop.Data/bin/dummy.dll",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Data/DapperContext.cs",
+          "sizeBytes": 145,
+          "sha256": "9f34a309e01bb3cdc9100702fc4a5bfc0726645a17514b3d2c5663c87d4b6fdf"
+        },
+        {
+          "path": "GoldenShop.Data/GoldenShop.Data.csproj",
+          "sizeBytes": 367,
+          "sha256": "5d8e6995b019234aa866db2fd53b65d0348d6dc1dffdadcc51dcf2ee128bb84c"
+        },
+        {
+          "path": "GoldenShop.Data/Mappings/CategoryMap.cs",
+          "sizeBytes": 116,
+          "sha256": "bfe6ef11ef2e36a49da5ed07ca156d231d9b7329da75603aa5a4a3ab88e8c492"
+        },
+        {
+          "path": "GoldenShop.Data/Mappings/CustomerMap.cs",
+          "sizeBytes": 116,
+          "sha256": "e3d2b49bb9f5e07134105b16de818a2e7d27caf99061943a8e53429af00f77f5"
+        },
+        {
+          "path": "GoldenShop.Data/Mappings/OrderMap.cs",
+          "sizeBytes": 113,
+          "sha256": "3c7199101f82eadeee5c0e8ebe9fa1090b6851a19d4ebce3b062b60c0f54cf80"
+        },
+        {
+          "path": "GoldenShop.Data/Mappings/ProductMap.cs",
+          "sizeBytes": 115,
+          "sha256": "850cf65d4aaf1ed249addabea46c58f8929925c9459f4c00de2adbd952409a12"
+        },
+        {
+          "path": "GoldenShop.Data/obj/dummy.pdb",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Data/Repositories/CategoryRepository.cs",
+          "sizeBytes": 233,
+          "sha256": "38d9de5016d3379a9a926300e7ac1e81b52205910aa89061838c3d6887dcad6a"
+        },
+        {
+          "path": "GoldenShop.Data/Repositories/CustomerRepository.cs",
+          "sizeBytes": 233,
+          "sha256": "156e7b308adc94456444eabd29c0aa495662d5c50e290a764f4c094df95861a7"
+        },
+        {
+          "path": "GoldenShop.Data/Repositories/OrderRepository.cs",
+          "sizeBytes": 230,
+          "sha256": "5d30af222f9c3a270de0e3380d1fafa48248f47eeb0a5c18aa69dd393953530b"
+        },
+        {
+          "path": "GoldenShop.Data/Repositories/ProductRepository.cs",
+          "sizeBytes": 232,
+          "sha256": "f667082050ef60ecc3b11f215cf8f3372f2a702a2963a6c44ef6063a33d99276"
+        },
+        {
+          "path": "GoldenShop.Data/Repositories/UserRepository.cs",
+          "sizeBytes": 229,
+          "sha256": "6d63959fa63b5e320b1b0fd6483acedf3f62e936ac5722a93d8b0c1d7ddfed00"
+        },
+        {
+          "path": "GoldenShop.sln",
+          "sizeBytes": 932,
+          "sha256": "cb3397e04445976c2fb503b771257b71c07136bbfd3d5c336ae2360b2c2f3c06"
+        },
+        {
+          "path": "GoldenShop.Web/About.aspx",
+          "sizeBytes": 1034,
+          "sha256": "3ce244dcd29a94608913246656b4674e9580662b6054c824dc1fc9316b5e4568"
+        },
+        {
+          "path": "GoldenShop.Web/About.aspx.cs",
+          "sizeBytes": 189,
+          "sha256": "678c87537468f2aaa876c4f35d4983aaff5f340773bc09cc4a6a47730189752b"
+        },
+        {
+          "path": "GoldenShop.Web/About.aspx.designer.cs",
+          "sizeBytes": 152,
+          "sha256": "e27bb1d9ada4aca54db6e400c8463982d028c8a8336ab852d775596e75d53bf1"
+        },
+        {
+          "path": "GoldenShop.Web/AdminDashboard.aspx",
+          "sizeBytes": 615,
+          "sha256": "19ff0c5484f52cfac826e2bf143f711b5d3a319aea458366756a7020b855757e"
+        },
+        {
+          "path": "GoldenShop.Web/AdminDashboard.aspx.cs",
+          "sizeBytes": 279,
+          "sha256": "9eca682de357d9fa422b0a16539322802bfc8a9f73c91d45520f3b8cd9204190"
+        },
+        {
+          "path": "GoldenShop.Web/AdminDashboard.aspx.designer.cs",
+          "sizeBytes": 161,
+          "sha256": "e59d31a8679131440ed4357f149cf64e7b52eabf19e21d61c03aaad5e99606b9"
+        },
+        {
+          "path": "GoldenShop.Web/bin/dummy.dll",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Web/CartWidget.ascx",
+          "sizeBytes": 372,
+          "sha256": "79b4f7ab72b28f75f3449d0c8edc212693b1e8dc5b8b0b5de69e625db9410418"
+        },
+        {
+          "path": "GoldenShop.Web/CartWidget.ascx.cs",
+          "sizeBytes": 200,
+          "sha256": "ade040530722e72bf7d3e33706ae8a607471a5fd314564a39ec1a33967a3c4ac"
+        },
+        {
+          "path": "GoldenShop.Web/Catalog.aspx",
+          "sizeBytes": 1588,
+          "sha256": "38308930e66809b90ab123e8aabab37f99cb3976f1434f47f0ae5bb2e5494659"
+        },
+        {
+          "path": "GoldenShop.Web/Catalog.aspx.cs",
+          "sizeBytes": 191,
+          "sha256": "0252e35c1d52ea9b3c653debf6f01545c603322792e6c7507be49e3af5dfc452"
+        },
+        {
+          "path": "GoldenShop.Web/Catalog.aspx.designer.cs",
+          "sizeBytes": 154,
+          "sha256": "1547c25a9705fa893e75bc6625ce4f163d8c1353de20c43c91f65a841cc7486d"
+        },
+        {
+          "path": "GoldenShop.Web/Checkout.aspx",
+          "sizeBytes": 913,
+          "sha256": "1c4898fd617533d5da8280b040a8de85088f8f49f1638a93783e037de7df8b20"
+        },
+        {
+          "path": "GoldenShop.Web/Checkout.aspx.cs",
+          "sizeBytes": 192,
+          "sha256": "371b7a8d5caf3e3d87b568219ce69b3d6e9c6ab7483669ed9a2b62a2c10faf55"
+        },
+        {
+          "path": "GoldenShop.Web/Checkout.aspx.designer.cs",
+          "sizeBytes": 155,
+          "sha256": "e7543d0a24a2eba6d00e2eecdcfd1b169fee2db599dcbf7277209da0c3f22081"
+        },
+        {
+          "path": "GoldenShop.Web/Contact.aspx",
+          "sizeBytes": 1404,
+          "sha256": "f50fd3beb4d8b50b74aaa5c72070f7c6fa7a47ad1e50f00e4501e7a7c26c6989"
+        },
+        {
+          "path": "GoldenShop.Web/Contact.aspx.cs",
+          "sizeBytes": 191,
+          "sha256": "4c1655a7595d6e6d2a26836347e24c18c2832cf64da6d5db0e8d67f65a792405"
+        },
+        {
+          "path": "GoldenShop.Web/Contact.aspx.designer.cs",
+          "sizeBytes": 154,
+          "sha256": "4b2ed4cd5b857f274818212fb6a94269b4f424f195c4ae82eda2ade48b966651"
+        },
+        {
+          "path": "GoldenShop.Web/Default.aspx",
+          "sizeBytes": 1569,
+          "sha256": "9a4bda76fbc76d2531f10ff90fb33ca5f83ed4d333f7b05370598299a23db8fc"
+        },
+        {
+          "path": "GoldenShop.Web/Default.aspx.cs",
+          "sizeBytes": 191,
+          "sha256": "0efda2a718c15e6f09b3417cfacc0e8d3e5337ea06c6be44f9b530d6714d6d05"
+        },
+        {
+          "path": "GoldenShop.Web/Default.aspx.designer.cs",
+          "sizeBytes": 154,
+          "sha256": "454d0df07894cc9033c9ac6734eff75b4390eea9f6075d926f59eae76ed05b45"
+        },
+        {
+          "path": "GoldenShop.Web/Footer.ascx",
+          "sizeBytes": 411,
+          "sha256": "d9744337a6bcb58ddb1dd807f3556965eeaa1292b8430253267c7654ba36ae89"
+        },
+        {
+          "path": "GoldenShop.Web/Footer.ascx.cs",
+          "sizeBytes": 196,
+          "sha256": "2ba0d0f4f7506515bdfcd3819437bffc61b07d4189a90e5e8a8843d03a63b4e0"
+        },
+        {
+          "path": "GoldenShop.Web/Global.asax",
+          "sizeBytes": 94,
+          "sha256": "fcef968cf31c38e16771e976ee12e7cfe356a690054e743f40088a595c8e95a1"
+        },
+        {
+          "path": "GoldenShop.Web/Global.asax.cs",
+          "sizeBytes": 178,
+          "sha256": "116710f77852b030c0f980347521c6d5cf4a4ccaae526459cae87cc97677fd69"
+        },
+        {
+          "path": "GoldenShop.Web/GoldenShop.Web.csproj",
+          "sizeBytes": 1278,
+          "sha256": "1db2e858477a4af91c38fde04db6155a0954dd7a99e45ff443a61aecd53a7a46"
+        },
+        {
+          "path": "GoldenShop.Web/Handlers/ProductImageHandler.cs",
+          "sizeBytes": 221,
+          "sha256": "64846da9b66e23ba0663ec0587a5e44ebbebcd0c08268b2ca7c6d95ec84a1557"
+        },
+        {
+          "path": "GoldenShop.Web/Handlers/ReportExportHandler.cs",
+          "sizeBytes": 221,
+          "sha256": "d14431520b4c005955613d28d824eb1f1d6680baf31192edbe615907c355ea72"
+        },
+        {
+          "path": "GoldenShop.Web/Header.ascx",
+          "sizeBytes": 390,
+          "sha256": "0851f8dbc4c8ea1440eb5058e4a10f90dcd435f01d9e89ab5296d2a08b16add3"
+        },
+        {
+          "path": "GoldenShop.Web/Header.ascx.cs",
+          "sizeBytes": 196,
+          "sha256": "0c4b46b32d9b6659662188214350693936f694f4873e08c65d4c0d3e7aad1a8c"
+        },
+        {
+          "path": "GoldenShop.Web/Login.aspx",
+          "sizeBytes": 680,
+          "sha256": "990e9e9b7acf2bf37bd0327a82346b43124c37a5feffb7799ffe444cadf2b661"
+        },
+        {
+          "path": "GoldenShop.Web/Login.aspx.cs",
+          "sizeBytes": 189,
+          "sha256": "85665cfc97db3ff2bfcd6d9893d96dd7227c8042ad06d02d36a8b1382a01fa9d"
+        },
+        {
+          "path": "GoldenShop.Web/Login.aspx.designer.cs",
+          "sizeBytes": 152,
+          "sha256": "155a20d0ad9a4bf442f65ff18dc31215d72b239da233f98225c27eb8c51bfdef"
+        },
+        {
+          "path": "GoldenShop.Web/Modules/AuthenticationModule.cs",
+          "sizeBytes": 207,
+          "sha256": "b023c3f2c7630d5c0f8d1ccfd71efdab9aa2fd48a4dfc911756bd5e768b939f5"
+        },
+        {
+          "path": "GoldenShop.Web/Navigation.ascx",
+          "sizeBytes": 466,
+          "sha256": "b5b9ed77838c5069198ee336127425f53fd8dbc935efad9a05d8e6b979304c47"
+        },
+        {
+          "path": "GoldenShop.Web/Navigation.ascx.cs",
+          "sizeBytes": 200,
+          "sha256": "ba1bd0debaca026ab02e5ba46414d87eaac016d1dde5490ac34d7beeff60c697"
+        },
+        {
+          "path": "GoldenShop.Web/obj/dummy.pdb",
+          "sizeBytes": 6,
+          "sha256": "9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd"
+        },
+        {
+          "path": "GoldenShop.Web/OrderHistory.aspx",
+          "sizeBytes": 781,
+          "sha256": "7f8da9101063efe4ed47addf047cb7f0c827939a311ccf9d21ddb77fb04ee2a0"
+        },
+        {
+          "path": "GoldenShop.Web/OrderHistory.aspx.cs",
+          "sizeBytes": 285,
+          "sha256": "97137feaba2e1a43970c65964c672404e7a722ada8776553717d98ed54b7317e"
+        },
+        {
+          "path": "GoldenShop.Web/OrderHistory.aspx.designer.cs",
+          "sizeBytes": 159,
+          "sha256": "b1260c66a8724ed5cd8bf3d134e8b47e4c5bdb2a5e4420daa9f14c0942e6ffe2"
+        },
+        {
+          "path": "GoldenShop.Web/packages.config",
+          "sizeBytes": 300,
+          "sha256": "a246c88cc897c3b5e39847862a3b50a97e7d209e61facd5ac4bc8ce6b33f5acb"
+        },
+        {
+          "path": "GoldenShop.Web/ProductDetails.aspx",
+          "sizeBytes": 809,
+          "sha256": "e1f01cb1a5cdaa68e7fda95eeaedd3ba409ec5e0ebccf0fe8b513cc84dc6cf2b"
+        },
+        {
+          "path": "GoldenShop.Web/ProductDetails.aspx.cs",
+          "sizeBytes": 198,
+          "sha256": "fe99fa94d88e8ec8bea9287760825544ed35d496fc7873c80df895a47f5047ab"
+        },
+        {
+          "path": "GoldenShop.Web/ProductDetails.aspx.designer.cs",
+          "sizeBytes": 161,
+          "sha256": "f09592b162802a9817fe26beee286a151acf647f1a187759516e38cd5fc42c64"
+        },
+        {
+          "path": "GoldenShop.Web/ProductImage.ashx",
+          "sizeBytes": 84,
+          "sha256": "cb4fcf0fde860282dad0447da18652cc2272f1f96304c5b04ee3f82712a8548d"
+        },
+        {
+          "path": "GoldenShop.Web/Register.aspx",
+          "sizeBytes": 590,
+          "sha256": "48e0aa37c6f961852f0ca75f408082c82c2e2e73eb2212f12ede77920184ccd9"
+        },
+        {
+          "path": "GoldenShop.Web/Register.aspx.cs",
+          "sizeBytes": 192,
+          "sha256": "1fa0009b7a1f489dba4996d1f4e283c0d6e6b243d89cd384a49418d46d992e4a"
+        },
+        {
+          "path": "GoldenShop.Web/Register.aspx.designer.cs",
+          "sizeBytes": 155,
+          "sha256": "1752492f64fcb863a7d32048247b1abb820dfa6205ddf9151e478c439a89038a"
+        },
+        {
+          "path": "GoldenShop.Web/ReportExport.ashx",
+          "sizeBytes": 84,
+          "sha256": "f720a3360c6386c3b7c448de4124cb446571611920f5ad784ef86c9a76fdbf83"
+        },
+        {
+          "path": "GoldenShop.Web/Scripts/jquery.min.js",
+          "sizeBytes": 14,
+          "sha256": "c19984510f90852e7846197e112584b778456af87eecddeac0c7f31dc797a350"
+        },
+        {
+          "path": "GoldenShop.Web/Services/StockWebService.cs",
+          "sizeBytes": 246,
+          "sha256": "2ea8b0ce92b2596e4f16b415683f6b62fe0d36750bd6bd81a0214d9fecd30078"
+        },
+        {
+          "path": "GoldenShop.Web/ShoppingCart.aspx",
+          "sizeBytes": 993,
+          "sha256": "4384e106a6d84aeb31899168b33aad6065937a71211e05831fd2b9126acbce91"
+        },
+        {
+          "path": "GoldenShop.Web/ShoppingCart.aspx.cs",
+          "sizeBytes": 196,
+          "sha256": "95b0a04330b82a5f1913886a8cb16b2038bc5f3639be7166bfc466922cb5355c"
+        },
+        {
+          "path": "GoldenShop.Web/ShoppingCart.aspx.designer.cs",
+          "sizeBytes": 159,
+          "sha256": "7911253cd0dab587f876c12d0b3e4a1cae93e47963bd49d42acb71bb04053ff8"
+        },
+        {
+          "path": "GoldenShop.Web/Site.Master",
+          "sizeBytes": 443,
+          "sha256": "45f794012f9a8c123cde22ad636e5cba97e5c06d5fadab656f978add46e3918b"
+        },
+        {
+          "path": "GoldenShop.Web/Site.Master.cs",
+          "sizeBytes": 190,
+          "sha256": "00f004fa4b7ccbf64f1064515b3ceafd635a9a4277178593dc50fd12f0754758"
+        },
+        {
+          "path": "GoldenShop.Web/Site.Master.designer.cs",
+          "sizeBytes": 161,
+          "sha256": "4e991e39b3ab575c93f63e1a0374aef811fb4c04f5ad4a4a9f3e52c1ed039c91"
+        },
+        {
+          "path": "GoldenShop.Web/Site.sitemap",
+          "sizeBytes": 467,
+          "sha256": "b64ee6e24de9755a548db09b51421677a3c15259792d51316902ed1388908286"
+        },
+        {
+          "path": "GoldenShop.Web/StockService.asmx",
+          "sizeBytes": 80,
+          "sha256": "40667c7041f053fb48986ed1f6b958959566fc9bc89b1fb295cfa08819d8116c"
+        },
+        {
+          "path": "GoldenShop.Web/Styles/site.min.css",
+          "sizeBytes": 14,
+          "sha256": "c19984510f90852e7846197e112584b778456af87eecddeac0c7f31dc797a350"
+        },
+        {
+          "path": "GoldenShop.Web/TemporaryGeneratedFile.g.cs",
+          "sizeBytes": 22,
+          "sha256": "94ba16a54a7e43d32a8c5f2d8e858c64160e6bf8e4d5c90d38e7b42d611d1d51"
+        },
+        {
+          "path": "GoldenShop.Web/UserProfile.aspx",
+          "sizeBytes": 705,
+          "sha256": "acddc55da38965380a09d7bc95b9914e994cc6c80334d5e8a422c0a5c67d45e4"
+        },
+        {
+          "path": "GoldenShop.Web/UserProfile.aspx.cs",
+          "sizeBytes": 195,
+          "sha256": "5cc5538cde2547f5f2a88c52bd1e4caed24e9042ad14b785c1551f4d8f342552"
+        },
+        {
+          "path": "GoldenShop.Web/UserProfile.aspx.designer.cs",
+          "sizeBytes": 158,
+          "sha256": "dfa5e2eb654123ee7429ebb30acc4c6a1d4728d1a4dbb2687b966c9adac8b1d9"
+        },
+        {
+          "path": "GoldenShop.Web/web.config",
+          "sizeBytes": 1342,
+          "sha256": "091da3de055c81429197d8fb554f9fd4923fd74aa004ab84dd3c60db75c3408b"
+        },
+        {
+          "path": "GoldenShop.Web/Web.Release.config",
+          "sizeBytes": 134,
+          "sha256": "e139467db21bbf7e1585aa9912cbdf7840544194c0d74f18d8d4ad0b3a91e8ca"
+        },
+        {
+          "path": "packages/package_dummy.nupkg",
+          "sizeBytes": 7,
+          "sha256": "bc4a71180870f7945155fbb02f4b0a2e3faa2a62d6d31b7039013055ed19869a"
+        },
+        {
+          "path": "planted-secrets.json",
+          "sizeBytes": 1038,
+          "sha256": "93124875e764f73dc2776c7a5e9f8665ac15ee8e6dac6f3c55e377e6201f5bb4"
+        }
+      ]
+    },
+    {
+      "id": "db500",
+      "path": "tests/fixtures/db500",
+      "source": "Synthetic in-repository test fixture",
+      "sourceCommit": "9809cb29c772403549356815434e17444223282a",
+      "fileCount": 6,
+      "aggregateSha256": "2b873f40e6f8f14eaa9485e112c2089bcfc3f28a25d44c7353f8f906688b8b99",
+      "fixtureLicenseFiles": [],
+      "licenseStatus": "Not verified; no fixture-specific LICENSE/COPYING/NOTICE file found",
+      "files": [
+        {
+          "path": "apply-db500.ps1",
+          "sizeBytes": 1669,
+          "sha256": "7349a521418a83e7c29aa0f6dad00ac889cd2507e92d3c033be28898b4f27160"
+        },
+        {
+          "path": "expected-facts.json",
+          "sizeBytes": 2095641,
+          "sha256": "a07721206b2962c28178bbc4055e4b77d6b81d0cbf1dc68a4c0ec1d52616db9b"
+        },
+        {
+          "path": "planted-secrets.json",
+          "sizeBytes": 1666,
+          "sha256": "7eb1bf21413f1a2965fde92ae5ff5616ddfd6da69d64bd948959bd71f50f6bfa"
+        },
+        {
+          "path": "README.md",
+          "sizeBytes": 3505,
+          "sha256": "6c9f4da6f8a43be5aec64099d2dd590a0718ea1cd79c5031447de70873187f4e"
+        },
+        {
+          "path": "schema.sql",
+          "sizeBytes": 950172,
+          "sha256": "ab7d53b161e1fe319eb22a7c4cf1f5c55b08a3eda760252931f5e970bbe52e5d"
+        },
+        {
+          "path": "static-samples/linked-server-direct.sql",
+          "sizeBytes": 764,
+          "sha256": "10e001b212a62ca38744fa7ab24564d5d9ae6c3aa8c4704f7f866b9ff7503fed"
+        }
+      ],
+      "databaseBackup": {
+        "present": false,
+        "files": [],
+        "restoreAttempted": false,
+        "readOnlyLoginConfigured": false
+      }
+    }
+  ]
+}
