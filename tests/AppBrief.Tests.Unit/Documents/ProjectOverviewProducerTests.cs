@@ -35,6 +35,9 @@ public sealed class ProjectOverviewProducerTests
                 Assert.That(provider.LastPrompt, Does.Not.Contain("CANARY-SECRET-123"));
                 Assert.That(await File.ReadAllTextAsync(Directory.GetFiles(Path.Combine(root, "outputs", "ai-cache"), "*.json")[0]), Does.Not.Contain("CANARY-SECRET-123"));
                 Assert.That(ReadDocxText(firstPath), Does.Not.Contain("CANARY-SECRET-123"));
+                Assert.That(ReadDocxText(firstPath), Does.Contain("Deliverable ID: D01"));
+                Assert.That(ReadDocxText(firstPath), Does.Contain("Bundle hash"));
+                Assert.That(ReadDocxText(firstPath), Does.Contain("Prompt template"));
 
                 var replay = new ProjectOverviewDocumentProducer(store, "GoldenWebForms", "project-test", root, runtime, replayOnly: true);
                 var replayPath = (await replay.ProduceAsync(Path.Combine(root, "run2"), CancellationToken.None))[0];

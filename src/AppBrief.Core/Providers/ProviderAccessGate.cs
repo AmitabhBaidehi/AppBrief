@@ -16,7 +16,7 @@ public static class ProviderAccessGate
         var provider = ProviderFactory.Create(profile, httpClient);
         return new ProviderRuntime(
             new GatedProvider(profile, policy, provider),
-            new ProviderStatus(policy.Mode, policy.Classification, profile.Id, profile.ModelId),
+            new ProviderStatus(policy.Mode, policy.Classification, profile.Id, profile.ModelId, profile.MaxInputTokens),
             provider is OllamaProvider ollama
                 ? cancellationToken => DiscoverCapabilitiesAsync(profile, policy, ollama, cancellationToken)
                 : null);

@@ -6,7 +6,8 @@
     "modelId": "",
     "apiKeyEnvVar": "GEMINI_API_KEY",
     "isCloud": true,
-    "comment": "Default base URL; Not verified against live service."
+    "comment": "Default base URL; Not verified against live service.",
+    "maxInputTokens": 8000
   },
   {
     "id": "groq",
@@ -15,7 +16,8 @@
     "modelId": "",
     "apiKeyEnvVar": "GROQ_API_KEY",
     "isCloud": true,
-    "comment": "Default base URL; Not verified against live service."
+    "comment": "Default base URL; Not verified against live service.",
+    "maxInputTokens": 8000
   },
   {
     "id": "openrouter",
@@ -24,7 +26,8 @@
     "modelId": "",
     "apiKeyEnvVar": "OPENROUTER_API_KEY",
     "isCloud": true,
-    "comment": "Default base URL; Not verified against live service."
+    "comment": "Default base URL; Not verified against live service.",
+    "maxInputTokens": 8000
   },
   {
     "id": "nvidia",
@@ -33,7 +36,8 @@
     "modelId": "",
     "apiKeyEnvVar": "NVIDIA_API_KEY",
     "isCloud": true,
-    "comment": "Default base URL; Not verified against live service."
+    "comment": "Default base URL; Not verified against live service.",
+    "maxInputTokens": 8000
   },
   {
     "id": "ollama",
@@ -43,7 +47,8 @@
     "apiKeyEnvVar": null,
     "isCloud": false,
     "comment": "Local default; production host can override baseUrl.",
-    "numContext": 32768
+    "numContext": 32768,
+    "maxInputTokens": 4000
   },
   {
     "id": "mock",

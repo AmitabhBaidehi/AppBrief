@@ -137,7 +137,7 @@ public static class DocumentModelContractAdapter
         "DOC-04" => "InterfacesIntegrations",
         "DOC-05" => "RolesSecurity",
         "DOC-15" => "GapsRisks",
-        "DOC-16" => "ProjectOverview",
+        "D01" => "ProjectOverview",
         _ => throw new NotSupportedException($"Document ID '{documentId}' has no DocumentModel contract type mapping.")
     };
 

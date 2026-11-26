@@ -26,6 +26,8 @@ public sealed class ProviderTests
 
             Assert.That(catalog.Get("ollama").BaseUrl.AbsoluteUri, Is.EqualTo("http://localhost:11434/"));
             Assert.That(catalog.Get("ollama").IsCloud, Is.False);
+            Assert.That(catalog.Get("ollama").MaxInputTokens, Is.EqualTo(4000));
+            Assert.That(catalog.Get("groq").MaxInputTokens, Is.EqualTo(8000));
             Assert.That(catalog.Get("mock").IsCloud, Is.False);
         });
     }

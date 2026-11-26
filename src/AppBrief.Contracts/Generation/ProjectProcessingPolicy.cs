@@ -38,4 +38,5 @@ public sealed record ProviderStatus(
     ProcessingMode Mode,
     DataClassification Classification,
     string ProviderId,
-    string ModelTag);
+    string ModelTag,
+    int MaxInputTokens = 8000);

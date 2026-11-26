@@ -59,7 +59,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
     public async ValueTask<IReadOnlyList<string>> ProduceAsync(string outputDirectory, CancellationToken cancellationToken)
     {
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
-        var bundle = BuildBundle(facts, _projectId, 8000, _timeProvider.GetUtcNow());
+        var bundle = BuildBundle(facts, _projectId, _runtime.Status.MaxInputTokens, _timeProvider.GetUtcNow());
         var key = ComputeCacheKey(_modelTag, bundle);
         var cacheDirectory = Path.Combine(_workspaceRoot, "outputs", "ai-cache");
         Directory.CreateDirectory(cacheDirectory);
@@ -195,7 +195,8 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
         {
             Row("Project", _projectName), Row("Processing mode", status), Row("Provider", generation?.ProviderName ?? _runtime.Status.ProviderId),
             Row("Model", generation?.ModelTag ?? _modelTag), Row("Source", source), Row("Timestamp", timestamp.ToString("O")),
-            Row("Bundle hash", bundle.BundleId), Row("Prompt template", PromptTemplateVersion)
+            Row("Bundle hash", bundle.BundleId), Row("Prompt template", PromptTemplateVersion),
+            Row("Facts omitted by input budget", Math.Max(0, facts.Count - bundle.Facts.Count).ToString(CultureInfo.InvariantCulture))
         }, "Generation metadata", DocumentElementConfidence.Confirmed));
         if (unavailable is not null) elements.Add(new ParagraphElement("AI section unavailable: " + SecretMasker.Mask(unavailable), DocumentElementConfidence.Skipped));
         var validationCounts = new int[6];
@@ -257,7 +258,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
         elements.Add(new HeadingElement("Open questions / limitations", 2));
         if (unavailable is not null) elements.Add(new ClassifiedParagraphElement("AI unavailable; this document contains deterministic extracted facts only.", "Extracted"));
         if (facts.Count == 0) elements.Add(new ClassifiedParagraphElement("Not found in analysed inputs.", "Extracted"));
-        var metadata = new DocumentMetadata(Title, _projectName, "DOC-16", "1.0", created, Status: "Draft");
+        var metadata = new DocumentMetadata(Title, _projectName, "D01", "1.0", created, Status: "Draft");
         return new DocumentModel(metadata, new[] { new DocumentSection("Project Overview", elements, bundle.Facts.Select(f => f.FactId).ToArray()) });
     }
 

@@ -1205,3 +1205,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Existing registry checks: 3 passed, 3 failed, 0 skipped. Failures assert the prior six registered numeric IDs and old UI labels (“5 now” / “1 now”); ID 16 changes those derived counts. Test oracle files were not edited per standing rules. Full suite and visual review: Not verified. This is the current review blocker.
 
 
+# Recovery continuation — Step 12 (2026-11-26)
+
+- Implemented the approved registry and UI-count expectation updates: registry `[1,2,3,4,5,15]` → `[1,2,3,4,5,15,16]`; `Documents - 1 now, 15 in later releases` → `Documents - 2 now, 14 in later releases`; `Documents - 5 now, 11 in later releases` → `Documents - 6 now, 10 in later releases`.
+- D01 now uses visible deliverable ID `D01`, mapped to the existing `ProjectOverview` contract type. The DOCX writer already places cover properties on separate lines and document-control properties in separate table rows, so no shared writer change was needed.
+- Provider profiles now supply the D01 input budget (ollama 4,000; cloud profiles 8,000 tokens); bundle selection remains deterministically ordered and the validation metadata reports omitted facts.
+- Focused verification: App tests 18/18 (0 failed, 0 skipped); unit tests 16/16 (0 failed, 0 skipped). Initial parallel build/test invocation caused transient WPF generated-file contention; the subsequent serial focused runs completed successfully. Solution build initially completed with one file-copy retry warning and 0 errors; clean serial build remains to be captured at task verification.
+- Status: Implemented; Ready for product owner review for Step 12.
+

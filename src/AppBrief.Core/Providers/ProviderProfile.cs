@@ -8,7 +8,8 @@ public sealed record ProviderProfile(
     string? ApiKeyEnvVar,
     bool IsCloud,
     string Comment,
-    int? NumContext = null)
+    int? NumContext = null,
+    int MaxInputTokens = 8000)
 {
     public void Validate()
     {
@@ -17,6 +18,11 @@ public sealed record ProviderProfile(
             !string.IsNullOrEmpty(BaseUrl.UserInfo) || !string.IsNullOrEmpty(BaseUrl.Query) || !string.IsNullOrEmpty(BaseUrl.Fragment))
         {
             throw new ArgumentException("Provider profile requires an absolute HTTP(S) base URL without embedded credentials or query data.");
+        }
+
+        if (MaxInputTokens <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(MaxInputTokens), "Provider input token budget must be positive.");
         }
 
         if (IsCloud && string.IsNullOrWhiteSpace(ApiKeyEnvVar))
