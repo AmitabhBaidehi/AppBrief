@@ -1,24 +1,32 @@
 # Progress Log
 
-## Recovery v1.2 — Step 18: D03/D04/D05 and one generation action
+## Recovery v1.2 — Step 19: Multi-section and safety verification
 - **Commit**: Pending.
+- Added focused tests for valid section runs, invalid FactId downgrade, one-section provider failure, replay with zero extra calls, per-section token ceilings, and cancellation without a Generated artifact.
+- Added synthetic non-execution and secret-canary end-to-end checks across the Fact Store, logs, prompts, cache, DOCX/PDF/Markdown/ZIP.
+- Golden fixture DOCX generation uses injected mock providers only; no live network calls.
+- Focused verification: App 25 passed, 0 failed, 0 skipped; Unit 53 passed, 0 failed, 0 skipped; Release build 0 warnings/errors.
+- Golden fixture per-section estimates: ollama 166–3999/4000 tokens; gemini 166–7944/8000 tokens. Estimate: 17 × 180 seconds = 3060 seconds (51 minutes).
+
+## Recovery v1.2 — Step 18: D03/D04/D05 and one generation action
+- **Commit**: `5db2394`.
 - Registered document IDs 10/11/12 as D03/D04/D05 and connected all three to the multi-section producers.
 - Added one Generate AI documents action for D01/D03/D04/D05 with per-document Live/Cached/no-AI results and section progress.
 - Section plans: D01=1, D03=6, D04=5, D05=5 (17 sections total).
 - Release build: 0 warnings, 0 errors. Focused tests: App 25/0/0; Unit 53/0/0.
 
 ## Recovery v1.2 — Step 17: Multi-section AI document engine
-- **Commit**: Pending.
+- **Commit**: `982423b`.
 - Added ordered section plans: D01=1 section, D03=6, D04=5, D05=5 (17 total).
 - Added bounded per-section evidence bundles, independent provider calls and citation validation, isolated fallback, per-section cache/replay, cancellation, progress, elapsed time, and token reporting.
 - Added shared document header, section summaries, traceability, and open-question/limitation blocks.
 - Focused verification: unit tests for D01/multi-section/plan, 16 passed, 0 failed, 0 skipped.
 
 ## Recovery v1.2 — Step 16: Safety Negative Tests
-- **Commit**: Pending.
+- **Commit**: `4c1b7f0`.
 - Added a destructive SQL statement matrix, batch mutation cases, and allowed sys.* catalog SELECT cases.
 - Added config-ingestion assertions for a connection-string password and a credential-named appSetting.
-- The first config test exposed that credential and uthorization key names were not treated as likely secrets; ConfigFileParser now masks those names at ingestion.
+- The first config test exposed that credential and authorization key names were not treated as likely secrets; ConfigFileParser now masks those names at ingestion.
 - Focused verification: AppBrief.Tests.Unit, 20 passed, 0 failed, 0 skipped (gateway and config ingestion tests only).
 - Source non-execution and downstream persistence/export sinks remain Not verified in this step.
 

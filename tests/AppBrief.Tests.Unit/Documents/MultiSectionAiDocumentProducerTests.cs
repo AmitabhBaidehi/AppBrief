@@ -60,8 +60,8 @@ public sealed class MultiSectionAiDocumentProducerTests
         var producer = CreateProducer(10, store, root, provider);
         var path = (await producer.ProduceAsync(Path.Combine(root, "fake"), CancellationToken.None))[0];
         var text = ReadDocxText(path);
-        Assert.That(text, Does.Contain("[Unknown]"));
-        Assert.That(text, Does.Contain("[EvidenceBased]"));
+        Assert.That(text, Does.Contain("[Unknown] Evidence for ui-requirements."));
+        Assert.That(text, Does.Contain("[EvidenceBased] Evidence for service-requirements."));
     }
 
     [Test]
@@ -105,7 +105,10 @@ public sealed class MultiSectionAiDocumentProducerTests
         var provider = new SectionProvider(cancelAfterCall: cancellation);
         var producer = CreateProducer(10, store, root, provider);
         var output = Path.Combine(root, "cancelled");
-        Assert.CatchAsync<OperationCanceledException>(async () => await producer.ProduceAsync(output, cancellation.Token));
+        var stage = new DocumentWritingStage(new[] { producer }, new DocumentStageInputs(true, false, "Synthetic", null), output);
+        var status = await stage.ExecuteAsync(new NoopProgressReporter(), cancellation.Token);
+        Assert.That(status, Is.EqualTo(WorkStatus.Cancelled));
+        Assert.That(stage.LastOutcome!.Produced, Is.Empty);
         Assert.That(Directory.Exists(output) && Directory.GetFiles(output, "*.docx").Length > 0, Is.False);
     }
 
@@ -154,6 +157,11 @@ public sealed class MultiSectionAiDocumentProducerTests
     {
         using var document = WordprocessingDocument.Open(path, false);
         return string.Join(" ", document.MainDocumentPart!.Document.Body!.Descendants<DocumentFormat.OpenXml.Wordprocessing.Text>().Select(text => text.Text));
+    }
+
+    private sealed class NoopProgressReporter : IRunProgressReporter
+    {
+        public void ReportProgress(RunProgressSnapshot snapshot) => _ = snapshot;
     }
 
     private sealed class SectionProvider(string? fakeSection = null, string? failedSection = null, CancellationTokenSource? cancelAfterCall = null) : ITextGenerationProvider
