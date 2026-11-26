@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CorrelationLink",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "linkId",
+    "projectId",
+    "ruleId",
+    "sourceType",
+    "sourceId",
+    "targetType",
+    "targetId",
+    "matchMethod",
+    "status",
+    "confidence",
+    "evidenceFactIds",
+    "createdAt"
+  ],
+  "properties": {
+    "linkId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "ruleId": {
+      "type": "string",
+      "enum": [
+        "COR-01",
+        "COR-02",
+        "COR-03",
+        "COR-04",
+        "COR-05",
+        "COR-06"
+      ]
+    },
+    "sourceType": {
+      "type": "string",
+      "enum": [
+        "DatabaseTable",
+        "CodeEntity",
+        "StoredProcedure",
+        "SqlCall",
+        "Endpoint",
+        "DocumentClaim",
+        "DatabaseColumn",
+        "CodeProperty",
+        "Module"
+      ]
+    },
+    "sourceId": {
+      "type": "string"
+    },
+    "targetType": {
+      "type": "string",
+      "enum": [
+        "DatabaseTable",
+        "CodeEntity",
+        "StoredProcedure",
+        "SqlCall",
+        "Endpoint",
+        "DocumentClaim",
+        "DatabaseColumn",
+        "CodeProperty",
+        "Module"
+      ]
+    },
+    "targetId": {
+      "type": "string"
+    },
+    "matchMethod": {
+      "type": "string",
+      "enum": [
+        "ExplicitMapping",
+        "ExactIdentifier",
+        "NormalizedIdentifier",
+        "Heuristic",
+        "LLMSuggested",
+        "Manual"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Candidate",
+        "Confirmed",
+        "Rejected",
+        "Ambiguous",
+        "HumanApproved",
+        "Conflicting"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidenceFactIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewerId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

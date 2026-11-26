@@ -43,15 +43,32 @@ public sealed record PlanStatItem(string Label, string Value);
 /// <param name="Status">Truthful status text.</param>
 /// <param name="IsLater">True when no generator exists in this release.</param>
 /// <param name="UsesSupplied">True when the document reads supplied documents.</param>
-public sealed record PlanDocumentRow(
-    int Number,
-    string Title,
-    string Pack,
-    string BuiltFrom,
-    string Status,
-    bool IsLater,
-    bool UsesSupplied)
+public sealed partial class PlanDocumentRow : ObservableObject
 {
+    public PlanDocumentRow(int number, string title, string pack, string builtFrom, string status, bool isLater, bool usesSupplied, bool isSelectable, bool isSelected)
+    {
+        Number = number;
+        Title = title;
+        Pack = pack;
+        BuiltFrom = builtFrom;
+        Status = status;
+        IsLater = isLater;
+        UsesSupplied = usesSupplied;
+        IsSelectable = isSelectable;
+        IsSelected = isSelected;
+    }
+
+    public int Number { get; }
+    public string Title { get; }
+    public string Pack { get; }
+    public string BuiltFrom { get; }
+    public string Status { get; }
+    public bool IsLater { get; }
+    public bool UsesSupplied { get; }
+    public bool IsSelectable { get; }
+    [ObservableProperty] private bool _isSelected;
+    public string SelectionLabel => $"Include {Number} - {Title} in this run";
+
     /// <summary>Gets a value indicating whether the document will be produced by this run.</summary>
     public bool WillBeProduced => Status == "Will be produced";
 
@@ -81,6 +98,9 @@ public sealed record PlanChecklistItem(string Label, bool IsDone, string Hint);
 public sealed partial class AnalysisPlanViewModel : ObservableObject
 {
     private readonly InputsViewModel _inputs;
+    private readonly IUiDispatcher _dispatcher;
+    private readonly DocumentsViewModel? _documentSelection;
+    private readonly object _refreshSync = new();
 
     [ObservableProperty]
     private string _summary = string.Empty;
@@ -92,9 +112,23 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     /// Initializes the plan view model.
     /// </summary>
     /// <param name="inputs">Inputs view model the plan is derived from.</param>
-    public AnalysisPlanViewModel(InputsViewModel inputs)
+    public AnalysisPlanViewModel(InputsViewModel inputs, IUiDispatcher? dispatcher = null, DocumentsViewModel? documentSelection = null)
     {
         _inputs = inputs ?? throw new ArgumentNullException(nameof(inputs));
+        _dispatcher = dispatcher ?? new WpfDispatcher();
+        _documentSelection = documentSelection;
+        if (_documentSelection is not null)
+        {
+            _documentSelection.SelectionChanged += (_, _) =>
+            {
+                foreach (var row in Documents)
+                {
+                    row.IsSelected = _documentSelection.IsDocumentSelected(row.Number);
+                }
+                OnPropertyChanged(nameof(CanRun));
+                RunCommand.NotifyCanExecuteChanged();
+            };
+        }
         _inputs.PropertyChanged += OnInputsChanged;
         Refresh();
     }
@@ -151,7 +185,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     public event EventHandler<RunRequestedEventArgs>? RunRequested;
 
     /// <summary>Gets a value indicating whether a run could start.</summary>
-    public bool CanRun => _inputs.CanRun;
+    public bool CanRun => _inputs.CanRun && (_documentSelection?.SelectedDocumentIds.Count ?? Documents.Count(row => row.IsSelected)) > 0;
 
     /// <summary>Gets a value indicating whether the validation area should be shown.</summary>
     public bool HasIssues => _inputs.Issues.Count > 0;
@@ -161,6 +195,18 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     /// </summary>
     public void Refresh()
     {
+        _dispatcher.Invoke(() =>
+        {
+            lock (_refreshSync)
+            {
+                RefreshCore();
+            }
+        });
+    }
+
+    private void RefreshCore()
+    {
+        _documentSelection?.Refresh();
         Stages.Clear();
 
         var codeReason = _inputs.HasValidCodeInput ? null : "Add a readable source folder on the Inputs screen.";
@@ -203,8 +249,15 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
             return;
         }
 
+        var selected = _documentSelection?.SelectedDocumentIds.ToHashSet()
+            ?? Documents.Where(row => row.IsSelected).Select(row => row.Number).ToHashSet();
+        if (selected.Count == 0)
+        {
+            RunMessage = "Select at least one supported document to produce.";
+            return;
+        }
         RunMessage = "Starting the analysis…";
-        RunRequested?.Invoke(this, new RunRequestedEventArgs(request));
+        RunRequested?.Invoke(this, new RunRequestedEventArgs(request with { SelectedDocumentIds = selected }));
     }
 
     private void RefreshCatalog()
@@ -214,14 +267,26 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         foreach (var entry in DeliverableCatalog.Documents)
         {
             var registered = DocumentGeneratorRegistry.IsRegistered(entry.Id);
-            Documents.Add(new PlanDocumentRow(
+            var status = DescribeDocumentStatus(entry, registered);
+            var selectable = registered && status == "Will be produced";
+            var selected = _documentSelection?.IsDocumentSelected(entry.Id) ?? selectable;
+            var row = new PlanDocumentRow(
                 entry.Id,
                 entry.Title,
                 PackName(entry.Id),
                 entry.BuiltFrom,
-                DescribeDocumentStatus(entry, registered),
+                status,
                 !registered,
-                entry.BuiltFrom.Contains("supplied", StringComparison.OrdinalIgnoreCase)));
+                entry.BuiltFrom.Contains("supplied", StringComparison.OrdinalIgnoreCase),
+                selectable,
+                selected);
+            row.PropertyChanged += (_, _) =>
+            {
+                _documentSelection?.SetDocumentSelected(row.Number, row.IsSelected);
+                OnPropertyChanged(nameof(CanRun));
+                RunCommand.NotifyCanExecuteChanged();
+            };
+            Documents.Add(row);
         }
 
         Diagrams.Clear();

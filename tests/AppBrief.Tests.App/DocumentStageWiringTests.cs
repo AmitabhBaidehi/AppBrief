@@ -22,7 +22,7 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public sealed class DocumentStageWiringTests
 {
-    private static readonly int[] ExpectedPublishedDocuments = { 1 };
+    private static readonly int[] ExpectedPublishedDocuments = { 1, 3, 4, 5, 15 };
 
 
     [Test]
@@ -65,7 +65,7 @@ public sealed class DocumentStageWiringTests
 
         await live.StartAsync(new RunRequest(workspaceRoot, "GoldenShop", source, null, null)).ConfigureAwait(false);
 
-        Assert.That(live.ReadyDocuments.Select(document => document.DocumentNumber), Is.EqualTo(ExpectedPublishedDocuments),
+        Assert.That(live.ReadyDocuments.Select(document => document.DocumentNumber), Is.EquivalentTo(ExpectedPublishedDocuments),
             "One publish event per written document");
 
         var outputs = Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder);
@@ -73,9 +73,9 @@ public sealed class DocumentStageWiringTests
         Assert.That(written.Any(path => path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)), Is.True);
         Assert.That(written.Any(path => path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)), Is.True);
 
-        var docxPath = written.Single(path => path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase));
-        await using (var docxStream = File.OpenRead(docxPath))
+        foreach (var docxPath in written.Where(path => path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)))
         {
+            await using var docxStream = File.OpenRead(docxPath);
             var validation = DocxValidator.Validate(docxStream);
             Assert.That(validation.SchemaErrorCount, Is.EqualTo(0), string.Join("; ", validation.SchemaErrors));
         }
@@ -96,11 +96,11 @@ public sealed class DocumentStageWiringTests
             Assert.That(count, Is.GreaterThan(0), "A real run must record which section mentions which entity");
         }
 
-        var firstMarkdown = await File.ReadAllTextAsync(written.Single(path => path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))).ConfigureAwait(false);
+        var firstMdPath = written.OrderBy(p => p, StringComparer.Ordinal).First(path => path.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
+        var firstMarkdown = await File.ReadAllTextAsync(firstMdPath).ConfigureAwait(false);
 
         await live.StartAsync(new RunRequest(workspaceRoot, "GoldenShop", source, null, null)).ConfigureAwait(false);
-        var secondMarkdown = await File.ReadAllTextAsync(
-            Directory.GetFiles(outputs, "*.md").OrderByDescending(File.GetLastWriteTimeUtc).First()).ConfigureAwait(false);
+        var secondMarkdown = await File.ReadAllTextAsync(firstMdPath).ConfigureAwait(false);
 
         Assert.That(secondMarkdown, Is.EqualTo(firstMarkdown), "Markdown output must be identical across two runs");
 

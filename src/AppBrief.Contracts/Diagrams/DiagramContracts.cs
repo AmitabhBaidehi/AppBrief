@@ -187,3 +187,13 @@ public interface IDiagramRenderer
     /// <returns>PNG byte array.</returns>
     byte[] RenderPng(PositionedDiagram diagram, int dpi = 300);
 }
+
+/// <summary>Rendered diagram payload passed across application and document layers.</summary>
+public sealed record DiagramImageArtifact(string Svg, ReadOnlyMemory<byte> Png, string AltText, double Width, double Height);
+
+/// <summary>Creates export-ready diagram artifacts without coupling document writers to a layout engine.</summary>
+public interface IDiagramArtifactService
+{
+    /// <summary>Builds a deterministic layout and returns vector and raster output for a graph.</summary>
+    ValueTask<DiagramImageArtifact> RenderAsync(DiagramGraph graph, CancellationToken cancellationToken = default);
+}

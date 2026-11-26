@@ -1,4 +1,5 @@
 using System.IO;
+using AppBrief.Contracts.Security;
 using AppBrief.App.Services;
 using AppBrief.Extractors.Database.Connection;
 using AppBrief.App.ViewModels;
@@ -277,6 +278,31 @@ public class InputsViewModelTests
     }
 
     [Test]
+    public void SqlPasswordAuth_RestoresOnlyTheSecretBoundToTheCurrentProjectAndServer()
+    {
+        using var harness = new TestHarness();
+        var projectRoot = Path.Combine(harness.Root, "project");
+        var normalizedProjectRoot = Path.GetFullPath(projectRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var secrets = new FakeSecureSecretStore();
+        secrets.Save($"sql/{normalizedProjectRoot}/SERVER-A", "synthetic-db-password");
+        using var viewModel = new InputsViewModel(
+            harness.Workspace,
+            harness.Picker,
+            harness.Preferences,
+            harness.Inventory,
+            new SqlConnectionTester(),
+            secureSecretStore: secrets);
+
+        viewModel.WorkspaceFolder = projectRoot;
+        viewModel.Server = "server-a";
+        viewModel.AuthMode = SqlAuthMode.SqlPassword;
+        Assert.That(viewModel.Password, Is.EqualTo("synthetic-db-password"));
+
+        viewModel.Server = "server-b";
+        Assert.That(viewModel.Password, Is.Empty, "A password saved for another server must not carry over.");
+    }
+
+    [Test]
     public void Continue_IsDisabledWithoutAValidInput_AndRaisesTheEventWithOne()
     {
         using var harness = new TestHarness();
@@ -324,5 +350,16 @@ public class InputsViewModelTests
 
         Assert.That(shell.SelectedItem?.Screen, Is.EqualTo(AppScreen.AnalysisPlan));
         Assert.That(shell.CurrentContent, Is.SameAs(plan));
+    }
+
+    private sealed class FakeSecureSecretStore : ISecureSecretStore
+    {
+        private readonly Dictionary<string, string> _secrets = new(StringComparer.Ordinal);
+
+        public void Save(string key, string secret) => _secrets[key] = secret;
+
+        public bool TryGet(string key, out string? secret) => _secrets.TryGetValue(key, out secret);
+
+        public void Remove(string key) => _secrets.Remove(key);
     }
 }

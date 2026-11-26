@@ -1,4 +1,5 @@
 using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Facts;
 using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Coverage;
@@ -24,6 +25,7 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
     private readonly string _projectName;
     private readonly string? _databaseName;
     private readonly TimeProvider _timeProvider;
+    private readonly IDiagramArtifactService? _diagramArtifacts;
 
     /// <summary>
     /// Initializes the producer.
@@ -42,11 +44,12 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
         string projectName,
         string? databaseName,
         TimeProvider? timeProvider = null,
-        IEntityCoverageLedger? mentionLedger = null)
+        IEntityCoverageLedger? mentionLedger = null,
+        IDiagramArtifactService? diagramArtifacts = null)
     {
-        if (documentNumber is not (1 or 2))
+        if (documentNumber is not (1 or 2 or 3 or 4 or 5 or 15))
         {
-            throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, "Only documents 1 and 2 have generators in this release.");
+            throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, "Only documents 1, 2, 3, 4, 5, and 15 have generators in this release.");
         }
 
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
@@ -55,12 +58,20 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
         _projectName = projectName ?? throw new ArgumentNullException(nameof(projectName));
         _databaseName = databaseName;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _diagramArtifacts = diagramArtifacts;
 
         DocumentNumber = documentNumber;
         Requirement = DocumentGeneratorRegistry.RequirementFor(documentNumber);
-        Title = documentNumber == 1
-            ? "Inventory and Technology Stack"
-            : "Database Documentation";
+        Title = documentNumber switch
+        {
+            1 => "Inventory and Technology Stack",
+            2 => "Database Documentation",
+            3 => CodeStructureGenerator.DocumentTitle,
+            4 => InterfacesAndIntegrationsGenerator.DocumentTitle,
+            5 => RolesAndSecurityGenerator.DocumentTitle,
+            15 => GapsAndRisksGenerator.DocumentTitle,
+            _ => throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, null)
+        };
     }
 
     /// <inheritdoc />
@@ -86,7 +97,7 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
         }
 
         var paths = new List<string>();
-        foreach (var extension in new[] { "docx", "md" })
+        foreach (var extension in new[] { "docx", "pdf", "md" })
         {
             var fileName = DocumentFileNaming.GenerateFileName(
                 document.Metadata.ProjectName,
@@ -101,6 +112,13 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
                 using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                 {
                     DocxDocumentWriter.Write(document, stream);
+                }
+            }
+            else if (extension == "pdf")
+            {
+                using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                {
+                    PdfDocumentWriter.Write(document, stream);
                 }
             }
             else
@@ -119,16 +137,39 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
 
     private async Task<DocumentModel> BuildDocumentAsync(CancellationToken cancellationToken)
     {
-        if (DocumentNumber == 1)
+        switch (DocumentNumber)
         {
-            return await new InventoryAndTechnologyStackGenerator(_factStore, _timeProvider)
-                .BuildDocumentAsync(_projectName, Revision, cancellationToken)
-                .ConfigureAwait(false);
+            case 1:
+                return await new InventoryAndTechnologyStackGenerator(_factStore, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 2:
+                var databaseName = string.IsNullOrWhiteSpace(_databaseName) ? _projectName : _databaseName;
+                return await new DatabaseDocumentationGenerator(_factStore, _coverageLedger, _timeProvider, _diagramArtifacts)
+                    .BuildDocumentAsync(_projectName, databaseName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 3:
+                return await new CodeStructureGenerator(_factStore, _coverageLedger, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 4:
+                return await new InterfacesAndIntegrationsGenerator(_factStore, _coverageLedger, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 5:
+                return await new RolesAndSecurityGenerator(_factStore, _coverageLedger, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 15:
+                if (_coverageLedger is null)
+                {
+                    throw new InvalidOperationException("Document 15 (Gaps and Risks) requires a coverage ledger.");
+                }
+                return await new GapsAndRisksGenerator(_factStore, _coverageLedger, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            default:
+                throw new InvalidOperationException($"Unsupported document number: {DocumentNumber}.");
         }
-
-        var databaseName = string.IsNullOrWhiteSpace(_databaseName) ? _projectName : _databaseName;
-        return await new DatabaseDocumentationGenerator(_factStore, _coverageLedger, _timeProvider)
-            .BuildDocumentAsync(_projectName, databaseName, Revision, cancellationToken)
-            .ConfigureAwait(false);
     }
 }

@@ -1,10 +1,273 @@
+using System.ComponentModel;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.Json;
+using System.Windows;
+using AppBrief.App.Run;
 using AppBrief.Contracts.Configuration;
+using AppBrief.Contracts.Mascot;
 using AppBrief.Extractors.Code.Models;
 using AppBrief.Extractors.Code.Scanning;
 
 namespace AppBrief.App.Services;
+
+/// <summary>
+/// Owns the current mascot state and its contextual message (FR-MAS-01).
+/// </summary>
+public sealed class MascotService : IMascotService, INotifyPropertyChanged, IDisposable
+{
+    private readonly TimeProvider _timeProvider;
+    private readonly IUiDispatcher? _dispatcher;
+    private readonly IUserPreferencesStore? _preferences;
+    private readonly ITimer? _idleTimer;
+    private MascotState _currentState = MascotState.Idle;
+    private MascotIdleGesture _currentIdleGesture = MascotIdleGesture.HeadTilt;
+    private string? _currentTooltip;
+    private bool _isVisible;
+    private bool _isMinimized;
+    private bool _disposed;
+
+    /// <summary>
+    /// Initializes the mascot state owner.
+    /// </summary>
+    /// <param name="timeProvider">Clock used for inactivity timing.</param>
+    /// <param name="dispatcher">UI dispatcher for timer callbacks.</param>
+    /// <param name="preferences">User store for the visibility preference.</param>
+    public MascotService(
+        TimeProvider? timeProvider = null,
+        IUiDispatcher? dispatcher = null,
+        IUserPreferencesStore? preferences = null)
+    {
+        _timeProvider = timeProvider ?? TimeProvider.System;
+        _dispatcher = dispatcher;
+        _preferences = preferences;
+        _isVisible = _preferences?.Load().MascotVisible ?? true;
+        if (_dispatcher is not null)
+        {
+            _idleTimer = _timeProvider.CreateTimer(OnIdleTimer, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            ScheduleForState();
+        }
+
+        SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
+    }
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <inheritdoc />
+    public MascotState CurrentState
+    {
+        get => _currentState;
+        private set
+        {
+            if (_currentState == value)
+            {
+                return;
+            }
+
+            _currentState = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentState)));
+        }
+    }
+
+    /// <inheritdoc />
+    public string? CurrentTooltip
+    {
+        get => _currentTooltip;
+        private set
+        {
+            if (string.Equals(_currentTooltip, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _currentTooltip = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentTooltip)));
+        }
+    }
+
+    /// <inheritdoc />
+    public MascotIdleGesture CurrentIdleGesture
+    {
+        get => _currentIdleGesture;
+        private set
+        {
+            if (_currentIdleGesture == value)
+            {
+                return;
+            }
+
+            _currentIdleGesture = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentIdleGesture)));
+        }
+    }
+
+    /// <inheritdoc />
+    public bool IsAnimationEnabled => SystemParameters.ClientAreaAnimation;
+
+    /// <inheritdoc />
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_isVisible == value)
+            {
+                return;
+            }
+
+            _preferences?.SetMascotVisible(value);
+            _isVisible = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVisible)));
+            if (!value && CurrentState == MascotState.RandomIdle)
+            {
+                CurrentState = MascotState.Idle;
+                CurrentTooltip = null;
+                CurrentIdleGesture = MascotIdleGesture.HeadTilt;
+            }
+
+            ScheduleForState();
+        }
+    }
+
+    /// <inheritdoc />
+    public bool IsMinimized
+    {
+        get => _isMinimized;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_isMinimized == value)
+            {
+                return;
+            }
+
+            _isMinimized = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsMinimized)));
+        }
+    }
+
+    /// <inheritdoc />
+    public void SetState(MascotState state, string? tooltip = null)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!Enum.IsDefined(state))
+        {
+            throw new ArgumentOutOfRangeException(nameof(state), state, "Unknown mascot state.");
+        }
+
+        CurrentState = state;
+        CurrentTooltip = string.IsNullOrWhiteSpace(tooltip) ? null : tooltip.Trim();
+        if (state != MascotState.RandomIdle)
+        {
+            CurrentIdleGesture = MascotIdleGesture.HeadTilt;
+        }
+        ScheduleForState();
+    }
+
+    /// <inheritdoc />
+    public void NotifyUserActivity()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        if (CurrentState == MascotState.RandomIdle)
+        {
+            CurrentState = MascotState.Idle;
+            CurrentTooltip = null;
+        }
+
+        ScheduleForState();
+    }
+
+    /// <inheritdoc />
+    public void PerformGreeting()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!IsVisible || CurrentState is MascotState.Scanning or MascotState.Generating or MascotState.Warning)
+        {
+            return;
+        }
+
+        CurrentIdleGesture = MascotIdleGesture.Wave;
+        CurrentState = MascotState.RandomIdle;
+        CurrentTooltip = "Hello! Ready when you are.";
+        ScheduleForState();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _idleTimer?.Dispose();
+        SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
+    }
+
+    private void ScheduleForState()
+    {
+        if (_idleTimer is null)
+        {
+            return;
+        }
+
+        var dueTime = !IsVisible ? Timeout.InfiniteTimeSpan : CurrentState switch
+        {
+            MascotState.Idle => TimeSpan.FromSeconds(RandomNumberGenerator.GetInt32(20, 31)),
+            MascotState.RandomIdle => TimeSpan.FromSeconds(2),
+            _ => Timeout.InfiniteTimeSpan
+        };
+
+        _idleTimer.Change(dueTime, Timeout.InfiniteTimeSpan);
+    }
+
+    private void OnIdleTimer(object? state)
+    {
+        _ = state;
+        _dispatcher?.Invoke(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (CurrentState == MascotState.Idle)
+            {
+                var gesture = (MascotIdleGesture)RandomNumberGenerator.GetInt32(3);
+                var tooltip = gesture switch
+                {
+                    MascotIdleGesture.HeadTilt => "Taking a quick look around.",
+                    MascotIdleGesture.Wave => "Waving hello while things are quiet.",
+                    _ => "Inspecting the analysis blueprint."
+                };
+                CurrentIdleGesture = gesture;
+                CurrentState = MascotState.RandomIdle;
+                CurrentTooltip = tooltip;
+            }
+            else if (CurrentState == MascotState.RandomIdle)
+            {
+                CurrentState = MascotState.Idle;
+                CurrentTooltip = null;
+                CurrentIdleGesture = MascotIdleGesture.HeadTilt;
+            }
+
+            ScheduleForState();
+        });
+    }
+
+    private void OnSystemParametersChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        _ = sender;
+        if (string.Equals(e.PropertyName, nameof(SystemParameters.ClientAreaAnimation), StringComparison.Ordinal))
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsAnimationEnabled)));
+        }
+    }
+}
 
 /// <summary>
 /// Picks a folder for the user (FR-INP-02).
@@ -71,7 +334,9 @@ public sealed class FilePicker : IFilePicker
             Filter = Filter
         };
 
-        return dialog.ShowDialog() == true ? dialog.FileNames : Array.Empty<string>();
+        var owner = System.Windows.Application.Current?.MainWindow;
+        var accepted = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
+        return accepted == true ? dialog.FileNames : Array.Empty<string>();
     }
 }
 
@@ -84,7 +349,11 @@ public sealed class FilePicker : IFilePicker
 public sealed record UserPreferences(
     IReadOnlyList<string> RecentWorkspaces,
     IReadOnlyList<string> RecentSourceFolders,
-    IReadOnlyList<string> RecentServers);
+    IReadOnlyList<string> RecentServers)
+{
+    /// <summary>Whether the mascot is shown in the application shell.</summary>
+    public bool MascotVisible { get; init; } = true;
+}
 
 /// <summary>
 /// Stores recent locations outside the workspace so the next session can offer them (FR-INP-02).
@@ -112,6 +381,9 @@ public interface IUserPreferencesStore
     /// <param name="server">Server name.</param>
     /// <returns>The updated preferences.</returns>
     UserPreferences RememberServer(string server);
+
+    /// <summary>Stores the mascot visibility preference.</summary>
+    UserPreferences SetMascotVisible(bool visible);
 }
 
 /// <summary>
@@ -193,6 +465,14 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
     {
         var current = Load();
         var updated = current with { RecentServers = Push(current.RecentServers, server) };
+        Save(updated);
+        return updated;
+    }
+
+    /// <inheritdoc />
+    public UserPreferences SetMascotVisible(bool visible)
+    {
+        var updated = Load() with { MascotVisible = visible };
         Save(updated);
         return updated;
     }

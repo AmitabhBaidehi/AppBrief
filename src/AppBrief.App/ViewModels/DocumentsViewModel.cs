@@ -1,10 +1,14 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
+using AppBrief.App.Run;
+using AppBrief.App.Services;
 using AppBrief.Contracts.Documents;
 using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Model;
+using AppBrief.Documents.Naming;
 using AppBrief.Documents.Preview;
+using AppBrief.Documents.Stages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,6 +21,9 @@ public sealed partial class DocumentRow : ObservableObject
 {
     [ObservableProperty]
     private bool _isNew;
+
+    [ObservableProperty]
+    private bool _isSelected;
 
     /// <summary>
     /// Initializes a row.
@@ -47,6 +54,12 @@ public sealed partial class DocumentRow : ObservableObject
 
     /// <summary>Gets or sets a value indicating whether this build can generate the document.</summary>
     public bool IsReady { get; set; }
+
+    /// <summary>Whether current inputs can produce this document.</summary>
+    public bool IsSelectable { get; set; }
+
+    /// <summary>Accessible name for the production-selection checkbox.</summary>
+    public string SelectionLabel => $"Include {Number} - {Title} in this run";
 
     /// <summary>Gets or sets a value indicating whether the document exists in the outputs folder.</summary>
     public bool Exists { get; set; }
@@ -91,9 +104,16 @@ public sealed partial class DocumentsViewModel : ObservableObject
 {
     private readonly InputsViewModel _inputs;
     private readonly IDocumentPreviewSource _previewSource;
+    private readonly IDocumentExportService? _exportService;
     private readonly HashSet<int> _seenPreviously = new();
+    private readonly HashSet<int> _excludedDocumentIds = new();
+    private CancellationTokenSource? _exportCancellation;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ExportDocxCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportPdfCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportMarkdownCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportSelectedPackCommand))]
     private DocumentRow? _selectedDocument;
 
     [ObservableProperty]
@@ -120,20 +140,57 @@ public sealed partial class DocumentsViewModel : ObservableObject
     [ObservableProperty]
     private int _needsReviewCount;
 
+    [ObservableProperty]
+    private string _exportStatus = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ExportDocxCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportPdfCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportMarkdownCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportSelectedPackCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportAllCommand))]
+    private bool _isExporting;
+
     /// <summary>
     /// Initializes the Documents screen.
     /// </summary>
     /// <param name="inputs">Inputs view model, used for the current project folder.</param>
     /// <param name="previewSource">Preview loader; the default rebuilds the model from the project Fact Store.</param>
-    public DocumentsViewModel(InputsViewModel inputs, IDocumentPreviewSource? previewSource = null)
+    public DocumentsViewModel(InputsViewModel inputs, IDocumentPreviewSource? previewSource = null, IDocumentExportService? exportService = null)
     {
         _inputs = inputs ?? throw new ArgumentNullException(nameof(inputs));
         _previewSource = previewSource ?? new WorkspaceDocumentPreviewSource();
+        _exportService = exportService;
         Refresh();
     }
 
     /// <summary>Gets the pack tree.</summary>
     public ObservableCollection<DocumentGroupNode> Tree { get; } = new();
+
+    /// <summary>Selected supported document IDs, in catalog order.</summary>
+    public IReadOnlySet<int> SelectedDocumentIds => Documents.Where(row => row.IsSelected).Select(row => row.Number).ToHashSet();
+
+    /// <summary>Raised when a document's production selection changes.</summary>
+    public event EventHandler? SelectionChanged;
+
+    /// <summary>Reads the selected state for a catalog document.</summary>
+    public bool IsDocumentSelected(int id) => Documents.FirstOrDefault(row => row.Number == id)?.IsSelected
+        ?? (DocumentGeneratorRegistry.IsRegistered(id) && IsSupportedByInputs(id) && !_excludedDocumentIds.Contains(id));
+
+    /// <summary>Updates a document selection from another screen.</summary>
+    public void SetDocumentSelected(int id, bool selected)
+    {
+        var row = Documents.FirstOrDefault(item => item.Number == id);
+        if (row is not null && row.IsSelectable)
+        {
+            row.IsSelected = selected;
+        }
+        else if (row is null && DocumentGeneratorRegistry.IsRegistered(id) && IsSupportedByInputs(id))
+        {
+            if (selected) _excludedDocumentIds.Remove(id); else _excludedDocumentIds.Add(id);
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>Gets every document in catalog order, regardless of pack.</summary>
     public IReadOnlyList<DocumentRow> Documents => Tree.SelectMany(group => group.Rows)
@@ -178,7 +235,18 @@ public sealed partial class DocumentsViewModel : ObservableObject
                 var row = new DocumentRow(entry.Id, entry.Title, entry.Content, entry.Phase)
                 {
                     IsReady = DocumentGeneratorRegistry.IsRegistered(entry.Id),
-                    Exists = produced.Contains(entry.Id)
+                    Exists = produced.Contains(entry.Id),
+                    IsSelectable = DocumentGeneratorRegistry.IsRegistered(entry.Id) && IsSupportedByInputs(entry.Id),
+                    IsSelected = DocumentGeneratorRegistry.IsRegistered(entry.Id) && IsSupportedByInputs(entry.Id) && !_excludedDocumentIds.Contains(entry.Id)
+                };
+                row.PropertyChanged += (_, args) =>
+                {
+                    if (args.PropertyName == nameof(DocumentRow.IsSelected))
+                    {
+                        if (row.IsSelected) _excludedDocumentIds.Remove(row.Number);
+                        else _excludedDocumentIds.Add(row.Number);
+                        SelectionChanged?.Invoke(this, EventArgs.Empty);
+                    }
                 };
 
                 row.IsNew = row.Exists && !_seenPreviously.Contains(entry.Id);
@@ -190,11 +258,18 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
         CatalogSummary =
             $"{Tree.Sum(group => group.Rows.Count)} documents in {Tree.Count} packs. "
-            + $"{DocumentGeneratorRegistry.RegisteredDocumentIds.Count} of them can be generated in this build.";
+            + $"{Documents.Count(row => row.IsSelectable)} supported by current inputs; select what to produce.";
 
         OnPropertyChanged(nameof(ShowEmptyState));
 
     }
+
+    private bool IsSupportedByInputs(int id) => DocumentGeneratorRegistry.RequirementFor(id) switch
+    {
+        DocumentInputRequirement.SourceCode => _inputs.HasValidCodeInput,
+        DocumentInputRequirement.Database => _inputs.HasValidDatabaseInput,
+        _ => _inputs.CanRun
+    };
 
     /// <summary>
     /// Opens a document in the viewer and clears its New marker.
@@ -260,6 +335,177 @@ public sealed partial class DocumentsViewModel : ObservableObject
     }
 
     partial void OnHasPreviewChanged(bool value) => OnPropertyChanged(nameof(ShowEmptyState));
+
+    /// <summary>Exports the selected document as DOCX.</summary>
+    [RelayCommand(CanExecute = nameof(CanExportSelectedDocument))]
+    private Task ExportDocxAsync(CancellationToken cancellationToken) => ExportSelectedAsync(ExportFormat.Docx, cancellationToken);
+
+    /// <summary>Exports the selected document as PDF.</summary>
+    [RelayCommand(CanExecute = nameof(CanExportSelectedDocument))]
+    private Task ExportPdfAsync(CancellationToken cancellationToken) => ExportSelectedAsync(ExportFormat.Pdf, cancellationToken);
+
+    /// <summary>Exports the selected document as Markdown.</summary>
+    [RelayCommand(CanExecute = nameof(CanExportSelectedDocument))]
+    private Task ExportMarkdownAsync(CancellationToken cancellationToken) => ExportSelectedAsync(ExportFormat.Markdown, cancellationToken);
+
+    /// <summary>Exports the generated files for the selected pack as a ZIP archive.</summary>
+    [RelayCommand(CanExecute = nameof(CanExportSelectedPack))]
+    private Task ExportSelectedPackAsync(CancellationToken cancellationToken) => ExportPackAsync(false, cancellationToken);
+
+    /// <summary>Exports all generated documents as a ZIP archive.</summary>
+    [RelayCommand(CanExecute = nameof(CanExportAll))]
+    private Task ExportAllAsync(CancellationToken cancellationToken) => ExportPackAsync(true, cancellationToken);
+
+    [RelayCommand(CanExecute = nameof(CanCancelExport))]
+    private void CancelExport() => _exportCancellation?.Cancel();
+
+    private bool CanExportSelectedDocument() => _exportService is not null && SelectedDocument is not null && !IsExporting;
+
+    private bool CanExportSelectedPack() => _exportService is not null && SelectedDocument is not null && !IsExporting;
+
+    private bool CanExportAll() => _exportService is not null && !IsExporting;
+
+    private bool CanCancelExport() => _exportCancellation is not null && !_exportCancellation.IsCancellationRequested;
+
+    private async Task ExportSelectedAsync(ExportFormat format, CancellationToken cancellationToken)
+    {
+        if (_exportService is null || SelectedDocument is null)
+        {
+            ExportStatus = "Choose a document and open a project before exporting.";
+            return;
+        }
+
+        IsExporting = true;
+        using var exportCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _exportCancellation = exportCancellation;
+        CancelExportCommand.NotifyCanExecuteChanged();
+        try
+        {
+            ExportStatus = "Preparing the document export.";
+            var document = await _previewSource.LoadAsync(SelectedDocument.Number, _inputs.WorkspaceFolder, exportCancellation.Token)
+                .ConfigureAwait(true);
+            if (document is null)
+            {
+                ExportStatus = "The document could not be built from this project. Run analysis and check its inputs.";
+                return;
+            }
+
+            var extension = format switch
+            {
+                ExportFormat.Docx => "docx",
+                ExportFormat.Pdf => "pdf",
+                ExportFormat.Markdown => "md",
+                _ => throw new ArgumentOutOfRangeException(nameof(format), format, null)
+            };
+            var fileName = DocumentFileNaming.GenerateFileName(
+                document.Metadata.ProjectName,
+                document.Metadata.Title,
+                document.Metadata.CreatedAtUtc,
+                document.Metadata.Revision,
+                extension);
+            ExportStatus = "Choose where to save the document.";
+            var path = await _exportService.ExportDocumentAsync(document, format, fileName, exportCancellation.Token)
+                .ConfigureAwait(true);
+            ExportStatus = path is null ? "Export cancelled." : $"Exported to {path}.";
+        }
+        catch (OperationCanceledException)
+        {
+            ExportStatus = "Export cancelled. No partial document was saved.";
+        }
+        catch (IOException)
+        {
+            ExportStatus = "The document could not be saved. Check the destination folder and available disk space, then try again.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ExportStatus = "The document could not be saved because access was denied. Choose a folder you can write to.";
+        }
+        finally
+        {
+            _exportCancellation = null;
+            CancelExportCommand.NotifyCanExecuteChanged();
+            IsExporting = false;
+        }
+    }
+
+    private async Task ExportPackAsync(bool includeAllDocuments, CancellationToken cancellationToken)
+    {
+        if (_exportService is null || string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder))
+        {
+            ExportStatus = "Open a project before exporting a ZIP pack.";
+            return;
+        }
+
+        var revisionFolder = Path.Combine(_inputs.WorkspaceFolder, "outputs", ExporterDocumentProducer.Revision);
+        var indexPath = Path.Combine(revisionFolder, DocumentOutputIndex.FileName);
+        if (!File.Exists(indexPath))
+        {
+            ExportStatus = "No generated documents are available yet. Run analysis first.";
+            return;
+        }
+
+        IsExporting = true;
+        using var exportCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _exportCancellation = exportCancellation;
+        CancelExportCommand.NotifyCanExecuteChanged();
+        try
+        {
+            ExportStatus = "Preparing the ZIP pack.";
+            var indexJson = await File.ReadAllTextAsync(indexPath, exportCancellation.Token).ConfigureAwait(true);
+            var index = JsonSerializer.Deserialize<List<DocumentOutputIndexEntry>>(indexJson) ?? new List<DocumentOutputIndexEntry>();
+            var documentNumbers = includeAllDocuments
+                ? Documents.Select(row => row.Number).ToHashSet()
+                : GetSelectedPackDocumentNumbers();
+            var paths = index
+                .Where(entry => documentNumbers.Contains(entry.DocumentNumber))
+                .SelectMany(entry => entry.Files)
+                .Where(File.Exists)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (paths.Count == 0)
+            {
+                ExportStatus = "The selected pack has no generated files yet. Run analysis for those inputs first.";
+                return;
+            }
+
+            ExportStatus = "Choose where to save the ZIP pack.";
+            var path = await _exportService.ExportPackAsync(paths, _inputs.ProjectName, exportCancellation.Token).ConfigureAwait(true);
+            ExportStatus = path is null ? "ZIP export cancelled." : $"ZIP pack exported to {path}.";
+        }
+        catch (OperationCanceledException)
+        {
+            ExportStatus = "ZIP export cancelled. No partial pack was saved.";
+        }
+        catch (JsonException)
+        {
+            ExportStatus = "The document index is damaged. Run analysis again to rebuild the output list.";
+        }
+        catch (IOException)
+        {
+            ExportStatus = "The ZIP pack could not be saved. Check the destination folder and available disk space, then try again.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ExportStatus = "The ZIP pack could not be saved because access was denied. Choose a folder you can write to.";
+        }
+        finally
+        {
+            _exportCancellation = null;
+            CancelExportCommand.NotifyCanExecuteChanged();
+            IsExporting = false;
+        }
+    }
+
+    private HashSet<int> GetSelectedPackDocumentNumbers()
+    {
+        if (SelectedDocument is null)
+        {
+            return new HashSet<int>();
+        }
+
+        return Tree.FirstOrDefault(group => group.Rows.Contains(SelectedDocument))?.Rows.Select(row => row.Number).ToHashSet()
+            ?? new HashSet<int>();
+    }
 
     private void CountConfidence(DocumentModel document)
     {

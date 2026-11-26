@@ -1,0 +1,313 @@
+<UserControl x:Class="AppBrief.App.Views.MascotCharacterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="72" MinHeight="72"
+             AutomationProperties.Name="AppBrief mascot"
+             AutomationProperties.HelpText="{Binding CurrentTooltip, TargetNullValue='Ready to analyze.'}">
+    <Viewbox Stretch="Uniform">
+        <Grid x:Name="CharacterRoot" Width="180" Height="176" RenderTransformOrigin="0.5,0.55">
+            <Grid.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform ScaleX="1" ScaleY="1" />
+                    <TranslateTransform Y="0" />
+                </TransformGroup>
+            </Grid.RenderTransform>
+            <Canvas Width="180" Height="176">
+                <Ellipse Canvas.Left="42" Canvas.Top="158" Width="96" Height="13" Fill="#40000000" />
+
+                <Path Data="M 61,116 C 48,120 42,132 47,143" Stroke="{StaticResource SurfaceBrush}"
+                      StrokeThickness="12" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <Path Data="M 119,116 C 132,121 138,132 133,143" Stroke="{StaticResource SurfaceBrush}"
+                      StrokeThickness="12" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                    <Path.Style>
+                        <Style TargetType="Path">
+                            <Setter Property="Data" Value="M 119,116 C 132,121 138,132 133,143" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentIdleGesture}" Value="Wave">
+                                    <Setter Property="Data" Value="M 119,116 C 134,113 143,101 138,91" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style>
+                </Path>
+                <Ellipse Canvas.Left="131" Canvas.Top="85" Width="13" Height="13" Fill="{StaticResource SurfaceBrush}"
+                         Stroke="{StaticResource AccentBrush}" StrokeThickness="2">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CurrentState}" Value="RandomIdle" />
+                                        <Condition Binding="{Binding CurrentIdleGesture}" Value="Wave" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+
+                <Border Canvas.Left="57" Canvas.Top="104" Width="66" Height="53" CornerRadius="21"
+                        Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" />
+                <Border Canvas.Left="68" Canvas.Top="116" Width="44" Height="29" CornerRadius="10"
+                        Background="{StaticResource AccentTintBrush}" />
+                <Path Data="M 78,123 L 78,137 L 100,137 L 100,123 Z M 82,127 L 96,127 M 82,131 L 96,131"
+                      Stroke="{StaticResource AccentTintTextBrush}" StrokeThickness="1.6" StrokeLineJoin="Round" />
+                <Border Canvas.Left="66" Canvas.Top="151" Width="20" Height="12" CornerRadius="6" Background="{StaticResource SurfaceBrush}" />
+                <Border Canvas.Left="94" Canvas.Top="151" Width="20" Height="12" CornerRadius="6" Background="{StaticResource SurfaceBrush}" />
+
+                <Canvas x:Name="Head" Canvas.Left="21" Canvas.Top="3" Width="138" Height="112" RenderTransformOrigin="0.5,0.75">
+                    <Canvas.RenderTransform>
+                        <RotateTransform Angle="0" />
+                    </Canvas.RenderTransform>
+                    <Canvas.Style>
+                        <Style TargetType="Canvas">
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CurrentState}" Value="RandomIdle" />
+                                        <Condition Binding="{Binding CurrentIdleGesture}" Value="HeadTilt" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="RenderTransform">
+                                        <Setter.Value><RotateTransform Angle="10" /></Setter.Value>
+                                    </Setter>
+                                </MultiDataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CurrentState}" Value="Generating" />
+                                        <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <MultiDataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="HeadThinkingWobble">
+                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                 From="-2" To="2" Duration="0:0:0.7" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </MultiDataTrigger.EnterActions>
+                                    <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="HeadThinkingWobble" /></MultiDataTrigger.ExitActions>
+                                </MultiDataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CurrentState}" Value="Warning" />
+                                        <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <MultiDataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="HeadWarningShake">
+                                            <Storyboard AutoReverse="True">
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                 From="-4" To="4" Duration="0:0:0.1" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </MultiDataTrigger.EnterActions>
+                                    <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="HeadWarningShake" /></MultiDataTrigger.ExitActions>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Canvas.Style>
+                    <Border Canvas.Left="0" Canvas.Top="39" Width="19" Height="31" CornerRadius="9"
+                            Background="{StaticResource SidebarActiveBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" />
+                    <Border Canvas.Left="119" Canvas.Top="39" Width="19" Height="31" CornerRadius="9"
+                            Background="{StaticResource SidebarActiveBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" />
+                    <Path Data="M 69,18 L 69,7" Stroke="{StaticResource NeutralChipTextBrush}" StrokeThickness="4" StrokeStartLineCap="Round" />
+                    <Ellipse Canvas.Left="62" Canvas.Top="0" Width="15" Height="15" Fill="{StaticResource AccentBrush}"
+                             Stroke="{StaticResource SurfaceBrush}" StrokeThickness="2" />
+                    <Border Canvas.Left="11" Canvas.Top="13" Width="116" Height="91" CornerRadius="30"
+                            Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource NeutralChipTextBrush}" BorderThickness="2.5" />
+                    <Border Canvas.Left="20" Canvas.Top="24" Width="98" Height="68" CornerRadius="23"
+                            Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="1.5" />
+                    <Border Canvas.Left="27" Canvas.Top="31" Width="84" Height="54" CornerRadius="17"
+                            Background="{StaticResource SidebarHoverBrush}" />
+
+                    <Canvas x:Name="NormalEyes" Canvas.Left="42" Canvas.Top="44" Width="54" Height="22" RenderTransformOrigin="0.5,0.5">
+                        <Canvas.RenderTransform><ScaleTransform ScaleY="1" /></Canvas.RenderTransform>
+                        <Ellipse Canvas.Left="4" Width="12" Height="16" Fill="{StaticResource BrandOnDarkBrush}" />
+                        <Ellipse Canvas.Left="38" Width="12" Height="16" Fill="{StaticResource BrandOnDarkBrush}" />
+                        <Ellipse Canvas.Left="8" Canvas.Top="5" Width="4" Height="5" Fill="{StaticResource AccentBrush}" />
+                        <Ellipse Canvas.Left="42" Canvas.Top="5" Width="4" Height="5" Fill="{StaticResource AccentBrush}" />
+                        <Canvas.Style>
+                            <Style TargetType="Canvas">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Scanning">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Success">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding CurrentState}" Value="Idle" />
+                                            <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <MultiDataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="Blink">
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:4.3" Value="1" />
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:4.4" Value="0.08" />
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:4.5" Value="1" />
+                                                    </DoubleAnimationUsingKeyFrames>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </MultiDataTrigger.EnterActions>
+                                        <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Blink" /></MultiDataTrigger.ExitActions>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Canvas.Style>
+                    </Canvas>
+                    <Path Canvas.Left="42" Canvas.Top="46" Data="M 3,13 Q 9,2 15,13 M 37,13 Q 45,2 51,13"
+                          Stroke="{StaticResource BrandOnDarkBrush}" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Success"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+
+                    <Path Data="M 48,70 Q 69,84 90,70" Stroke="{StaticResource BrandOnDarkBrush}" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Scanning"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Generating"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Success">
+                                        <Setter Property="Data" Value="M 45,70 Q 69,91 93,70" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Warning">
+                                        <Setter Property="Data" Value="M 48,78 Q 69,66 90,78" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                    <Path Data="M 40,42 L 55,38 M 83,38 L 98,42" Stroke="{StaticResource AccentBrush}" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" Visibility="Collapsed">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Warning"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+
+                    <Border x:Name="ScannerBar" Canvas.Left="34" Canvas.Top="54" Width="12" Height="5" CornerRadius="3"
+                            Background="{StaticResource AccentBrush}" Visibility="Collapsed">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{StaticResource AccentColor}" BlurRadius="8" ShadowDepth="0" Opacity="0.85" />
+                        </Border.Effect>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Scanning">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding CurrentState}" Value="Scanning" />
+                                            <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <MultiDataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="ScannerSweep">
+                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                    <DoubleAnimation Storyboard.TargetProperty="(Canvas.Left)" From="34" To="92" Duration="0:0:0.65" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </MultiDataTrigger.EnterActions>
+                                        <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="ScannerSweep" /></MultiDataTrigger.ExitActions>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                    <StackPanel Canvas.Left="51" Canvas.Top="67" Orientation="Horizontal" Visibility="Collapsed">
+                        <Ellipse Width="5" Height="5" Margin="0,0,5,0" Fill="{StaticResource AccentBrush}" />
+                        <Ellipse Width="5" Height="5" Margin="0,0,5,0" Fill="{StaticResource AccentBrush}" />
+                        <Ellipse Width="5" Height="5" Fill="{StaticResource AccentBrush}" />
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentState}" Value="Generating"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding CurrentState}" Value="Generating" />
+                                            <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <MultiDataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="ThinkingDots">
+                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.35" To="1" Duration="0:0:0.45" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </MultiDataTrigger.EnterActions>
+                                        <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="ThinkingDots" /></MultiDataTrigger.ExitActions>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                    </StackPanel>
+                    <Border Canvas.Left="93" Canvas.Top="18" Width="22" Height="26" CornerRadius="4" Background="{StaticResource InfoChipBrush}"
+                            BorderBrush="{StaticResource BrandOnDarkBrush}" BorderThickness="1" Visibility="Collapsed">
+                        <Path Data="M 5,7 L 17,7 M 5,12 L 17,12 M 5,17 L 14,17" Stroke="{StaticResource InfoChipTextBrush}" StrokeThickness="1" />
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding CurrentState}" Value="RandomIdle" />
+                                            <Condition Binding="{Binding CurrentIdleGesture}" Value="BlueprintInspection" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                </Canvas>
+            </Canvas>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding CurrentState}" Value="Idle" />
+                                <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="Breathing">
+                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                                         From="1" To="1.025" Duration="0:0:1.4" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Breathing" /></MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding CurrentState}" Value="Success" />
+                                <Condition Binding="{Binding IsAnimationEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="SuccessBounce">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"
+                                                         From="0" To="-6" Duration="0:0:0.16" AutoReverse="True" RepeatBehavior="2x" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="SuccessBounce" /></MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+        </Grid>
+    </Viewbox>
+</UserControl>

@@ -1,5 +1,6 @@
 using System.IO;
 using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Workspace;
@@ -23,6 +24,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     public const string DocumentsStepId = "documents.write";
 
     private readonly IWorkspaceService _workspace;
+    private readonly IDiagramArtifactService? _diagramArtifacts;
     private readonly SemaphoreSlim _initLock = new(1, 1);
 
     private RunRequest? _request;
@@ -36,9 +38,10 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     /// Initializes the host.
     /// </summary>
     /// <param name="workspace">Workspace service.</param>
-    public PipelineRunHost(IWorkspaceService workspace)
+    public PipelineRunHost(IWorkspaceService workspace, IDiagramArtifactService? diagramArtifacts = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
+        _diagramArtifacts = diagramArtifacts;
     }
 
     /// <summary>Gets what the document stage did in the last run.</summary>
@@ -125,8 +128,16 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         var producers = new List<IDocumentProducer>
         {
             new ExporterDocumentProducer(1, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
-            new ExporterDocumentProducer(2, factStore, ledger, request.ProjectName, databaseForDocuments, TimeProvider.System, _entityCoverage)
+            new ExporterDocumentProducer(2, factStore, ledger, request.ProjectName, databaseForDocuments, TimeProvider.System, _entityCoverage, _diagramArtifacts),
+            new ExporterDocumentProducer(3, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(4, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(5, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(15, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage)
         };
+        if (request.SelectedDocumentIds is not null)
+        {
+            producers = producers.Where(producer => request.SelectedDocumentIds.Contains(producer.DocumentNumber)).ToList();
+        }
 
         var documentInputs = new DocumentStageInputs(
             !string.IsNullOrWhiteSpace(request.SourceRoot),

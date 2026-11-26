@@ -48,7 +48,7 @@ public static class BandLayoutPhase
             };
 
             double innerX = marginX + 24.0;
-            double innerY = curY + 40.0;
+            double innerY = curY + 56.0;
             double rowHeight = 0.0;
             double curX = innerX;
 
@@ -93,7 +93,7 @@ public static class BandLayoutPhase
                 new[] { titleText },
                 IsGroup: true));
 
-            curY += groupHeight + 45.0; // 45px inter-band gutter for clean routing and clearance channels
+            curY += groupHeight + 110.0; // Reserve visible orthogonal routing lanes between architectural bands.
         }
 
         double totalW = bandWidth + (marginX * 2.0);

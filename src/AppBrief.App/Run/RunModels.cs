@@ -14,12 +14,14 @@ namespace AppBrief.App.Run;
 /// <param name="SourceRoot">Source code root, when one is valid.</param>
 /// <param name="Database">Database options, when a connection was tested.</param>
 /// <param name="DatabaseName">Database chosen for the run.</param>
+/// <param name="SelectedDocumentIds">Documents selected for this run; null preserves the all-supported default for existing callers.</param>
 public sealed record RunRequest(
     string WorkspaceRoot,
     string ProjectName,
     string? SourceRoot,
     SqlConnectionOptions? Database,
-    string? DatabaseName);
+    string? DatabaseName,
+    IReadOnlySet<int>? SelectedDocumentIds = null);
 
 /// <summary>
 /// Overall run state exposed for later UI features such as a status companion (hook only).

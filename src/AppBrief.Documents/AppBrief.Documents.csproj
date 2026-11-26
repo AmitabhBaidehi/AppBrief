@@ -5,5 +5,12 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\fonts\Inter-Regular.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.Inter-Regular.ttf" />
+    <EmbeddedResource Include="..\..\assets\fonts\Inter-Bold.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.Inter-Bold.ttf" />
+    <EmbeddedResource Include="..\..\assets\fonts\SourceSerif4-Regular.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.SourceSerif4-Regular.ttf" />
+    <EmbeddedResource Include="..\..\assets\fonts\SourceSerif4-Bold.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.SourceSerif4-Bold.ttf" />
   </ItemGroup>
 </Project>

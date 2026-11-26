@@ -402,148 +402,37 @@
       "Message": "Text \u0027RegistryStore\u0027 on shape \u0027n_iso\u0027 renders at 5.6pt (\u003C 9pt) on WIDE."
     },
     {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "CheckId": "CHK-13-SHARED-TRACK",
       "Severity": 1,
       "ElementIds": [
         "n_src_3-\u003En_hub_in",
-        "n_hub_in",
-        "CentralizedEventDistributionHub"
+        "n_src_7-\u003En_hub_in"
       ],
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 touches node text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_3-\u003En_hub_in",
-        "n_hub_in",
-        "ReceivingUpstreamNotifications"
-      ],
-      "Message": "Connector \u0027n_src_3-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_4-\u003En_hub_in",
-        "n_hub_in",
-        "CentralizedEventDistributionHub"
-      ],
-      "Message": "Connector \u0027n_src_4-\u003En_hub_in\u0027 touches node text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_4-\u003En_hub_in",
-        "n_hub_in",
-        "ReceivingUpstreamNotifications"
-      ],
-      "Message": "Connector \u0027n_src_4-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_5-\u003En_hub_in",
-        "n_hub_in",
-        "CentralizedEventDistributionHub"
-      ],
-      "Message": "Connector \u0027n_src_5-\u003En_hub_in\u0027 touches node text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_5-\u003En_hub_in",
-        "n_hub_in",
-        "ReceivingUpstreamNotifications"
-      ],
-      "Message": "Connector \u0027n_src_5-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_6-\u003En_hub_in",
-        "n_hub_in",
-        "CentralizedEventDistributionHub"
-      ],
-      "Message": "Connector \u0027n_src_6-\u003En_hub_in\u0027 touches node text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_6-\u003En_hub_in",
-        "n_hub_in",
-        "ReceivingUpstreamNotifications"
-      ],
-      "Message": "Connector \u0027n_src_6-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_7-\u003En_hub_in",
-        "n_hub_in",
-        "CentralizedEventDistributionHub"
-      ],
-      "Message": "Connector \u0027n_src_7-\u003En_hub_in\u0027 touches node text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_7-\u003En_hub_in",
-        "n_hub_in",
-        "ReceivingUpstreamNotifications"
-      ],
-      "Message": "Connector \u0027n_src_7-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_8-\u003En_hub_in",
-        "n_hub_in",
-        "CentralizedEventDistributionHub"
-      ],
-      "Message": "Connector \u0027n_src_8-\u003En_hub_in\u0027 touches node text \u0027CentralizedEventDistributionHub\u0027 of \u0027n_hub_in\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "n_src_8-\u003En_hub_in",
-        "n_hub_in",
-        "ReceivingUpstreamNotifications"
-      ],
-      "Message": "Connector \u0027n_src_8-\u003En_hub_in\u0027 touches node text \u0027ReceivingUpstreamNotifications\u0027 of \u0027n_hub_in\u0027."
+      "Message": "Connectors \u0027n_src_3-\u003En_hub_in\u0027 and \u0027n_src_7-\u003En_hub_in\u0027 share overlapping collinear track."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
       "Severity": 1,
       "ElementIds": [
-        "n_cyc_1-\u003En_cyc_2",
-        "n_cyc_3-\u003En_cyc_1"
+        "n_src_5-\u003En_hub_in",
+        "n_src_7-\u003En_hub_in"
       ],
-      "Message": "Connectors \u0027n_cyc_1-\u003En_cyc_2\u0027 and \u0027n_cyc_3-\u003En_cyc_1\u0027 share overlapping collinear track."
+      "Message": "Connectors \u0027n_src_5-\u003En_hub_in\u0027 and \u0027n_src_7-\u003En_hub_in\u0027 share overlapping collinear track."
     },
     {
       "CheckId": "CHK-13-SHARED-TRACK",
       "Severity": 1,
       "ElementIds": [
-        "n_cyc_2-\u003En_cyc_3",
-        "n_cyc_3-\u003En_cyc_1"
+        "n_src_6-\u003En_hub_in",
+        "n_src_7-\u003En_hub_in"
       ],
-      "Message": "Connectors \u0027n_cyc_2-\u003En_cyc_3\u0027 and \u0027n_cyc_3-\u003En_cyc_1\u0027 share overlapping collinear track."
+      "Message": "Connectors \u0027n_src_6-\u003En_hub_in\u0027 and \u0027n_src_7-\u003En_hub_in\u0027 share overlapping collinear track."
     }
   ],
   "Metrics": {
-    "EdgeCrossings": 22,
-    "TotalBends": 30,
+    "EdgeCrossings": 27,
+    "TotalBends": 76,
     "AspectRatio": 1.98,
-    "LayoutTimeMs": 6.3866
+    "LayoutTimeMs": 9458.499
   }
 }

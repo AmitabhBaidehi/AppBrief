@@ -4,6 +4,7 @@ using System.IO;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Workspace;
+using AppBrief.Contracts.Security;
 using AppBrief.Core.Workspace;
 using AppBrief.Extractors.Code.Models;
 using AppBrief.Extractors.Database.Connection;
@@ -62,6 +63,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly SqlConnectionTester _connectionTester;
     private readonly SuppliedDocumentStore _suppliedStore;
     private readonly IFilePicker _filePicker;
+    private readonly ISecureSecretStore? _secureSecretStore;
+    private string? _loadedCredentialKey;
 
     private readonly TimeProvider _timeProvider;
 
@@ -86,6 +89,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private string _autoSaveText = string.Empty;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddSuppliedDocumentsCommand))]
     private bool _hasProject;
 
     [ObservableProperty]
@@ -154,6 +158,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <param name="inventoryService">Source inventory scanner.</param>
     /// <param name="connectionTester">SQL connection tester.</param>
     /// <param name="timeProvider">Time provider driving the auto-save delay.</param>
+    /// <param name="secureSecretStore">Encrypted current-user credential store.</param>
     public InputsViewModel(
         IWorkspaceService workspace,
         IFolderPicker folderPicker,
@@ -162,7 +167,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         SqlConnectionTester connectionTester,
         TimeProvider? timeProvider = null,
         SuppliedDocumentStore? suppliedDocumentStore = null,
-        IFilePicker? filePicker = null)
+        IFilePicker? filePicker = null,
+        ISecureSecretStore? secureSecretStore = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
@@ -172,6 +178,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _timeProvider = timeProvider ?? TimeProvider.System;
         _suppliedStore = suppliedDocumentStore ?? new SuppliedDocumentStore();
         _filePicker = filePicker ?? new NoFilePicker();
+        _secureSecretStore = secureSecretStore;
 
         var stored = preferences.Load();
         foreach (var item in stored.RecentWorkspaces)
@@ -379,8 +386,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(WorkspaceFolder))
         {
-            ProjectStatusText = "✖ Choose the project folder to open first.";
-            return;
+            var recentProject = RecentProjectFolders.FirstOrDefault(Directory.Exists);
+            var chosen = _folderPicker.PickFolder("Choose an existing AppBrief project folder", recentProject);
+            if (string.IsNullOrWhiteSpace(chosen))
+            {
+                ProjectStatusText = "No project folder selected. Choose the folder that contains appbrief.json.";
+                return;
+            }
+
+            WorkspaceFolder = chosen;
         }
 
         try
@@ -408,6 +422,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
         {
             ProjectStatusText = $"✖ The project could not be opened: {ex.Message}";
+            HasProject = false;
         }
     }
 
@@ -529,6 +544,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 SelectedDatabase = Databases.Count > 0 ? Databases[0] : null;
                 ConnectionStatusText = $"✔ Connected. {Databases.Count} databases found.";
                 RememberServer(Server);
+                SaveDatabaseCredential();
             }
             else
             {
@@ -583,7 +599,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Adds files chosen with the picker (FR-INP-06).
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanAddSuppliedDocuments))]
     public async Task AddSuppliedDocumentsAsync()
     {
         if (!HasProject)
@@ -595,6 +611,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         var files = _filePicker.PickFiles("Choose existing project documents");
         await AddSuppliedFilesAsync(files).ConfigureAwait(true);
     }
+
+    private bool CanAddSuppliedDocuments() => HasProject;
 
     /// <summary>
     /// Adds files dropped on the drop zone or chosen with the picker (FR-INP-06).
@@ -808,6 +826,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     partial void OnWorkspaceFolderChanged(string value)
     {
         HasProject = !string.IsNullOrWhiteSpace(value) && File.Exists(Path.Combine(value, WorkspaceService.ProjectFileName));
+        LoadDatabaseCredential();
         AutoSaveProject();
         RefreshValidation();
     }
@@ -819,7 +838,11 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         StartScanIfPossible();
     }
 
-    partial void OnServerChanged(string value) => RefreshValidation();
+    partial void OnServerChanged(string value)
+    {
+        LoadDatabaseCredential();
+        RefreshValidation();
+    }
 
     partial void OnUserNameChanged(string value) => RefreshValidation();
 
@@ -831,10 +854,71 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(IsWindowsAuth));
         OnPropertyChanged(nameof(IsSqlAuth));
+        if (value == SqlAuthMode.Windows)
+        {
+            Password = string.Empty;
+            _loadedCredentialKey = null;
+        }
+        else
+        {
+            LoadDatabaseCredential();
+        }
         RefreshValidation();
     }
 
     partial void OnConnectionSucceededChanged(bool value) => RefreshValidation();
+
+    private string GetDatabaseCredentialKey()
+    {
+        var projectKey = string.IsNullOrWhiteSpace(WorkspaceFolder)
+            ? "default"
+            : Path.GetFullPath(WorkspaceFolder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return $"sql/{projectKey}/{Server.Trim().ToUpperInvariant()}";
+    }
+
+    private void LoadDatabaseCredential()
+    {
+        if (_secureSecretStore is null || AuthMode != SqlAuthMode.SqlPassword || string.IsNullOrWhiteSpace(Server))
+        {
+            return;
+        }
+
+        try
+        {
+            var key = GetDatabaseCredentialKey();
+            if (string.Equals(_loadedCredentialKey, key, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _loadedCredentialKey = key;
+            Password = _secureSecretStore.TryGet(key, out var savedPassword) ? savedPassword ?? string.Empty : string.Empty;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception or System.Security.Cryptography.CryptographicException or PlatformNotSupportedException)
+        {
+            Password = string.Empty;
+            ConnectionStatusText = "Saved database credentials could not be opened. Re-enter the password and test the connection.";
+        }
+    }
+
+    private void SaveDatabaseCredential()
+    {
+        if (_secureSecretStore is null || AuthMode != SqlAuthMode.SqlPassword || string.IsNullOrEmpty(Password))
+        {
+            return;
+        }
+
+        try
+        {
+            var key = GetDatabaseCredentialKey();
+            _secureSecretStore.Save(key, Password);
+            _loadedCredentialKey = key;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception or System.Security.Cryptography.CryptographicException or PlatformNotSupportedException)
+        {
+            ConnectionStatusText = "Connected, but the password could not be saved securely. It will need to be entered again next time.";
+        }
+    }
 
     private void StartScanIfPossible()
     {

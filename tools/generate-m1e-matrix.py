@@ -60,8 +60,13 @@ report = {
     "determinismSummary": determinism_summary,
     "determinismExplanation": determinism_explanation,
     "benchmarks": {
-        "status": "Not verified",
-        "reason": "No benchmark harness yet; harness is part of layout re-entry before M5",
+        "status": "Partial",
+        "reason": "Warm 25-node layout benchmark ran on 2026-11-25; cold-start in a fresh process and 100-page DOCX generation were not measured",
+        "measuredAtUtc": "2026-11-25T07:15:49Z",
+        "results": [
+            {"fixture": "ref-05-object-dependency", "nodes": 25, "edges": 23, "hybridMedianMs": 14.59, "hybridMaxMs": 25.64, "inHouseMedianMs": 33.06, "inHouseMaxMs": 43.89},
+            {"fixture": "ref-06-stress", "nodes": 25, "edges": 24, "hybridMedianMs": 51.71, "hybridMaxMs": 61.98, "inHouseMedianMs": 18.14, "inHouseMaxMs": 21.25},
+        ],
         "srsQuote": "Under 2 seconds, and under 60 seconds (Should, P1, proposed target)"
     },
     "fixtures": [],
@@ -272,8 +277,10 @@ for fam in report["consistencyFamilies"]:
 
 md_lines.append("\n## NFR-PRF-06 Layout Benchmark (25-Node True Diagrams)\n")
 md_lines.append(f"> SRS quote: \"{report['benchmarks']['srsQuote']}\"\n")
-md_lines.append(f"**NFR-PRF-06 layout benchmark: Not verified (no benchmark harness yet; harness is part of layout re-entry before M5)**  \n")
-md_lines.append("Benchmark harness will measure warm median/max and cold-start in a fresh process upon re-entry before M5.\n")
+md_lines.append("**NFR-PRF-06 layout benchmark: Partial** — warm 25-node layout measured on 2026-11-25. Cold-start in a fresh process and 100-page DOCX generation are not verified.  \n")
+md_lines.append("| Fixture | Hybrid median / max (ms) | In-house median / max (ms) |\n| :--- | :---: | :---: |\n")
+for b in report["benchmarks"]["results"]:
+    md_lines.append(f"| {b['fixture']} ({b['nodes']} nodes, {b['edges']} edges) | {b['hybridMedianMs']:.2f} / {b['hybridMaxMs']:.2f} | {b['inHouseMedianMs']:.2f} / {b['inHouseMaxMs']:.2f} |\n")
 
 with open(os.path.join(out_dir, "matrix.md"), "w", encoding="utf-8") as f:
     f.write("\n".join(md_lines))
@@ -359,8 +366,11 @@ html.append("  </table>")
 
 html.append("  <h2>NFR-PRF-06 Performance Benchmark</h2>")
 html.append(f"  <p><em>SRS Requirement: \"{report['benchmarks']['srsQuote']}\"</em></p>")
-html.append("  <p><strong>NFR-PRF-06 layout benchmark: Not verified (no benchmark harness yet; harness is part of layout re-entry before M5)</strong></p>")
-html.append("  <p>Benchmark harness will measure warm median/max and cold-start in a fresh process upon re-entry before M5.</p>")
+html.append("  <p><strong>NFR-PRF-06 layout benchmark: Partial.</strong> Warm 25-node layout measured on 2026-11-25; cold-start in a fresh process and 100-page DOCX generation are not verified.</p>")
+html.append("  <table><thead><tr><th>Fixture</th><th>Hybrid median / max (ms)</th><th>In-house median / max (ms)</th></tr></thead><tbody>")
+for b in report["benchmarks"]["results"]:
+    html.append(f"    <tr><td>{b['fixture']} ({b['nodes']} nodes, {b['edges']} edges)</td><td>{b['hybridMedianMs']:.2f} / {b['hybridMaxMs']:.2f}</td><td>{b['inHouseMedianMs']:.2f} / {b['inHouseMaxMs']:.2f}</td></tr>")
+html.append("  </tbody></table>")
 html.append("</body>")
 html.append("</html>")
 

@@ -1,3 +1,5 @@
+using AppBrief.Contracts.Diagrams;
+
 namespace AppBrief.Documents.Model;
 
 public enum DocumentElementConfidence
@@ -27,6 +29,8 @@ public sealed record TableElement(
     DocumentElementConfidence Confidence = DocumentElementConfidence.None) : DocumentElement;
 
 public sealed record PageBreakElement : DocumentElement;
+
+public sealed record DiagramImageElement(DiagramImageArtifact Artifact, string? Caption = null) : DocumentElement;
 
 public sealed record DocumentSection(
     string Title,

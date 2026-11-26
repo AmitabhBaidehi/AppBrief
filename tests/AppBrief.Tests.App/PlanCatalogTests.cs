@@ -15,7 +15,7 @@ namespace AppBrief.Tests.App;
 public sealed class PlanCatalogTests
 {
     private static readonly string[] LayerCodes = { "L0", "L1", "L2", "L3", "L4" };
-    private static readonly int[] RegisteredDocuments = { 1, 2 };
+    private static readonly int[] RegisteredDocuments = { 1, 2, 3, 4, 5, 15 };
 
     [Test]
     public void Catalog_HasSixteenDocumentsAndTwentyTwoDiagrams_InNumberOrder()
@@ -26,12 +26,16 @@ public sealed class PlanCatalogTests
     }
 
     [Test]
-    public void Registry_RegistersOnlyDocumentsOneAndTwo()
+    public void Registry_RegistersPhaseOneDocuments()
     {
         Assert.That(DocumentGeneratorRegistry.RegisteredDocumentIds, Is.EqualTo(RegisteredDocuments));
         Assert.That(DocumentGeneratorRegistry.RequirementFor(1), Is.EqualTo(DocumentInputRequirement.SourceCode));
         Assert.That(DocumentGeneratorRegistry.RequirementFor(2), Is.EqualTo(DocumentInputRequirement.Database));
-        Assert.That(DocumentGeneratorRegistry.IsRegistered(3), Is.False);
+        Assert.That(DocumentGeneratorRegistry.RequirementFor(3), Is.EqualTo(DocumentInputRequirement.SourceCode));
+        Assert.That(DocumentGeneratorRegistry.RequirementFor(4), Is.EqualTo(DocumentInputRequirement.SourceCode));
+        Assert.That(DocumentGeneratorRegistry.RequirementFor(5), Is.EqualTo(DocumentInputRequirement.SourceCode));
+        Assert.That(DocumentGeneratorRegistry.RequirementFor(15), Is.EqualTo(DocumentInputRequirement.None));
+        Assert.That(DocumentGeneratorRegistry.IsRegistered(6), Is.False);
     }
 
     [Test]
@@ -43,10 +47,10 @@ public sealed class PlanCatalogTests
         Assert.That(Row(plan, 1).Status, Is.EqualTo("Needs source code"));
         Assert.That(Row(plan, 1).NeedsInput, Is.True);
         Assert.That(Row(plan, 2).Status, Is.EqualTo("Needs a database"));
-        Assert.That(Row(plan, 3).Status, Is.EqualTo("Planned"));
+        Assert.That(Row(plan, 3).Status, Is.EqualTo("Needs source code"));
         Assert.That(Row(plan, 6).Status, Is.EqualTo("Later release"));
         Assert.That(Row(plan, 6).IsLater, Is.True);
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 0 now, 16 in later releases"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 1 now, 15 in later releases"));
     }
 
     [Test]
@@ -62,7 +66,7 @@ public sealed class PlanCatalogTests
         Assert.That(harness.ViewModel.HasValidCodeInput, Is.True);
         Assert.That(Row(plan, 1).Status, Is.EqualTo("Will be produced"));
         Assert.That(Row(plan, 1).WillBeProduced, Is.True);
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 1 now, 15 in later releases"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 5 now, 11 in later releases"));
     }
 
     [Test]

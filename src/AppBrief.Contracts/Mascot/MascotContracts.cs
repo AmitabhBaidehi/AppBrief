@@ -36,6 +36,14 @@ public enum MascotState
     Warning
 }
 
+/// <summary>Small gesture selected during an idle interval.</summary>
+public enum MascotIdleGesture
+{
+    HeadTilt,
+    Wave,
+    BlueprintInspection
+}
+
 /// <summary>
 /// Centralized service controlling mascot state and contextual messaging (FR-MAS-01, Section 17.7).
 /// </summary>
@@ -51,10 +59,32 @@ public interface IMascotService
     /// </summary>
     string? CurrentTooltip { get; }
 
+    /// <summary>The gesture selected for the current random-idle interval.</summary>
+    MascotIdleGesture CurrentIdleGesture { get; }
+
+    /// <summary>
+    /// Indicates whether the operating-system motion setting permits decorative animation.
+    /// </summary>
+    bool IsAnimationEnabled { get; }
+
+    /// <summary>Whether the mascot widget is visible.</summary>
+    bool IsVisible { get; set; }
+
+    /// <summary>Whether the widget is in its compact presentation.</summary>
+    bool IsMinimized { get; set; }
+
+    /// <summary>Shows the brief wave and contextual greeting when no attention state is active.</summary>
+    void PerformGreeting();
+
     /// <summary>
     /// Transitions the mascot into a new state with an optional contextual message.
     /// </summary>
     /// <param name="state">New mascot state.</param>
     /// <param name="tooltip">Contextual message describing real operation state.</param>
     void SetState(MascotState state, string? tooltip = null);
+
+    /// <summary>
+    /// Records user activity so an idle animation cannot interrupt interaction.
+    /// </summary>
+    void NotifyUserActivity();
 }

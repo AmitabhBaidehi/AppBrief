@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using AppBrief.Contracts.Coverage;
 using AppBrief.Contracts.Documents;
+using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Documents.Exporters;
@@ -256,6 +257,55 @@ public class DatabaseDocumentationDb500VerificationTests
         await TestContext.Out.WriteLineAsync($"DOCX Generation Time: {docxGenTimeMs} ms | Size: {docxBytes.Length:N0} bytes ({docxBytes.Length / 1024.0:F1} KB)");
         await TestContext.Out.WriteLineAsync($"Total Objects: 500 tables, 60 views, 120 procs, 30 funcs, 40 triggers | Columns: {totalColsInDoc}");
         await TestContext.Out.WriteLineAsync($"Planted Secrets Found: 0 of 6");
+    }
+
+    [Test]
+    public async Task Db500_RendersOneErdForEachSubjectArea()
+    {
+        await PopulateDb500StoreAsync();
+        var subjectAreaStage = new DatabaseSubjectAreaStage(_factStore, "Db500_Enterprise");
+        Assert.That(await subjectAreaStage.ExecuteAsync(new TestProgressReporter()), Is.EqualTo(WorkStatus.Done));
+        var renderer = new RecordingDiagramArtifactService();
+        var generator = new DatabaseDocumentationGenerator(_factStore, _coverageLedger, diagramArtifacts: renderer);
+
+        var document = await generator.BuildDocumentAsync("Db500 Project", "Db500_Enterprise");
+        var erdSection = document.Sections.Single(section => section.Title == "8. Entity-Relationship Diagrams (ERD)");
+        var images = erdSection.Elements.OfType<DiagramImageElement>().ToList();
+        var limitations = document.Sections.Single(section => section.Title == "10. Method and limitations");
+        var skippedContent = limitations.Elements.OfType<TableElement>().Single(table => table.Caption == "Explicitly Skipped Deliverable Content");
+
+        Assert.That(images, Has.Count.EqualTo(renderer.Graphs.Count));
+        Assert.That(skippedContent.Rows.Single().Cells[0].Text, Is.EqualTo("None"),
+            "The limitations section must not call the rendered ERDs skipped.");
+        Assert.That(renderer.Graphs.Count, Is.GreaterThan(12));
+        Assert.That(renderer.Graphs.All(graph => graph.Nodes.Count is > 0 and <= 25), Is.True);
+        Assert.That(images.All(image => image.Artifact.AltText.Length > 0), Is.True);
+
+        var sourceTableIds = new List<string>();
+        await foreach (var fact in _factStore.QueryByTypeAsync(EntityType.Table))
+        {
+            sourceTableIds.Add(fact.Id.Value);
+        }
+        var diagramTableIds = renderer.Graphs
+            .Where(graph => graph.Title.Contains("Detail", StringComparison.Ordinal))
+            .SelectMany(graph => graph.Nodes)
+            .Select(node => node.Id.Value)
+            .ToList();
+        Assert.That(diagramTableIds, Has.Count.EqualTo(500));
+        Assert.That(diagramTableIds.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(500));
+        Assert.That(diagramTableIds, Is.EquivalentTo(sourceTableIds));
+    }
+
+    private sealed class RecordingDiagramArtifactService : IDiagramArtifactService
+    {
+        public List<DiagramGraph> Graphs { get; } = [];
+
+        public ValueTask<DiagramImageArtifact> RenderAsync(DiagramGraph graph, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Graphs.Add(graph);
+            return ValueTask.FromResult(new DiagramImageArtifact("<svg />", ReadOnlyMemory<byte>.Empty, graph.AltText, 1, 1));
+        }
     }
 
     private static string ExtractDocxText(byte[] docxBytes)

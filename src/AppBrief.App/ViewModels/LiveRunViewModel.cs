@@ -3,10 +3,13 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AppBrief.App.Run;
+using AppBrief.App.Services;
 using AppBrief.Contracts.Coverage;
 using AppBrief.Contracts.Documents;
+using AppBrief.Contracts.Mascot;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Core.Security;
+using AppBrief.Documents.Stages;
 using AppBrief.Pipeline.Engine;
 using AppBrief.Pipeline.Planning;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,6 +32,8 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
     private readonly IUiDispatcher _dispatcher;
     private readonly TimeProvider _timeProvider;
     private readonly IConfirmationService _confirmation;
+    private readonly IMascotService _mascot;
+    private readonly bool _ownsMascot;
     private readonly ConcurrentQueue<RunProgressSnapshot> _pending = new();
     private readonly object _drainGate = new();
     private readonly Dictionary<string, LiveStageRow> _rowsByStage = new(StringComparer.Ordinal);
@@ -100,12 +105,19 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
     /// <param name="dispatcher">UI dispatcher for collection updates.</param>
     /// <param name="confirmation">Confirmation service for Cancel.</param>
     /// <param name="timeProvider">Optional time provider.</param>
-    public LiveRunViewModel(IRunHost host, IUiDispatcher dispatcher, IConfirmationService confirmation, TimeProvider? timeProvider = null)
+    public LiveRunViewModel(
+        IRunHost host,
+        IUiDispatcher dispatcher,
+        IConfirmationService confirmation,
+        TimeProvider? timeProvider = null,
+        IMascotService? mascot = null)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _confirmation = confirmation ?? throw new ArgumentNullException(nameof(confirmation));
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _ownsMascot = mascot is null;
+        _mascot = mascot ?? new MascotService();
     }
 
     /// <summary>Raised when the user leaves the screen for Inputs.</summary>
@@ -133,18 +145,21 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
         _dispatcher.Invoke(() =>
         {
-            var index = ReadyDocuments.ToList().FindIndex(item => item.DocumentNumber == artifact.DocumentNumber);
-            if (index >= 0)
+            lock (ReadyDocuments)
             {
-                ReadyDocuments[index] = artifact;
-            }
-            else
-            {
-                ReadyDocuments.Add(artifact);
-            }
+                var index = ReadyDocuments.ToList().FindIndex(item => item.DocumentNumber == artifact.DocumentNumber);
+                if (index >= 0)
+                {
+                    ReadyDocuments[index] = artifact;
+                }
+                else
+                {
+                    ReadyDocuments.Add(artifact);
+                }
 
-            HasArtifacts = true;
-            OnPropertyChanged(nameof(ReadyDocuments));
+                HasArtifacts = true;
+                OnPropertyChanged(nameof(ReadyDocuments));
+            }
         });
     }
 
@@ -219,6 +234,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         IsBusy = true;
         HeaderState = RunHeaderState.Preparing;
         RunState = AppRunState.Scanning;
+        _mascot.SetState(MascotState.Scanning, "Scanning the selected application inputs.");
         CompletionMessage = "Preparing the analysis.";
         LogsPath = _host.LogsDirectory(request.WorkspaceRoot);
         AddLog("Run", LiveLogSeverity.Info, "Preparing the analysis.");
@@ -242,6 +258,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             HeaderState = RunHeaderState.CancelledResumable;
             RunState = AppRunState.Cancelled;
+            _mascot.SetState(MascotState.Idle);
             CompletionMessage = "Stopped. Results saved so far are kept.";
             AddLog("Run", LiveLogSeverity.Warning, "The run was cancelled. Results saved so far are kept.");
         }
@@ -249,6 +266,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             HeaderState = RunHeaderState.Failed;
             RunState = AppRunState.Failed;
+            _mascot.SetState(MascotState.Warning, "The run could not complete. Review the run details.");
             CompletionMessage = $"The analysis stopped: {SecretMasker.Mask(ex.Message)} What it affects: no further results are produced. What to do: check the log and start again.";
             AddLog("Run", LiveLogSeverity.Error, ex.Message);
         }
@@ -376,6 +394,10 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
         StopFlushTimer();
         _cancellation?.Dispose();
+        if (_ownsMascot && _mascot is IDisposable disposableMascot)
+        {
+            disposableMascot.Dispose();
+        }
         _pauseToken = null;
         _disposed = true;
     }
@@ -441,12 +463,14 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             HeaderState = RunHeaderState.Failed;
             RunState = AppRunState.Failed;
+            _mascot.SetState(MascotState.Warning, "A stage failed. Review the run details.");
             CompletionMessage = "Finished with a failed stage. What it affects: later results for that stage are missing. What to do: open the log, fix the cause and run again.";
         }
         else if (warned || incomplete || Warnings > 0)
         {
             HeaderState = RunHeaderState.CompletedWithWarnings;
             RunState = AppRunState.Warning;
+            _mascot.SetState(MascotState.Warning, "The run finished with items that need review.");
             CompletionMessage = incomplete
                 ? $"Finished with items that need review: {coverage.TotalItems} items, {coverage.AnalyzedCount} covered, {coverage.TotalItems - coverage.AnalyzedCount} need review."
                 : "Finished with warnings. Open the log to see what was skipped.";
@@ -455,6 +479,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             HeaderState = RunHeaderState.Completed;
             RunState = AppRunState.Success;
+            _mascot.SetState(MascotState.Success, "Documentation is ready.");
             CompletionMessage = "Finished. Every stage completed.";
         }
 
@@ -478,6 +503,23 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             row.Status = StepStatus.Running;
             AddLog(row.Name, LiveLogSeverity.Info, "Started.");
+        }
+
+        var reportedTotal = Math.Max(snapshot.TotalUnits, snapshot.CompletedUnits);
+        var reportedCompleted = Math.Min(snapshot.CompletedUnits, reportedTotal);
+        if (string.Equals(snapshot.StageName, DocumentWritingStage.StageName, StringComparison.Ordinal))
+        {
+            var message = reportedTotal > 0
+                ? $"Preparing documentation: {reportedCompleted} of {reportedTotal} reported units complete."
+                : "Preparing documentation from the completed analysis.";
+            _mascot.SetState(MascotState.Generating, message);
+        }
+        else
+        {
+            var message = reportedTotal > 0
+                ? $"Analyzing selected inputs: {reportedCompleted} of {reportedTotal} reported units complete."
+                : "Analyzing the selected application inputs.";
+            _mascot.SetState(MascotState.Scanning, message);
         }
 
         row.CurrentItem = string.IsNullOrWhiteSpace(snapshot.CurrentItem) ? row.CurrentItem : snapshot.CurrentItem;

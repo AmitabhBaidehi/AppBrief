@@ -1,6 +1,6 @@
 ﻿# AppBrief Dependency & Licence Compliance Report
 
-Generated on: 2026-11-23 16:25:00 +05:30
+Generated on: 2026-11-25 11:51:40 +05:30
 
 ## Package Licences
 
@@ -25,8 +25,12 @@ Generated on: 2026-11-23 16:25:00 +05:30
 | Microsoft.Extensions.Caching.Memory | 9.0.21 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection | 10.0.0 | MIT | OK |
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0 | MIT | OK |
+| Microsoft.Extensions.Logging | 6.0.0 | MIT | OK |
 | Microsoft.Extensions.Logging.Abstractions | 10.0.0 | MIT | OK |
+| Microsoft.Extensions.Logging.Abstractions | 6.0.0 | MIT | OK |
 | Microsoft.Extensions.Options | 9.0.21 | MIT | OK |
+| Microsoft.Extensions.Options | 6.0.0 | MIT | OK |
+| Microsoft.Extensions.Primitives | 6.0.0 | MIT | OK |
 | Microsoft.Extensions.Primitives | 9.0.21 | MIT | OK |
 | Microsoft.IdentityModel.Abstractions | 8.16.0 | MIT | OK |
 | Microsoft.IdentityModel.JsonWebTokens | 8.16.0 | MIT | OK |
@@ -52,6 +56,7 @@ Generated on: 2026-11-23 16:25:00 +05:30
 | NUnit | 4.3.2 | MIT | OK |
 | NUnit.Analyzers | 4.6.0 | MIT | OK |
 | NUnit3TestAdapter | 5.0.0 | MIT | OK |
+| PDFsharp-MigraDoc | 6.1.1 | MIT | OK |
 | SkiaSharp | 2.88.9 | MIT | OK |
 | SkiaSharp.NativeAssets.macOS | 2.88.9 | MIT | OK |
 | SkiaSharp.NativeAssets.Win32 | 2.88.9 | MIT | OK |

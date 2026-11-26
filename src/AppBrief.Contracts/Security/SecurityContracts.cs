@@ -46,3 +46,16 @@ public interface ISecretMasker
     /// <returns>Sanitized text safe for logs, prompts, or export.</returns>
     string MaskSecrets(string input);
 }
+
+/// <summary>Stores named secrets encrypted for the current Windows user.</summary>
+public interface ISecureSecretStore
+{
+    /// <summary>Encrypts and persists a secret under a stable application key.</summary>
+    void Save(string key, string secret);
+
+    /// <summary>Reads and decrypts a secret, returning false when no value is stored.</summary>
+    bool TryGet(string key, out string? secret);
+
+    /// <summary>Removes a stored secret when present.</summary>
+    void Remove(string key);
+}

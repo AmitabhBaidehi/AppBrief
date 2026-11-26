@@ -2,6 +2,9 @@ using AppBrief.App.Run;
 using AppBrief.App.ViewModels;
 using AppBrief.Contracts.Configuration;
 using AppBrief.Contracts.Workspace;
+using AppBrief.Contracts.Security;
+using AppBrief.Contracts.Diagrams;
+using AppBrief.Contracts.Mascot;
 using AppBrief.Core.Identity;
 using AppBrief.Core.Workspace;
 using AppBrief.Extractors.Database.Connection;
@@ -43,10 +46,14 @@ public static class CompositionRoot
 
         services.AddSingleton(identity);
         services.AddSingleton<IWorkspaceService, WorkspaceService>();
+        services.AddSingleton<IMascotService, MascotService>();
+        services.AddSingleton<ISecureSecretStore, AppBrief.Security.Credentials.DpapiSecureSecretStore>();
         services.AddSingleton<SqlConnectionTester>();
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton<SuppliedDocumentStore>();
+        services.AddSingleton<IDocumentExportService, DocumentExportService>();
+        services.AddSingleton<IDiagramArtifactService, DiagramArtifactService>();
         services.AddSingleton<IUserPreferencesStore>(_ => new JsonUserPreferencesStore(preferencesDirectory, identity));
         services.AddSingleton<ICodeInventoryService, CodeInventoryService>();
         services.AddSingleton(TimeProvider.System);

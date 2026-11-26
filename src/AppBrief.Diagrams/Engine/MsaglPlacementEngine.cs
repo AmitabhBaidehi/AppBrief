@@ -100,8 +100,8 @@ public sealed class MsaglPlacementEngine : ILayoutEngine
             Transformation = graph.Direction == DiagramDirection.LeftToRight
                 ? PlaneTransformation.Rotation(Math.PI / 2)
                 : PlaneTransformation.UnitTransformation,
-            NodeSeparation = 32,
-            LayerSeparation = 50
+            NodeSeparation = 100,
+            LayerSeparation = 160
         };
 
         var layoutOp = new LayeredLayout(msaglGraph, settings);

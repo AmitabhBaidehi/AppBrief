@@ -10,6 +10,40 @@
              mc:Ignorable="d"
              FontFamily="{StaticResource InterFont}"
              AutomationProperties.Name="Inputs screen">
+    <UserControl.Resources>
+        <Style x:Key="InputCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="InputFieldStyle" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style x:Key="InputComboStyle" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxInput}">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style x:Key="InputPasswordStyle" TargetType="PasswordBox" BasedOn="{StaticResource PasswordInput}">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style x:Key="InputPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="14,0" />
+        </Style>
+        <Style x:Key="InputSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="12,0" />
+        </Style>
+        <Style x:Key="InputStatValueText" TargetType="TextBlock" BasedOn="{StaticResource StatValueText}">
+            <Setter Property="FontSize" Value="22" />
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -20,7 +54,7 @@
             <StackPanel>
 
                 <!-- Project -->
-                <Border Style="{StaticResource CardStyle}">
+                <Border Style="{StaticResource InputCardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -37,7 +71,7 @@
                                     AutomationProperties.Name="Open an existing project" />
                         </Grid>
 
-                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <Grid Grid.Row="1" Margin="0,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="16" />
@@ -46,20 +80,20 @@
                             <StackPanel>
                                 <TextBlock Text="Project name" Style="{StaticResource LabelText}" />
                                 <TextBox Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource TextBoxInput}"
+                                         Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="Contoso portal"
                                          AutomationProperties.Name="Project name" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Client or application label (optional)" Style="{StaticResource LabelText}" />
                                 <TextBox Text="{Binding ClientLabel, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource TextBoxInput}"
+                                         Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="Contoso"
                                          AutomationProperties.Name="Client or application label" />
                             </StackPanel>
                         </Grid>
 
-                        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                        <StackPanel Grid.Row="2" Margin="0,8,0,0">
                             <TextBlock Text="Where to save the results" Style="{StaticResource LabelText}" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -68,24 +102,24 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox Text="{Binding WorkspaceFolder, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource TextBoxInput}"
+                                         Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="Choose a folder for the results"
                                          AutomationProperties.Name="Where to save the results" />
                                 <ComboBox Grid.Column="1" Width="180" Margin="8,0,0,0"
                                           ItemsSource="{Binding RecentProjectFolders}"
                                           SelectedItem="{Binding WorkspaceFolder, Mode=TwoWay}"
-                                          Style="{StaticResource ComboBoxInput}"
+                                          Style="{StaticResource InputComboStyle}"
                                           Visibility="{Binding HasRecentProjectFolders, Converter={StaticResource BooleanToVisibility}}"
                                           AutomationProperties.Name="Recent project folders" />
                                 <Button Grid.Column="2" Content="Change" Margin="8,0,0,0"
-                                        Style="{StaticResource SecondaryButton}"
+                                        Style="{StaticResource InputSecondaryButtonStyle}"
                                         Command="{Binding ChangeResultsFolderCommand}"
                                         AutomationProperties.Name="Change the results folder" />
                             </Grid>
                         </StackPanel>
 
-                        <Grid Grid.Row="3" Margin="0,12,0,0">
-                            <Button Content="Create project" Style="{StaticResource PrimaryButton}"
+                        <Grid Grid.Row="3" Margin="0,8,0,0">
+                            <Button Content="Create project" Style="{StaticResource InputPrimaryButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{Binding CreateProjectCommand}"
                                     Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}"
@@ -108,7 +142,7 @@
                 <!-- Source code and database, side by side when the window is wide -->
                 <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthToColumns}, FallbackValue=2}">
 
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,8,16">
+                    <Border Style="{StaticResource InputCardStyle}" Margin="0,0,6,10">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="Source code" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
@@ -121,18 +155,18 @@
                                 </Border>
                             </Grid>
 
-                            <TextBlock Text="Source folder" Style="{StaticResource LabelText}" Margin="0,16,0,6" />
+                            <TextBlock Text="Source folder" Style="{StaticResource LabelText}" Margin="0,10,0,4" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox Text="{Binding SourceRoot, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource TextBoxInput}"
+                                         Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="e.g. C:\src\Contoso"
                                          AutomationProperties.Name="Source folder" />
                                 <Button Grid.Column="1" Content="Browse…" Margin="8,0,0,0"
-                                        Style="{StaticResource SecondaryButton}"
+                                        Style="{StaticResource InputSecondaryButtonStyle}"
                                         Command="{Binding BrowseSourceFolderCommand}"
                                         AutomationProperties.Name="Browse for the source folder" />
                             </Grid>
@@ -144,13 +178,13 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Button Content="Recent folders" Style="{StaticResource LinkButton}"
+                                <Button x:Name="RecentSourceButton" Content="Recent folders" Style="{StaticResource LinkButton}"
                                         HorizontalAlignment="Left"
                                         Visibility="{Binding HasRecentSourceFolders, Converter={StaticResource BooleanToVisibility}}"
                                         Click="OnShowRecentSourceFolders"
                                         AutomationProperties.Name="Recent source folders" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button Content="Cancel" Style="{StaticResource SecondaryButton}"
+                                    <Button Content="Cancel" Style="{StaticResource InputSecondaryButtonStyle}"
                                             Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibility}}"
                                             Command="{Binding CancelScanCommand}"
                                             AutomationProperties.Name="Cancel the scan" />
@@ -171,15 +205,15 @@
                             <UniformGrid Columns="2" Margin="0,8,0,0"
                                          Visibility="{Binding HasScanResults, Converter={StaticResource BooleanToVisibility}}">
                                 <StackPanel Margin="0,0,0,12">
-                                    <TextBlock Text="{Binding ProjectsCount}" Style="{StaticResource StatValueText}" />
+                                    <TextBlock Text="{Binding ProjectsCount}" Style="{StaticResource InputStatValueText}" />
                                     <TextBlock Text="Projects" Style="{StaticResource StatLabelText}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,12">
-                                    <TextBlock Text="{Binding FilesCount, StringFormat=N0}" Style="{StaticResource StatValueText}" />
+                                    <TextBlock Text="{Binding FilesCount, StringFormat=N0}" Style="{StaticResource InputStatValueText}" />
                                     <TextBlock Text="Files" Style="{StaticResource StatLabelText}" />
                                 </StackPanel>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding LinesOfCode, StringFormat=N0}" Style="{StaticResource StatValueText}" />
+                                    <TextBlock Text="{Binding LinesOfCode, StringFormat=N0}" Style="{StaticResource InputStatValueText}" />
                                     <TextBlock Text="Lines of code" Style="{StaticResource StatLabelText}" />
                                 </StackPanel>
                                 <StackPanel>
@@ -188,10 +222,12 @@
                                 </StackPanel>
                             </UniformGrid>
 
-                            <Popup x:Name="RecentSourcePopup" StaysOpen="False" Placement="Bottom" AllowsTransparency="True">
+                            <Popup x:Name="RecentSourcePopup" StaysOpen="False" Placement="Bottom"
+                                   PlacementTarget="{Binding ElementName=RecentSourceButton}" VerticalOffset="4"
+                                   AllowsTransparency="True">
                                 <Border Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource BorderBrush}"
                                         BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="4"
-                                        MinWidth="320" MaxHeight="240">
+                                        MinWidth="280" MaxWidth="480" MaxHeight="220">
                                     <ListBox x:Name="RecentSourceList" ItemsSource="{Binding RecentSourceFolders}"
                                              Background="Transparent" BorderThickness="0"
                                              SelectionChanged="OnRecentSourceSelected"
@@ -201,7 +237,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource CardStyle}" Margin="8,0,0,16">
+                    <Border Style="{StaticResource InputCardStyle}" Margin="6,0,0,10">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="Database" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
@@ -214,9 +250,9 @@
                                 </Border>
                             </Grid>
 
-                            <TextBlock Text="Server" Style="{StaticResource LabelText}" Margin="0,12,0,6" />
+                            <TextBlock Text="Server" Style="{StaticResource LabelText}" Margin="0,8,0,4" />
                             <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource TextBoxInput}"
+                                     Style="{StaticResource InputFieldStyle}"
                                      controls:InputHint.Text="e.g. sql01\SQLEXPRESS"
                                      AutomationProperties.Name="SQL Server name" />
 
@@ -230,21 +266,21 @@
                                         Visibility="{Binding HasRecentServers, Converter={StaticResource BooleanToVisibility}}"
                                         Click="OnShowRecentServers"
                                         AutomationProperties.Name="Recent servers" />
-                                <Button Grid.Column="1" Content="Test connection" Style="{StaticResource PrimaryButton}"
+                                <Button Grid.Column="1" Content="Test connection" Style="{StaticResource InputPrimaryButtonStyle}"
                                         Command="{Binding TestConnectionCommand}"
                                         AutomationProperties.Name="Test the database connection" />
                             </Grid>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <WrapPanel Margin="0,12,0,0">
                                 <RadioButton Content="Windows authentication" GroupName="AuthMode"
                                              IsChecked="{Binding IsWindowsAuth, Mode=TwoWay}"
-                                             FontSize="13" Margin="0,0,20,0"
+                                             FontSize="12" Margin="0,0,16,8"
                                              AutomationProperties.Name="Windows authentication" />
                                 <RadioButton Content="SQL Server authentication" GroupName="AuthMode"
                                              IsChecked="{Binding IsSqlAuth, Mode=TwoWay}"
-                                             FontSize="13"
+                                             FontSize="12" Margin="0,0,0,8"
                                              AutomationProperties.Name="SQL Server authentication" />
-                            </StackPanel>
+                            </WrapPanel>
 
                             <Grid Margin="0,12,0,0" Visibility="{Binding IsSqlAuth, Converter={StaticResource BooleanToVisibility}}">
                                 <Grid.ColumnDefinitions>
@@ -255,12 +291,12 @@
                                 <StackPanel>
                                     <TextBlock Text="User name" Style="{StaticResource LabelText}" />
                                     <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
-                                             Style="{StaticResource TextBoxInput}"
+                                             Style="{StaticResource InputFieldStyle}"
                                              AutomationProperties.Name="SQL user name" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Password" Style="{StaticResource LabelText}" />
-                                    <PasswordBox x:Name="SqlPasswordBox" Style="{StaticResource PasswordInput}"
+                                    <PasswordBox x:Name="SqlPasswordBox" Style="{StaticResource InputPasswordStyle}"
                                                  PasswordChanged="OnPasswordChanged"
                                                  AutomationProperties.Name="SQL password" />
                                     <TextBlock Text="Kept in memory for this session only."
@@ -296,7 +332,7 @@
                                 <TextBlock Text="Database to analyse" Style="{StaticResource LabelText}" />
                                 <ComboBox ItemsSource="{Binding Databases}"
                                           SelectedItem="{Binding SelectedDatabase, Mode=TwoWay}"
-                                          Style="{StaticResource ComboBoxInput}"
+                                          Style="{StaticResource InputComboStyle}"
                                           AutomationProperties.Name="Database list" />
                             </StackPanel>
                         </StackPanel>
@@ -304,36 +340,48 @@
                 </UniformGrid>
 
                 <!-- Supplied documents -->
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="Existing documents (optional)" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
-                            <Border Style="{StaticResource ChipInfo}" HorizontalAlignment="Right"
-                                    AutomationProperties.Name="Document count">
-                                <TextBlock Text="{Binding SuppliedCountText}" Style="{StaticResource ChipTextInfo}" />
-                            </Border>
-                        </Grid>
+                <Border Style="{StaticResource InputCardStyle}" Padding="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Expander Grid.Column="0" IsExpanded="{Binding HasSuppliedDocuments, Mode=OneWay}">
+                            <Expander.Header>
+                                <Grid Margin="10,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Existing documents (optional)" Style="{StaticResource CardTitleText}"
+                                               VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource ChipInfo}" Margin="8,0"
+                                            AutomationProperties.Name="Document count">
+                                        <TextBlock Text="{Binding SuppliedCountText}" Style="{StaticResource ChipTextInfo}" />
+                                    </Border>
+                                </Grid>
+                            </Expander.Header>
+                        <StackPanel Margin="14,4,14,14">
 
                         <Border Style="{StaticResource InlineMessage}" Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{StaticResource InfoChipTextBrush}"
                                                Margin="0,0,8,0" VerticalAlignment="Top" />
-                                <TextBlock Text="Files are saved with the project now. Reading them and checking them against the code comes later."
+                                <TextBlock Text="Files are stored with the project. Their contents are not analyzed in this phase."
                                            Style="{StaticResource HelperText}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
 
-                        <Grid Margin="0,12,0,0" AllowDrop="True" Drop="OnSuppliedDrop" DragOver="OnSuppliedDragOver"
+                        <Grid Margin="0,8,0,0" AllowDrop="{Binding HasProject}" Drop="OnSuppliedDrop" DragOver="OnSuppliedDragOver"
                               AutomationProperties.Name="Drop documents here">
                             <Rectangle RadiusX="8" RadiusY="8" Stroke="{StaticResource ControlBorderBrush}"
                                        StrokeThickness="1" StrokeDashArray="4 3" Fill="{StaticResource AppBackgroundBrush}" />
-                            <StackPanel Margin="16,20" HorizontalAlignment="Center">
+                            <StackPanel Margin="12,10" HorizontalAlignment="Center">
                                 <TextBlock Text="Drag test cases, user manuals, requirement documents or flow diagrams here"
                                            Style="{StaticResource BodyText}" HorizontalAlignment="Center" TextAlignment="Center" />
-                                <Button Content="Choose files..." Style="{StaticResource SecondaryButton}" Margin="0,10,0,0"
-                                        HorizontalAlignment="Center"
-                                        Command="{Binding AddSuppliedDocumentsCommand}"
-                                        AutomationProperties.Name="Choose existing project documents" />
+                                <TextBlock Text="Create or open a project before adding files."
+                                           Style="{StaticResource HelperText}" Margin="0,6,0,0"
+                                           Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}" />
                             </StackPanel>
                         </Grid>
 
@@ -345,9 +393,9 @@
                               Visibility="{Binding HasSuppliedDocuments, Converter={StaticResource BooleanToVisibility}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="170" />
-                                <ColumnDefinition Width="70" />
-                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="62" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="File" Style="{StaticResource LabelText}" />
@@ -372,8 +420,8 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding FileName}" Style="{StaticResource BodyText}"
                                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            <ComboBox Grid.Column="1" Margin="12,0,0,0" Height="32" FontSize="13"
-                                                      Style="{StaticResource ComboBoxInput}"
+                            <ComboBox Grid.Column="1" Margin="8,0,0,0" Height="32" FontSize="12"
+                                      Style="{StaticResource InputComboStyle}"
                                                       ItemsSource="{Binding DataContext.SuppliedTypeOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                       DisplayMemberPath="Label" SelectedValuePath="Value"
                                                       SelectedValue="{Binding Type, Mode=OneWay}"
@@ -395,10 +443,17 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
+                        </Expander>
+                        <Button Grid.Column="1" Content="Choose files…" Style="{StaticResource InputSecondaryButtonStyle}"
+                                Margin="0,10,14,0" VerticalAlignment="Top"
+                                Command="{Binding AddSuppliedDocumentsCommand}"
+                                ToolTip="Open or create a project before adding documents."
+                                AutomationProperties.Name="Choose existing project documents" />
+                    </Grid>
                 </Border>
 
                 <!-- Findings -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16"
+                <Border Style="{StaticResource InputCardStyle}"
                         Visibility="{Binding ShowFindings, Converter={StaticResource BooleanToVisibility}}">
                     <StackPanel>
                         <TextBlock Text="{Binding ValidationSummary}" Style="{StaticResource LabelText}" />
@@ -429,7 +484,7 @@
                     <TextBlock Text="{Binding FooterHint}" Style="{StaticResource HelperText}" VerticalAlignment="Center"
                                AutomationProperties.Name="What is missing" />
                 </StackPanel>
-                <Button Grid.Column="1" Content="Continue to analysis plan" Style="{StaticResource PrimaryButton}"
+                <Button Grid.Column="1" Content="Continue to analysis plan" Style="{StaticResource InputPrimaryButtonStyle}"
                         Command="{Binding ContinueCommand}"
                         AutomationProperties.Name="Continue to the analysis plan" />
             </Grid>

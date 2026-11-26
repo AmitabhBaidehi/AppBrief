@@ -1,7 +1,11 @@
 using AppBrief.App.Run;
+using AppBrief.App.Services;
 using AppBrief.App.ViewModels;
 using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Mascot;
 using AppBrief.Contracts.Pipeline;
+using AppBrief.Documents.Stages;
+using AppBrief.Pipeline.Planning;
 using NUnit.Framework;
 
 namespace AppBrief.Tests.App;
@@ -36,6 +40,49 @@ public sealed class LiveRunViewModelTests
 
         release.SetResult(true);
         run.GetAwaiter().GetResult();
+    }
+
+    [Test]
+    public void DocumentStage_ChangesMascotToGeneratingUntilSuccessfulCompletion()
+    {
+        var host = new FakeRunHost
+        {
+            Plan = RunPlanBuilder.Build(
+                new RunId("run-test"),
+                new[]
+                {
+                    new PlanStep(
+                        new StepId("documents"),
+                        new StageId(DocumentWritingStage.StageName),
+                        PipelineLayer.L3Writing,
+                        Array.Empty<StepId>())
+                }),
+            Result = TestPlans.Result(TestPlans.Step("documents", StepStatus.Done))
+        };
+        using var mascot = new MascotService();
+        using var vm = new LiveRunViewModel(
+            host,
+            new RecordingDispatcher(),
+            new FakeConfirmation(),
+            new TestTimeProvider(),
+            mascot);
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        host.Run = async (reporter, _) =>
+        {
+            reporter.ReportProgress(TestPlans.Progress(DocumentWritingStage.StageName, 1, 1, "Doc 1"));
+            await release.Task.ConfigureAwait(false);
+        };
+
+        var run = vm.StartAsync(TestPlans.Request());
+        Assert.That(mascot.CurrentState, Is.EqualTo(MascotState.Scanning));
+
+        vm.FlushPending();
+        Assert.That(mascot.CurrentState, Is.EqualTo(MascotState.Generating));
+        Assert.That(mascot.CurrentTooltip, Does.Contain("1 of 1 reported units"));
+
+        release.SetResult(true);
+        run.GetAwaiter().GetResult();
+        Assert.That(mascot.CurrentState, Is.EqualTo(MascotState.Success));
     }
 
     [Test]

@@ -44,13 +44,13 @@
 
                     <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="88" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="130" />
                             <ColumnDefinition Width="160" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="#" Style="{StaticResource LabelText}" />
+                        <TextBlock Text="Include / #" Style="{StaticResource LabelText}" />
                         <TextBlock Grid.Column="1" Text="Document" Style="{StaticResource LabelText}" />
                         <TextBlock Grid.Column="2" Text="Pack" Style="{StaticResource LabelText}" />
                         <TextBlock Grid.Column="3" Text="Built from" Style="{StaticResource LabelText}" />
@@ -63,14 +63,20 @@
                                 <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,9">
                                     <Grid x:Name="Row">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="88" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="130" />
                                             <ColumnDefinition Width="160" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Text="{Binding Number}" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      IsEnabled="{Binding IsSelectable}"
+                                                      AutomationProperties.Name="{Binding SelectionLabel}"
+                                                      ToolTip="Only documents supported by the current inputs can be selected." />
+                                            <TextBlock Text="{Binding Number}" Style="{StaticResource HelperText}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                        </StackPanel>
                                         <StackPanel Grid.Column="1" Margin="0,0,10,0">
                                             <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" />
                                             <StackPanel Orientation="Horizontal" Margin="0,3,0,0"

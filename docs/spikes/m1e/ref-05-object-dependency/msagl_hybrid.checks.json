@@ -2,49 +2,210 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "CheckId": "CHK-03-FONTSIZE",
       "Severity": 1,
       "ElementIds": [
-        "sp_ProcessPayment-\u003Et_Orders",
-        "t_Orders",
-        "tbl_Orders"
+        "sp_GetCustomerOrders"
       ],
-      "Message": "Connector \u0027sp_ProcessPayment-\u003Et_Orders\u0027 touches node text \u0027tbl_Orders\u0027 of \u0027t_Orders\u0027."
+      "Message": "Text \u0027usp_GetCustomerOrders\u0027 on shape \u0027sp_GetCustomerOrders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
     },
     {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "CheckId": "CHK-03-FONTSIZE",
       "Severity": 1,
       "ElementIds": [
-        "sp_UpdateProductStock-\u003Et_Inventory",
-        "t_Inventory",
-        "tbl_Inventory"
+        "sp_ProcessPayment"
       ],
-      "Message": "Connector \u0027sp_UpdateProductStock-\u003Et_Inventory\u0027 touches node text \u0027tbl_Inventory\u0027 of \u0027t_Inventory\u0027."
+      "Message": "Text \u0027usp_ProcessPayment\u0027 on shape \u0027sp_ProcessPayment\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
     },
     {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
+      "CheckId": "CHK-03-FONTSIZE",
       "Severity": 1,
       "ElementIds": [
-        "vw_DailyRevenueSummary-\u003Et_Payments",
-        "t_Payments",
-        "tbl_Payments"
+        "sp_CreateShipment"
       ],
-      "Message": "Connector \u0027vw_DailyRevenueSummary-\u003Et_Payments\u0027 touches node text \u0027tbl_Payments\u0027 of \u0027t_Payments\u0027."
+      "Message": "Text \u0027usp_CreateShipment\u0027 on shape \u0027sp_CreateShipment\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
     },
     {
-      "CheckId": "CHK-13-SHARED-TRACK",
+      "CheckId": "CHK-03-FONTSIZE",
       "Severity": 1,
       "ElementIds": [
-        "vw_ActiveCustomerOrders-\u003Et_Orders",
-        "sp_ArchiveOldOrders-\u003Et_Orders"
+        "sp_GenerateInvoice"
       ],
-      "Message": "Connectors \u0027vw_ActiveCustomerOrders-\u003Et_Orders\u0027 and \u0027sp_ArchiveOldOrders-\u003Et_Orders\u0027 share overlapping collinear track."
+      "Message": "Text \u0027usp_GenerateInvoice\u0027 on shape \u0027sp_GenerateInvoice\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ReconcileInventory"
+      ],
+      "Message": "Text \u0027usp_ReconcileInventory\u0027 on shape \u0027sp_ReconcileInventory\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_UpdateProductStock"
+      ],
+      "Message": "Text \u0027usp_UpdateProductStock\u0027 on shape \u0027sp_UpdateProductStock\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ArchiveOldOrders"
+      ],
+      "Message": "Text \u0027usp_ArchiveOldOrders\u0027 on shape \u0027sp_ArchiveOldOrders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_CalculateTax"
+      ],
+      "Message": "Text \u0027usp_CalculateTax\u0027 on shape \u0027sp_CalculateTax\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_LogAuditEntry"
+      ],
+      "Message": "Text \u0027usp_LogAuditEntry\u0027 on shape \u0027sp_LogAuditEntry\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_ValidateUserRole"
+      ],
+      "Message": "Text \u0027usp_ValidateUserRole\u0027 on shape \u0027sp_ValidateUserRole\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_ActiveCustomerOrders"
+      ],
+      "Message": "Text \u0027vw_ActiveCustomerOrders\u0027 on shape \u0027vw_ActiveCustomerOrders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_DailyRevenueSummary"
+      ],
+      "Message": "Text \u0027vw_DailyRevenueSummary\u0027 on shape \u0027vw_DailyRevenueSummary\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "vw_LowStockProducts"
+      ],
+      "Message": "Text \u0027vw_LowStockProducts\u0027 on shape \u0027vw_LowStockProducts\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Customers"
+      ],
+      "Message": "Text \u0027tbl_Customers\u0027 on shape \u0027t_Customers\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Orders"
+      ],
+      "Message": "Text \u0027tbl_Orders\u0027 on shape \u0027t_Orders\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_OrderItems"
+      ],
+      "Message": "Text \u0027tbl_OrderItems\u0027 on shape \u0027t_OrderItems\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Products"
+      ],
+      "Message": "Text \u0027tbl_Products\u0027 on shape \u0027t_Products\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Inventory"
+      ],
+      "Message": "Text \u0027tbl_Inventory\u0027 on shape \u0027t_Inventory\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Invoices"
+      ],
+      "Message": "Text \u0027tbl_Invoices\u0027 on shape \u0027t_Invoices\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Payments"
+      ],
+      "Message": "Text \u0027tbl_Payments\u0027 on shape \u0027t_Payments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Shipments"
+      ],
+      "Message": "Text \u0027tbl_Shipments\u0027 on shape \u0027t_Shipments\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_AuditLog"
+      ],
+      "Message": "Text \u0027tbl_AuditLog\u0027 on shape \u0027t_AuditLog\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Users"
+      ],
+      "Message": "Text \u0027tbl_Users\u0027 on shape \u0027t_Users\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_Roles"
+      ],
+      "Message": "Text \u0027tbl_Roles\u0027 on shape \u0027t_Roles\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
+    },
+    {
+      "CheckId": "CHK-03-FONTSIZE",
+      "Severity": 1,
+      "ElementIds": [
+        "t_TaxRates"
+      ],
+      "Message": "Text \u0027tbl_TaxRates\u0027 on shape \u0027t_TaxRates\u0027 renders at 6.7pt (\u003C 9pt) on WIDE."
     }
   ],
   "Metrics": {
     "EdgeCrossings": 4,
-    "TotalBends": 35,
-    "AspectRatio": 1.23,
-    "LayoutTimeMs": 13.1554
+    "TotalBends": 51,
+    "AspectRatio": 1.03,
+    "LayoutTimeMs": 337.555
   }
 }

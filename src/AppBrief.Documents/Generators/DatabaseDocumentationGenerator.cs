@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using AppBrief.Contracts.Coverage;
+using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Facts;
 using AppBrief.Documents.Model;
@@ -17,15 +18,22 @@ public sealed class DatabaseDocumentationGenerator
     private readonly IFactStore _factStore;
     private readonly ICoverageLedger? _coverageLedger;
     private readonly TimeProvider _timeProvider;
+    private readonly IDiagramArtifactService? _diagramArtifacts;
+    private readonly int _maxNodesPerDiagram;
 
     public DatabaseDocumentationGenerator(
         IFactStore factStore,
         ICoverageLedger? coverageLedger = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IDiagramArtifactService? diagramArtifacts = null,
+        int maxNodesPerDiagram = 25)
     {
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
         _coverageLedger = coverageLedger;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _diagramArtifacts = diagramArtifacts;
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxNodesPerDiagram, 1);
+        _maxNodesPerDiagram = maxNodesPerDiagram;
     }
 
     public async Task<DocumentModel> BuildDocumentAsync(
@@ -140,14 +148,19 @@ public sealed class DatabaseDocumentationGenerator
         // Section 7: Subject Areas
         sections.Add(BuildSubjectAreasSection(tableFacts, diagramFacts));
 
-        // Section 8: ERD (Skipped per platform constraints)
-        sections.Add(BuildErdSection());
+        // Section 8: ERD diagrams from extracted table and subject-area facts.
+        var erdSection = await BuildErdSectionAsync(tableFacts, diagramFacts, cancellationToken).ConfigureAwait(false);
+        sections.Add(erdSection);
 
         // Section 9: Design Observations (Deterministic only)
         sections.Add(BuildDesignObservationsSection(tableFacts));
 
         // Section 10: Method and Limitations
-        sections.Add(BuildMethodAndLimitationsSection(coverage));
+        var erdSkipReason = erdSection.Elements
+            .OfType<ParagraphElement>()
+            .FirstOrDefault(element => element.Confidence == DocumentElementConfidence.Skipped)
+            ?.Text;
+        sections.Add(BuildMethodAndLimitationsSection(coverage, erdSkipReason));
 
         // Section 11: Revision Table
         sections.Add(BuildRevisionTableSection(metadata));
@@ -164,7 +177,7 @@ public sealed class DatabaseDocumentationGenerator
             ["5. Keys and Indexes"] = Ids(tableFacts),
             ["6. Dependencies"] = Ids(tableFacts).Concat(Ids(procFacts)).Concat(Ids(unresolvedFacts)).ToList(),
             ["7. Subject Areas"] = Ids(tableFacts).Concat(Ids(diagramFacts)).ToList(),
-            ["8. Entity-Relationship Diagrams (ERD)"] = Ids(diagramFacts),
+            ["8. Entity-Relationship Diagrams (ERD)"] = Ids(tableFacts).Concat(Ids(diagramFacts)).ToList(),
             ["9. Design Observations"] = Ids(tableFacts),
             ["10. Method and limitations"] = allFactIds,
             ["11. Revision table"] = allFactIds
@@ -473,13 +486,113 @@ public sealed class DatabaseDocumentationGenerator
         return new DocumentSection("7. Subject Areas", elements);
     }
 
-    private static DocumentSection BuildErdSection()
+    private async Task<DocumentSection> BuildErdSectionAsync(
+        IReadOnlyList<Fact> tables,
+        IReadOnlyList<Fact> subjectAreas,
+        CancellationToken cancellationToken)
     {
         var elements = new List<DocumentElement>
         {
-            new ParagraphElement("ERD diagrams not yet available (diagram engine pending).", DocumentElementConfidence.Skipped),
-            new ParagraphElement("Entity relationships and domain clusters are represented tabularly in sections 5 and 7.")
+            new ParagraphElement("These diagrams show the extracted tables and foreign-key relationships for each detected subject area. Table and column details remain in the data dictionary.", DocumentElementConfidence.Confirmed)
         };
+
+        if (_diagramArtifacts is null)
+        {
+            elements.Add(new ParagraphElement("Diagram rendering is unavailable in this document context; no ERD image was produced.", DocumentElementConfidence.Skipped));
+            return new DocumentSection("8. Entity-Relationship Diagrams (ERD)", elements);
+        }
+
+        var tablesByName = tables.ToDictionary(table => table.Name, StringComparer.OrdinalIgnoreCase);
+        var orderedAreas = subjectAreas.OrderBy(fact => fact.Name, StringComparer.Ordinal).ToList();
+        if (orderedAreas.Count > 0)
+        {
+            var overviewNodes = orderedAreas.Select(area => new DiagramNode(area.Id, area.Name, DiagramLayer.Data)).ToList();
+            var areaIds = overviewNodes.Select(node => node.Id).ToHashSet();
+            var overviewEdges = new List<DiagramEdge>();
+            foreach (var area in orderedAreas)
+            {
+                await foreach (var relationship in _factStore.QueryOutgoingRelationshipsAsync(area.Id, "ConnectsSubjectArea", cancellationToken).ConfigureAwait(false))
+                {
+                    if (areaIds.Contains(relationship.TargetId))
+                    {
+                        overviewEdges.Add(new DiagramEdge(area.Id, relationship.TargetId, "related"));
+                    }
+                }
+            }
+
+            var overview = new DiagramGraph(
+                "Database Subject Area Overview",
+                $"{orderedAreas.Count} subject areas.",
+                $"Overview diagram showing {orderedAreas.Count} database subject areas and their relationships.",
+                overviewNodes,
+                overviewEdges.OrderBy(edge => edge.SourceId.Value, StringComparer.Ordinal).ThenBy(edge => edge.TargetId.Value, StringComparer.Ordinal).ToList(),
+                []);
+            var overviewArtifact = await _diagramArtifacts.RenderAsync(overview, cancellationToken).ConfigureAwait(false);
+            elements.Add(new DiagramImageElement(overviewArtifact, "Subject Area Overview"));
+        }
+
+        foreach (var area in orderedAreas)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var names = ParseDiagramTables(area.DisplayDataJson)
+                .Where(tablesByName.ContainsKey)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var areaTables = names.Select(name => tablesByName[name]).ToList();
+            if (areaTables.Count == 0)
+            {
+                continue;
+            }
+
+            var detailChunks = areaTables.Chunk(_maxNodesPerDiagram).ToList();
+            for (var chunkIndex = 0; chunkIndex < detailChunks.Count; chunkIndex++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var detailTables = detailChunks[chunkIndex];
+                var detailIds = detailTables.Select(table => table.Id).ToHashSet();
+                var nodes = detailTables.Select(table =>
+                {
+                    var columns = ParseColumns(table.DisplayDataJson);
+                    var lines = columns.Take(12).Select(column => $"{column.Name} : {column.Type}").ToList();
+                    if (columns.Count > lines.Count)
+                    {
+                        lines.Add($"… {columns.Count - lines.Count} more columns");
+                    }
+                    return new DiagramNode(table.Id, table.Name, DiagramLayer.Data, area.Id.Value, lines);
+                }).ToList();
+
+                var edges = new List<DiagramEdge>();
+                foreach (var table in detailTables)
+                {
+                    await foreach (var relationship in _factStore.QueryOutgoingRelationshipsAsync(table.Id, "ReferencesTable", cancellationToken).ConfigureAwait(false))
+                    {
+                        if (detailIds.Contains(relationship.TargetId))
+                        {
+                            edges.Add(new DiagramEdge(table.Id, relationship.TargetId, "FK"));
+                        }
+                    }
+                }
+
+                var graph = new DiagramGraph(
+                    $"{area.Name} ERD — Detail {chunkIndex + 1} of {detailChunks.Count}",
+                    $"{detailTables.Length} tables and {edges.Count} foreign-key relationships. See the overview for all subject areas.",
+                    $"Entity-relationship detail {chunkIndex + 1} of {detailChunks.Count} for {area.Name}, with {detailTables.Length} tables and {edges.Count} foreign-key relationships.",
+                    nodes,
+                    edges.OrderBy(edge => edge.SourceId.Value, StringComparer.Ordinal).ThenBy(edge => edge.TargetId.Value, StringComparer.Ordinal).ToList(),
+                    [new DiagramGroup(area.Id.Value, area.Name, DiagramLayer.Data)],
+                    DiagramDirection.TopToBottom);
+                var artifact = await _diagramArtifacts.RenderAsync(graph, cancellationToken).ConfigureAwait(false);
+                elements.Add(new HeadingElement($"{area.Name} Detail {chunkIndex + 1} of {detailChunks.Count}", 3));
+                elements.Add(new DiagramImageElement(artifact, $"{area.Name} Entity-Relationship Detail {chunkIndex + 1} of {detailChunks.Count}"));
+            }
+        }
+
+        if (elements.Count == 1)
+        {
+            elements.Add(new ParagraphElement("No subject-area table facts were available to render an ERD.", DocumentElementConfidence.Skipped));
+        }
+
         return new DocumentSection("8. Entity-Relationship Diagrams (ERD)", elements);
     }
 
@@ -551,7 +664,7 @@ public sealed class DatabaseDocumentationGenerator
         return new DocumentSection("9. Design Observations", elements);
     }
 
-    private static DocumentSection BuildMethodAndLimitationsSection(CoverageSummary? coverage)
+    private static DocumentSection BuildMethodAndLimitationsSection(CoverageSummary? coverage, string? erdSkipReason)
     {
         var elements = new List<DocumentElement>
         {
@@ -586,10 +699,12 @@ public sealed class DatabaseDocumentationGenerator
 
         // Skipped Content Table
         var skipHeaders = new[] { "Document Section", "Reason Skipped" };
-        var skipRows = new List<TableRow>
-        {
-            new([new TableCell("Section 8: Entity-Relationship Diagrams (ERD)"), new TableCell("ERD diagrams not yet available (diagram engine pending)")])
-        };
+        var skipRows = string.IsNullOrWhiteSpace(erdSkipReason)
+            ? new List<TableRow> { new([new TableCell("None"), new TableCell("No required content was skipped.")]) }
+            : new List<TableRow>
+            {
+                new([new TableCell("Section 8: Entity-Relationship Diagrams (ERD)"), new TableCell(erdSkipReason)])
+            };
         elements.Add(new HeadingElement("10.1 Skipped Content", 3));
         elements.Add(new TableElement(skipHeaders, skipRows, Caption: "Explicitly Skipped Deliverable Content", Confidence: DocumentElementConfidence.Skipped));
 

@@ -2,69 +2,46 @@
   "IsSuccess": false,
   "Findings": [
     {
-      "CheckId": "A8-ORTHOGONALITY",
-      "Message": "Connector \u0027prj_app-\u003Eprj_diagrams\u0027 segment from (203.00,112.33) to (301.00,113.00) is non-orthogonal (dx=98.00, dy=0.67).",
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project Dependency Graph\u0027 (text).",
       "ElementIds": [
-        "prj_app-\u003Eprj_diagrams"
+        "prj_ext_code-\u003Eprj_contracts",
+        "text:Project Dependency Graph"
       ]
     },
     {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_documents-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project dependencies and build order across solution components.\u0027 (text).",
       "ElementIds": [
-        "prj_documents-\u003Eprj_contracts",
-        "prj_contracts:AppBrief.Contracts"
+        "prj_ext_code-\u003Eprj_contracts",
+        "text:Project dependencies and build order across solution components."
       ]
     },
     {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
+      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project Dependency Graph\u0027 (text).",
+      "ElementIds": [
+        "prj_ext_code-\u003Eprj_contracts",
+        "text:Project Dependency Graph"
+      ]
+    },
+    {
+      "CheckId": "A1c-NODE-TEXT-TOUCH",
+      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project dependencies and build order across solution components.\u0027 (text).",
       "ElementIds": [
         "prj_ext_db-\u003Eprj_contracts",
-        "prj_contracts:AppBrief.Contracts"
+        "text:Project dependencies and build order across solution components."
       ]
     },
     {
       "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
+      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project dependencies and build order across solution components.\u0027 (text).",
       "ElementIds": [
-        "prj_factstore-\u003Eprj_contracts",
-        "prj_contracts:AppBrief.Contracts"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_pipeline-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
-      "ElementIds": [
-        "prj_pipeline-\u003Eprj_contracts",
-        "prj_contracts:AppBrief.Contracts"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_pipeline-\u003Eprj_core\u0027 collides with node text bounding box \u0027prj_core:AppBrief.Core\u0027 (node-text).",
-      "ElementIds": [
-        "prj_pipeline-\u003Eprj_core",
-        "prj_core:AppBrief.Core"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027prj_contracts:AppBrief.Contracts\u0027 (node-text).",
-      "ElementIds": [
-        "prj_security-\u003Eprj_contracts",
-        "prj_contracts:AppBrief.Contracts"
-      ]
-    },
-    {
-      "CheckId": "A4-SHARED-TRACK",
-      "Message": "Connectors \u0027prj_diagrams-\u003Eprj_contracts\u0027 and \u0027prj_ext_code-\u003Eprj_contracts\u0027 share overlapping collinear track.",
-      "ElementIds": [
-        "prj_diagrams-\u003Eprj_contracts",
-        "prj_ext_code-\u003Eprj_contracts"
+        "prj_ext_db-\u003Eprj_contracts",
+        "text:Project dependencies and build order across solution components."
       ]
     }
   ],
-  "MaxDetourRatio": 1.0834419817470664,
+  "MaxDetourRatio": 1.648493543758967,
   "TotalConnectors": 13
 }

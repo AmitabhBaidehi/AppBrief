@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentModel",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "documentId",
+    "projectId",
+    "documentType",
+    "title",
+    "version",
+    "reviewState",
+    "sections"
+  ],
+  "properties": {
+    "documentId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "documentType": {
+      "type": "string",
+      "enum": [
+        "ProjectOverview",
+        "InventoryTechnologyStack",
+        "ReverseEngineeredSRS",
+        "HLD",
+        "LLD",
+        "DatabaseDocumentation",
+        "CodeStructureArchitecture",
+        "InterfacesIntegrations",
+        "RolesSecurity",
+        "GapsRisks"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "reviewState": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "NeedsReview",
+        "Approved",
+        "Superseded"
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sectionId",
+          "title",
+          "blocks"
+        ],
+        "properties": {
+          "sectionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "blockId",
+                "blockType",
+                "content",
+                "factIds",
+                "claimIds",
+                "classification"
+              ],
+              "properties": {
+                "blockId": {
+                  "type": "string"
+                },
+                "blockType": {
+                  "type": "string",
+                  "enum": [
+                    "Paragraph",
+                    "BulletList",
+                    "Table",
+                    "Diagram",
+                    "Callout"
+                  ]
+                },
+                "content": {},
+                "factIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "claimIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "classification": {
+                  "type": "string",
+                  "enum": [
+                    "Extracted",
+                    "AIInference",
+                    "HumanCorrected",
+                    "HumanApproved",
+                    "Rejected",
+                    "Unknown",
+                    "Conflicting"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

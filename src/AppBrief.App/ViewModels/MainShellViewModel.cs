@@ -3,6 +3,7 @@ using System.ComponentModel;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Configuration;
+using AppBrief.Contracts.Mascot;
 using AppBrief.Core.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -105,13 +106,15 @@ public sealed partial class MainShellViewModel : ObservableObject
         InputsViewModel inputs,
         AnalysisPlanViewModel analysisPlan,
         LiveRunViewModel liveRun,
-        DocumentsViewModel documents)
+        DocumentsViewModel documents,
+        IMascotService mascot)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(analysisPlan);
         ArgumentNullException.ThrowIfNull(liveRun);
         ArgumentNullException.ThrowIfNull(documents);
+        ArgumentNullException.ThrowIfNull(mascot);
 
         Inputs = inputs;
         AnalysisPlan = analysisPlan;
@@ -122,6 +125,7 @@ public sealed partial class MainShellViewModel : ObservableObject
 
         LiveRun = liveRun;
         Documents = documents;
+        Mascot = mascot;
         NavItems = new ObservableCollection<NavigationItem>
         {
             new(1, AppScreen.Inputs, "Inputs"),
@@ -141,6 +145,19 @@ public sealed partial class MainShellViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Initializes the shell with an explicit mascot service.
+    /// </summary>
+    public MainShellViewModel(
+        IProductIdentity identity,
+        InputsViewModel inputs,
+        AnalysisPlanViewModel analysisPlan,
+        LiveRunViewModel liveRun,
+        DocumentsViewModel documents)
+        : this(identity, inputs, analysisPlan, liveRun, documents, new PassiveMascotService())
+    {
+    }
+
+    /// <summary>
     /// Initializes the shell without a Documents screen dependency (test and design-time hosting).
     /// The Documents step uses a picker that reports no files.
     /// </summary>
@@ -149,7 +166,7 @@ public sealed partial class MainShellViewModel : ObservableObject
     /// <param name="analysisPlan">Analysis plan screen view model.</param>
     /// <param name="liveRun">Live run screen view model.</param>
     public MainShellViewModel(IProductIdentity identity, InputsViewModel inputs, AnalysisPlanViewModel analysisPlan, LiveRunViewModel liveRun)
-        : this(identity, inputs, analysisPlan, liveRun, new DocumentsViewModel(inputs))
+        : this(identity, inputs, analysisPlan, liveRun, new DocumentsViewModel(inputs), new PassiveMascotService())
     {
     }
 
@@ -178,6 +195,9 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     /// <summary>Gets the Documents screen view model.</summary>
     public DocumentsViewModel Documents { get; }
+
+    /// <summary>Gets the shared mascot state service.</summary>
+    public IMascotService Mascot { get; }
 
     /// <summary>Gets the sidebar steps.</summary>
     public ObservableCollection<NavigationItem> NavItems { get; }
@@ -210,7 +230,53 @@ public sealed partial class MainShellViewModel : ObservableObject
     {
         NavItems[2].Unlock();
         SelectedItem = NavItems[2];
+        Mascot.SetState(MascotState.Scanning, "Scanning the selected application inputs.");
         await LiveRun.StartAsync(request).ConfigureAwait(true);
+
+        switch (LiveRun.RunState)
+        {
+            case AppRunState.Success:
+                Mascot.SetState(MascotState.Success, "Documentation is ready.");
+                break;
+            case AppRunState.Warning:
+                Mascot.SetState(MascotState.Warning, "The run finished with items that need review.");
+                break;
+            case AppRunState.Failed:
+                Mascot.SetState(MascotState.Warning, "The run could not complete. Review the run details.");
+                break;
+            default:
+                Mascot.SetState(MascotState.Idle);
+                break;
+        }
+    }
+
+    private sealed class PassiveMascotService : IMascotService
+    {
+        public MascotState CurrentState => MascotState.Idle;
+
+        public string? CurrentTooltip => null;
+
+        public MascotIdleGesture CurrentIdleGesture => MascotIdleGesture.HeadTilt;
+
+        public bool IsAnimationEnabled => false;
+
+        public bool IsVisible { get; set; } = true;
+
+        public bool IsMinimized { get; set; }
+
+        public void SetState(MascotState state, string? tooltip = null)
+        {
+            _ = state;
+            _ = tooltip;
+        }
+
+        public void NotifyUserActivity()
+        {
+        }
+
+        public void PerformGreeting()
+        {
+        }
     }
 
     partial void OnSelectedItemChanged(NavigationItem? value)

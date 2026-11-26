@@ -102,7 +102,14 @@
                                     <ItemsControl ItemsSource="{Binding Rows}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type vm:DocumentRow}">
-                                                <Button Style="{StaticResource LinkButton}" HorizontalContentAlignment="Left"
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              IsEnabled="{Binding IsSelectable}"
+                                                              VerticalAlignment="Center"
+                                                              AutomationProperties.Name="{Binding SelectionLabel}"
+                                                              ToolTip="Selected documents will be produced on the next run." />
+                                                <Button Grid.Column="1" Style="{StaticResource LinkButton}" HorizontalContentAlignment="Left"
                                                         Padding="4,3" Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         AutomationProperties.Name="{Binding Label}"
@@ -137,6 +144,7 @@
                                                         </Border>
                                                     </StackPanel>
                                                 </Button>
+                                                </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -256,15 +264,28 @@
                 <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
                     <StackPanel>
                         <TextBlock Text="Export" Style="{StaticResource CardTitleText}" />
-                        <TextBlock Text="Export actions come in a later release." Style="{StaticResource HelperText}"
+                        <TextBlock Text="Export the open document or package generated files from its pack." Style="{StaticResource HelperText}"
                                    TextWrapping="Wrap" Margin="0,6,0,8" />
-                        <Button Content="Export DOCX" Style="{StaticResource SecondaryButton}" IsEnabled="False"
-                                AutomationProperties.Name="Export DOCX, planned" />
-                        <Button Content="Export Markdown" Style="{StaticResource SecondaryButton}" IsEnabled="False"
-                                Margin="0,6,0,0" AutomationProperties.Name="Export Markdown, planned" />
-                        <Border Style="{StaticResource ChipNeutral}" HorizontalAlignment="Left" Margin="0,8,0,0">
-                            <TextBlock Text="Planned" Style="{StaticResource HelperText}" />
-                        </Border>
+                        <Button Content="Export DOCX" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ExportDocxCommand}" AutomationProperties.Name="Export document as DOCX" />
+                        <Button Content="Export PDF" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ExportPdfCommand}" Margin="0,6,0,0"
+                                AutomationProperties.Name="Export document as PDF" />
+                        <Button Content="Export Markdown" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ExportMarkdownCommand}" Margin="0,6,0,0"
+                                AutomationProperties.Name="Export document as Markdown" />
+                        <Button Content="Export selected pack as ZIP" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ExportSelectedPackCommand}" Margin="0,10,0,0"
+                                AutomationProperties.Name="Export selected pack as ZIP" />
+                        <Button Content="Export all generated documents as ZIP" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ExportAllCommand}" Margin="0,6,0,0"
+                                AutomationProperties.Name="Export all generated documents as ZIP" />
+                        <Button Content="Cancel export" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding CancelExportCommand}" Margin="0,6,0,0"
+                                Visibility="{Binding IsExporting, Converter={StaticResource BooleanToVisibility}}"
+                                AutomationProperties.Name="Cancel the current export" />
+                        <TextBlock Text="{Binding ExportStatus}" Style="{StaticResource HelperText}"
+                                   TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                 </Border>
             </StackPanel>

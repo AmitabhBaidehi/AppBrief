@@ -20,7 +20,11 @@ public static class DocumentGeneratorRegistry
         new Dictionary<int, DocumentInputRequirement>
         {
             [1] = DocumentInputRequirement.SourceCode,
-            [2] = DocumentInputRequirement.Database
+            [2] = DocumentInputRequirement.Database,
+            [3] = DocumentInputRequirement.SourceCode,
+            [4] = DocumentInputRequirement.SourceCode,
+            [5] = DocumentInputRequirement.SourceCode,
+            [15] = DocumentInputRequirement.None
         };
 
     /// <summary>Gets the document numbers with a registered generator, in ascending order.</summary>

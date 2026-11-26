@@ -1,80 +1,10 @@
 ﻿{
-  "IsSuccess": false,
-  "Findings": [
-    {
-      "CheckId": "CHK-11-COLLINEAR-BORDER",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_factstore-\u003Eprj_contracts",
-        "prj_contracts"
-      ],
-      "Message": "Connector \u0027prj_factstore-\u003Eprj_contracts\u0027 runs collinear along border of \u0027prj_contracts\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_security-\u003Eprj_contracts",
-        "prj_contracts",
-        "AppBrief.Contracts"
-      ],
-      "Message": "Connector \u0027prj_security-\u003Eprj_contracts\u0027 touches node text \u0027AppBrief.Contracts\u0027 of \u0027prj_contracts\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_pipeline-\u003Eprj_contracts",
-        "prj_contracts",
-        "AppBrief.Contracts"
-      ],
-      "Message": "Connector \u0027prj_pipeline-\u003Eprj_contracts\u0027 touches node text \u0027AppBrief.Contracts\u0027 of \u0027prj_contracts\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_pipeline-\u003Eprj_core",
-        "prj_core",
-        "AppBrief.Core"
-      ],
-      "Message": "Connector \u0027prj_pipeline-\u003Eprj_core\u0027 touches node text \u0027AppBrief.Core\u0027 of \u0027prj_core\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_ext_db-\u003Eprj_contracts",
-        "prj_contracts",
-        "AppBrief.Contracts"
-      ],
-      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 touches node text \u0027AppBrief.Contracts\u0027 of \u0027prj_contracts\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_diagrams-\u003Eprj_contracts",
-        "prj_contracts",
-        "AppBrief.Contracts"
-      ],
-      "Message": "Connector \u0027prj_diagrams-\u003Eprj_contracts\u0027 touches node text \u0027AppBrief.Contracts\u0027 of \u0027prj_contracts\u0027."
-    },
-    {
-      "CheckId": "CHK-12c-NODE-TEXT-TOUCH",
-      "Severity": 1,
-      "ElementIds": [
-        "prj_documents-\u003Eprj_contracts",
-        "prj_contracts",
-        "AppBrief.Contracts"
-      ],
-      "Message": "Connector \u0027prj_documents-\u003Eprj_contracts\u0027 touches node text \u0027AppBrief.Contracts\u0027 of \u0027prj_contracts\u0027."
-    }
-  ],
+  "IsSuccess": true,
+  "Findings": [],
   "Metrics": {
-    "EdgeCrossings": 6,
-    "TotalBends": 19,
-    "AspectRatio": 1.23,
-    "LayoutTimeMs": 9.8457
+    "EdgeCrossings": 11,
+    "TotalBends": 37,
+    "AspectRatio": 1.02,
+    "LayoutTimeMs": 823.0978
   }
 }

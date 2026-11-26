@@ -112,6 +112,16 @@ public static class MarkdownDocumentWriter
                         await writer.WriteLineAsync("---").ConfigureAwait(false);
                         await writer.WriteLineAsync().ConfigureAwait(false);
                         break;
+
+                    case DiagramImageElement image:
+                        if (!string.IsNullOrWhiteSpace(image.Caption))
+                        {
+                            await writer.WriteLineAsync($"*{EscapeMarkdown(image.Caption)}*").ConfigureAwait(false);
+                        }
+                        var imageData = Convert.ToBase64String(Encoding.UTF8.GetBytes(image.Artifact.Svg));
+                        await writer.WriteLineAsync($"<img alt=\"{EscapeHtml(image.Artifact.AltText)}\" src=\"data:image/svg+xml;base64,{imageData}\" />").ConfigureAwait(false);
+                        await writer.WriteLineAsync().ConfigureAwait(false);
+                        break;
                 }
             }
         }
@@ -124,6 +134,12 @@ public static class MarkdownDocumentWriter
         if (string.IsNullOrEmpty(text)) return string.Empty;
         return text;
     }
+
+    private static string EscapeHtml(string text) =>
+        text.Replace("&", "&amp;", StringComparison.Ordinal)
+            .Replace("\"", "&quot;", StringComparison.Ordinal)
+            .Replace("<", "&lt;", StringComparison.Ordinal)
+            .Replace(">", "&gt;", StringComparison.Ordinal);
 
     public static string EscapeTableCell(string text)
     {

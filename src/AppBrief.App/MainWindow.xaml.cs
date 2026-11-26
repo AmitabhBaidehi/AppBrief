@@ -1,3 +1,4 @@
+using System.Windows;
 using AppBrief.App.ViewModels;
 
 namespace AppBrief.App;
@@ -17,5 +18,60 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         InitializeComponent();
         DataContext = viewModel;
+    }
+
+    private void OnUserActivity(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        if (DataContext is MainShellViewModel viewModel)
+        {
+            viewModel.Mascot.NotifyUserActivity();
+        }
+    }
+
+    private void OnMascotClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        if (DataContext is MainShellViewModel viewModel)
+        {
+            viewModel.Mascot.PerformGreeting();
+        }
+    }
+
+    private void OnMinimizeWindow(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        WindowState = WindowState.Minimized;
+    }
+
+    private void OnToggleMaximizeWindow(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        UpdateMaximizeButton();
+    }
+
+    private void OnCloseWindow(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        Close();
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        UpdateMaximizeButton();
+    }
+
+    private void UpdateMaximizeButton()
+    {
+        MaximizeWindowButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+        MaximizeWindowButton.ToolTip = WindowState == WindowState.Maximized ? "Restore window" : "Maximize window";
     }
 }

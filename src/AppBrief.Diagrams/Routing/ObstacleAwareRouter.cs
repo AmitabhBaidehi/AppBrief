@@ -26,30 +26,34 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         var results = new List<RouteResult>();
         if (requests.Count == 0) return results;
 
+        var orderedRequests = requests.ToList();
+
         // Inflate obstacles for clearance
         var inflatedObstacles = obstacles.Select(o => o.Inflate(NodeMargin)).ToList();
         var allBarriers = inflatedObstacles.Concat(groupTitleStrips).ToList();
 
         // Track port usage along source and target edges to distribute connection points
-        var srcPortUsage = new Dictionary<string, int>(StringComparer.Ordinal);
-        var tgtPortUsage = new Dictionary<string, int>(StringComparer.Ordinal);
-
-        // Pre-count connections to space ports evenly
-        var srcCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-        var tgtCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var req in requests)
+        // Allocate one deterministic port index per incident edge, not separate
+        // incoming/outgoing indexes. A cycle can enter and leave a node on the same
+        // side; separate counters otherwise assign both routes the same port.
+        var incidentPortUsage = new Dictionary<string, int>(StringComparer.Ordinal);
+        var incidentPortCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var req in orderedRequests)
         {
-            srcCounts[req.SourceId.Value] = srcCounts.GetValueOrDefault(req.SourceId.Value) + 1;
-            tgtCounts[req.TargetId.Value] = tgtCounts.GetValueOrDefault(req.TargetId.Value) + 1;
+            if (req.SourceId != req.TargetId)
+            {
+                incidentPortCounts[req.SourceId.Value] = incidentPortCounts.GetValueOrDefault(req.SourceId.Value) + 1;
+                incidentPortCounts[req.TargetId.Value] = incidentPortCounts.GetValueOrDefault(req.TargetId.Value) + 1;
+            }
         }
 
         // Shared occupied segment tracks to nudge parallel co-linear segments and evaluate crossings
         var routedSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
 
         // Phase A: Initial route for each edge
-        for (int reqIdx = 0; reqIdx < requests.Count; reqIdx++)
+        for (int reqIdx = 0; reqIdx < orderedRequests.Count; reqIdx++)
         {
-            var req = requests[reqIdx];
+            var req = orderedRequests[reqIdx];
 
             // Self-loop case
             if (req.SourceId == req.TargetId)
@@ -59,19 +63,21 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                 continue;
             }
 
-            int sIdx = srcPortUsage.GetValueOrDefault(req.SourceId.Value, 0);
-            srcPortUsage[req.SourceId.Value] = sIdx + 1;
-            int sTotal = srcCounts[req.SourceId.Value];
+            int sIdx = incidentPortUsage.GetValueOrDefault(req.SourceId.Value, 0);
+            incidentPortUsage[req.SourceId.Value] = sIdx + 1;
+            int sTotal = incidentPortCounts[req.SourceId.Value];
 
-            int tIdx = tgtPortUsage.GetValueOrDefault(req.TargetId.Value, 0);
-            tgtPortUsage[req.TargetId.Value] = tIdx + 1;
-            int tTotal = tgtCounts[req.TargetId.Value];
+            int tIdx = incidentPortUsage.GetValueOrDefault(req.TargetId.Value, 0);
+            incidentPortUsage[req.TargetId.Value] = tIdx + 1;
+            int tTotal = incidentPortCounts[req.TargetId.Value];
 
             var (startPt, endPt, startDir, endDir) = DeterminePorts(req.SourceBox, req.TargetBox, sIdx, sTotal, tIdx, tTotal);
 
             var otherBarriers = allBarriers.Where(b =>
                 !BoxesOverlap(b, req.SourceBox.Inflate(1.0)) &&
                 !BoxesOverlap(b, req.TargetBox.Inflate(1.0))).ToList();
+            otherBarriers.Add(req.SourceBox);
+            otherBarriers.Add(req.TargetBox);
 
             var waypoints = FindOrthogonalPath(startPt, endPt, startDir, endDir, otherBarriers, canvasWidth, canvasHeight, routedSegments);
 
@@ -84,46 +90,59 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             results.Add(new RouteResult(req.SourceId, req.TargetId, waypoints, labelPt, true));
         }
 
-        // Phase B: 1 Rip-Up and Re-Route Pass to minimize crossings and shared channels
-        for (int r = 0; r < results.Count; r++)
+        // Phase B: bounded deterministic rip-up passes. A later route may free a
+        // channel needed by an earlier edge, so revisit the routes until stable.
+        for (int pass = 0; pass < 3; pass++)
         {
-            var curRes = results[r];
-            var req = requests[r];
-            if (req.SourceId == req.TargetId) continue;
-
-            // Remove current edge's segments from routedSegments
-            var otherSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
-            for (int j = 0; j < results.Count; j++)
+            bool improved = false;
+            for (int r = 0; r < results.Count; r++)
             {
-                if (j == r) continue;
-                var pts = results[j].Points;
-                for (int k = 0; k < pts.Count - 1; k++)
+                var curRes = results[r];
+                var req = orderedRequests[r];
+                if (req.SourceId == req.TargetId) continue;
+
+                // Remove current edge's segments from the routed set.
+                var otherSegments = new List<((double X, double Y) P1, (double X, double Y) P2)>();
+                for (int j = 0; j < results.Count; j++)
                 {
-                    otherSegments.Add((pts[k], pts[k + 1]));
+                    if (j == r) continue;
+                    var pts = results[j].Points;
+                    for (int k = 0; k < pts.Count - 1; k++)
+                    {
+                        otherSegments.Add((pts[k], pts[k + 1]));
+                    }
+                }
+
+                var startPt = curRes.Points[0];
+                var endPt = curRes.Points[^1];
+                int startDir = curRes.Points.Count > 1 && Math.Abs(curRes.Points[0].Y - curRes.Points[1].Y) > 0.5
+                    ? (curRes.Points[1].Y > curRes.Points[0].Y ? 2 : 0)
+                    : (curRes.Points.Count > 1 && curRes.Points[1].X > curRes.Points[0].X ? 1 : 3);
+                int endDir = curRes.Points.Count > 1 && Math.Abs(curRes.Points[^2].Y - curRes.Points[^1].Y) > 0.5
+                    ? (curRes.Points[^1].Y > curRes.Points[^2].Y ? 0 : 2)
+                    : (curRes.Points.Count > 1 && curRes.Points[^1].X > curRes.Points[^2].X ? 3 : 1);
+
+                var otherBarriers = allBarriers.Where(b =>
+                    !BoxesOverlap(b, req.SourceBox.Inflate(1.0)) &&
+                    !BoxesOverlap(b, req.TargetBox.Inflate(1.0))).ToList();
+                otherBarriers.Add(req.SourceBox);
+                otherBarriers.Add(req.TargetBox);
+
+                var newWaypoints = FindOrthogonalPath(startPt, endPt, startDir, endDir, otherBarriers, canvasWidth, canvasHeight, otherSegments);
+
+                double oldScore = ScorePath(curRes.Points.ToList(), otherSegments);
+                double newScore = ScorePath(newWaypoints, otherSegments);
+
+                if (newScore < oldScore)
+                {
+                    results[r] = new RouteResult(req.SourceId, req.TargetId, newWaypoints, curRes.LabelPosition, true);
+                    improved = true;
                 }
             }
 
-            var startPt = curRes.Points[0];
-            var endPt = curRes.Points[^1];
-            int startDir = curRes.Points.Count > 1 && Math.Abs(curRes.Points[0].Y - curRes.Points[1].Y) > 0.5
-                ? (curRes.Points[1].Y > curRes.Points[0].Y ? 2 : 0)
-                : (curRes.Points.Count > 1 && curRes.Points[1].X > curRes.Points[0].X ? 1 : 3);
-            int endDir = curRes.Points.Count > 1 && Math.Abs(curRes.Points[^2].Y - curRes.Points[^1].Y) > 0.5
-                ? (curRes.Points[^1].Y > curRes.Points[^2].Y ? 0 : 2)
-                : (curRes.Points.Count > 1 && curRes.Points[^1].X > curRes.Points[^2].X ? 3 : 1);
-
-            var otherBarriers = allBarriers.Where(b =>
-                !BoxesOverlap(b, req.SourceBox.Inflate(1.0)) &&
-                !BoxesOverlap(b, req.TargetBox.Inflate(1.0))).ToList();
-
-            var newWaypoints = FindOrthogonalPath(startPt, endPt, startDir, endDir, otherBarriers, canvasWidth, canvasHeight, otherSegments);
-
-            double oldScore = ScorePath(curRes.Points.ToList(), otherSegments);
-            double newScore = ScorePath(newWaypoints, otherSegments);
-
-            if (newScore < oldScore)
+            if (!improved)
             {
-                results[r] = new RouteResult(req.SourceId, req.TargetId, newWaypoints, curRes.LabelPosition, true);
+                break;
             }
         }
 
@@ -138,7 +157,9 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         int postBends = CountTotalBends(nudgedResults);
 
         // Crossing guard: after nudging, total crossings and bends must not exceed pre-nudge values
-        if (postCrossings <= preCrossings && postBends <= preBends)
+        if (postCrossings <= preCrossings && postBends <= preBends &&
+            AreRoutesOrthogonalAndWithinCanvas(nudgedResults, canvasWidth, canvasHeight) &&
+            AreRoutesClearOfObstacleBorders(nudgedResults, obstacles, groupTitleStrips))
         {
             results = nudgedResults;
         }
@@ -161,7 +182,7 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         for (int r = 0; r < results.Count; r++)
         {
             var res = results[r];
-            var req = requests[r];
+            var req = orderedRequests[r];
             if (string.IsNullOrWhiteSpace(req.Label) || res.Points.Count < 2)
             {
                 continue;
@@ -175,6 +196,54 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         return results;
     }
 
+    private static bool AreRoutesOrthogonalAndWithinCanvas(IReadOnlyList<RouteResult> routes, double canvasWidth, double canvasHeight)
+    {
+        foreach (var route in routes)
+        {
+            foreach (var point in route.Points)
+            {
+                if (point.X < 0 || point.X > canvasWidth || point.Y < 0 || point.Y > canvasHeight)
+                {
+                    return false;
+                }
+            }
+
+            for (int i = 0; i < route.Points.Count - 1; i++)
+            {
+                var first = route.Points[i];
+                var second = route.Points[i + 1];
+                if (Math.Abs(first.X - second.X) >= 0.1 && Math.Abs(first.Y - second.Y) >= 0.1)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static bool AreRoutesClearOfObstacleBorders(
+        IReadOnlyList<RouteResult> routes,
+        IReadOnlyList<RoutingBox> obstacles,
+        IReadOnlyList<RoutingBox> groupTitleStrips)
+    {
+        foreach (var route in routes)
+        {
+            for (int i = 0; i < route.Points.Count - 1; i++)
+            {
+                var first = route.Points[i];
+                var second = route.Points[i + 1];
+                if (obstacles.Any(box => IsSegmentCollinearWithBarrierBorder(first, second, box)) ||
+                    groupTitleStrips.Any(box => IsSegmentCollinearWithWideGroupSide(first, second, box)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     private static ((double X, double Y) Pos, bool IsPadded, RoutingBox Box) PlaceEdgeLabel(
         IReadOnlyList<(double X, double Y)> pts,
         string labelText,
@@ -185,7 +254,9 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
     {
         double lblW = labelText.Length * 6.5;
         double lblH = 14.0;
-        double minGap = 3.0; // Policy: gap >= 3 px from connector
+        // Audit padding adds 3px around every label box. Keep the text at least 6px
+        // from a connector so the padded hit-test rectangle cannot touch that route.
+        double minGap = 6.0;
 
         // Longest segment index
         int longestIdx = 0;
@@ -267,9 +338,10 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
 
                 // Reject if intersecting ANY connector segment (including this connector)
                 bool hitsConnector = false;
+                var paddedCheckBox = box.Inflate(3.0);
                 foreach (var seg in allSegments)
                 {
-                    if (SegmentIntersectsRect(seg.P1, seg.P2, box))
+                    if (SegmentIntersectsRect(seg.P1, seg.P2, paddedCheckBox))
                     {
                         hitsConnector = true;
                         break;
@@ -282,15 +354,56 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             }
         }
 
-        // 2. Only if no free position exists may a label sit on its connector with an opaque pad
-        // Sit directly at the midpoint of the longest segment
-        var pMid1 = pts[longestIdx];
-        var pMid2 = pts[longestIdx + 1];
-        var midPt = ((pMid1.X + pMid2.X) / 2.0, (pMid1.Y + pMid2.Y) / 2.0);
-        var paddedTextPos = (midPt.Item1, midPt.Item2 + (lblH / 2.0) - 2.0);
-        var paddedBox = new RoutingBox(paddedTextPos.Item1 - (lblW / 2.0) - 3.0, paddedTextPos.Item2 - lblH - 2.0, lblW + 6.0, lblH + 4.0);
+        // 2. If no clear position exists, keep the label padded on its own edge,
+        // but choose the point with the fewest collisions against other edges/labels.
+        // Always using the longest segment's midpoint can put the pad directly under
+        // a crossing connector even when another point on the same edge is clear.
+        (double X, double Y) bestTextPos = default;
+        RoutingBox bestPaddedBox = default;
+        int bestCollisions = int.MaxValue;
+        for (int i = 0; i < pts.Count - 1; i++)
+        {
+            var first = pts[i];
+            var second = pts[i + 1];
+            bool horizontal = Math.Abs(first.Y - second.Y) < 0.1;
+            for (int fractionIndex = 1; fractionIndex <= 3; fractionIndex++)
+            {
+                double fraction = fractionIndex / 4.0;
+                var anchor = (first.X + (second.X - first.X) * fraction,
+                              first.Y + (second.Y - first.Y) * fraction);
+                foreach (double side in new[] { -1.0, 1.0 })
+                {
+                    var textPos = horizontal
+                        ? (anchor.Item1, anchor.Item2 + side * ((lblH / 2.0) - 2.0))
+                        : (anchor.Item1 + side * ((lblW / 2.0) - 2.0), anchor.Item2);
+                    var box = new RoutingBox(textPos.Item1 - (lblW / 2.0) - 3.0,
+                        textPos.Item2 - lblH - 2.0, lblW + 6.0, lblH + 4.0);
 
-        return (paddedTextPos, true, paddedBox);
+                    int collisions = obstacles.Count(obstacle => BoxesOverlap(box, obstacle)) * 1000;
+                    collisions += groupTitleStrips.Count(title => BoxesOverlap(box, title)) * 1000;
+                    collisions += placedLabels.Count(label => BoxesOverlap(box, label)) * 100;
+                    foreach (var segment in allSegments)
+                    {
+                        bool ownSegment = pts.Zip(pts.Skip(1), (a, b) =>
+                            (PointsEqual(a, segment.P1) && PointsEqual(b, segment.P2)) ||
+                            (PointsEqual(a, segment.P2) && PointsEqual(b, segment.P1))).Any(matches => matches);
+                        if (!ownSegment && SegmentIntersectsRect(segment.P1, segment.P2, box.Inflate(3.0)))
+                        {
+                            collisions++;
+                        }
+                    }
+
+                    if (collisions < bestCollisions)
+                    {
+                        bestCollisions = collisions;
+                        bestTextPos = textPos;
+                        bestPaddedBox = box;
+                    }
+                }
+            }
+        }
+
+        return (bestTextPos, true, bestPaddedBox);
     }
 
     private static bool SegmentIntersectsRect((double X, double Y) p1, (double X, double Y) p2, RoutingBox b)
@@ -432,7 +545,15 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         double availableHeight = sideHeight - topClearance - bottomClearance;
         if (availableHeight < minSpacing)
         {
-            return Math.Clamp((topClearance + ((idx + 1.0) / (total + 1.0)) * availableHeight) / sideHeight, 0.4, 0.85);
+            // Compact nodes cannot hold a hub's ports below the title band. Spread
+            // them across the usable side instead of clamping many ports into the
+            // same 0.4..0.85 fraction range (which creates overlapping exit tracks).
+            double compactTopClearance = Math.Min(topClearance, Math.Max(8.0, (sideHeight - bottomClearance) / 2.0));
+            double compactAvailableHeight = Math.Max(0.0, sideHeight - compactTopClearance - bottomClearance);
+            return Math.Clamp(
+                (compactTopClearance + ((idx + 1.0) / (total + 1.0)) * compactAvailableHeight) / sideHeight,
+                0.15,
+                0.9);
         }
 
         double step = availableHeight / Math.Max(1, total - 1);
@@ -485,27 +606,46 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             yCoords.Add(Math.Min(ch - 15.0, b.Bottom + 8.0));
         }
 
+        // Add clearance channels beside already-routed tracks. Without these grid
+        // lines A* can see the shared-track penalty but has no nearby parallel lane
+        // to choose, so dense hubs repeatedly reuse the same obstacle-edge channels.
+        foreach (var (p1, p2) in existingSegments)
+        {
+            if (Math.Abs(p1.X - p2.X) < 0.1)
+            {
+                AddTrackOffset(xCoords, p1.X, cw);
+            }
+            else if (Math.Abs(p1.Y - p2.Y) < 0.1)
+            {
+                AddTrackOffset(yCoords, p1.Y, ch);
+            }
+        }
+
         var xList = xCoords.ToList();
         var yList = yCoords.ToList();
 
-        // 3. Fast Channel/Z-Route or C-Route Check:
-        // Try direct orthogonal trunk lines first (most direct aesthetic routes)
+        // 3. Build deterministic direct and grid-search candidates. The direct routes
+        // are cheap, but choosing among only those can force shared tracks when a free
+        // route exists in another obstacle channel.
         var directPaths = GenerateCandidateDirectPaths(start, pStartStub, pEndStub, end, barriers, cw, ch);
-        if (directPaths.Count > 0)
-        {
-            // Pick path with minimum overlap with existing segments
-            var best = directPaths.OrderBy(p => ScorePath(p, existingSegments)).First();
-            return best;
-        }
-
-        // 4. A* Search over Grid Graph if direct channels are obstructed
+        // 4. A* Search over the candidate grid, even when a direct route is possible,
+        // so an uncongested alternative can compete with a shorter shared track.
         var path = RunAStar(pStartStub, pEndStub, xList, yList, barriers, cw, ch, existingSegments);
         if (path.Count > 0)
         {
             var fullPath = new List<(double X, double Y)> { start };
             fullPath.AddRange(path);
             fullPath.Add(end);
-            return SimplifyOrthogonalPath(fullPath);
+            directPaths.Add(SimplifyOrthogonalPath(fullPath));
+        }
+
+        if (directPaths.Count > 0)
+        {
+            return directPaths
+                .OrderBy(p => PathCollinearBorderPenalty(p, barriers))
+                .ThenBy(p => ScorePath(p, existingSegments))
+                .ThenBy(p => p.Count)
+                .First();
         }
 
         // 5. External Perimeter Gutter Fallback (strictly avoids any interior cutting)
@@ -536,6 +676,18 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             end
         };
         return SimplifyOrthogonalPath(outerRoute);
+    }
+
+    private static void AddTrackOffset(SortedSet<double> coordinates, double track, double canvasLength)
+    {
+        foreach (double offset in new[] { -16.0, -12.0, -8.0, -4.0, 4.0, 8.0, 12.0, 16.0 })
+        {
+            double coordinate = track + offset;
+            if (coordinate >= 15.0 && coordinate <= canvasLength - 15.0)
+            {
+                coordinates.Add(coordinate);
+            }
+        }
     }
 
     private static (double X, double Y) StepStub((double X, double Y) pt, int dir, double dist, double cw, double ch)
@@ -589,7 +741,121 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         var cRight = new List<(double X, double Y)> { start, sStub, (rightDetourX, sStub.Y), (rightDetourX, eStub.Y), eStub, end };
         if (IsPathCollisionFree(cRight, barriers)) candidates.Add(SimplifyOrthogonalPath(cRight));
 
+        // Additional offset channels let congested edges choose independent trunks instead of
+        // sharing one of the six fixed direct paths. Candidate ordering stays deterministic.
+        foreach (double offset in new[] { -64.0, -48.0, -32.0, -16.0, 16.0, 32.0, 48.0, 64.0 })
+        {
+            double horizontalChannel = midY + offset;
+            if (horizontalChannel > 15.0 && horizontalChannel < ch - 15.0)
+            {
+                var horizontalDetour = new List<(double X, double Y)>
+                {
+                    start,
+                    sStub,
+                    (sStub.X, horizontalChannel),
+                    (eStub.X, horizontalChannel),
+                    eStub,
+                    end
+                };
+                if (IsPathCollisionFree(horizontalDetour, barriers))
+                {
+                    candidates.Add(SimplifyOrthogonalPath(horizontalDetour));
+                }
+            }
+
+            double verticalChannel = midX + offset;
+            if (verticalChannel > 15.0 && verticalChannel < cw - 15.0)
+            {
+                var verticalDetour = new List<(double X, double Y)>
+                {
+                    start,
+                    sStub,
+                    (verticalChannel, sStub.Y),
+                    (verticalChannel, eStub.Y),
+                    eStub,
+                    end
+                };
+                if (IsPathCollisionFree(verticalDetour, barriers))
+                {
+                    candidates.Add(SimplifyOrthogonalPath(verticalDetour));
+                }
+            }
+        }
+
         return candidates;
+    }
+
+    /// <summary>Returns a penalty score for a path based on how many segments run collinear with barrier borders.</summary>
+    private static double PathCollinearBorderPenalty(List<(double X, double Y)> path, List<RoutingBox> barriers)
+    {
+        double penalty = 0;
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            var p1 = path[i];
+            var p2 = path[i + 1];
+            foreach (var b in barriers)
+            {
+                if (IsSegmentCollinearWithBarrierBorder(p1, p2, b))
+                {
+                    penalty += 10000.0;
+                }
+                else if (IsSegmentCollinearWithWideGroupSide(p1, p2, b))
+                {
+                    penalty += 500.0;
+                }
+            }
+        }
+        return penalty;
+    }
+
+    /// <summary>Returns true if an orthogonal segment runs collinear with (within 1.5px of) a barrier border edge.</summary>
+    private static bool IsSegmentCollinearWithBarrierBorder((double X, double Y) p1, (double X, double Y) p2, RoutingBox b)
+    {
+        bool isVert = Math.Abs(p1.X - p2.X) < 0.5;
+        bool isHoriz = Math.Abs(p1.Y - p2.Y) < 0.5;
+        if (!isVert && !isHoriz) return false;
+
+        if (isVert)
+        {
+            // Check if vertical segment's X is within 1.5px of left or right border edge
+            bool onLeft = Math.Abs(p1.X - b.X) < 1.5;
+            bool onRight = Math.Abs(p1.X - b.Right) < 1.5;
+            if (onLeft || onRight)
+            {
+                // Check meaningful overlap with the border edge
+                double sMin = Math.Min(p1.Y, p2.Y);
+                double sMax = Math.Max(p1.Y, p2.Y);
+                double overlap = Math.Min(sMax, b.Bottom) - Math.Max(sMin, b.Y);
+                return overlap >= 2.5;
+            }
+        }
+        else // Horizontal
+        {
+            // Check if horizontal segment's Y is within 1.5px of top or bottom border edge
+            bool onTop = Math.Abs(p1.Y - b.Y) < 1.5;
+            bool onBottom = Math.Abs(p1.Y - b.Bottom) < 1.5;
+            if (onTop || onBottom)
+            {
+                double sMin = Math.Min(p1.X, p2.X);
+                double sMax = Math.Max(p1.X, p2.X);
+                double overlap = Math.Min(sMax, b.Right) - Math.Max(sMin, b.X);
+                return overlap >= 2.5;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsSegmentCollinearWithWideGroupSide(
+        (double X, double Y) p1,
+        (double X, double Y) p2,
+        RoutingBox titleStrip)
+    {
+        if (titleStrip.Width < 500.0 || Math.Abs(p1.X - p2.X) >= 0.5)
+        {
+            return false;
+        }
+
+        return Math.Abs(p1.X - titleStrip.X) < 1.5 || Math.Abs(p1.X - titleStrip.Right) < 1.5;
     }
 
     private static bool IsPathCollisionFree(List<(double X, double Y)> path, List<RoutingBox> barriers)
@@ -630,11 +896,11 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
 
         if (Math.Abs(p1.X - p2.X) < 0.5) // Vertical
         {
-            return p1.X > minX && p1.X < maxX && sMinY < maxY && sMaxY > minY;
+            return p1.X > b.X - 0.5 && p1.X < b.Right + 0.5 && sMinY < b.Bottom - 0.5 && sMaxY > b.Y + 0.5;
         }
         if (Math.Abs(p1.Y - p2.Y) < 0.5) // Horizontal
         {
-            return p1.Y > minY && p1.Y < maxY && sMinX < maxX && sMaxX > minX;
+            return p1.Y > b.Y - 0.5 && p1.Y < b.Bottom + 0.5 && sMinX < b.Right - 0.5 && sMaxX > b.X + 0.5;
         }
 
         return false;
@@ -656,16 +922,19 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             double len = Math.Abs(p1.X - p2.X) + Math.Abs(p1.Y - p2.Y);
             score += len;
 
-            // Penalty for sharing collinear channel with existing segments
+            // Penalize the actual shared length. A fixed charge lets a long shared lane
+            // beat a modest detour, even though CHK-13 rejects any overlap above 2.5 px.
             foreach (var ex in existingSegments)
             {
-                if (SegmentsCoincide(p1, p2, ex.P1, ex.P2))
+                double sharedLength = SharedTrackLength(p1, p2, ex.P1, ex.P2);
+                if (sharedLength > 2.0)
                 {
-                    score += 60.0;
+                    score += 400.0 + (sharedLength * 8.0);
                 }
-                else if (SegmentsIntersect(p1, p2, ex.P1, ex.P2))
+
+                if (sharedLength <= 2.0 && SegmentsIntersect(p1, p2, ex.P1, ex.P2))
                 {
-                    score += 45.0; // Edge crossing penalty
+                    score += 300.0; // Prefer a collision-free channel when one is available.
                 }
             }
         }
@@ -697,32 +966,26 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         return Math.Abs(p1.X - p2.X) < 0.1 && Math.Abs(p1.Y - p2.Y) < 0.1;
     }
 
-    private static bool SegmentsCoincide(
+    private static double SharedTrackLength(
         (double X, double Y) a1, (double X, double Y) a2,
         (double X, double Y) b1, (double X, double Y) b2)
     {
-        bool aVert = Math.Abs(a1.X - a2.X) < 0.5;
-        bool bVert = Math.Abs(b1.X - b2.X) < 0.5;
-        if (aVert != bVert) return false;
+        bool aVertical = Math.Abs(a1.X - a2.X) < 0.5;
+        bool bVertical = Math.Abs(b1.X - b2.X) < 0.5;
+        if (aVertical != bVertical) return 0.0;
 
-        if (aVert)
+        if (aVertical)
         {
-            if (Math.Abs(a1.X - b1.X) > 2.0) return false;
-            double aMin = Math.Min(a1.Y, a2.Y);
-            double aMax = Math.Max(a1.Y, a2.Y);
-            double bMin = Math.Min(b1.Y, b2.Y);
-            double bMax = Math.Max(b1.Y, b2.Y);
-            return !(aMax <= bMin || bMax <= aMin);
+            if (Math.Abs(a1.X - b1.X) > 2.5) return 0.0;
+            return Math.Max(0.0,
+                Math.Min(Math.Max(a1.Y, a2.Y), Math.Max(b1.Y, b2.Y)) -
+                Math.Max(Math.Min(a1.Y, a2.Y), Math.Min(b1.Y, b2.Y)));
         }
-        else
-        {
-            if (Math.Abs(a1.Y - b1.Y) > 2.0) return false;
-            double aMin = Math.Min(a1.X, a2.X);
-            double aMax = Math.Max(a1.X, a2.X);
-            double bMin = Math.Min(b1.X, b2.X);
-            double bMax = Math.Max(b1.X, b2.X);
-            return !(aMax <= bMin || bMax <= aMin);
-        }
+
+        if (Math.Abs(a1.Y - b1.Y) > 2.5) return 0.0;
+        return Math.Max(0.0,
+            Math.Min(Math.Max(a1.X, a2.X), Math.Max(b1.X, b2.X)) -
+            Math.Max(Math.Min(a1.X, a2.X), Math.Min(b1.X, b2.X)));
     }
 
     private static List<(double X, double Y)> RunAStar(
@@ -799,16 +1062,33 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                     stepCost += 15.0; // Bend penalty
                 }
 
-                // Penalize crossing existing routed segments or sharing collinear tracks
+                // Penalize crossings and shared track length, matching direct-path scoring.
                 foreach (var ex in existingSegments)
                 {
-                    if (SegmentsCoincide(pFrom, pTo, ex.P1, ex.P2))
+                    double sharedLength = SharedTrackLength(pFrom, pTo, ex.P1, ex.P2);
+                    if (sharedLength > 2.0)
                     {
-                        stepCost += 60.0;
+                        stepCost += 400.0 + (sharedLength * 8.0);
                     }
-                    else if (SegmentsIntersect(pFrom, pTo, ex.P1, ex.P2))
+                    else
                     {
-                        stepCost += 45.0;
+                        if (SegmentsIntersect(pFrom, pTo, ex.P1, ex.P2))
+                        {
+                            stepCost += 300.0;
+                        }
+                    }
+                }
+
+                // Penalize segments that run collinear with any barrier border (causes A3/CHK-11)
+                foreach (var b in barriers)
+                {
+                    if (IsSegmentCollinearWithBarrierBorder(pFrom, pTo, b))
+                    {
+                        stepCost += 10000.0;
+                    }
+                    else if (IsSegmentCollinearWithWideGroupSide(pFrom, pTo, b))
+                    {
+                        stepCost += 500.0;
                     }
                 }
 
@@ -873,8 +1153,11 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             var next = pts[i + 1];
 
             // If collinear, skip intermediate point
-            bool collinH = Math.Abs(prev.Y - cur.Y) < 0.5 && Math.Abs(cur.Y - next.Y) < 0.5;
-            bool collinV = Math.Abs(prev.X - cur.X) < 0.5 && Math.Abs(cur.X - next.X) < 0.5;
+            // Only collapse truly aligned segments. The checker allows at most 0.1 px
+            // of orthogonality error; a 0.5 px simplification tolerance can turn two
+            // orthogonal legs into a shallow diagonal that fails the audit.
+            bool collinH = Math.Abs(prev.Y - cur.Y) < 0.1 && Math.Abs(cur.Y - next.Y) < 0.1;
+            bool collinV = Math.Abs(prev.X - cur.X) < 0.1 && Math.Abs(cur.X - next.X) < 0.1;
 
             if (!collinH && !collinV)
             {
@@ -982,7 +1265,7 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             }
         }
 
-        // 2. Cluster segments with same fixed coordinate (tolerance 0.5 px) and overlapping range > 2 px
+        // 2. Cluster tracks using the checker's 2.5 px coordinate tolerance and overlapping range > 2 px
         var clusters = new List<List<TrackSegment>>();
         var visited = new HashSet<int>();
 
@@ -998,7 +1281,7 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                 var s1 = segments[i];
                 var s2 = segments[j];
 
-                if (s1.IsVertical == s2.IsVertical && Math.Abs(s1.FixedCoord - s2.FixedCoord) <= 0.5)
+                if (s1.IsVertical == s2.IsVertical && Math.Abs(s1.FixedCoord - s2.FixedCoord) <= 2.5)
                 {
                     double overlap = Math.Min(s1.MaxCoord, s2.MaxCoord) - Math.Max(s1.MinCoord, s2.MinCoord);
                     if (overlap > 2.0)
@@ -1019,6 +1302,8 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
 
         // Prepare mutable copies of connector point lists
         var pointCopies = results.Select(r => r.Points.ToList()).ToList();
+        int crossingCeiling = CountCrossings(results);
+        int bendCeiling = CountTotalBends(results);
 
         // 3. Nudge each cluster into separate tracks
         foreach (var cluster in clusters)
@@ -1028,101 +1313,33 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             int n = ordered.Count;
             double originalCoord = ordered[0].FixedCoord;
 
-            // Try gaps starting at 6 px down to 4 px
-            foreach (double gap in new[] { 6.0, 5.0, 4.0 })
+            // Try visual track gaps from 16 px down to 6 px (> 2.5 px CHK-13 threshold).
+            foreach (double gap in new[] { 16.0, 14.0, 12.0, 10.0, 8.0, 6.0 })
             {
-                // Offsets symmetric around original coordinate
-                // e.g. for n=2: -gap/2, +gap/2; for n=3: -gap, 0, +gap
-                var offsets = new double[n];
+                var offsetVariants = new double[3][];
+                offsetVariants[0] = new double[n];
                 for (int idx = 0; idx < n; idx++)
                 {
-                    offsets[idx] = (idx - (n - 1) / 2.0) * gap;
+                    offsetVariants[0][idx] = (idx - (n - 1) / 2.0) * gap;
                 }
+                offsetVariants[1] = Enumerable.Range(0, n).Select(idx => idx * gap).ToArray();
+                offsetVariants[2] = Enumerable.Range(0, n).Select(idx => (idx - (n - 1)) * gap).ToArray();
 
-                // Test if this shift hits any obstacle or group title
-                bool allValid = true;
-                for (int idx = 0; idx < n; idx++)
+                bool clusterApplied = false;
+                foreach (var offsets in offsetVariants)
                 {
-                    var seg = ordered[idx];
-                    double newFixed = originalCoord + offsets[idx];
+                    var candidatePointCopies = TryNudgeTrackCluster(
+                        pointCopies, ordered, offsets, originalCoord, results,
+                        obstacles, groupTitleStrips, canvasWidth, canvasHeight,
+                        crossingCeiling, bendCeiling);
+                    if (candidatePointCopies is null) continue;
 
-                    // Check bounds against canvas
-                    if (seg.IsVertical)
-                    {
-                        if (newFixed < 5.0 || newFixed > canvasWidth - 5.0) { allValid = false; break; }
-                        var segBox = new RoutingBox(newFixed - 1.0, seg.MinCoord + 1.0, 2.0, seg.MaxCoord - seg.MinCoord - 2.0);
-                        if (obstacles.Any(o => BoxesOverlap(segBox, o.Inflate(1.0))) ||
-                            groupTitleStrips.Any(g => BoxesOverlap(segBox, g)))
-                        {
-                            allValid = false;
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        if (newFixed < 5.0 || newFixed > canvasHeight - 5.0) { allValid = false; break; }
-                        var segBox = new RoutingBox(seg.MinCoord + 1.0, newFixed - 1.0, seg.MaxCoord - seg.MinCoord - 2.0, 2.0);
-                        if (obstacles.Any(o => BoxesOverlap(segBox, o.Inflate(1.0))) ||
-                            groupTitleStrips.Any(g => BoxesOverlap(segBox, g)))
-                        {
-                            allValid = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (allValid)
-                {
-                    // Apply shift
-                    for (int idx = 0; idx < n; idx++)
-                    {
-                        var seg = ordered[idx];
-                        double shift = offsets[idx];
-                        var pts = pointCopies[seg.ConnIdx];
-
-                        // When an internal segment moves, update its endpoints and adjacent perpendicular segments
-                        // If it's an end segment touching a port, only move if not breaking attachment, or insert bend
-                        if (seg.SegIdx == 0)
-                        {
-                            // Start segment: preserve port attachment by inserting orthogonal step
-                            if (seg.IsVertical)
-                            {
-                                pts[1] = (pts[1].X + shift, pts[1].Y);
-                            }
-                            else
-                            {
-                                pts[1] = (pts[1].X, pts[1].Y + shift);
-                            }
-                        }
-                        else if (seg.SegIdx == pts.Count - 2)
-                        {
-                            // End segment: preserve port attachment
-                            if (seg.IsVertical)
-                            {
-                                pts[^2] = (pts[^2].X + shift, pts[^2].Y);
-                            }
-                            else
-                            {
-                                pts[^2] = (pts[^2].X, pts[^2].Y + shift);
-                            }
-                        }
-                        else
-                        {
-                            // Middle segment: move both endpoints
-                            if (seg.IsVertical)
-                            {
-                                pts[seg.SegIdx] = (pts[seg.SegIdx].X + shift, pts[seg.SegIdx].Y);
-                                pts[seg.SegIdx + 1] = (pts[seg.SegIdx + 1].X + shift, pts[seg.SegIdx + 1].Y);
-                            }
-                            else
-                            {
-                                pts[seg.SegIdx] = (pts[seg.SegIdx].X, pts[seg.SegIdx].Y + shift);
-                                pts[seg.SegIdx + 1] = (pts[seg.SegIdx + 1].X, pts[seg.SegIdx + 1].Y + shift);
-                            }
-                        }
-                    }
+                    pointCopies = candidatePointCopies;
+                    clusterApplied = true;
                     break;
                 }
+
+                if (clusterApplied) break;
             }
         }
 
@@ -1136,6 +1353,77 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         }
 
         return finalResults;
+    }
+
+    private static List<List<(double X, double Y)>>? TryNudgeTrackCluster(
+        List<List<(double X, double Y)>> currentPointCopies,
+        IReadOnlyList<TrackSegment> tracks,
+        IReadOnlyList<double> offsets,
+        double originalCoord,
+        IReadOnlyList<RouteResult> results,
+        IReadOnlyList<RoutingBox> obstacles,
+        IReadOnlyList<RoutingBox> groupTitleStrips,
+        double canvasWidth,
+        double canvasHeight,
+        int crossingCeiling,
+        int bendCeiling)
+    {
+        var candidatePointCopies = currentPointCopies.Select(points => points.ToList()).ToList();
+        for (int idx = 0; idx < tracks.Count; idx++)
+        {
+            var track = tracks[idx];
+            double newFixed = originalCoord + offsets[idx];
+            if (track.IsVertical)
+            {
+                if (newFixed < 5.0 || newFixed > canvasWidth - 5.0) return null;
+                var box = new RoutingBox(newFixed - 0.5, track.MinCoord + 1.0, 1.0, track.MaxCoord - track.MinCoord - 2.0);
+                if (obstacles.Any(o => BoxesOverlap(box, o.Inflate(0.5))) || groupTitleStrips.Any(g => BoxesOverlap(box, g))) return null;
+            }
+            else
+            {
+                if (newFixed < 5.0 || newFixed > canvasHeight - 5.0) return null;
+                var box = new RoutingBox(track.MinCoord + 1.0, newFixed - 0.5, track.MaxCoord - track.MinCoord - 2.0, 1.0);
+                if (obstacles.Any(o => BoxesOverlap(box, o.Inflate(0.5))) || groupTitleStrips.Any(g => BoxesOverlap(box, g))) return null;
+            }
+
+            var points = candidatePointCopies[track.ConnIdx];
+            double shift = offsets[idx];
+            if (track.SegIdx == 0)
+            {
+                points[1] = track.IsVertical
+                    ? (points[1].X + shift, points[1].Y)
+                    : (points[1].X, points[1].Y + shift);
+            }
+            else if (track.SegIdx == points.Count - 2)
+            {
+                points[^2] = track.IsVertical
+                    ? (points[^2].X + shift, points[^2].Y)
+                    : (points[^2].X, points[^2].Y + shift);
+            }
+            else if (track.IsVertical)
+            {
+                points[track.SegIdx] = (points[track.SegIdx].X + shift, points[track.SegIdx].Y);
+                points[track.SegIdx + 1] = (points[track.SegIdx + 1].X + shift, points[track.SegIdx + 1].Y);
+            }
+            else
+            {
+                points[track.SegIdx] = (points[track.SegIdx].X, points[track.SegIdx].Y + shift);
+                points[track.SegIdx + 1] = (points[track.SegIdx + 1].X, points[track.SegIdx + 1].Y + shift);
+            }
+        }
+
+        var candidateRoutes = results.Select((result, index) =>
+            new RouteResult(result.SourceId, result.TargetId, SimplifyOrthogonalPath(candidatePointCopies[index]),
+                result.LabelPosition, result.RouteSucceeded, result.IsLabelPadded)).ToList();
+        if (CountCrossings(candidateRoutes) > crossingCeiling ||
+            CountTotalBends(candidateRoutes) > bendCeiling ||
+            !AreRoutesOrthogonalAndWithinCanvas(candidateRoutes, canvasWidth, canvasHeight) ||
+            !AreRoutesClearOfObstacleBorders(candidateRoutes, obstacles, groupTitleStrips))
+        {
+            return null;
+        }
+
+        return candidatePointCopies;
     }
 
     private static int CountCrossings(IReadOnlyList<RouteResult> resList)

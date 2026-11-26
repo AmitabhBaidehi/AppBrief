@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using AppBrief.App.ViewModels;
+using AppBrief.App.Services;
 using AppBrief.Contracts.Documents;
 using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Model;
@@ -158,6 +159,40 @@ public sealed class DocumentsScreenTests
         Assert.That(screen.EmptyStateText, Is.EqualTo("No documents yet. Run the analysis to produce them."));
     }
 
+    [Test]
+    public async Task ExportPdf_ExportsTheOpenDocumentAndReportsTheDestination()
+    {
+        using var harness = new TestHarness();
+        harness.ViewModel.WorkspaceFolder = CreateProjectWithDocumentOne(harness.Root);
+        harness.ViewModel.ProjectName = "Contoso";
+        var exporter = new FakeDocumentExportService();
+        var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()), exporter);
+        await screen.OpenAsync(screen.Documents.Single(row => row.Number == 1)).ConfigureAwait(false);
+
+        await screen.ExportPdfCommand.ExecuteAsync(CancellationToken.None).ConfigureAwait(false);
+
+        Assert.That(exporter.ExportedFormat, Is.EqualTo(ExportFormat.Pdf));
+        Assert.That(exporter.ExportedDocument?.Metadata.Title, Is.EqualTo("Inventory and Technology Stack"));
+        Assert.That(screen.ExportStatus, Is.EqualTo("Exported to sample.pdf."));
+    }
+
+    [Test]
+    public async Task ExportSelectedPack_UsesOnlyGeneratedFilesForThatPack()
+    {
+        using var harness = new TestHarness();
+        harness.ViewModel.WorkspaceFolder = CreateProjectWithDocumentOne(harness.Root);
+        harness.ViewModel.ProjectName = "Contoso";
+        var exporter = new FakeDocumentExportService();
+        var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()), exporter);
+        await screen.OpenAsync(screen.Documents.Single(row => row.Number == 1)).ConfigureAwait(false);
+
+        await screen.ExportSelectedPackCommand.ExecuteAsync(CancellationToken.None).ConfigureAwait(false);
+
+        Assert.That(exporter.ExportedPaths, Has.Count.EqualTo(2));
+        Assert.That(exporter.ExportedPaths!.All(File.Exists), Is.True);
+        Assert.That(screen.ExportStatus, Is.EqualTo("ZIP pack exported to sample.zip."));
+    }
+
     private string CreateProjectWithDocumentOne(string root)
     {
         var project = Path.Combine(root, "project");
@@ -228,6 +263,30 @@ public sealed class DocumentsScreenTests
             _ = workspaceFolder;
             _ = cancellationToken;
             return Task.FromResult(_document);
+        }
+    }
+
+    private sealed class FakeDocumentExportService : IDocumentExportService
+    {
+        public DocumentModel? ExportedDocument { get; private set; }
+        public ExportFormat? ExportedFormat { get; private set; }
+        public IReadOnlyList<string>? ExportedPaths { get; private set; }
+
+        public Task<string?> ExportDocumentAsync(DocumentModel document, ExportFormat format, string defaultFileName, CancellationToken cancellationToken)
+        {
+            ExportedDocument = document;
+            ExportedFormat = format;
+            _ = defaultFileName;
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult<string?>("sample.pdf");
+        }
+
+        public Task<string?> ExportPackAsync(IReadOnlyList<string> filePaths, string projectName, CancellationToken cancellationToken)
+        {
+            ExportedPaths = filePaths;
+            _ = projectName;
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult<string?>("sample.zip");
         }
     }
 }
