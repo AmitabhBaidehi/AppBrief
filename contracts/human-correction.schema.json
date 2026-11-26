@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HumanCorrection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "correctionId",
+    "projectId",
+    "targetType",
+    "targetId",
+    "fieldPath",
+    "priorValue",
+    "correctedValue",
+    "reviewerId",
+    "createdAt",
+    "sourceContentHash",
+    "status"
+  ],
+  "properties": {
+    "correctionId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "targetType": {
+      "type": "string",
+      "enum": [
+        "Fact",
+        "Claim",
+        "DocumentStatement",
+        "DocumentBlock",
+        "CorrelationLink"
+      ]
+    },
+    "targetId": {
+      "type": "string"
+    },
+    "fieldPath": {
+      "type": "string"
+    },
+    "priorValue": {},
+    "correctedValue": {},
+    "reviewerId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceContentHash": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Active",
+        "NeedsReview",
+        "Superseded",
+        "Reverted"
+      ]
+    },
+    "supersedesCorrectionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewComment": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvidenceBundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bundleId",
+    "projectId",
+    "taskType",
+    "facts",
+    "claims",
+    "allowedFactIds",
+    "allowedClaimIds",
+    "maxInputTokens"
+  ],
+  "properties": {
+    "bundleId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "taskType": {
+      "type": "string",
+      "enum": [
+        "ProjectSummary",
+        "SrsSection",
+        "HldSection",
+        "LldSection",
+        "ModuleSummary",
+        "BusinessRuleCandidate",
+        "GapAnalysis"
+      ]
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "factId",
+          "factType",
+          "name",
+          "summary",
+          "sourceRefs"
+        ],
+        "properties": {
+          "factId": {
+            "type": "string"
+          },
+          "factType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "assetId",
+                "location"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "filePath": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "page": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "sheet": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "slide": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "heading": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "paragraphIndex": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "tableIndex": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "rowIndex": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "columnIndex": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "startOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "endOffset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claimId",
+          "text",
+          "status",
+          "sourceAssetId"
+        ],
+        "properties": {
+          "claimId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Extracted",
+              "AIInference",
+              "HumanCorrected",
+              "HumanApproved",
+              "Rejected",
+              "Unknown",
+              "Conflicting"
+            ]
+          },
+          "sourceAssetId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "allowedFactIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "allowedClaimIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "maxInputTokens": {
+      "type": "integer",
+      "minimum": 256
+    },
+    "promptTemplateVersion": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -42,3 +42,13 @@
 - `git diff --name-status 5931f7f143da58cb897f76c838e3adc9227a8e97 HEAD`
 - `git status --short`
 - Targeted source file/symbol searches under `src/`; no broad audit performed.
+
+### Generator wiring snapshot (2026-11-26)
+
+- `InventoryAndTechnologyStackGenerator`: class exists; availability registry ID 1; pipeline producer ID 1 invokes it.
+- `DatabaseDocumentationGenerator`: class exists; availability registry ID 2; pipeline producer ID 2 invokes it.
+- `CodeStructureGenerator`: class exists; availability registry ID 3; pipeline producer ID 3 invokes it.
+- `InterfacesAndIntegrationsGenerator`: class exists; availability registry ID 4; pipeline producer ID 4 invokes it.
+- `RolesAndSecurityGenerator`: class exists; availability registry ID 5; pipeline producer ID 5 invokes it.
+- `GapsAndRisksGenerator`: class exists; availability registry ID 15; pipeline producer ID 15 invokes it.
+- The registry records legacy numeric IDs rather than generator types. These legacy IDs differ from recovery pack deliverable IDs (D02/D06-D10); no mapping was changed in this task.

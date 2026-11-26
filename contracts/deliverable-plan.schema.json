@@ -1,0 +1,511 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DeliverablePlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projectId",
+    "plannedDocuments",
+    "plannedDiagrams",
+    "assets"
+  ],
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "plannedDocuments": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D01"
+            },
+            "name": {
+              "const": "Project Overview"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D02"
+            },
+            "name": {
+              "const": "Inventory & Technology Stack"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D03"
+            },
+            "name": {
+              "const": "Reverse-engineered SRS"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D04"
+            },
+            "name": {
+              "const": "HLD / SAD"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D05"
+            },
+            "name": {
+              "const": "LLD"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D06"
+            },
+            "name": {
+              "const": "Database Documentation"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D07"
+            },
+            "name": {
+              "const": "Code Structure & Architecture"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D08"
+            },
+            "name": {
+              "const": "Interfaces & Integrations"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D09"
+            },
+            "name": {
+              "const": "Roles & Security"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "D10"
+            },
+            "name": {
+              "const": "Gaps & Risks"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    "plannedDiagrams": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "G01"
+            },
+            "name": {
+              "const": "Database ERD"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "G02"
+            },
+            "name": {
+              "const": "System Context"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deliverableId",
+            "name",
+            "priority",
+            "status"
+          ],
+          "properties": {
+            "deliverableId": {
+              "const": "G03"
+            },
+            "name": {
+              "const": "Component / Project Dependency"
+            },
+            "priority": {
+              "const": "P0"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Planned",
+                "Generating",
+                "Generated",
+                "NeedsReview",
+                "Failed",
+                "NotSupportedYet",
+                "Skipped"
+              ]
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "fileName",
+          "extension",
+          "parseStatus",
+          "version",
+          "contentHash"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "extension": {
+            "type": "string"
+          },
+          "parseStatus": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Parsed",
+              "PartiallyParsed",
+              "NotSupportedYet",
+              "Failed",
+              "Skipped"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "contentHash": {
+            "type": "string"
+          },
+          "supersedesAssetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Contract changes — v1.2.1
+
+## Schema set
+
+All eight v1.2 schemas are copied byte-for-byte to repository-root `contracts/`; names and fields are unchanged. `DocumentClaim`, `HumanCorrection`, and `CorrelationLink` remain schema-only Tier B contracts in this step.
+
+## C# contracts
+
+- Added Tier A DTOs for `InputAsset`, `EvidenceBundle`, and `AISectionOutput`, plus `DeliverablePlan` and its default fixed-order D01–D10/G01–G03 plan.
+- Preserved the existing writer-facing `AppBrief.Documents.Model.DocumentModel`. `DocumentModelContractAdapter` maps its six supported legacy document IDs to the v1.2.1 wire DTO and requires the caller to supply the stable project ID.
+- Added generation/provider and citation contracts in `AppBrief.Contracts.Generation`. `GenerationRequest` adds nullable `ModelTag` and `Temperature` defaulting to `0.2`.
+- Added a separate `AppBrief.Contracts.Generation.FactRecord` projection and `ClaimRecord`; the existing Fact Store `FactRecord` and `Fact` types are unchanged.
+- Added `claimStore` to `ICitationValidator.Validate`. `CitationValidationResult` keeps the pack's validity/issues/checked/accepted information and adds separate structural-valid and anchor-valid statement counts, as required by the v1.2.1 validation report.
+
+## Existing DocumentModel mapping limits
+
+- Caller-supplied `projectId` is required because the existing model contains a project name but no stable project ID.
+- `CreatedAtUtc` and `Author` have no fields in the wire schema and are not serialized.
+- Existing sections have no IDs; deterministic `Snnn` IDs and per-element `Snnn-Bnnn` block IDs are assigned.
+- Existing section `FactIds` are copied to each emitted block (or a synthetic evidence-only callout for an otherwise empty section). The existing model has no claim IDs; `claimIds` is emitted empty.
+- Existing page breaks are represented as `Callout` blocks with `kind: PageBreak`, since the wire block enum has no page-break value.
+- Only legacy IDs `DOC-01`, `DOC-02`, `DOC-03`, `DOC-04`, `DOC-05`, and `DOC-15` have schema document-type mappings. Other IDs fail explicitly instead of being guessed.
+
+## Schema validator and licence
+
+No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.ContractSchemaValidator` uses `JsonSchema.Net` 8.0.5 (MIT), which supports Draft 2020-12 and targets .NET 8+. Transitive versions are pinned to `JsonPointer.Net` 6.0.1 (MIT), `Json.More.Net` 2.2.0 (MIT), and `Humanizer.Core` 3.0.1 (MIT) to avoid newer package lines with different package terms. Schema JSON is embedded from root `contracts/`.
+
+## Citation semantics
+
+`CitationValidator` checks schema and FactId/ClaimId existence plus bundle allow-list membership, then checks named anchors against cited fact `SearchText`. Failures change the affected output statement to `Unknown` and set `reviewRequired=true`. Anchor extraction is lexical and intentionally limited to quoted/qualified identifiers and identifiers explicitly adjacent to entity-kind words; it does not establish factual entailment.

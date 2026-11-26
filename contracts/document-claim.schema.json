@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentClaim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claimId",
+    "projectId",
+    "sourceAssetId",
+    "claimType",
+    "text",
+    "extractionMethod",
+    "sourceLocation",
+    "status",
+    "confidence",
+    "evidenceFactIds",
+    "sourceContentHash"
+  ],
+  "properties": {
+    "claimId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceAssetId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimType": {
+      "type": "string",
+      "enum": [
+        "FunctionalRequirement",
+        "BusinessRule",
+        "Workflow",
+        "DataDefinition",
+        "Interface",
+        "Security",
+        "Architecture",
+        "Constraint",
+        "TestExpectation",
+        "Other"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extractionMethod": {
+      "type": "string",
+      "enum": [
+        "Heuristic",
+        "LLMAssisted",
+        "Manual"
+      ]
+    },
+    "sourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "filePath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sheet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slide": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "heading": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paragraphIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tableIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rowIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "columnIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "startOffset": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "endOffset": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Extracted",
+        "AIInference",
+        "HumanCorrected",
+        "HumanApproved",
+        "Rejected",
+        "Unknown",
+        "Conflicting"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidenceFactIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "sourceContentHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supersedesClaimId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

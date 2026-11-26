@@ -1134,3 +1134,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Release build: 0 warnings, 0 errors. Fast test command: `dotnet test AppBrief.slnx -c Release --no-build --filter "Category!=Slow & Category!=Integration"`; total 327 = 326 successful + 1 failed + 0 skipped. `VisibleCopy_ContainsNoInternalPlanningLanguage` failed on the phrase “in this phase.” No fix attempted.
 - Generator inventory: all six classes exist. Detailed registration and pipeline status recorded in the Phase A report section below; no generator changes made.
 - Checkpoint includes the pre-existing working tree as an **unreviewed** snapshot, except the four >5 MiB files above and the excluded alternate recovery-pack folder.
+
+### Recovery contracts Phase B / Step 2 (2026-11-26)
+
+- Copied all 8 schemas verbatim into root `contracts/`; SHA-256 source/destination checks matched. Added Tier A DTOs, the existing DocumentModel adapter, FactRecord projection, DeliverablePlan defaults, and `CONTRACT-CHANGES.md`.
+- Added Draft 2020-12 schema validation via `JsonSchema.Net` 8.0.5 (MIT); pinned MIT transitive package versions. Adapter/schema tests are present but not yet run; citation validator tests follow in Step 3.
+- Generator class/registry/pipeline status is recorded in `docs/agent/WP0-DELTA-REPORT.md`; existing wiring remains unchanged.
