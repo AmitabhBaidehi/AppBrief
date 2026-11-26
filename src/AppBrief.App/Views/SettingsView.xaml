@@ -8,7 +8,7 @@
              mc:Ignorable="d" FontFamily="{StaticResource InterFont}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <Border Style="{StaticResource InputCardStyle}">
+            <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Text="Processing" Style="{StaticResource CardTitleText}" />
                     <TextBlock Text="{Binding Inputs.ProcessingBanner}" Style="{StaticResource HelperText}" Margin="0,8,0,8" />
@@ -22,7 +22,7 @@
                     <TextBlock Text="On: uses saved results only, no new AI call. Off: calls the selected provider." Style="{StaticResource HelperText}" Margin="26,2,0,0" />
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource InputCardStyle}">
+            <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Text="Providers" Style="{StaticResource CardTitleText}" />
                     <ListBox ItemsSource="{Binding Inputs.ProviderProfiles}" SelectedItem="{Binding Inputs.SelectedSettingsProfile, Mode=TwoWay}" DisplayMemberPath="Name" Height="110" Margin="0,8,0,4" />
