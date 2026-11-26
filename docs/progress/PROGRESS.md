@@ -1140,3 +1140,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Copied all 8 schemas verbatim into root `contracts/`; SHA-256 source/destination checks matched. Added Tier A DTOs, the existing DocumentModel adapter, FactRecord projection, DeliverablePlan defaults, and `CONTRACT-CHANGES.md`.
 - Added Draft 2020-12 schema validation via `JsonSchema.Net` 8.0.5 (MIT); pinned MIT transitive package versions. Adapter/schema tests are present but not yet run; citation validator tests follow in Step 3.
 - Generator class/registry/pipeline status is recorded in `docs/agent/WP0-DELTA-REPORT.md`; existing wiring remains unchanged.
+
+### Recovery contracts Phase B / Step 3 (2026-11-26)
+
+- Added `CitationValidator`: validates AI output against its embedded schema, checks FactId/ClaimId existence and EvidenceBundle allow-lists, requires citations for `EvidenceBased` statements, then checks extracted lexical anchors against cited fact `SearchText`. Invalid statements are downgraded to `Unknown` and marked for review.
+- Anchor extraction is deliberately lexical (quoted/qualified identifiers and identifiers next to named entity-kind words); it does not establish factual entailment. The validator checks output structure and citation/anchor membership only.
+- Release build: 0 warnings, 0 errors. Contracts-focused unit tests: 19 passed, 0 failed, 0 skipped (includes schema/adapter and citation tests). Phase A fast suite remains 327 total = 326 successful + 1 failed + 0 skipped; its visible-copy failure was not addressed here.
+- Phase B implemented; ready for product owner review. Provider implementation, generators, parsers, and UI remain outside this phase. No full suite or heavy audit run.

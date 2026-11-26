@@ -4,6 +4,7 @@ using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Serialization;
 using AppBrief.Core.Contracts;
 using AppBrief.Documents.Model;
+using System.Globalization;
 using NUnit.Framework;
 
 namespace AppBrief.Tests.Unit.Contracts;
@@ -51,15 +52,15 @@ public sealed class ContractSchemaAndAdapterTests
     public void DocumentModelAdapter_MapsExistingModelToSchemaValidJson()
     {
         var source = new DocumentModel(
-            new DocumentMetadata("Inventory and Technology Stack", "GoldenShop", "DOC-01", "1.0", DateTimeOffset.Parse("2026-11-26T10:00:00Z")),
+            new DocumentMetadata("Inventory and Technology Stack", "GoldenShop", "DOC-01", "1.0", DateTimeOffset.Parse("2026-11-26T10:00:00Z", CultureInfo.InvariantCulture)),
             new DocumentSection[]
             {
                 new("Project", new DocumentElement[]
                 {
                     new HeadingElement("Project facts", 1),
                     new ParagraphElement("GoldenShop is a WebForms application.", DocumentElementConfidence.Confirmed),
-                    new TableElement(new[] { "Name" }, new[] { new TableRow(new[] { new TableCell("GoldenShop") }) })
-                }, new[] { "FACT-1" })
+                    new TableElement(new List<string> { "Name" }, new List<TableRow> { new(new List<TableCell> { new("GoldenShop") }) })
+                }, new List<string> { "FACT-1" })
             });
 
         var mapped = DocumentModelContractAdapter.ToContract(source, "PROJECT-1");
@@ -72,7 +73,7 @@ public sealed class ContractSchemaAndAdapterTests
             Assert.That(mapped.ProjectId, Is.EqualTo("PROJECT-1"));
             Assert.That(mapped.DocumentType, Is.EqualTo("InventoryTechnologyStack"));
             Assert.That(mapped.Sections[0].SectionId, Is.EqualTo("S001"));
-            Assert.That(mapped.Sections[0].Blocks[1].FactIds, Is.EquivalentTo(new[] { "FACT-1" }));
+            Assert.That(mapped.Sections[0].Blocks[1].FactIds, Is.EquivalentTo(new List<string> { "FACT-1" }));
         });
     }
 
@@ -116,7 +117,7 @@ public sealed class ContractSchemaAndAdapterTests
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
             Assert.That(plan.PlannedDocuments.Select(item => item.DeliverableId),
                 Is.EqualTo(Enumerable.Range(1, 10).Select(index => $"D{index:00}")));
-            Assert.That(plan.PlannedDiagrams.Select(item => item.DeliverableId), Is.EqualTo(new[] { "G01", "G02", "G03" }));
+            Assert.That(plan.PlannedDiagrams.Select(item => item.DeliverableId), Is.EqualTo(new List<string> { "G01", "G02", "G03" }));
         });
     }
 
@@ -205,7 +206,7 @@ public sealed class ContractSchemaAndAdapterTests
         supersedes,
         kind,
         parseStatus,
-        DateTimeOffset.Parse("2026-11-26T10:00:00Z"),
+        DateTimeOffset.Parse("2026-11-26T10:00:00Z", CultureInfo.InvariantCulture),
         true);
 
     private static EvidenceBundle CreateBundle() => new(
@@ -216,15 +217,15 @@ public sealed class ContractSchemaAndAdapterTests
         {
             new("FACT-1", "Table", "Orders", "dbo.Orders table with OrderId", new EvidenceSourceReference[]
             {
-                new("ASSET-1", new EvidenceSourceLocation(FilePath: "schema.sql", LineNumber: 10))
+                new("ASSET-1", new EvidenceSourceLocation(FilePath: "schema.sql", StartOffset: 100, EndOffset: 120))
             })
         },
         new EvidenceClaim[] { new("CLAIM-1", "Orders are retrievable", "Extracted", "ASSET-1") },
-        new[] { "FACT-1" },
-        new[] { "CLAIM-1" },
+        new List<string> { "FACT-1" },
+        new List<string> { "CLAIM-1" },
         2048,
         "1.0",
-        DateTimeOffset.Parse("2026-11-26T10:00:00Z"));
+        DateTimeOffset.Parse("2026-11-26T10:00:00Z", CultureInfo.InvariantCulture));
 
     private static string ValidAiJson() => """
         {"bundleId":"B1","sectionId":"S1","title":"Summary","statements":[{"statementId":"ST1","text":"The Orders table stores OrderId.","classification":"EvidenceBased","factIds":["FACT-1"],"claimIds":[],"confidence":0.9,"reviewRequired":false}],"openQuestions":[],"limitations":[]}

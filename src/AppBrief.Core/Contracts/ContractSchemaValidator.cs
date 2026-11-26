@@ -24,6 +24,8 @@ public sealed class ContractSchemaValidator
 {
     private const string ResourcePrefix = "AppBrief.Core.Contracts.Schemas.";
     private static readonly Assembly CoreAssembly = typeof(ContractSchemaValidator).Assembly;
+    private static readonly string[] MalformedJsonError = { "Malformed JSON." };
+    private static readonly string[] SchemaMismatchError = { "The JSON value does not satisfy the contract schema." };
 
     public ContractJsonValidationResult Validate<T>(ContractSchema schema, T value)
     {
@@ -42,7 +44,7 @@ public sealed class ContractSchemaValidator
         }
         catch (JsonException)
         {
-            return new ContractJsonValidationResult(false, new[] { "Malformed JSON." });
+            return new ContractJsonValidationResult(false, MalformedJsonError);
         }
 
         using (instance)
@@ -52,7 +54,7 @@ public sealed class ContractSchemaValidator
             var results = compiledSchema.Evaluate(instance.RootElement);
             return results.IsValid
                 ? new ContractJsonValidationResult(true, Array.Empty<string>())
-                : new ContractJsonValidationResult(false, new[] { "The JSON value does not satisfy the contract schema." });
+                : new ContractJsonValidationResult(false, SchemaMismatchError);
         }
     }
 
