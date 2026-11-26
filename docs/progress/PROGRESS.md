@@ -1,5 +1,12 @@
 # Progress Log
 
+## Recovery v1.2 — Step 17: Multi-section AI document engine
+- **Commit**: Pending.
+- Added ordered section plans: D01=1 section, D03=6, D04=5, D05=5 (17 total).
+- Added bounded per-section evidence bundles, independent provider calls and citation validation, isolated fallback, per-section cache/replay, cancellation, progress, elapsed time, and token reporting.
+- Added shared document header, section summaries, traceability, and open-question/limitation blocks.
+- Focused verification: unit tests for D01/multi-section/plan, 16 passed, 0 failed, 0 skipped.
+
 ## Recovery v1.2 — Step 16: Safety Negative Tests
 - **Commit**: Pending.
 - Added a destructive SQL statement matrix, batch mutation cases, and allowed sys.* catalog SELECT cases.

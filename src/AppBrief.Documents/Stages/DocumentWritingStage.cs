@@ -161,7 +161,9 @@ public sealed class DocumentWritingStage : IPipelineStage
 
             try
             {
-                var paths = await producer.ProduceAsync(_outputDirectory, cancellationToken).ConfigureAwait(false);
+                var paths = producer is IProgressDocumentProducer progressProducer
+                    ? await progressProducer.ProduceAsync(_outputDirectory, progress, cancellationToken).ConfigureAwait(false)
+                    : await producer.ProduceAsync(_outputDirectory, cancellationToken).ConfigureAwait(false);
                 var artifact = new DocumentArtifact(producer.DocumentNumber, producer.Title, paths, _timeProvider.GetUtcNow());
 
                 lock (producedGate)

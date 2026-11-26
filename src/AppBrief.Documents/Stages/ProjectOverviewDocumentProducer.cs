@@ -4,6 +4,7 @@ using System.Globalization;
 using AppBrief.Contracts.Ai;
 using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Generation;
+using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Serialization;
 using AppBrief.Core.Contracts;
 using AppBrief.Core.Providers;
@@ -16,12 +17,14 @@ using AppBrief.Documents.Writers;
 namespace AppBrief.Documents.Stages;
 
 /// <summary>D01 thin slice: deterministic Fact Store evidence, gated generation, cache/replay and editable exports.</summary>
-public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
+public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgressDocumentProducer
 {
     public const string PromptTemplateVersion = "ProjectSummary.v1";
-    private const string SectionId = "project-overview";
+    private const string EstimateBundleId = "bundle-000000000000000000000000";
+    private static readonly SectionPlan Plan = RecoveryAiDocumentPlans.ForDocument(16).Single();
+    private static string SectionId => Plan.SectionId;
     private static readonly string[] MetadataHeaders = { "Field", "Value" };
-    private static readonly string[] ValidationHeaders = { "Statements checked", "Structurally valid", "Anchor-valid", "Accepted", "Downgraded", "Rejected", "Facts omitted by input budget" };
+    private static readonly string[] ValidationHeaders = { "Statements checked", "Structurally valid", "Anchor-valid", "Accepted", "Downgraded", "Rejected", "Facts omitted by input budget", "Input tokens", "Output tokens", "Elapsed seconds" };
     private static readonly string[] TraceHeaders = { "Statement ID", "Label", "FactIds", "ClaimIds", "Source locations" };
     private readonly IFactStore _factStore;
     private readonly string _projectName;
@@ -56,8 +59,12 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
     public string Title => "Project Overview";
     public DocumentInputRequirement Requirement => DocumentInputRequirement.None;
 
-    public async ValueTask<IReadOnlyList<string>> ProduceAsync(string outputDirectory, CancellationToken cancellationToken)
+    public ValueTask<IReadOnlyList<string>> ProduceAsync(string outputDirectory, CancellationToken cancellationToken) =>
+        ProduceAsync(outputDirectory, null, cancellationToken);
+
+    public async ValueTask<IReadOnlyList<string>> ProduceAsync(string outputDirectory, IRunProgressReporter? progress, CancellationToken cancellationToken)
     {
+        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 0, 1, "Project Overview: section 1 of 1"));
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
         var bundle = BuildBundle(facts, _projectId, _runtime.Status.MaxInputTokens, _timeProvider.GetUtcNow());
         var key = ComputeCacheKey(_modelTag, bundle);
@@ -66,6 +73,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
         var cachePath = Path.Combine(cacheDirectory, key + ".json");
         var source = "Live";
         var cachedAt = _timeProvider.GetUtcNow();
+        var generationStarted = _timeProvider.GetTimestamp();
         AISectionOutput? output = null;
         GenerationResult? generation = null;
         CitationValidationResult? citationResult = null;
@@ -120,7 +128,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
                 {
                     output = normalized;
                     cachedAt = _timeProvider.GetUtcNow();
-                    var entry = new CacheEntry(generation.ProviderName, generation.ModelTag, cachedAt, generation.InputTokens, generation.OutputTokens, source, generation.OutputJson!);
+                    var entry = new CacheEntry(generation.ProviderName, generation.ModelTag, cachedAt, generation.InputTokens, generation.OutputTokens, source, SecretMasker.Mask(generation.OutputJson!));
                     await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
                 }
             }
@@ -131,7 +139,8 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
             var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
             citationResult = new CitationValidator(new ContractSchemaValidator()).Validate(output, bundle, records, new Dictionary<string, ClaimRecord>());
         }
-        var document = BuildDocument(bundle, facts, output, generation, citationResult, source, cachedAt, unavailableReason);
+        var generationElapsed = _timeProvider.GetElapsedTime(generationStarted).TotalSeconds;
+        var document = BuildDocument(bundle, facts, output, generation, citationResult, source, cachedAt, unavailableReason, generationElapsed);
         var wire = DocumentModelContractAdapter.ToContract(document, _projectId);
         var validation = new ContractSchemaValidator().Validate(ContractSchema.DocumentModel, wire);
         if (!validation.IsValid) throw new InvalidDataException("D01 DocumentModel did not satisfy its schema.");
@@ -140,6 +149,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
         var path = Path.Combine(outputDirectory, fileName);
         await using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
             DocxDocumentWriter.Write(document, stream);
+        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, "Project Overview: complete"));
         return new[] { path };
     }
 
@@ -176,7 +186,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
 
     private static int EstimatePromptTokens(IReadOnlyList<EvidenceFact> facts, string projectId, int maxInputTokens, DateTimeOffset createdAt)
     {
-        var json = ContractJsonSerializer.Serialize(new EvidenceBundle("bundle-estimate", projectId, "ProjectSummary", facts,
+        var json = ContractJsonSerializer.Serialize(new EvidenceBundle(EstimateBundleId, projectId, "ProjectSummary", facts,
             Array.Empty<EvidenceClaim>(), facts.Select(f => f.FactId).ToArray(), Array.Empty<string>(), maxInputTokens, PromptTemplateVersion, createdAt));
         var promptPrefixLength = BuildPromptPrefixLength();
         return (json.Length + promptPrefixLength + 3) / 4;
@@ -185,7 +195,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
     private static int BuildPromptPrefixLength() =>
         $"You are writing a deterministic project overview. Use ONLY supplied facts. Cite FactIds from allowedFactIds. Classify each statement EvidenceBased, AIInference, or Unknown. Never invent IDs. Write 'Not found in analysed inputs' when evidence is absent. Return AISectionOutput JSON only. Prompt template: {PromptTemplateVersion}. Bundle: ".Length;
 
-    private DocumentModel BuildDocument(EvidenceBundle bundle, IReadOnlyList<Fact> facts, AISectionOutput? output, GenerationResult? generation, CitationValidationResult? citationResult, string source, DateTimeOffset timestamp, string? unavailable)
+    private DocumentModel BuildDocument(EvidenceBundle bundle, IReadOnlyList<Fact> facts, AISectionOutput? output, GenerationResult? generation, CitationValidationResult? citationResult, string source, DateTimeOffset timestamp, string? unavailable, double elapsedSeconds)
     {
         var created = _timeProvider.GetUtcNow();
         var elements = new List<DocumentElement>();
@@ -253,7 +263,10 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
         elements.Add(new HeadingElement("Validation summary", 2));
         elements.Add(new TableElement(ValidationHeaders,
             new[] { new TableRow(validationCounts.Select(x => Cell(x.ToString(CultureInfo.InvariantCulture)))
-                .Append(Cell(Math.Max(0, facts.Count - bundle.Facts.Count).ToString(CultureInfo.InvariantCulture))).ToArray()) }, "Validation summary", DocumentElementConfidence.Confirmed));
+                .Append(Cell(Math.Max(0, facts.Count - bundle.Facts.Count).ToString(CultureInfo.InvariantCulture)))
+                .Append(Cell(generation?.InputTokens?.ToString(CultureInfo.InvariantCulture) ?? "Not reported"))
+                .Append(Cell(generation?.OutputTokens?.ToString(CultureInfo.InvariantCulture) ?? "Not reported"))
+                .Append(Cell(elapsedSeconds.ToString("F2", CultureInfo.InvariantCulture))).ToArray()) }, "Validation summary", DocumentElementConfidence.Confirmed));
         elements.Add(new HeadingElement("Traceability", 2));
         elements.Add(new TableElement(TraceHeaders, traceRows, "Traceability appendix", DocumentElementConfidence.Confirmed));
         elements.Add(new HeadingElement("Open questions / limitations", 2));
