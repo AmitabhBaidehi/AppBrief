@@ -492,6 +492,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         try
         {
+            InputFiles.Clear();
+            _latestAssets.Clear();
             var layout = _workspace.CreateWorkspace(WorkspaceFolder, ProjectName, ClientLabel, InputPaths());
             WorkspaceFolder = layout.RootDirectory;
             RememberProjectFolder(layout.RootDirectory);
@@ -532,6 +534,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         try
         {
             FlushAutoSave();
+            InputFiles.Clear();
+            _latestAssets.Clear();
             var layout = _workspace.OpenWorkspace(WorkspaceFolder);
             var project = _workspace.ReadProjectFile(layout.RootDirectory);
 
@@ -558,7 +562,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             foreach (var entry in project.SuppliedDocuments ?? Array.Empty<SuppliedDocumentEntry>())
             {
                 var path = Path.Combine(layout.RootDirectory, entry.StoredRelativePath);
-                if (File.Exists(path)) RegisterInputFile(path, "ExistingDocument");
+                if (File.Exists(path)) RegisterInputFile(path, "ExistingDocument", relativePath: entry.StoredRelativePath);
             }
 
             var inputPaths = project.InputPaths;
@@ -613,6 +617,10 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             LinesOfCode = inventory.TotalLinesOfCode;
             TargetFrameworks = DescribeFrameworks(inventory);
             HasScanResults = true;
+            foreach (var file in inventory.IncludedFiles.OrderBy(item => item.RelativePath, StringComparer.Ordinal))
+            {
+                RegisterInputFile(Path.Combine(SourceRoot, file.RelativePath), "Source", "Parsed", "Source file checked during analysis.", file.RelativePath);
+            }
             ScanStatusText = $"✔ Scanned {inventory.TotalFiles} files in {inventory.Projects.Count} {(inventory.Projects.Count == 1 ? "project" : "projects")}.";
         }
         catch (OperationCanceledException)
@@ -762,7 +770,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var files = _filePicker.PickFiles("Choose existing project documents");
+        var files = _filePicker.PickFiles("Add project input files");
         await AddSuppliedFilesAsync(files).ConfigureAwait(true);
     }
 
@@ -788,12 +796,20 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         foreach (var path in paths)
         {
+            var inputRowCount = InputFiles.Count;
+            RegisterInputFile(path);
+            var inputRowIndex = InputFiles.Count > inputRowCount ? inputRowCount : -1;
             var existing = SuppliedDocuments.Select(row => row.Entry).ToList();
             var result = await _suppliedStore.AddAsync(WorkspaceFolder, existing, path).ConfigureAwait(true);
 
             if (result is { IsAccepted: true, Entry: not null })
             {
                 SuppliedDocuments.Add(new SuppliedDocumentItem(result.Entry, FormatSize(result.Entry.SizeBytes)));
+                if (inputRowIndex >= 0 && inputRowIndex < InputFiles.Count)
+                {
+                    var inputRow = InputFiles[inputRowIndex];
+                    InputFiles[inputRowIndex] = inputRow with { Asset = inputRow.Asset with { RelativePath = result.Entry.StoredRelativePath } };
+                }
                 added++;
             }
             else if (!string.IsNullOrWhiteSpace(result.Message))
@@ -814,7 +830,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         PersistSuppliedDocuments();
     }
 
-    private void RegisterInputFile(string path, string? assetKind = null, string? statusOverride = null, string? messageOverride = null)
+    private void RegisterInputFile(string path, string? assetKind = null, string? statusOverride = null, string? messageOverride = null, string? relativePath = null)
     {
         try
         {
@@ -826,8 +842,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             var key = Path.GetFullPath(path);
             _latestAssets.TryGetValue(key, out var previous);
             var version = previous is null ? 1 : int.TryParse(previous.Version, out var oldVersion) ? oldVersion + 1 : 2;
-            var unsupported = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".DOCX", ".PDF", ".MD", ".TXT", ".XLSX", ".PPTX", ".VSDX", ".PNG", ".JPG", ".JPEG", ".SVG" };
-            var status = statusOverride ?? (unsupported.Contains(extension) ? "NotSupportedYet" : "Pending");
+            var hasReader = extension is ".CS" or ".VB" or ".ASPX" or ".ASCX" or ".CONFIG" or ".CSPROJ" or ".SLN" or ".SQL";
+            var status = statusOverride ?? (hasReader ? "Pending" : "NotSupportedYet");
             var message = messageOverride ?? (status == "NotSupportedYet"
                 ? "Added. Reading this file type is not available yet."
                 : extension is ".SQL" or ".BAK"
@@ -838,7 +854,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 message += " This same file was already selected; a new row was added.";
             var projectHash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(WorkspaceFolder)))[..20];
             var asset = new InputAsset(
-                "asset-" + Guid.NewGuid().ToString("N"), "project-" + projectHash, info.Name, Path.GetFileName(path), extension,
+                "asset-" + Guid.NewGuid().ToString("N"), "project-" + projectHash, info.Name, relativePath ?? Path.GetFileName(path), extension,
                 hash, version.ToString(System.Globalization.CultureInfo.InvariantCulture), previous?.AssetId,
                 assetKind ?? (extension is ".SQL" or ".BAK" ? "DatabaseReference" : "ExistingDocument"), status,
                 _timeProvider.GetUtcNow(), true);

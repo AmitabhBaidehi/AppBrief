@@ -1228,3 +1228,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - App launch attempt returned no targetable window; visual review: Not verified.
 - Status: Implemented; Ready for product owner review for Step 14.
 
+## Step 15 — Per-file status list (2026-11-26)
+
+- The Inputs screen now lists selected files and scanned source files with file name, type, byte size, SHA-256 content hash, parse status and message. File registrations use `InputAsset`; unsupported document types include the requested plain-language message. Re-selecting the same path creates another version row with a supersedes link and note.
+- Verification: 3 selected file paths plus one repeated selection produced 4 rows. Focused App tests: 41, 0 failed, 0 skipped. Focused unit tests: 22, 0 failed, 0 skipped. Release solution build: 0 warnings, 0 errors.
+- Supplemental Step 12 budget verification: the GoldenWebForms fixture used 3,929/4,000 estimated prompt tokens with the ollama profile and 7,706/8,000 with a cloud profile; 68 facts were omitted at the 4,000-token budget. Ordering is deterministic and the omitted count appears in the Validation summary.
+- Visual review: Not verified. The app launch did not expose a targetable window to Computer Use.
+- Status: Implemented; Ready for product owner review for Step 15.
+

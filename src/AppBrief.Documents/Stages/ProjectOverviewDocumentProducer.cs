@@ -21,7 +21,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
     public const string PromptTemplateVersion = "ProjectSummary.v1";
     private const string SectionId = "project-overview";
     private static readonly string[] MetadataHeaders = { "Field", "Value" };
-    private static readonly string[] ValidationHeaders = { "Statements checked", "Structurally valid", "Anchor-valid", "Accepted", "Downgraded", "Rejected" };
+    private static readonly string[] ValidationHeaders = { "Statements checked", "Structurally valid", "Anchor-valid", "Accepted", "Downgraded", "Rejected", "Facts omitted by input budget" };
     private static readonly string[] TraceHeaders = { "Statement ID", "Label", "FactIds", "ClaimIds", "Source locations" };
     private readonly IFactStore _factStore;
     private readonly string _projectName;
@@ -252,7 +252,8 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
         }
         elements.Add(new HeadingElement("Validation summary", 2));
         elements.Add(new TableElement(ValidationHeaders,
-            new[] { new TableRow(validationCounts.Select(x => Cell(x.ToString(CultureInfo.InvariantCulture))).ToArray()) }, "Validation summary", DocumentElementConfidence.Confirmed));
+            new[] { new TableRow(validationCounts.Select(x => Cell(x.ToString(CultureInfo.InvariantCulture)))
+                .Append(Cell(Math.Max(0, facts.Count - bundle.Facts.Count).ToString(CultureInfo.InvariantCulture))).ToArray()) }, "Validation summary", DocumentElementConfidence.Confirmed));
         elements.Add(new HeadingElement("Traceability", 2));
         elements.Add(new TableElement(TraceHeaders, traceRows, "Traceability appendix", DocumentElementConfidence.Confirmed));
         elements.Add(new HeadingElement("Open questions / limitations", 2));

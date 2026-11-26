@@ -321,7 +321,7 @@ public interface IFilePicker
 public sealed class FilePicker : IFilePicker
 {
     private const string Filter =
-        "Supported documents|*.md;*.txt;*.docx;*.xlsx;*.pptx;*.pdf;*.vsdx;*.png;*.jpg;*.jpeg|All files|*.*";
+        "Common project files|*.cs;*.vb;*.aspx;*.ascx;*.config;*.csproj;*.sln;*.sql;*.bak;*.md;*.txt;*.docx;*.xlsx;*.pptx;*.pdf;*.vsdx;*.png;*.jpg;*.jpeg;*.svg;*.zip|All files|*.*";
 
     /// <inheritdoc />
     public IReadOnlyList<string> PickFiles(string title)

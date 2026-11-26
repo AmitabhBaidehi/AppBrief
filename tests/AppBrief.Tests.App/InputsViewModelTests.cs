@@ -3,6 +3,7 @@ using AppBrief.Contracts.Security;
 using AppBrief.App.Services;
 using AppBrief.Extractors.Database.Connection;
 using AppBrief.App.ViewModels;
+using AppBrief.Core.Providers;
 using AppBrief.Extractors.Code.Models;
 using NUnit.Framework;
 
@@ -62,6 +63,37 @@ public class InputsViewModelTests
         Assert.That(issues[0].Display, Does.StartWith("✖"), "Status must be labelled, never colour alone.");
         Assert.That(harness.ViewModel.HasErrors, Is.True);
         Assert.That(harness.ViewModel.CanRun, Is.False);
+    }
+
+    [Test]
+    public async Task SelectedFiles_ProduceOneStatusRowPerSelectionAndKeepRepeatedSelections()
+    {
+        using var harness = new TestHarness();
+        var viewModel = harness.ViewModel;
+        viewModel.ProjectName = "Contoso";
+        viewModel.WorkspaceFolder = Path.Combine(harness.Root, "project");
+        viewModel.CreateProject();
+        var inputs = Path.Combine(harness.Root, "selected");
+        Directory.CreateDirectory(inputs);
+        var markdown = Path.Combine(inputs, "requirements.md");
+        var sql = Path.Combine(inputs, "schema.sql");
+        var svg = Path.Combine(inputs, "diagram.svg");
+        await File.WriteAllTextAsync(markdown, "requirements");
+        await File.WriteAllTextAsync(sql, "select 1");
+        await File.WriteAllTextAsync(svg, "<svg />");
+
+        await viewModel.AddSuppliedFilesAsync(new[] { markdown, sql, svg });
+        await viewModel.AddSuppliedFilesAsync(new[] { markdown });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(viewModel.InputFiles.Count, Is.EqualTo(4));
+            Assert.That(viewModel.InputFiles.All(row => !string.IsNullOrWhiteSpace(row.Asset.ContentHash)), Is.True);
+            Assert.That(viewModel.InputFiles.Count(row => row.ParseStatus == "NotSupportedYet"), Is.EqualTo(3));
+            Assert.That(viewModel.InputFiles.Single(row => row.Asset.FileName == "schema.sql").ParseStatus, Is.EqualTo("Pending"));
+            Assert.That(viewModel.InputFiles[0].Asset.RelativePath, Does.Contain("inputs"));
+            Assert.That(viewModel.InputFiles[^1].Message, Does.Contain("new version"));
+        });
     }
 
     [Test]

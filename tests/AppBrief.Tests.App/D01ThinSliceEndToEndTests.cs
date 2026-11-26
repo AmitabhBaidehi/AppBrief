@@ -32,11 +32,11 @@ public sealed class D01ThinSliceEndToEndTests
         Directory.CreateDirectory(workspaceRoot);
         var workspace = new WorkspaceService();
         var layout = workspace.CreateWorkspace(workspaceRoot, "GoldenWebForms", inputPaths: new[] { fixture });
-        workspace.SaveProjectFile(workspaceRoot, workspace.ReadProjectFile(workspaceRoot) with { ProviderProfileId = "mock", ProviderModelTag = "mock-dynamic" });
+        workspace.SaveProjectFile(workspaceRoot, workspace.ReadProjectFile(workspaceRoot) with { ProviderProfileId = "ollama", ProviderModelTag = "mock-dynamic" });
         var provider = new DynamicEvidenceProvider();
-        var host = new PipelineRunHost(workspace, providerRuntimeFactory: (_, policy) => new ProviderRuntime(
+        var host = new PipelineRunHost(workspace, providerRuntimeFactory: (profile, policy) => new ProviderRuntime(
             provider,
-            new ProviderStatus(policy?.Mode ?? ProcessingMode.LocalOnly, policy?.Classification ?? DataClassification.Confidential, "mock", "mock-dynamic")));
+            new ProviderStatus(policy?.Mode ?? ProcessingMode.LocalOnly, policy?.Classification ?? DataClassification.Confidential, profile.Id, "mock-dynamic", profile.MaxInputTokens)));
         using var live = new LiveRunViewModel(host, new RecordingDispatcher(), new FakeConfirmation(), TimeProvider.System);
         host.AttachArtifactSink(live);
         try
@@ -49,12 +49,13 @@ public sealed class D01ThinSliceEndToEndTests
             Assert.That(outcome.Produced.Single().DocumentNumber, Is.EqualTo(16));
             Assert.That(outcome.Failed, Is.Empty);
             Assert.That(provider.Calls, Is.EqualTo(1));
-            Assert.That(provider.EstimatedPromptTokens, Is.LessThanOrEqualTo(8000));
+            Assert.That(provider.EstimatedPromptTokens, Is.LessThanOrEqualTo(4000));
             var path = outcome.Produced.Single().Paths.Single(file => file.EndsWith(".docx", StringComparison.OrdinalIgnoreCase));
             await using var stream = File.OpenRead(path);
             Assert.That(DocxValidator.Validate(stream).SchemaErrorCount, Is.Zero);
-            var firstLines = ReadFirstLines(path, 15);
+            var firstLines = ReadFirstLines(path, 200);
             Assert.That(string.Join("\n", firstLines), Does.Contain("Project Overview"));
+            Assert.That(string.Join("\n", firstLines), Does.Contain("Facts omitted by input budget"));
             await TestContext.Out.WriteLineAsync("D01 DOCX: " + path).ConfigureAwait(false);
             await TestContext.Out.WriteLineAsync($"D01 fixture evidence facts: {provider.FactCount}; prompt estimate: {provider.EstimatedPromptTokens} tokens").ConfigureAwait(false);
             await TestContext.Out.WriteLineAsync(string.Join(Environment.NewLine, firstLines)).ConfigureAwait(false);
