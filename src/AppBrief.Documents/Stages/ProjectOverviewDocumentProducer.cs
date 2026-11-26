@@ -189,7 +189,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
     {
         var created = _timeProvider.GetUtcNow();
         var elements = new List<DocumentElement>();
-        var status = generation is null ? "LocalOnly" : _runtime.Status.Mode.ToString();
+        var status = _runtime.Status.Mode.ToString();
         elements.Add(new HeadingElement("Generation information", 2));
         elements.Add(new TableElement(MetadataHeaders, new[]
         {

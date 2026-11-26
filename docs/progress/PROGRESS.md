@@ -1198,4 +1198,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - GoldenWebForms end-to-end test ran existing inventory/extraction stages then D01 with an injected offline mock runtime. DOCX validation reported 0 schema errors. Fixture bundle had 67 facts; prompt estimate was 7,928 tokens (8,000 limit).
 - Generated DOCX: `artifacts/D01-E2E-07109537aafa47cfbbd2bbf5b56904e4/outputs/1.0/GoldenWebForms-Project_Overview-20261126-1.0.docx`. Text was extracted from the DOCX package; visual review was not performed.
 
+### Recovery thin-slice Phase C / focused verification (2026-11-26)
+
+- Release solution build: 0 warnings, 0 errors. Focused new plan/D01 tests plus existing DOCX writer test: 10 passed, 0 failed, 0 skipped. GoldenWebForms D01 pipeline test: 1 passed, 0 failed, 0 skipped. No live provider call.
+- D01 checks cover valid generation + replay with unchanged provider call count, fake FactId downgrade, wrong-anchor `ANCHOR_MISMATCH`, provider-unavailable fallback, replay miss, LocalOnly cloud block before HTTP, and canary absence from prompt/cache/DOCX. Deliverable plan override reports D01 Generated; row counts reconcile.
+- Existing registry checks: 3 passed, 3 failed, 0 skipped. Failures assert the prior six registered numeric IDs and old UI labels (“5 now” / “1 now”); ID 16 changes those derived counts. Test oracle files were not edited per standing rules. Full suite and visual review: Not verified. This is the current review blocker.
+
 
