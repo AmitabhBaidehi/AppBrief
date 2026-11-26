@@ -339,51 +339,6 @@
                     </Border>
                 </UniformGrid>
 
-                <Border Style="{StaticResource InputCardStyle}">
-                    <Expander IsExpanded="True">
-                        <Expander.Header>
-                            <TextBlock Text="AI settings" Style="{StaticResource CardTitleText}" />
-                        </Expander.Header>
-                        <StackPanel Margin="0,10,0,0">
-                            <TextBlock Text="Provider profile" Style="{StaticResource LabelText}" />
-                            <ComboBox ItemsSource="{Binding SelectableProviderProfiles}" DisplayMemberPath="Id"
-                                      SelectedValuePath="Id" SelectedValue="{Binding ProviderProfileId, Mode=TwoWay}"
-                                      AutomationProperties.Name="AI provider profile" />
-                            <TextBlock Text="Model tag" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
-                            <TextBox Text="{Binding ProviderModelTag, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Text="Enter a model name" Visibility="{Binding IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" />
-                            <StackPanel Visibility="{Binding IsCloudProfile, Converter={StaticResource BooleanToVisibility}}">
-                                <TextBlock Text="API key" Style="{StaticResource LabelText}" Margin="0,8,0,4" />
-                                <PasswordBox x:Name="AiApiKeyBox" PasswordChanged="OnAiApiKeyChanged" />
-                                <WrapPanel Margin="0,4,0,0">
-                                    <Button Content="Save key" Click="OnSaveAiApiKey" />
-                                    <Button Content="Remove key" Command="{Binding RemoveApiKeyCommand}" Margin="8,0,0,0" />
-                                </WrapPanel>
-                            </StackPanel>
-                            <WrapPanel Margin="0,8,0,0" Visibility="{Binding CanTestProvider, Converter={StaticResource BooleanToVisibility}}">
-                                <Button Content="Test connection" Command="{Binding TestProviderConnectionCommand}" />
-                                <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}" Margin="8,0,0,0" MinWidth="180" />
-                            </WrapPanel>
-                            <TextBlock Text="Processing mode" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
-                            <ComboBox ItemsSource="{Binding ProcessingModes}" DisplayMemberPath="Label"
-                                      SelectedValuePath="Value" SelectedValue="{Binding ProcessingMode, Mode=TwoWay}"
-                                      AutomationProperties.Name="Processing mode" />
-                            <TextBlock Text="Data classification" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
-                            <ComboBox ItemsSource="{Binding DataClassifications}" DisplayMemberPath="Label"
-                                      SelectedValuePath="Value" SelectedValue="{Binding DataClassification, Mode=TwoWay}"
-                                      AutomationProperties.Name="Data classification" />
-                            <CheckBox Content="I consent to sending Synthetic project data to the selected cloud provider."
-                                      IsChecked="{Binding CloudConsentAccepted, Mode=TwoWay}" Margin="0,8,0,0"
-                                      AutomationProperties.Name="Allow cloud processing" />
-                            <TextBlock Text="{Binding CloudGateReason}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            <TextBlock Style="{StaticResource HelperText}" Margin="0,4,0,0" Text="{Binding KeyStatus}" Visibility="{Binding IsCloudProfile, Converter={StaticResource BooleanToVisibility}}" />
-                            <CheckBox Content="Replay cached AI results only" IsChecked="{Binding IsReplayOnly, Mode=TwoWay}" Margin="0,8,0,0" />
-                            <TextBlock Text="On: uses saved results only, no new AI call. Off: calls the selected provider." Style="{StaticResource HelperText}" Margin="26,2,0,0" />
-                            <TextBlock Text="{Binding AiSettingsMessage}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </Expander>
-                </Border>
-
                 <!-- Supplied documents -->
                 <Border Style="{StaticResource InputCardStyle}" Padding="0">
                     <Grid>

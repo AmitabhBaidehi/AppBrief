@@ -159,7 +159,10 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         {
             var profileFile = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
             var catalog = ProviderProfileCatalog.Load(profileFile);
-            var profile = catalog.Get(string.IsNullOrWhiteSpace(projectSettings.ProviderProfileId) ? "ollama" : projectSettings.ProviderProfileId);
+            var profileId = string.IsNullOrWhiteSpace(projectSettings.ProviderProfileId) ? "ollama" : projectSettings.ProviderProfileId;
+            var userProfiles = new AppBrief.App.Services.UserProviderProfilesStore().Load();
+            var profile = userProfiles.Profiles.FirstOrDefault(item => item.Id.Equals(profileId, StringComparison.OrdinalIgnoreCase))
+                ?? catalog.Get(profileId);
             ProviderRuntime runtime;
             if (_providerRuntimeFactory is not null)
             {

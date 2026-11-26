@@ -79,6 +79,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly SuppliedDocumentStore _suppliedStore;
     private readonly IFilePicker _filePicker;
     private readonly ISecureSecretStore? _secureSecretStore;
+    private readonly UserProviderProfilesStore _userProfilesStore;
+    private UserProviderSettings _userProfileSettings = new(Array.Empty<ProviderProfile>(), Array.Empty<string>());
+    private readonly HashSet<string> _builtInProfileIds = new(StringComparer.OrdinalIgnoreCase);
     private string? _loadedCredentialKey;
 
     private readonly TimeProvider _timeProvider;
@@ -115,7 +118,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private bool _isReplayOnly;
 
     public ObservableCollection<ProviderProfile> ProviderProfiles { get; } = new();
-    public IEnumerable<ProviderProfile> SelectableProviderProfiles => ProviderProfiles.Where(profile => !profile.IsCloud || CanUseCloud);
+    public IEnumerable<ProviderProfile> SelectableProviderProfiles => ProviderProfiles.Where(profile => profile.Enabled && (!profile.IsCloud || CanUseCloud));
+    public IReadOnlyList<string> ProviderKinds { get; } = new[] { "ollama", "openai-compatible" };
+    [ObservableProperty] private ProviderProfile? _selectedSettingsProfile;
+    [ObservableProperty] private string _newProfileName = string.Empty;
+    [ObservableProperty] private string _newProfileKind = "openai-compatible";
+    [ObservableProperty] private string _newProfileEndpoint = string.Empty;
+    [ObservableProperty] private string _newProfileModel = string.Empty;
+    [ObservableProperty] private string _newProfileEnvironmentVariable = string.Empty;
+    [ObservableProperty] private string _newProfileRequestsPerMinute = string.Empty;
     public IReadOnlyList<ProcessingModeOption> ProcessingModes { get; } = new[]
     {
         new ProcessingModeOption(ProcessingMode.LocalOnly, "Local only"), new ProcessingModeOption(ProcessingMode.CloudAllowed, "Cloud allowed")
@@ -132,6 +143,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private DataClassification _dataClassification = DataClassification.Confidential;
 
     public string ProcessingModeBadge => ProcessingMode == ProcessingMode.CloudAllowed ? "Cloud allowed" : "Local only";
+    public string ProcessingBanner => ProcessingMode == ProcessingMode.CloudAllowed
+        ? "Cloud is on: only synthetic project data is sent to the providers you enabled."
+        : "Everything stays on this computer.";
     public string ProviderBadge => $"{ProviderProfileId} · {(string.IsNullOrWhiteSpace(ProviderModelTag) ? "model not set" : ProviderModelTag)}";
     public string ReplayBadge => IsReplayOnly ? "Replay (cached)" : "Live";
     public string KeyStatus => SelectedProviderProfile is { IsCloud: true } p && _secureSecretStore?.TryGet($"ai/{p.Id}", out _) == true ? "Key saved" : SelectedProviderProfile?.ApiKeyEnvVar is { Length: > 0 } keyName && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(keyName)) ? "Key found (environment)" : "Key not found";
@@ -152,7 +166,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             return;
         }
         _processingPolicy = _processingPolicy with { Mode = value };
-        OnPropertyChanged(nameof(ProcessingModeBadge)); OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings();
+        OnPropertyChanged(nameof(ProcessingModeBadge)); OnPropertyChanged(nameof(ProcessingBanner)); OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings();
     }
     partial void OnDataClassificationChanged(DataClassification value) { _processingPolicy = _processingPolicy with { Classification = value }; OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings(); }
     partial void OnProviderProfileIdChanged(string value)
@@ -199,6 +213,109 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         ProviderProfileId = profile.Id;
         ProviderModelTag = profile.ModelId;
         AiSettingsMessage = string.Empty;
+    }
+
+    [RelayCommand]
+    private void AddProviderProfile()
+    {
+        var name = NewProfileName.Trim();
+        var editing = SelectedSettingsProfile is { } selected && !_builtInProfileIds.Contains(selected.Id);
+        var id = editing ? SelectedSettingsProfile!.Id : new string(name.ToUpperInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+        var cloud = !NewProfileKind.Equals("ollama", StringComparison.OrdinalIgnoreCase);
+        var endpoint = Uri.TryCreate(NewProfileEndpoint.Trim(), UriKind.Absolute, out var uri) ? uri : null;
+        var rpm = string.IsNullOrWhiteSpace(NewProfileRequestsPerMinute) ? (int?)null
+            : int.TryParse(NewProfileRequestsPerMinute, out var parsedRpm) && parsedRpm > 0 ? parsedRpm : -1;
+        if (name.Length == 0 || endpoint is null || ProviderProfiles.Any(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase) && (!editing || !ReferenceEquals(p, SelectedSettingsProfile))) ||
+            (cloud && endpoint.Scheme != Uri.UriSchemeHttps) || string.IsNullOrWhiteSpace(NewProfileModel) ||
+            (cloud && string.IsNullOrWhiteSpace(NewProfileEnvironmentVariable)) || rpm == -1)
+        {
+            AiSettingsMessage = "Enter a unique name, valid endpoint, model, and environment variable. Cloud addresses must use HTTPS.";
+            return;
+        }
+        var profile = new ProviderProfile(id, cloud ? "openai-compatible" : "ollama", endpoint, NewProfileModel.Trim(), cloud ? NewProfileEnvironmentVariable.Trim() : null, cloud, "User profile", Enabled: SelectedSettingsProfile?.Enabled ?? true, DisplayName: name, RequestsPerMinute: rpm);
+        try
+        {
+            profile.Validate();
+            if (editing) { var index = FindProfileIndex(id); ProviderProfiles[index] = profile; } else ProviderProfiles.Add(profile);
+            SelectedSettingsProfile = profile; SaveUserProviderProfiles();
+            if (!editing)
+            {
+                SelectedSettingsProfile = null;
+                NewProfileName = NewProfileEndpoint = NewProfileModel = NewProfileEnvironmentVariable = string.Empty;
+                NewProfileRequestsPerMinute = string.Empty;
+            }
+            AiSettingsMessage = editing ? "Provider saved" : "Provider added";
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            AiSettingsMessage = "Provider settings could not be saved.";
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveProviderProfile()
+    {
+        var profile = SelectedSettingsProfile;
+        if (profile is null) return;
+        if (_builtInProfileIds.Contains(profile.Id)) { AiSettingsMessage = "Built-in providers can be disabled, but not removed."; return; }
+        try { _secureSecretStore?.Remove($"ai/{profile.Id}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            AiSettingsMessage = "The saved key could not be removed.";
+            return;
+        }
+        ProviderProfiles.Remove(profile); SelectedSettingsProfile = null; SaveUserProviderProfiles();
+        if (ProviderProfileId.Equals(profile.Id, StringComparison.OrdinalIgnoreCase)) ProviderProfileId = "ollama";
+        AiSettingsMessage = "Provider removed";
+    }
+
+    [RelayCommand]
+    private void ToggleProviderProfile()
+    {
+        var profile = SelectedSettingsProfile;
+        if (profile is null) return;
+        var updated = profile with { Enabled = !profile.Enabled };
+        var index = FindProfileIndex(profile.Id); if (index >= 0) ProviderProfiles[index] = updated;
+        SelectedSettingsProfile = updated; SaveUserProviderProfiles();
+        AiSettingsMessage = updated.Enabled ? "Provider enabled" : "Provider disabled";
+    }
+
+    private int FindProfileIndex(string id) => Enumerable.Range(0, ProviderProfiles.Count)
+        .FirstOrDefault(i => ProviderProfiles[i].Id.Equals(id, StringComparison.OrdinalIgnoreCase), -1);
+
+    private void SaveUserProviderProfiles()
+    {
+        _userProfileSettings = new UserProviderSettings(
+            ProviderProfiles.Where(p => !_builtInProfileIds.Contains(p.Id)).ToArray(),
+            ProviderProfiles.Where(p => _builtInProfileIds.Contains(p.Id) && !p.Enabled).Select(p => p.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray());
+        _userProfilesStore.Save(_userProfileSettings);
+        OnPropertyChanged(nameof(SelectableProviderProfiles));
+    }
+
+    partial void OnSelectedSettingsProfileChanged(ProviderProfile? value)
+    {
+        if (value is null) return;
+        NewProfileName = value.DisplayName ?? value.Id;
+        NewProfileKind = value.Kind;
+        NewProfileEndpoint = value.BaseUrl.AbsoluteUri.TrimEnd('/');
+        NewProfileModel = value.ModelId;
+        NewProfileEnvironmentVariable = value.ApiKeyEnvVar ?? string.Empty;
+        NewProfileRequestsPerMinute = value.RequestsPerMinute?.ToString() ?? string.Empty;
+    }
+
+    [RelayCommand]
+    private void SaveSettings()
+    {
+        try
+        {
+            SaveUserProviderProfiles();
+            FlushAutoSave();
+            AiSettingsMessage = "Settings saved";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            AiSettingsMessage = "Settings could not be saved.";
+        }
     }
 
     [RelayCommand]
@@ -366,7 +483,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         SuppliedDocumentStore? suppliedDocumentStore = null,
         IFilePicker? filePicker = null,
         ISecureSecretStore? secureSecretStore = null,
-        HttpClient? aiSettingsHttpClient = null)
+        HttpClient? aiSettingsHttpClient = null,
+        UserProviderProfilesStore? userProviderProfilesStore = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
@@ -378,11 +496,24 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _filePicker = filePicker ?? new NoFilePicker();
         _secureSecretStore = secureSecretStore;
         _aiSettingsHttpClient = aiSettingsHttpClient ?? new HttpClient();
+        _userProfilesStore = userProviderProfilesStore ?? new UserProviderProfilesStore();
 
         var providerPath = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
         if (File.Exists(providerPath))
         {
-            foreach (var profile in ProviderProfileCatalog.Load(providerPath).Profiles) ProviderProfiles.Add(profile);
+            foreach (var profile in ProviderProfileCatalog.Load(providerPath).Profiles) { ProviderProfiles.Add(profile); _builtInProfileIds.Add(profile.Id); }
+        }
+        _userProfileSettings = _userProfilesStore.Load();
+        foreach (var id in _userProfileSettings.DisabledBuiltInIds)
+        {
+            var index = FindProfileIndex(id);
+            if (index >= 0) ProviderProfiles[index] = ProviderProfiles[index] with { Enabled = false };
+        }
+        foreach (var profile in _userProfileSettings.Profiles)
+        {
+            var index = FindProfileIndex(profile.Id);
+            if (index >= 0) ProviderProfiles[index] = profile;
+            else ProviderProfiles.Add(profile);
         }
 
         var stored = preferences.Load();

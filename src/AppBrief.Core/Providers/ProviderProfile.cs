@@ -9,8 +9,13 @@ public sealed record ProviderProfile(
     bool IsCloud,
     string Comment,
     int? NumContext = null,
-    int MaxInputTokens = 8000)
+    int MaxInputTokens = 8000,
+    bool Enabled = true,
+    string? DisplayName = null,
+    int? RequestsPerMinute = null)
 {
+    public string Name => string.IsNullOrWhiteSpace(DisplayName) ? Id : DisplayName;
+
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(Id) || string.IsNullOrWhiteSpace(Kind) || !BaseUrl.IsAbsoluteUri ||
@@ -23,6 +28,11 @@ public sealed record ProviderProfile(
         if (MaxInputTokens <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(MaxInputTokens), "Provider input token budget must be positive.");
+        }
+
+        if (RequestsPerMinute is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(RequestsPerMinute), "Provider request limit must be positive when set.");
         }
 
         if (IsCloud && string.IsNullOrWhiteSpace(ApiKeyEnvVar))

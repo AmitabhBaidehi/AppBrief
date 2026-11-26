@@ -1,0 +1,67 @@
+<UserControl x:Class="AppBrief.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:SettingsPageViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" FontFamily="{StaticResource InterFont}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource InputCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Processing" Style="{StaticResource CardTitleText}" />
+                    <TextBlock Text="{Binding Inputs.ProcessingBanner}" Style="{StaticResource HelperText}" Margin="0,8,0,8" />
+                    <TextBlock Text="Processing mode" Style="{StaticResource LabelText}" />
+                    <ComboBox ItemsSource="{Binding Inputs.ProcessingModes}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Inputs.ProcessingMode, Mode=TwoWay}" />
+                    <TextBlock Text="Data classification" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <ComboBox ItemsSource="{Binding Inputs.DataClassifications}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Inputs.DataClassification, Mode=TwoWay}" />
+                    <CheckBox Content="I consent to sending Synthetic project data to the selected cloud provider." IsChecked="{Binding Inputs.CloudConsentAccepted, Mode=TwoWay}" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding Inputs.CloudGateReason}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <CheckBox Content="Replay cached AI results only" IsChecked="{Binding Inputs.IsReplayOnly, Mode=TwoWay}" Margin="0,8,0,0" />
+                    <TextBlock Text="On: uses saved results only, no new AI call. Off: calls the selected provider." Style="{StaticResource HelperText}" Margin="26,2,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource InputCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Providers" Style="{StaticResource CardTitleText}" />
+                    <ListBox ItemsSource="{Binding Inputs.ProviderProfiles}" SelectedItem="{Binding Inputs.SelectedSettingsProfile, Mode=TwoWay}" DisplayMemberPath="Name" Height="110" Margin="0,8,0,4" />
+                    <WrapPanel>
+                        <Button Content="Add or save profile" Command="{Binding Inputs.AddProviderProfileCommand}" />
+                        <Button Content="Enable or disable" Command="{Binding Inputs.ToggleProviderProfileCommand}" Margin="8,0,0,0" />
+                        <Button Content="Remove profile" Command="{Binding Inputs.RemoveProviderProfileCommand}" Margin="8,0,0,0" />
+                    </WrapPanel>
+                    <TextBlock Text="Display name" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding Inputs.NewProfileName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Provider kind" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <ComboBox ItemsSource="{Binding Inputs.ProviderKinds}" SelectedItem="{Binding Inputs.NewProfileKind, Mode=TwoWay}" />
+                    <TextBlock Text="Endpoint" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding Inputs.NewProfileEndpoint, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Model" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding Inputs.NewProfileModel, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Environment variable (optional key source)" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding Inputs.NewProfileEnvironmentVariable, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Maximum requests per minute (optional)" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding Inputs.NewProfileRequestsPerMinute, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Provider profile" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <ComboBox ItemsSource="{Binding Inputs.SelectableProviderProfiles}" DisplayMemberPath="Id" SelectedValuePath="Id" SelectedValue="{Binding Inputs.ProviderProfileId, Mode=TwoWay}" />
+                    <TextBlock Text="Model" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding Inputs.ProviderModelTag, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Enter a model name" Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" />
+                    <StackPanel Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock Text="API key" Style="{StaticResource LabelText}" Margin="0,8,0,4" />
+                        <PasswordBox x:Name="AiApiKeyBox" PasswordChanged="OnAiApiKeyChanged" />
+                        <WrapPanel Margin="0,4,0,0"><Button Content="Save key" Click="OnSaveAiApiKey" /><Button Content="Remove key" Command="{Binding Inputs.RemoveApiKeyCommand}" Margin="8,0,0,0" /></WrapPanel>
+                        <TextBlock Text="{Binding Inputs.KeyStatus}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding Inputs.CanTestProvider, Converter={StaticResource BooleanToVisibility}}">
+                        <Button Content="Test connection" Command="{Binding Inputs.TestProviderConnectionCommand}" />
+                        <ComboBox ItemsSource="{Binding Inputs.AvailableModels}" SelectedItem="{Binding Inputs.SelectedModel, Mode=TwoWay}" Margin="8,0,0,0" MinWidth="180" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Inputs.AiSettingsMessage}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <Button Content="Save settings" Command="{Binding Inputs.SaveSettingsCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

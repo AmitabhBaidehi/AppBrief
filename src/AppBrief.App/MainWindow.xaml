@@ -223,7 +223,7 @@
                                 </Style>
                             </ToggleButton.Style>
                         </ToggleButton>
-                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Inputs.ProcessingModeBadge}">
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Inputs.ProcessingModeBadge}" MouseLeftButtonUp="OnSettingsBadgeClick" Cursor="Hand">
                             <TextBlock Text="{Binding Inputs.ProcessingModeBadge}" Style="{StaticResource ChipTextNeutral}" />
                         </Border>
                         <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Inputs.ProviderBadge}">

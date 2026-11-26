@@ -1267,3 +1267,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Status: Implemented; Ready for product owner review for Step 15.
 
 - **Recovery Plan Step 23 (2026-11-27):** Implemented AI settings API-key save/remove in the existing Inputs section using the injected Windows current-user DPAPI store, with saved-key-first then environment-variable lookup; added profile-persisted model selection, gated provider connection checks, model discovery, replay hint and current cloud-gate messaging. Release build: 0 warnings, 0 errors. Focused verification: App 2 passed (AI settings + visible-copy), Unit 14 passed (provider gate), 0 failed, 0 skipped. **Not verified:** canary absence across every artifact, all connection failure cases, save/remove through the UI and visual layout. **Not done:** register saved values with a general SecretMasker API (none exists without introducing global mutable secret state); test harness cases for save/remove and connection responses.
+
+## Recovery v1.2 — Step 25: Settings page and provider profiles (2026-11-27)
+
+- Added Settings navigation and linked the processing badge to it. Moved AI settings out of Inputs, added Processing and Providers sections, honest mode banner, replay hint, provider profile add/edit/remove/enable/disable, optional request rate, HTTPS/model/name validation and Save settings.
+- User profiles and disabled built-in profile IDs persist in `%AppData%\AppBrief\providers.user.json`; this file contains profile metadata and environment-variable names, never API key values. API keys remain in DPAPI. Built-in profiles cannot be removed.
+- Release solution build: 0 warnings, 0 errors. Focused verification: App 6 passed (settings page, profile CRUD/persistence, canary storage check, visible copy, registry); Unit 15 passed (provider gate and registry), 0 failed, 0 skipped.
+- **Not verified:** visual review and live providers. **Not done:** task routing/failover (Step 26) and bounded parallelism (Step 27); comprehensive HTTP error cases and profile-specific rate enforcement remain unverified.
+- Status: Implemented; Ready for product owner review for Step 25.

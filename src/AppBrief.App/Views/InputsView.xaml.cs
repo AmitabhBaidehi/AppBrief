@@ -25,20 +25,6 @@ public partial class InputsView : UserControl
         }
     }
 
-    private void OnAiApiKeyChanged(object sender, RoutedEventArgs e)
-    {
-        if (sender is not PasswordBox box || DataContext is not InputsViewModel viewModel) return;
-        if (viewModel.ApiKeyInput.Length == 0 && box.Password.Length > 0) { box.Clear(); return; }
-        viewModel.ApiKeyInput = box.Password;
-    }
-
-    private void OnSaveAiApiKey(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is not InputsViewModel viewModel) return;
-        viewModel.SaveApiKeyCommand.Execute(null);
-        if (string.IsNullOrEmpty(viewModel.ApiKeyInput)) AiApiKeyBox.Clear();
-    }
-
     private void OnShowRecentSourceFolders(object sender, RoutedEventArgs e)
     {
         RecentSourcePopup.IsOpen = true;

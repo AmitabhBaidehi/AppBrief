@@ -30,6 +30,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
     }
 
+    private void OnSettingsBadgeClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        _ = sender; _ = e;
+        if (DataContext is MainShellViewModel viewModel) viewModel.SelectedItem = viewModel.NavItems[^1];
+    }
+
     private void OnMascotClick(object sender, RoutedEventArgs e)
     {
         _ = sender;

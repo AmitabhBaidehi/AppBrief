@@ -29,6 +29,10 @@
             <DataTemplate DataType="{x:Type vm:DocumentsViewModel}">
                 <views:DocumentsView />
             </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}">
+                <views:SettingsView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

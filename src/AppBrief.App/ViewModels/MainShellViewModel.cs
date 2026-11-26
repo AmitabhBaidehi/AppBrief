@@ -18,7 +18,8 @@ public enum AppScreen
     Inputs,
     AnalysisPlan,
     LiveRun,
-    Documents
+    Documents,
+    Settings
 }
 
 /// <summary>
@@ -131,7 +132,8 @@ public sealed partial class MainShellViewModel : ObservableObject
             new(1, AppScreen.Inputs, "Inputs"),
             new(2, AppScreen.AnalysisPlan, "Analysis plan"),
             new(3, AppScreen.LiveRun, "Live run", "Available after a run starts"),
-            new(4, AppScreen.Documents, "Documents")
+            new(4, AppScreen.Documents, "Documents"),
+            new(5, AppScreen.Settings, "Settings")
         };
 
         Inputs.PropertyChanged += OnInputsChanged;
@@ -321,6 +323,11 @@ public sealed partial class MainShellViewModel : ObservableObject
                 ScreenTitle = "Documents";
                 ScreenSubtitle = "Every document and diagram the pack can contain, and the documents you supply for it.";
                 CurrentContent = Documents;
+                break;
+            case AppScreen.Settings:
+                ScreenTitle = "Settings";
+                ScreenSubtitle = "Choose how AppBrief uses providers and project data.";
+                CurrentContent = new SettingsPageViewModel(Inputs);
                 break;
             default:
                 break;
