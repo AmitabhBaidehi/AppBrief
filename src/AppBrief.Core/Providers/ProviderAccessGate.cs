@@ -8,12 +8,13 @@ public static class ProviderAccessGate
     public static ProviderRuntime Create(
         ProviderProfile profile,
         ProjectProcessingPolicy? processingPolicy,
-        HttpClient httpClient)
+        HttpClient httpClient,
+        Func<string?>? apiKeyResolver = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(httpClient);
         var policy = processingPolicy ?? ProjectProcessingPolicy.Default;
-        var provider = ProviderFactory.Create(profile, httpClient);
+        var provider = ProviderFactory.Create(profile, httpClient, apiKeyResolver);
         return new ProviderRuntime(
             new GatedProvider(profile, policy, provider),
             new ProviderStatus(policy.Mode, policy.Classification, profile.Id, profile.ModelId, profile.MaxInputTokens),

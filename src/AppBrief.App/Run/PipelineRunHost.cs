@@ -8,6 +8,7 @@ using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Workspace;
 using AppBrief.Contracts.Generation;
+using AppBrief.Contracts.Security;
 using AppBrief.Core.Providers;
 using AppBrief.Documents.Stages;
 using AppBrief.Extractors.Code.Stage;
@@ -29,6 +30,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     public const string DocumentsStepId = "documents.write";
 
     private readonly IWorkspaceService _workspace;
+    private readonly ISecureSecretStore? _secureSecretStore;
     private readonly IDiagramArtifactService? _diagramArtifacts;
     private readonly Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? _providerRuntimeFactory;
     private readonly SemaphoreSlim _initLock = new(1, 1);
@@ -48,9 +50,11 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     public PipelineRunHost(
         IWorkspaceService workspace,
         IDiagramArtifactService? diagramArtifacts = null,
-        Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? providerRuntimeFactory = null)
+        Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? providerRuntimeFactory = null,
+        ISecureSecretStore? secureSecretStore = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
+        _secureSecretStore = secureSecretStore;
         _diagramArtifacts = diagramArtifacts;
         _providerRuntimeFactory = providerRuntimeFactory;
     }
@@ -164,7 +168,10 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             else
             {
                 _providerHttpClient ??= new HttpClient();
-                runtime = ProviderAccessGate.Create(profile, projectSettings.ProcessingPolicy, _providerHttpClient);
+                runtime = ProviderAccessGate.Create(profile, projectSettings.ProcessingPolicy, _providerHttpClient,
+                    () => _secureSecretStore is not null && _secureSecretStore.TryGet($"ai/{profile.Id}", out var saved) && !string.IsNullOrWhiteSpace(saved)
+                        ? saved
+                        : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar));
             }
             producers.Add(new ProjectOverviewDocumentProducer(
                 factStore,

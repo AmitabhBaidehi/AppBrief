@@ -23,12 +23,12 @@ public sealed class AiSettingsTests
         Assert.That(viewModel.ProcessingMode, Is.EqualTo(AppBrief.Contracts.Generation.ProcessingMode.LocalOnly));
         viewModel.SelectProviderProfile(cloud);
         Assert.That(viewModel.ProviderProfileId, Is.EqualTo("ollama"));
-        Assert.That(viewModel.CloudGateReason, Does.Contain("Synthetic"));
+        Assert.That(viewModel.CloudGateReason, Does.Contain("Cloud allowed mode"));
 
         viewModel.DataClassification = AppBrief.Contracts.Generation.DataClassification.Synthetic;
         viewModel.SelectProviderProfile(cloud);
         Assert.That(viewModel.ProviderProfileId, Is.EqualTo("ollama"));
-        Assert.That(viewModel.CloudGateReason, Does.Contain("consent"));
+        Assert.That(viewModel.CloudGateReason, Does.Contain("Cloud allowed mode"));
 
         viewModel.CloudConsentAccepted = true;
         viewModel.SelectProviderProfile(cloud);
@@ -37,7 +37,7 @@ public sealed class AiSettingsTests
             Assert.That(viewModel.ProcessingModeBadge, Is.EqualTo("Cloud allowed"));
             Assert.That(viewModel.ProviderBadge, Is.EqualTo("cloud-test · model-x"));
             Assert.That(viewModel.ReplayBadge, Is.EqualTo("Live"));
-            Assert.That(viewModel.KeyStatus, Is.AnyOf("Key found", "Key not found"));
+            Assert.That(viewModel.KeyStatus, Is.AnyOf("Key found (environment)", "Key not found"));
             Assert.That(viewModel.SelectableProviderProfiles, Does.Contain(cloud));
         });
 

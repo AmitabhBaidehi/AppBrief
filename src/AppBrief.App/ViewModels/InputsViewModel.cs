@@ -2,6 +2,9 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
 using System.Security.Cryptography;
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
 using AppBrief.Contracts.Ai;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
@@ -94,6 +97,14 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _providerModelTag = string.Empty;
 
+    private readonly HttpClient _aiSettingsHttpClient;
+    [ObservableProperty] private string _apiKeyInput = string.Empty;
+    [ObservableProperty] private string? _selectedModel;
+    public ObservableCollection<string> AvailableModels { get; } = new();
+    public bool IsCloudProfile => SelectedProviderProfile?.IsCloud == true;
+    public bool IsModelRequired => SelectedProviderProfile is { IsCloud: true } && string.IsNullOrWhiteSpace(ProviderModelTag);
+    public bool CanTestProvider => SelectedProviderProfile is { } p && !string.Equals(p.Kind, "mock", StringComparison.OrdinalIgnoreCase) && CanUseCloud;
+
     [ObservableProperty]
     private bool _cloudConsentAccepted;
 
@@ -123,20 +134,20 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public string ProcessingModeBadge => ProcessingMode == ProcessingMode.CloudAllowed ? "Cloud allowed" : "Local only";
     public string ProviderBadge => $"{ProviderProfileId} · {(string.IsNullOrWhiteSpace(ProviderModelTag) ? "model not set" : ProviderModelTag)}";
     public string ReplayBadge => IsReplayOnly ? "Replay (cached)" : "Live";
-    public string KeyStatus => SelectedProviderProfile?.ApiKeyEnvVar is { Length: > 0 } keyName && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(keyName)) ? "Key found" : "Key not found";
+    public string KeyStatus => SelectedProviderProfile is { IsCloud: true } p && _secureSecretStore?.TryGet($"ai/{p.Id}", out _) == true ? "Key saved" : SelectedProviderProfile?.ApiKeyEnvVar is { Length: > 0 } keyName && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(keyName)) ? "Key found (environment)" : "Key not found";
     public ProviderProfile? SelectedProviderProfile => ProviderProfiles.FirstOrDefault(profile => string.Equals(profile.Id, ProviderProfileId, StringComparison.OrdinalIgnoreCase));
-    public string CloudGateReason => DataClassification != DataClassification.Synthetic
-        ? "Cloud generation requires Synthetic data."
-        : !CloudConsentAccepted ? "Cloud generation requires your explicit consent."
-        : ProcessingMode != ProcessingMode.CloudAllowed ? "Select Cloud allowed mode to use a cloud provider."
-        : "Cloud generation is available for Synthetic data.";
+    public string CloudGateReason => ProcessingMode != ProcessingMode.CloudAllowed
+        ? "Choose Cloud allowed mode to use a cloud provider."
+        : DataClassification != DataClassification.Synthetic ? "Choose Synthetic data to use a cloud provider."
+        : !CloudConsentAccepted ? "Give consent to allow cloud processing."
+        : "Cloud processing is allowed for Synthetic data.";
     public bool CanUseCloud => ProcessingMode == ProcessingMode.CloudAllowed && DataClassification == DataClassification.Synthetic && CloudConsentAccepted;
 
     partial void OnProcessingModeChanged(ProcessingMode value)
     {
         if (value == ProcessingMode.CloudAllowed && !CloudConsentAccepted && !_loadingAiSettings)
         {
-            AiSettingsMessage = "Check the consent box before allowing cloud processing.";
+            AiSettingsMessage = "Select Synthetic data and allow cloud processing first.";
             ProcessingMode = ProcessingMode.LocalOnly;
             return;
         }
@@ -155,9 +166,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             return;
         }
         if (profile is not null && string.IsNullOrWhiteSpace(ProviderModelTag)) ProviderModelTag = profile.ModelId;
-        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
+        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
     }
-    partial void OnProviderModelTagChanged(string value) { OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings(); }
+    partial void OnProviderModelTagChanged(string value) { OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(IsModelRequired)); RefreshValidation(); SaveAiSettings(); }
     partial void OnIsReplayOnlyChanged(bool value) { OnPropertyChanged(nameof(ReplayBadge)); SaveAiSettings(); }
     partial void OnCloudConsentAcceptedChanged(bool value)
     {
@@ -190,9 +201,71 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         AiSettingsMessage = string.Empty;
     }
 
+    [RelayCommand]
+    private void SaveApiKey()
+    {
+        if (SelectedProviderProfile is not { IsCloud: true } profile || _secureSecretStore is null || string.IsNullOrWhiteSpace(ApiKeyInput)) return;
+        try
+        {
+            _secureSecretStore.Save($"ai/{profile.Id}", ApiKeyInput);
+            ApiKeyInput = string.Empty;
+            AiSettingsMessage = "Key saved";
+            OnPropertyChanged(nameof(KeyStatus));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            ApiKeyInput = string.Empty;
+            AiSettingsMessage = "The key could not be saved.";
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveApiKey()
+    {
+        if (SelectedProviderProfile is not { IsCloud: true } profile || _secureSecretStore is null) return;
+        try { _secureSecretStore.Remove($"ai/{profile.Id}"); AiSettingsMessage = string.Empty; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException) { AiSettingsMessage = "The key could not be removed."; }
+        OnPropertyChanged(nameof(KeyStatus));
+    }
+
+    [RelayCommand]
+    private async Task TestProviderConnectionAsync(CancellationToken cancellationToken)
+    {
+        var profile = SelectedProviderProfile;
+        if (profile is null || !CanTestProvider) { AiSettingsMessage = CloudGateReason; return; }
+        var key = _secureSecretStore?.TryGet($"ai/{profile.Id}", out var saved) == true && !string.IsNullOrWhiteSpace(saved)
+            ? saved : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar);
+        if (profile.IsCloud && string.IsNullOrWhiteSpace(key)) { AiSettingsMessage = "Key not found"; return; }
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(profile.BaseUrl.AbsoluteUri.TrimEnd('/') + (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "/api/tags" : "/models")));
+        if (profile.IsCloud) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+        try
+        {
+            using var response = await _aiSettingsHttpClient.SendAsync(request, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden) { AiSettingsMessage = "Key rejected"; return; }
+            if (response.StatusCode == HttpStatusCode.NotFound) { AiSettingsMessage = "Address not found"; return; }
+            if (response.StatusCode == HttpStatusCode.TooManyRequests) { AiSettingsMessage = "Limit reached"; return; }
+            if (!response.IsSuccessStatusCode) { AiSettingsMessage = "No network"; return; }
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+            var listName = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "models" : "data";
+            var property = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "name" : "id";
+            var models = doc.RootElement.TryGetProperty(listName, out var array) && array.ValueKind == JsonValueKind.Array
+                ? array.EnumerateArray().Select(item => item.TryGetProperty(property, out var name) ? name.GetString() : null).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.Ordinal).Take(20).ToArray()
+                : Array.Empty<string?>();
+            AvailableModels.Clear(); foreach (var model in models) if (model is not null) AvailableModels.Add(model);
+            AiSettingsMessage = $"Connected ({AvailableModels.Count} models)";
+        }
+        catch (HttpRequestException) { AiSettingsMessage = "No network"; }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { AiSettingsMessage = "No network"; }
+        catch (JsonException) { AiSettingsMessage = "No network"; }
+    }
+
+    partial void OnSelectedModelChanged(string? value) { if (!string.IsNullOrWhiteSpace(value)) ProviderModelTag = value; }
+    partial void OnApiKeyInputChanged(string value) { if (value.Length == 0) OnPropertyChanged(nameof(ApiKeyInput)); }
+
     private void RefreshCloudOptions()
     {
         OnPropertyChanged(nameof(CanUseCloud));
+        OnPropertyChanged(nameof(CanTestProvider));
         OnPropertyChanged(nameof(SelectableProviderProfiles));
         if (!CanUseCloud && SelectedProviderProfile?.IsCloud == true) ProviderProfileId = "ollama";
     }
@@ -292,7 +365,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         TimeProvider? timeProvider = null,
         SuppliedDocumentStore? suppliedDocumentStore = null,
         IFilePicker? filePicker = null,
-        ISecureSecretStore? secureSecretStore = null)
+        ISecureSecretStore? secureSecretStore = null,
+        HttpClient? aiSettingsHttpClient = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
@@ -303,6 +377,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _suppliedStore = suppliedDocumentStore ?? new SuppliedDocumentStore();
         _filePicker = filePicker ?? new NoFilePicker();
         _secureSecretStore = secureSecretStore;
+        _aiSettingsHttpClient = aiSettingsHttpClient ?? new HttpClient();
 
         var providerPath = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
         if (File.Exists(providerPath))
@@ -383,7 +458,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public bool HasValidCodeInput => !string.IsNullOrWhiteSpace(SourceRoot) && Directory.Exists(SourceRoot) && IsReadable(SourceRoot);
 
     /// <summary>Gets a value indicating whether a run could start from the current inputs.</summary>
-    public bool CanRun => HasValidCodeInput || HasValidDatabaseInput;
+    public bool CanRun => (HasValidCodeInput || HasValidDatabaseInput) && !IsModelRequired;
 
     /// <summary>Gets a value indicating whether any validation finding blocks progress.</summary>
     public bool HasErrors => Issues.Any(issue => issue.IsError);
