@@ -223,12 +223,14 @@
                                 </Style>
                             </ToggleButton.Style>
                         </ToggleButton>
-                        <Border Style="{StaticResource ChipSuccess}" AutomationProperties.Name="Offline mode">
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,5,0"
-                                               Foreground="{StaticResource SuccessChipTextBrush}" />
-                                <TextBlock Text="Offline - no data leaves this PC" Style="{StaticResource ChipTextSuccess}" />
-                            </StackPanel>
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Inputs.ProcessingModeBadge}">
+                            <TextBlock Text="{Binding Inputs.ProcessingModeBadge}" Style="{StaticResource ChipTextNeutral}" />
+                        </Border>
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Inputs.ProviderBadge}">
+                            <TextBlock Text="{Binding Inputs.ProviderBadge}" Style="{StaticResource ChipTextNeutral}" />
+                        </Border>
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Inputs.ReplayBadge}">
+                            <TextBlock Text="{Binding Inputs.ReplayBadge}" Style="{StaticResource ChipTextNeutral}" />
                         </Border>
                         <Button Content="—" Width="36" Height="30" Margin="10,0,0,0"
                                 Background="Transparent" BorderThickness="0" FontSize="16"

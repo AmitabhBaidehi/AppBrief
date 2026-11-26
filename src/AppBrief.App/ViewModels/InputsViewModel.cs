@@ -1,11 +1,16 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
+using System.Security.Cryptography;
+using AppBrief.Contracts.Ai;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Workspace;
+using AppBrief.Contracts.Generation;
 using AppBrief.Contracts.Security;
 using AppBrief.Core.Workspace;
+using AppBrief.Core.Providers;
+using ProcessingMode = AppBrief.Contracts.Generation.ProcessingMode;
 using AppBrief.Extractors.Code.Models;
 using AppBrief.Extractors.Database.Connection;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,6 +24,13 @@ namespace AppBrief.App.ViewModels;
 /// <param name="Value">Class value.</param>
 /// <param name="Label">Name shown in the list.</param>
 public sealed record SuppliedDocumentTypeOption(SuppliedDocumentType Value, string Label);
+public sealed record InputAssetStatusRow(InputAsset Asset, long SizeBytes, string ParseStatus, string Message)
+{
+    public string Type => Asset.Extension.Length == 0 ? "File" : Asset.Extension.TrimStart('.').ToUpperInvariant();
+    public string SizeText => SizeBytes < 1024 ? $"{SizeBytes} bytes" : $"{SizeBytes / 1024.0:N1} KB";
+}
+public sealed record ProcessingModeOption(ProcessingMode Value, string Label);
+public sealed record DataClassificationOption(DataClassification Value, string Label);
 
 /// <summary>
 /// One supplied-document row (FR-INP-06).
@@ -72,6 +84,118 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private object? _activeScan;
     private ITimer? _saveTimer;
     private bool _savePending;
+    private readonly Dictionary<string, InputAsset> _latestAssets = new(StringComparer.OrdinalIgnoreCase);
+    private bool _loadingAiSettings;
+    private ProjectProcessingPolicy _processingPolicy = ProjectProcessingPolicy.Default;
+
+    [ObservableProperty]
+    private string _providerProfileId = "ollama";
+
+    [ObservableProperty]
+    private string _providerModelTag = string.Empty;
+
+    [ObservableProperty]
+    private bool _cloudConsentAccepted;
+
+    [ObservableProperty]
+    private string _aiSettingsMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _isReplayOnly;
+
+    public ObservableCollection<ProviderProfile> ProviderProfiles { get; } = new();
+    public IEnumerable<ProviderProfile> SelectableProviderProfiles => ProviderProfiles.Where(profile => !profile.IsCloud || CanUseCloud);
+    public IReadOnlyList<ProcessingModeOption> ProcessingModes { get; } = new[]
+    {
+        new ProcessingModeOption(ProcessingMode.LocalOnly, "Local only"), new ProcessingModeOption(ProcessingMode.CloudAllowed, "Cloud allowed")
+    };
+    public IReadOnlyList<DataClassificationOption> DataClassifications { get; } = new[]
+    {
+        new DataClassificationOption(DataClassification.Confidential, "Confidential"), new DataClassificationOption(DataClassification.Synthetic, "Synthetic")
+    };
+
+    [ObservableProperty]
+    private ProcessingMode _processingMode = ProcessingMode.LocalOnly;
+
+    [ObservableProperty]
+    private DataClassification _dataClassification = DataClassification.Confidential;
+
+    public string ProcessingModeBadge => ProcessingMode == ProcessingMode.CloudAllowed ? "Cloud allowed" : "Local only";
+    public string ProviderBadge => $"{ProviderProfileId} · {(string.IsNullOrWhiteSpace(ProviderModelTag) ? "model not set" : ProviderModelTag)}";
+    public string ReplayBadge => IsReplayOnly ? "Replay (cached)" : "Live";
+    public string KeyStatus => SelectedProviderProfile?.ApiKeyEnvVar is { Length: > 0 } keyName && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(keyName)) ? "Key found" : "Key not found";
+    public ProviderProfile? SelectedProviderProfile => ProviderProfiles.FirstOrDefault(profile => string.Equals(profile.Id, ProviderProfileId, StringComparison.OrdinalIgnoreCase));
+    public string CloudGateReason => DataClassification != DataClassification.Synthetic
+        ? "Cloud generation requires Synthetic data."
+        : !CloudConsentAccepted ? "Cloud generation requires your explicit consent."
+        : ProcessingMode != ProcessingMode.CloudAllowed ? "Select Cloud allowed mode to use a cloud provider."
+        : "Cloud generation is available for Synthetic data.";
+    public bool CanUseCloud => ProcessingMode == ProcessingMode.CloudAllowed && DataClassification == DataClassification.Synthetic && CloudConsentAccepted;
+
+    partial void OnProcessingModeChanged(ProcessingMode value)
+    {
+        if (value == ProcessingMode.CloudAllowed && !CloudConsentAccepted && !_loadingAiSettings)
+        {
+            AiSettingsMessage = "Check the consent box before allowing cloud processing.";
+            ProcessingMode = ProcessingMode.LocalOnly;
+            return;
+        }
+        _processingPolicy = _processingPolicy with { Mode = value };
+        OnPropertyChanged(nameof(ProcessingModeBadge)); OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings();
+    }
+    partial void OnDataClassificationChanged(DataClassification value) { _processingPolicy = _processingPolicy with { Classification = value }; OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings(); }
+    partial void OnProviderProfileIdChanged(string value)
+    {
+        var profile = ProviderProfiles.FirstOrDefault(item => string.Equals(item.Id, value, StringComparison.OrdinalIgnoreCase));
+        if (profile?.IsCloud == true && !CanUseCloud)
+        {
+            AiSettingsMessage = CloudGateReason;
+            _providerProfileId = "ollama";
+            OnPropertyChanged(nameof(ProviderProfileId));
+            return;
+        }
+        if (profile is not null && string.IsNullOrWhiteSpace(ProviderModelTag)) ProviderModelTag = profile.ModelId;
+        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
+    }
+    partial void OnProviderModelTagChanged(string value) { OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings(); }
+    partial void OnIsReplayOnlyChanged(bool value) { OnPropertyChanged(nameof(ReplayBadge)); SaveAiSettings(); }
+    partial void OnCloudConsentAcceptedChanged(bool value)
+    {
+        if (_loadingAiSettings) return;
+        if (value)
+        {
+            _processingPolicy = _processingPolicy.GrantCloudAccess(_timeProvider, "Cloud processing is permitted for Synthetic project data.");
+            ProcessingMode = ProcessingMode.CloudAllowed;
+        }
+        else
+        {
+            _processingPolicy = _processingPolicy with { CloudConsentRecordedAtUtc = null, CloudDisclosureText = null };
+            if (ProcessingMode == ProcessingMode.CloudAllowed) ProcessingMode = ProcessingMode.LocalOnly;
+        }
+        OnPropertyChanged(nameof(CloudGateReason));
+        RefreshCloudOptions();
+        SaveAiSettings();
+    }
+
+    public void SelectProviderProfile(ProviderProfile? profile)
+    {
+        if (profile is null) return;
+        if (profile.IsCloud && (ProcessingMode != ProcessingMode.CloudAllowed || DataClassification != DataClassification.Synthetic || !CloudConsentAccepted))
+        {
+            AiSettingsMessage = CloudGateReason;
+            return;
+        }
+        ProviderProfileId = profile.Id;
+        ProviderModelTag = profile.ModelId;
+        AiSettingsMessage = string.Empty;
+    }
+
+    private void RefreshCloudOptions()
+    {
+        OnPropertyChanged(nameof(CanUseCloud));
+        OnPropertyChanged(nameof(SelectableProviderProfiles));
+        if (!CanUseCloud && SelectedProviderProfile?.IsCloud == true) ProviderProfileId = "ollama";
+    }
 
     [ObservableProperty]
     private string _projectName = string.Empty;
@@ -180,6 +304,12 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _filePicker = filePicker ?? new NoFilePicker();
         _secureSecretStore = secureSecretStore;
 
+        var providerPath = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
+        if (File.Exists(providerPath))
+        {
+            foreach (var profile in ProviderProfileCatalog.Load(providerPath).Profiles) ProviderProfiles.Add(profile);
+        }
+
         var stored = preferences.Load();
         foreach (var item in stored.RecentWorkspaces)
         {
@@ -214,6 +344,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets the recently used SQL Server names.</summary>
     public ObservableCollection<string> RecentServers { get; } = new();
+    public ObservableCollection<InputAssetStatusRow> InputFiles { get; } = new();
 
     /// <summary>Gets the databases reported by the last successful connection test.</summary>
     public ObservableCollection<string> Databases { get; } = new();
@@ -365,6 +496,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             WorkspaceFolder = layout.RootDirectory;
             RememberProjectFolder(layout.RootDirectory);
             HasProject = true;
+            SaveProjectNow(notifyUser: false);
             AutoSaveText = "Saved automatically";
             ProjectStatusText = $"✔ Project created. Results are saved in {layout.RootDirectory}.";
         }
@@ -405,7 +537,29 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
             ProjectName = project.ProjectName;
             ClientLabel = project.ClientLabel ?? string.Empty;
+            _processingPolicy = project.ProcessingPolicy ?? ProjectProcessingPolicy.Default;
+            _loadingAiSettings = true;
+            ProcessingMode = _processingPolicy.Mode;
+            DataClassification = _processingPolicy.Classification;
+            CloudConsentAccepted = _processingPolicy.CloudConsentRecordedAtUtc is not null;
+            ProviderProfileId = string.IsNullOrWhiteSpace(project.ProviderProfileId) ? "ollama" : project.ProviderProfileId;
+            ProviderModelTag = project.ProviderModelTag ?? string.Empty;
+            IsReplayOnly = project.AiReplayOnly;
+            _loadingAiSettings = false;
+            OnPropertyChanged(nameof(SelectableProviderProfiles));
+            OnPropertyChanged(nameof(SelectedProviderProfile));
+            OnPropertyChanged(nameof(KeyStatus));
+            OnPropertyChanged(nameof(ProcessingModeBadge));
+            OnPropertyChanged(nameof(ProviderBadge));
+            OnPropertyChanged(nameof(ReplayBadge));
+            OnPropertyChanged(nameof(CloudGateReason));
+            RefreshCloudOptions();
             LoadSuppliedDocuments(project.SuppliedDocuments);
+            foreach (var entry in project.SuppliedDocuments ?? Array.Empty<SuppliedDocumentEntry>())
+            {
+                var path = Path.Combine(layout.RootDirectory, entry.StoredRelativePath);
+                if (File.Exists(path)) RegisterInputFile(path, "ExistingDocument");
+            }
 
             var inputPaths = project.InputPaths;
             var firstInput = inputPaths is { Count: > 0 } ? inputPaths[0] : null;
@@ -658,6 +812,44 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         NotifySuppliedChanged();
         PersistSuppliedDocuments();
+    }
+
+    private void RegisterInputFile(string path, string? assetKind = null, string? statusOverride = null, string? messageOverride = null)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists) return;
+            var extension = info.Extension.ToUpperInvariant();
+            using var stream = info.OpenRead();
+            var hash = Convert.ToHexString(SHA256.HashData(stream));
+            var key = Path.GetFullPath(path);
+            _latestAssets.TryGetValue(key, out var previous);
+            var version = previous is null ? 1 : int.TryParse(previous.Version, out var oldVersion) ? oldVersion + 1 : 2;
+            var unsupported = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".DOCX", ".PDF", ".MD", ".TXT", ".XLSX", ".PPTX", ".VSDX", ".PNG", ".JPG", ".JPEG", ".SVG" };
+            var status = statusOverride ?? (unsupported.Contains(extension) ? "NotSupportedYet" : "Pending");
+            var message = messageOverride ?? (status == "NotSupportedYet"
+                ? "Added. Reading this file type is not available yet."
+                : extension is ".SQL" or ".BAK"
+                    ? "Added. This database reference is ready for analysis."
+                    : "Added. This file is ready for analysis.");
+            if (previous is not null) message += " A new version was added; the earlier row remains listed.";
+            if (previous is null && InputFiles.Any(row => string.Equals(row.Asset.ContentHash, hash, StringComparison.OrdinalIgnoreCase)))
+                message += " This same file was already selected; a new row was added.";
+            var projectHash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(WorkspaceFolder)))[..20];
+            var asset = new InputAsset(
+                "asset-" + Guid.NewGuid().ToString("N"), "project-" + projectHash, info.Name, Path.GetFileName(path), extension,
+                hash, version.ToString(System.Globalization.CultureInfo.InvariantCulture), previous?.AssetId,
+                assetKind ?? (extension is ".SQL" or ".BAK" ? "DatabaseReference" : "ExistingDocument"), status,
+                _timeProvider.GetUtcNow(), true);
+            _latestAssets[key] = asset;
+            InputFiles.Add(new InputAssetStatusRow(asset, info.Length, status, message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            InputFiles.Add(new InputAssetStatusRow(new InputAsset("asset-" + Guid.NewGuid().ToString("N"), "project", Path.GetFileName(path), Path.GetFileName(path), Path.GetExtension(path), string.Empty,
+                "1", null, "File", "Failed", _timeProvider.GetUtcNow(), true), 0, "Failed", "The file could not be read. Check that it exists and that you have permission to open it."));
+        }
     }
 
     /// <summary>
@@ -975,7 +1167,10 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 CreatedAtUtc: existing.CreatedAtUtc,
                 LastOpenedAtUtc: DateTimeOffset.UtcNow,
                 SuppliedDocuments: SuppliedDocuments.Select(row => row.Entry).ToList(),
-                ProcessingPolicy: existing.ProcessingPolicy ?? AppBrief.Contracts.Generation.ProjectProcessingPolicy.Default);
+                ProcessingPolicy: _processingPolicy,
+                ProviderProfileId: ProviderProfileId,
+                ProviderModelTag: ProviderModelTag,
+                AiReplayOnly: IsReplayOnly);
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
             if (notifyUser)
@@ -990,6 +1185,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 AutoSaveText = "Not saved: " + ex.Message;
             }
         }
+    }
+
+    private void SaveAiSettings()
+    {
+        if (_loadingAiSettings) return;
+        OnPropertyChanged(nameof(ProcessingModeBadge));
+        OnPropertyChanged(nameof(ProviderBadge));
+        OnPropertyChanged(nameof(ReplayBadge));
+        if (HasProject) SaveProjectNow();
     }
 
     private void LoadSuppliedDocuments(IReadOnlyList<SuppliedDocumentEntry>? entries)

@@ -101,6 +101,17 @@ public sealed class DocumentsScreenTests
     }
 
     [Test]
+    public void ProjectOverviewResult_DescribesLiveCachedAndNoAiOutcomes()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(DocumentsViewModel.FormatProjectOverviewResult(true, false, null), Is.EqualTo("Generated (AI, Live)"));
+            Assert.That(DocumentsViewModel.FormatProjectOverviewResult(true, true, null), Is.EqualTo("Generated (AI, Cached)"));
+            Assert.That(DocumentsViewModel.FormatProjectOverviewResult(false, false, "local provider unavailable"), Is.EqualTo("Generated (no AI - local provider unavailable)"));
+        });
+    }
+
+    [Test]
     public async Task NewMarker_ClearsAfterTheDocumentIsOpened()
     {
         using var harness = new TestHarness();

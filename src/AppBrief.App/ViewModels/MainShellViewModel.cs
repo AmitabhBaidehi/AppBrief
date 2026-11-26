@@ -137,6 +137,7 @@ public sealed partial class MainShellViewModel : ObservableObject
         Inputs.PropertyChanged += OnInputsChanged;
         Inputs.ContinueRequested += (_, _) => ShowAnalysisPlan();
         AnalysisPlan.RunRequested += (_, e) => _ = StartRunAsync(e.Request);
+        Documents.ProjectOverviewRequested += (_, e) => _ = StartProjectOverviewAsync(e.Request);
         AnalysisPlan.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
         liveRun.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
 
@@ -232,6 +233,10 @@ public sealed partial class MainShellViewModel : ObservableObject
         SelectedItem = NavItems[2];
         Mascot.SetState(MascotState.Scanning, "Scanning the selected application inputs.");
         await LiveRun.StartAsync(request).ConfigureAwait(true);
+        if (request.SelectedDocumentIds?.Contains(16) == true)
+        {
+            Documents.CompleteProjectOverview(LiveRun.RunState is AppRunState.Success or AppRunState.Warning);
+        }
 
         switch (LiveRun.RunState)
         {
@@ -248,6 +253,12 @@ public sealed partial class MainShellViewModel : ObservableObject
                 Mascot.SetState(MascotState.Idle);
                 break;
         }
+    }
+
+    private async Task StartProjectOverviewAsync(RunRequest request)
+    {
+        await StartRunAsync(request with { SelectedDocumentIds = new HashSet<int> { 16 } }).ConfigureAwait(true);
+        SelectedItem = NavItems[3];
     }
 
     private sealed class PassiveMascotService : IMascotService

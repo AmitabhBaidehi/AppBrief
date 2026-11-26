@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
+using System.IO.Compression;
+using System.Xml.Linq;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Documents;
@@ -105,6 +107,7 @@ public interface IDocumentPreviewSource
 /// </summary>
 public sealed partial class DocumentsViewModel : ObservableObject
 {
+    private static readonly string[] D01ReasonBreakMarkers = { "Bundle hash", "Prompt template", "Facts omitted" };
     private readonly InputsViewModel _inputs;
     private readonly IDocumentPreviewSource _previewSource;
     private readonly IDocumentExportService? _exportService;
@@ -124,6 +127,9 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     [ObservableProperty]
     private string _deliverablePlanSummary = string.Empty;
+
+    [ObservableProperty]
+    private string _projectOverviewResult = "Choose Generate project overview to create D01.";
 
     [ObservableProperty]
     private int _selectedTabIndex;
@@ -181,6 +187,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     /// <summary>Raised when a document's production selection changes.</summary>
     public event EventHandler? SelectionChanged;
+    public event EventHandler<RunRequestedEventArgs>? ProjectOverviewRequested;
 
     /// <summary>Reads the selected state for a catalog document.</summary>
     public bool IsDocumentSelected(int id) => Documents.FirstOrDefault(row => row.Number == id)?.IsSelected
@@ -200,6 +207,61 @@ public sealed partial class DocumentsViewModel : ObservableObject
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
     }
+
+    [RelayCommand(CanExecute = nameof(CanGenerateProjectOverview))]
+    public void GenerateProjectOverview()
+    {
+        var request = _inputs.BuildRunRequest();
+        if (request is null)
+        {
+            ProjectOverviewResult = "Create or open a project first.";
+            return;
+        }
+        ProjectOverviewResult = "Generating project overview…";
+        ProjectOverviewRequested?.Invoke(this, new RunRequestedEventArgs(request with { SelectedDocumentIds = new HashSet<int> { 16 } }));
+    }
+
+    public void CompleteProjectOverview(bool runSucceeded)
+    {
+        if (!runSucceeded)
+        {
+            ProjectOverviewResult = "Project overview was not generated. Review the run details and try again.";
+            return;
+        }
+        var path = ReadProducedFiles(_inputs.WorkspaceFolder).GetValueOrDefault(16)?.FirstOrDefault(File.Exists);
+        if (path is null)
+        {
+            ProjectOverviewResult = "Project overview was not generated. Check the run details and available project inputs.";
+            return;
+        }
+        string visibleText;
+        try
+        {
+            visibleText = ReadDocxVisibleText(path);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
+        {
+            ProjectOverviewResult = "Project overview was saved, but its result could not be read. Open the document to review it.";
+            return;
+        }
+        if (visibleText.Contains("AI section unavailable:", StringComparison.OrdinalIgnoreCase))
+        {
+            var marker = "AI section unavailable:";
+            var start = visibleText.IndexOf(marker, StringComparison.OrdinalIgnoreCase) + marker.Length;
+            var reason = visibleText[start..].Split(D01ReasonBreakMarkers, StringSplitOptions.None)[0].Trim(' ', '.', ';', '\r', '\n');
+            ProjectOverviewResult = FormatProjectOverviewResult(false, false, reason);
+        }
+        else
+        {
+            ProjectOverviewResult = FormatProjectOverviewResult(true, visibleText.Contains("Cached", StringComparison.Ordinal), null);
+        }
+        Refresh();
+    }
+
+    public static string FormatProjectOverviewResult(bool usedAi, bool cached, string? reason) =>
+        usedAi ? cached ? "Generated (AI, Cached)" : "Generated (AI, Live)" : $"Generated (no AI - {reason ?? "provider unavailable"})";
+
+    private bool CanGenerateProjectOverview() => _inputs.HasProject;
 
     /// <summary>Gets every document in catalog order, regardless of pack.</summary>
     public IReadOnlyList<DocumentRow> Documents => Tree.SelectMany(group => group.Rows)
@@ -610,8 +672,11 @@ public sealed partial class DocumentsViewModel : ObservableObject
     };
 
     private static HashSet<int> ReadProducedNumbers(string? workspaceFolder)
+        => ReadProducedFiles(workspaceFolder).Where(entry => entry.Value.Any(File.Exists)).Select(entry => entry.Key).ToHashSet();
+
+    private static Dictionary<int, IReadOnlyList<string>> ReadProducedFiles(string? workspaceFolder)
     {
-        var produced = new HashSet<int>();
+        var produced = new Dictionary<int, IReadOnlyList<string>>();
         if (string.IsNullOrWhiteSpace(workspaceFolder))
         {
             return produced;
@@ -629,10 +694,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
             var entries = JsonSerializer.Deserialize<List<DocumentOutputIndexEntry>>(File.ReadAllText(indexPath));
             foreach (var entry in entries ?? new List<DocumentOutputIndexEntry>())
             {
-                if (entry.Files.Any(File.Exists))
-                {
-                    produced.Add(entry.DocumentNumber);
-                }
+                produced[entry.DocumentNumber] = entry.Files;
             }
         }
         catch (JsonException)
@@ -645,6 +707,15 @@ public sealed partial class DocumentsViewModel : ObservableObject
         }
 
         return produced;
+    }
+
+    private static string ReadDocxVisibleText(string path)
+    {
+        using var archive = ZipFile.OpenRead(path);
+        var document = archive.GetEntry("word/document.xml") ?? throw new InvalidDataException("The generated document is missing its content.");
+        using var stream = document.Open();
+        var xml = XDocument.Load(stream);
+        return string.Join(" ", xml.Descendants().Where(element => element.Name.LocalName == "t").Select(element => element.Value));
     }
 }
 

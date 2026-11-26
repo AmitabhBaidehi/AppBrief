@@ -1220,3 +1220,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Focused App verification: 13 tests, 0 failed, 0 skipped, including Documents screen, single-source-of-truth and visible-copy tests.
 - Status: Implemented; Ready for product owner review for Step 13.
 
+## Step 14 — Processing mode and D01 action (2026-11-26)
+
+- Replaced the fixed offline claim with a persistent mode, provider/model and Live/Replay badge. Added project-persisted provider, mode, classification, replay and explicit cloud-consent timestamp settings; API key display is limited to “Key found” / “Key not found”. Cloud profiles stay unavailable unless CloudAllowed, Synthetic and consent are all set.
+- Added the Generate project overview action using the existing D01 run request path. It reports the saved result as AI Live, AI Cached, or no AI with a reason; missing or unreadable output reports an actionable failure.
+- Focused App verification: 41 tests, 0 failed, 0 skipped. Focused unit verification: 21 tests, 0 failed, 0 skipped. Release solution build: 0 warnings, 0 errors.
+- App launch attempt returned no targetable window; visual review: Not verified.
+- Status: Implemented; Ready for product owner review for Step 14.
+
