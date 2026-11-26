@@ -17,6 +17,8 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public sealed class DocumentsScreenTests
 {
+    private static readonly string[] DeliverableIds = Enumerable.Range(1, 10).Select(number => $"D{number:00}")
+        .Concat(new[] { "G01", "G02", "G03" }).ToArray();
     private string _root = null!;
 
     [SetUp]
@@ -49,6 +51,7 @@ public sealed class DocumentsScreenTests
     {
         using var harness = new TestHarness();
         var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()));
+        var groupedCount = screen.DeliverablePlanRows.GroupBy(row => row.Status).Sum(group => group.Count());
 
         Assert.That(screen.Tree.Select(group => group.Title), Is.EqualTo(DeliverableCatalog.Packs.Select(pack => pack.Name)));
 
@@ -75,6 +78,26 @@ public sealed class DocumentsScreenTests
             Assert.That(row.IsReady, Is.EqualTo(DocumentGeneratorRegistry.IsRegistered(row.Number)));
             Assert.That(row.StatusText, Is.EqualTo(row.IsReady ? "Not produced yet" : "Planned"));
         }
+    }
+
+    [Test]
+    public void DeliverablePlan_ShowsThirteenRowsWithReconciledFreshStatusCounts()
+    {
+        using var harness = new TestHarness();
+        var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()));
+        var groupedCount = screen.DeliverablePlanRows.GroupBy(row => row.Status).Sum(group => group.Count());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(screen.DeliverablePlanRows.Select(row => row.DeliverableId), Is.EqualTo(DeliverableIds));
+            Assert.That(screen.DeliverablePlanRows.Count, Is.EqualTo(13));
+            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Planned"), Is.EqualTo(10));
+            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "NotSupportedYet"), Is.EqualTo(3));
+            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Generated"), Is.Zero);
+            Assert.That(groupedCount, Is.EqualTo(screen.DeliverablePlanRows.Count));
+            Assert.That(screen.DeliverablePlanSummary, Does.Contain("Planned: 10"));
+            Assert.That(screen.DeliverablePlanSummary, Does.Contain("NotSupportedYet: 3"));
+        });
     }
 
     [Test]

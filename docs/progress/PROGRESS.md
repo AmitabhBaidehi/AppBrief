@@ -1213,3 +1213,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Focused verification: App tests 18/18 (0 failed, 0 skipped); unit tests 16/16 (0 failed, 0 skipped). Initial parallel build/test invocation caused transient WPF generated-file contention; the subsequent serial focused runs completed successfully. Solution build initially completed with one file-copy retry warning and 0 errors; clean serial build remains to be captured at task verification.
 - Status: Implemented; Ready for product owner review for Step 12.
 
+## Step 13 — Deliverables panel (2026-11-26)
+
+- Added the fixed-order D01–D10 and G01–G03 deliverables panel to the Documents screen, with ID, name, current status, origin and status totals.
+- Generated status is set only from the project's output index; new projects show 10 Planned and 3 NotSupportedYet rows (13 total).
+- Focused App verification: 13 tests, 0 failed, 0 skipped, including Documents screen, single-source-of-truth and visible-copy tests.
+- Status: Implemented; Ready for product owner review for Step 13.
+

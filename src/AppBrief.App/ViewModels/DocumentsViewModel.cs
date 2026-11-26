@@ -81,6 +81,9 @@ public sealed partial class DocumentRow : ObservableObject
 /// <param name="Rows">Documents in pack order.</param>
 public sealed record DocumentGroupNode(string Title, IReadOnlyList<DocumentRow> Rows);
 
+/// <summary>One deliverable shown in the project plan.</summary>
+public sealed record DeliverablePlanRow(string DeliverableId, string Name, string Status, string Origin);
+
 /// <summary>
 /// Loads the document model a row points at. The default implementation rebuilds it from the project's Fact Store,
 /// so the preview shows what the exporter writes and still works after the project is reopened (FR-UI-03).
@@ -118,6 +121,9 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     [ObservableProperty]
     private string _catalogSummary = string.Empty;
+
+    [ObservableProperty]
+    private string _deliverablePlanSummary = string.Empty;
 
     [ObservableProperty]
     private int _selectedTabIndex;
@@ -166,6 +172,9 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     /// <summary>Gets the pack tree.</summary>
     public ObservableCollection<DocumentGroupNode> Tree { get; } = new();
+
+    /// <summary>All document and diagram deliverables in fixed order.</summary>
+    public ObservableCollection<DeliverablePlanRow> DeliverablePlanRows { get; } = new();
 
     /// <summary>Selected supported document IDs, in catalog order.</summary>
     public IReadOnlySet<int> SelectedDocumentIds => Documents.Where(row => row.IsSelected).Select(row => row.Number).ToHashSet();
@@ -223,6 +232,29 @@ public sealed partial class DocumentsViewModel : ObservableObject
     public void Refresh()
     {
         var produced = ReadProducedNumbers(_inputs.WorkspaceFolder);
+        var documentStatuses = RecoveryDeliverableMapping.Documents
+            .Where(item => item.LegacyGeneratorId is { } id && produced.Contains(id))
+            .ToDictionary(item => item.DeliverableId, _ => "Generated", StringComparer.Ordinal);
+        var plan = RecoveryDeliverablePlanBuilder.Build(
+            string.IsNullOrWhiteSpace(_inputs.ProjectName) ? "current-project" : _inputs.ProjectName,
+            documentStatuses);
+        DeliverablePlanRows.Clear();
+        foreach (var item in plan.PlannedDocuments)
+        {
+            var mapping = RecoveryDeliverableMapping.Documents.Single(row => row.DeliverableId == item.DeliverableId);
+            DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, item.Status,
+                mapping.LegacyGeneratorId is null || mapping.LegacyGeneratorId == 16 ? "New" : "Existing"));
+        }
+        foreach (var item in plan.PlannedDiagrams)
+        {
+            var mapping = RecoveryDeliverableMapping.Diagrams.Single(row => row.DeliverableId == item.DeliverableId);
+            DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, item.Status,
+                mapping.ExistingOutputReference is null ? "New" : "Existing"));
+        }
+        DeliverablePlanSummary = string.Join(" · ", DeliverablePlanRows
+            .GroupBy(row => row.Status, StringComparer.Ordinal)
+            .OrderBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => $"{group.Key}: {group.Count()}"));
 
         Tree.Clear();
         foreach (var pack in DeliverableCatalog.Packs)
