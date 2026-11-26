@@ -17,4 +17,7 @@
     <Project Path="tests/AppBrief.Tests.Golden/AppBrief.Tests.Golden.csproj" />
     <Project Path="tests/AppBrief.Tests.Unit/AppBrief.Tests.Unit.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AppBrief.ProviderCheck/AppBrief.ProviderCheck.csproj" />
+  </Folder>
 </Solution>

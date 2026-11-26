@@ -93,6 +93,19 @@ public sealed class ProviderGuardrailTests
     }
 
     [Test]
+    public void LocalOnly_BlocksRemoteOllamaCapabilityDiscoveryBeforeHttp()
+    {
+        using var handler = new ScriptedMockHttpMessageHandler(new[] { MockHttpScenario.ValidOutput });
+        using var client = new HttpClient(handler);
+        var profile = new ProviderProfile("remote-ollama", "ollama", new Uri("http://ollama-host:11434"), "", null, false, "test");
+        var runtime = ProviderAccessGate.Create(profile, ProjectProcessingPolicy.Default, client);
+
+        Assert.ThrowsAsync<ProviderAccessDeniedException>(async () =>
+            await runtime.DiscoverCapabilitiesAsync(CancellationToken.None));
+        Assert.That(handler.RequestCount, Is.Zero);
+    }
+
+    [Test]
     public async Task LocalOnly_AllowsLoopbackProviderWithoutAnyNonLocalDestination()
     {
         using var handler = new ScriptedMockHttpMessageHandler(new[] { MockHttpScenario.ValidOutput });
@@ -224,6 +237,36 @@ public sealed class ProviderGuardrailTests
             var project = workspace.ReadProjectFile(workspaceRoot);
 
             Assert.That(project.ProcessingPolicy, Is.EqualTo(ProjectProcessingPolicy.Default));
+        }
+        finally
+        {
+            if (Directory.Exists(workspaceRoot))
+            {
+                Directory.Delete(workspaceRoot, recursive: true);
+            }
+        }
+    }
+
+    [Test]
+    public void WorkspacePersistsCloudConsentTimestampAndDisclosure()
+    {
+        var workspaceRoot = Path.Combine(Path.GetTempPath(), "AppBrief-provider-consent-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var workspace = new WorkspaceService();
+            workspace.CreateWorkspace(workspaceRoot, "Synthetic consent test");
+            var project = workspace.ReadProjectFile(workspaceRoot);
+            var policy = GrantedPolicy(DataClassification.Synthetic);
+            workspace.SaveProjectFile(workspaceRoot, project with { ProcessingPolicy = policy });
+
+            var persisted = workspace.ReadProjectFile(workspaceRoot).ProcessingPolicy;
+            Assert.Multiple(() =>
+            {
+                Assert.That(persisted?.Mode, Is.EqualTo(ProcessingMode.CloudAllowed));
+                Assert.That(persisted?.Classification, Is.EqualTo(DataClassification.Synthetic));
+                Assert.That(persisted?.CloudConsentRecordedAtUtc, Is.EqualTo(policy.CloudConsentRecordedAtUtc));
+                Assert.That(persisted?.CloudDisclosureText, Is.EqualTo(policy.CloudDisclosureText));
+            });
         }
         finally
         {

@@ -43,3 +43,10 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - `ProviderStatus` reports mode, classification, provider ID and model; `ProviderRuntime.StatusFor(request)` reflects a per-request model override.
 - Provider errors do not include response bodies or exception messages. API keys are resolved only from the profile-named environment variable, held on the request Authorization header, and are not written to profiles, workspace state, logs or result JSON. No provider logging surface exists in this implementation.
 - `CitationValidator.ValidateJson` validates raw JSON before DTO deserialization. This catches malformed JSON and unknown fields; parseable schema-invalid statements are downgraded, while malformed text is rejected with zero accepted statements.
+
+## ProviderCheck — Recovery Plan v1.2 Phase C
+
+- `tools/AppBrief.ProviderCheck` loads the checked-in profile list and synthetic fixture and reuses `ProviderAccessGate`, the selected provider, `ContractSchemaValidator`, and `CitationValidator`.
+- Cloud profiles require the explicit `--synthetic` switch. The CLI can override model/base URL, and resolves an empty Ollama model from gated `/api/tags` discovery. Remote Ollama endpoints are blocked in LocalOnly unless the operator explicitly selects synthetic mode.
+- Each run creates one `verify-<profile>-<yyyyMMdd-HHmm>.json` artifact using `CreateNew`; output contains no API key. The summary reports model, elapsed time, token counts/rate, schema/citation counts, injected fake-ID and wrong-anchor checks, and optional nvidia-smi peak VRAM.
+- The mock-profile offline smoke run returned a schema-valid 636-word section, 8/8 structurally valid and anchor-valid statements, and successful fake-ID/wrong-anchor probes. Live Ollama/cloud calls remain Not verified; the Product Owner must run production checks.

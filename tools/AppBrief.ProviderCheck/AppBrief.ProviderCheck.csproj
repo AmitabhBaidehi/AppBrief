@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/AppBrief.Core/AppBrief.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../../appbrief.providers.json" Link="appbrief.providers.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../fixtures/ai/sample-evidence-bundle.json" Link="fixtures/ai/sample-evidence-bundle.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

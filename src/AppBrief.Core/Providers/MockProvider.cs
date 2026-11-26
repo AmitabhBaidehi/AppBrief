@@ -41,16 +41,21 @@ public sealed class ScriptedMockHttpMessageHandler : HttpMessageHandler
 {
     private readonly Queue<MockHttpScenario> _scenarios;
     private readonly TimeSpan _slowResponseDelay;
+    private readonly string? _validOutputJson;
     private readonly object _sync = new();
     private int _requestCount;
     private string? _lastRequestJson;
     private Uri? _lastRequestUri;
 
-    public ScriptedMockHttpMessageHandler(IEnumerable<MockHttpScenario> scenarios, TimeSpan? slowResponseDelay = null)
+    public ScriptedMockHttpMessageHandler(
+        IEnumerable<MockHttpScenario> scenarios,
+        TimeSpan? slowResponseDelay = null,
+        string? validOutputJson = null)
     {
         ArgumentNullException.ThrowIfNull(scenarios);
         _scenarios = new Queue<MockHttpScenario>(scenarios);
         _slowResponseDelay = slowResponseDelay ?? TimeSpan.FromMilliseconds(150);
+        _validOutputJson = validOutputJson;
     }
 
     public int RequestCount => Volatile.Read(ref _requestCount);
@@ -101,7 +106,9 @@ public sealed class ScriptedMockHttpMessageHandler : HttpMessageHandler
 
         if (request.RequestUri?.AbsolutePath.EndsWith("/api/chat", StringComparison.Ordinal) == true)
         {
-            var output = GetCompletionContent(scenario);
+            var output = scenario == MockHttpScenario.ValidOutput && _validOutputJson is not null
+                ? _validOutputJson
+                : GetCompletionContent(scenario);
             var ollamaResponse = new
             {
                 model = "qwen2.5:14b",
@@ -113,12 +120,16 @@ public sealed class ScriptedMockHttpMessageHandler : HttpMessageHandler
             return JsonResponse(System.Text.Json.JsonSerializer.Serialize(ollamaResponse));
         }
 
-        var content = GetCompletionContent(scenario);
+        var content = scenario == MockHttpScenario.ValidOutput && _validOutputJson is not null
+            ? _validOutputJson
+            : GetCompletionContent(scenario);
+        var inputTokens = _validOutputJson is null ? 40 : Math.Max(1, (_lastRequestJson?.Length ?? 0) / 4);
+        var outputTokens = _validOutputJson is null ? 18 : Math.Max(1, content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length);
         var response = new
         {
             model = "mock-scripted",
             choices = new[] { new { message = new { role = "assistant", content }, finish_reason = "stop" } },
-            usage = new { prompt_tokens = 40, completion_tokens = 18, total_tokens = 58 }
+            usage = new { prompt_tokens = inputTokens, completion_tokens = outputTokens, total_tokens = inputTokens + outputTokens }
         };
         return JsonResponse(System.Text.Json.JsonSerializer.Serialize(response));
     }

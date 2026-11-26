@@ -16,7 +16,10 @@ public static class ProviderAccessGate
         var provider = ProviderFactory.Create(profile, httpClient);
         return new ProviderRuntime(
             new GatedProvider(profile, policy, provider),
-            new ProviderStatus(policy.Mode, policy.Classification, profile.Id, profile.ModelId));
+            new ProviderStatus(policy.Mode, policy.Classification, profile.Id, profile.ModelId),
+            provider is OllamaProvider ollama
+                ? cancellationToken => DiscoverCapabilitiesAsync(profile, policy, ollama, cancellationToken)
+                : null);
     }
 
     private sealed class GatedProvider(
@@ -75,10 +78,33 @@ public static class ProviderAccessGate
 
         return null;
     }
+
+    private static async Task<ProviderCapabilities> DiscoverCapabilitiesAsync(
+        ProviderProfile profile,
+        ProjectProcessingPolicy policy,
+        OllamaProvider provider,
+        CancellationToken cancellationToken)
+    {
+        var denial = GetDenial(profile, policy);
+        if (denial is not null)
+        {
+            throw new ProviderAccessDeniedException(denial.Value.Code, denial.Value.Message);
+        }
+
+        return await provider.DiscoverCapabilitiesAsync(cancellationToken).ConfigureAwait(false);
+    }
 }
 
-public sealed record ProviderRuntime(ITextGenerationProvider Provider, ProviderStatus Status)
+public sealed record ProviderRuntime(
+    ITextGenerationProvider Provider,
+    ProviderStatus Status,
+    Func<CancellationToken, Task<ProviderCapabilities>>? CapabilityDiscovery = null)
 {
+    public Task<ProviderCapabilities> DiscoverCapabilitiesAsync(CancellationToken cancellationToken) =>
+        CapabilityDiscovery is null
+            ? Task.FromResult(Provider.GetCapabilities())
+            : CapabilityDiscovery(cancellationToken);
+
     public ProviderStatus StatusFor(GenerationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -87,4 +113,26 @@ public sealed record ProviderRuntime(ITextGenerationProvider Provider, ProviderS
             ModelTag = !string.IsNullOrWhiteSpace(request.ModelTag) ? request.ModelTag : Status.ModelTag
         };
     }
+}
+
+public sealed class ProviderAccessDeniedException : InvalidOperationException
+{
+    public ProviderAccessDeniedException() : this("PROVIDER_ACCESS_DENIED", "Provider access denied.") { }
+
+    public ProviderAccessDeniedException(string message) : this("PROVIDER_ACCESS_DENIED", message) { }
+
+    public ProviderAccessDeniedException(string message, Exception innerException)
+        : this("PROVIDER_ACCESS_DENIED", message, innerException) { }
+
+    internal ProviderAccessDeniedException(string code, string message) : base(message)
+    {
+        Code = code;
+    }
+
+    private ProviderAccessDeniedException(string code, string message, Exception innerException) : base(message, innerException)
+    {
+        Code = code;
+    }
+
+    public string Code { get; }
 }

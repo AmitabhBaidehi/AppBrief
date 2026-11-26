@@ -1166,3 +1166,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Added a selected-provider gate and status snapshot (mode, classification, provider ID, model). Selection never falls back to another provider. API key values remain environment-only; failure responses use fixed messages and the canary test verified no secret in serialized results.
 - Added raw JSON validation to `CitationValidator` so schema checks see unknown fields before deserialization drops them. Fake IDs and wrong anchors are rejected/downgraded; extra fields are schema-rejected/downgraded; malformed model JSON is rejected without accepting a statement.
 - Release build: 0 warnings, 0 errors. New provider/guardrail tests: **22 passed, 0 failed, 0 skipped**. Visible-copy test: **1 passed, 0 failed, 0 skipped**. Phase 0 Inputs/supplied-document tests: **21 passed, 0 failed, 0 skipped**. No live provider calls; live: Not verified.
+
+### Recovery provider Phase C / ProviderCheck (2026-11-26)
+
+- Added `tools/AppBrief.ProviderCheck` to the solution. It reuses profiles, provider factory/gate, schema validator and `CitationValidator`; accepts `--profile`, `--model`, `--baseurl`, `--synthetic`. Cloud profiles require `--synthetic`; no automatic provider fallback.
+- Added the self-contained 8-fact synthetic EvidenceBundle fixture. The tool requests one 500–800 word AISectionOutput, writes one timestamped verification JSON file without credentials, reports token/timing/schema/citation/probe metrics, and samples `nvidia-smi` during Ollama runs when available.
+- Offline mock run: 636 words; schema valid; citations structural 8/8 and anchors 8/8; fake-ID rejected Y; wrong-anchor flagged Y; artifact emitted. Peak VRAM N/A for mock. No live provider calls; live: Not verified.
+- Final requested verification: Release build 0 warnings, 0 errors; provider/guardrail tests **24 passed, 0 failed, 0 skipped**; visible-copy test **1 passed, 0 failed, 0 skipped**. No full suite or live calls.

@@ -1,0 +1,21 @@
+{
+  "bundleId": "BUNDLE-SYNTH-001",
+  "projectId": "PROJECT-SYNTH-001",
+  "taskType": "ProjectSummary",
+  "facts": [
+    { "factId": "FACT-ORDERS", "factType": "Table", "name": "dbo.Orders", "summary": "Orders table stores OrderId, CustomerId, OrderDate, OrderStatus, and TotalAmount columns.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-DB", "location": { "filePath": "synthetic-schema.sql", "startOffset": 100, "endOffset": 180 } }] },
+    { "factId": "FACT-CUSTOMERS", "factType": "Table", "name": "dbo.Customers", "summary": "Customers table stores CustomerId, DisplayName, and EmailAddress columns.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-DB", "location": { "filePath": "synthetic-schema.sql", "startOffset": 200, "endOffset": 280 } }] },
+    { "factId": "FACT-ORDERITEMS", "factType": "Table", "name": "dbo.OrderItems", "summary": "OrderItems table stores OrderItemId, OrderId, ProductId, Quantity, and UnitPrice columns.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-DB", "location": { "filePath": "synthetic-schema.sql", "startOffset": 300, "endOffset": 380 } }] },
+    { "factId": "FACT-PRODUCTS", "factType": "Table", "name": "dbo.Products", "summary": "Products table stores ProductId, ProductName, CategoryName, and UnitPrice columns.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-DB", "location": { "filePath": "synthetic-schema.sql", "startOffset": 400, "endOffset": 480 } }] },
+    { "factId": "FACT-ORDERSERVICE", "factType": "Class", "name": "OrderService", "summary": "OrderService class exposes CreateOrder and GetOrder methods and validates order requests.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-CODE", "location": { "filePath": "src/OrderService.cs", "startOffset": 100, "endOffset": 500 } }] },
+    { "factId": "FACT-ORDERROUTE", "factType": "Route", "name": "/api/orders", "summary": "GET /api/orders lists orders and POST /api/orders creates an order.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-CODE", "location": { "filePath": "src/OrdersController.cs", "startOffset": 10, "endOffset": 250 } }] },
+    { "factId": "FACT-ORDERSTATUS", "factType": "Enum", "name": "OrderStatus", "summary": "OrderStatus enum contains Pending, Shipped, and Cancelled values.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-CODE", "location": { "filePath": "src/OrderStatus.cs", "startOffset": 0, "endOffset": 100 } }] },
+    { "factId": "FACT-ORDERREPOSITORY", "factType": "Class", "name": "OrderRepository", "summary": "OrderRepository class reads and writes the Orders and OrderItems tables.", "sourceRefs": [{ "assetId": "ASSET-SYNTH-CODE", "location": { "filePath": "src/OrderRepository.cs", "startOffset": 50, "endOffset": 350 } }] }
+  ],
+  "claims": [],
+  "allowedFactIds": ["FACT-ORDERS", "FACT-CUSTOMERS", "FACT-ORDERITEMS", "FACT-PRODUCTS", "FACT-ORDERSERVICE", "FACT-ORDERROUTE", "FACT-ORDERSTATUS", "FACT-ORDERREPOSITORY"],
+  "allowedClaimIds": [],
+  "maxInputTokens": 4096,
+  "promptTemplateVersion": "provider-check-v1",
+  "createdAt": "2026-11-26T12:00:00Z"
+}
