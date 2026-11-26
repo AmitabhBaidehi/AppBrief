@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AppBrief.Contracts.Generation;
 using AppBrief.Contracts.Workspace;
 
 namespace AppBrief.Core.Workspace;
@@ -50,7 +51,8 @@ public sealed class WorkspaceService : IWorkspaceService
             ClientLabel: string.IsNullOrWhiteSpace(clientLabel) ? null : clientLabel.Trim(),
             InputPaths: inputPaths?.ToList() ?? new List<string>(),
             CreatedAtUtc: DateTimeOffset.UtcNow,
-            LastOpenedAtUtc: DateTimeOffset.UtcNow
+            LastOpenedAtUtc: DateTimeOffset.UtcNow,
+            ProcessingPolicy: ProjectProcessingPolicy.Default
         );
 
         SaveProjectFile(fullRoot, projectFile);

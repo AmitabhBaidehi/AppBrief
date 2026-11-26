@@ -1159,3 +1159,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Added OpenAI-compatible and Ollama `ITextGenerationProvider` implementations with built-in `HttpClient`/`System.Text.Json`, bounded single retries for transient failures, `Retry-After` support, token usage and finish metadata. Schema-invalid AISectionOutput gets one correction request with only validation errors appended.
 - Added no-secret root provider profiles for Gemini, Groq, OpenRouter, NVIDIA, Ollama and mock. Cloud model IDs remain empty; service base URLs are labeled not live-verified. Ollama base URL and context are configurable; `/api/tags` discovery is available.
 - Added scripted mock HTTP scenarios and provider tests. Release build: 0 warnings, 0 errors. Provider-specific tests: **10 passed, 0 failed, 0 skipped**. No live requests; live service: Not verified. Phase B safety-gate tests follow in the next step.
+
+### Recovery provider Phase B / guardrails (2026-11-26)
+
+- Added persisted per-workspace `ProjectProcessingPolicy` with LocalOnly + Confidential defaults. Cloud access records an opt-in timestamp and disclosure text; cloud requests require CloudAllowed + Synthetic + recorded consent. LocalOnly rejects non-loopback hosts before the HTTP handler is invoked.
+- Added a selected-provider gate and status snapshot (mode, classification, provider ID, model). Selection never falls back to another provider. API key values remain environment-only; failure responses use fixed messages and the canary test verified no secret in serialized results.
+- Added raw JSON validation to `CitationValidator` so schema checks see unknown fields before deserialization drops them. Fake IDs and wrong anchors are rejected/downgraded; extra fields are schema-rejected/downgraded; malformed model JSON is rejected without accepting a statement.
+- Release build: 0 warnings, 0 errors. New provider/guardrail tests: **22 passed, 0 failed, 0 skipped**. Visible-copy test: **1 passed, 0 failed, 0 skipped**. Phase 0 Inputs/supplied-document tests: **21 passed, 0 failed, 0 skipped**. No live provider calls; live: Not verified.

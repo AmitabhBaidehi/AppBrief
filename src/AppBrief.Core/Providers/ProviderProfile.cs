@@ -8,7 +8,23 @@ public sealed record ProviderProfile(
     string? ApiKeyEnvVar,
     bool IsCloud,
     string Comment,
-    int? NumContext = null);
+    int? NumContext = null)
+{
+    public void Validate()
+    {
+        if (string.IsNullOrWhiteSpace(Id) || string.IsNullOrWhiteSpace(Kind) || !BaseUrl.IsAbsoluteUri ||
+            (BaseUrl.Scheme != Uri.UriSchemeHttp && BaseUrl.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(BaseUrl.UserInfo) || !string.IsNullOrEmpty(BaseUrl.Query) || !string.IsNullOrEmpty(BaseUrl.Fragment))
+        {
+            throw new ArgumentException("Provider profile requires an absolute HTTP(S) base URL without embedded credentials or query data.");
+        }
+
+        if (IsCloud && string.IsNullOrWhiteSpace(ApiKeyEnvVar))
+        {
+            throw new ArgumentException("Cloud provider profiles must name an API key environment variable.");
+        }
+    }
+}
 
 public sealed class ProviderProfileCatalog
 {
@@ -22,15 +38,12 @@ public sealed class ProviderProfileCatalog
         var dictionary = new Dictionary<string, ProviderProfile>(StringComparer.OrdinalIgnoreCase);
         foreach (var profile in profiles)
         {
+            profile.Validate();
             if (string.IsNullOrWhiteSpace(profile.Id) || !dictionary.TryAdd(profile.Id, profile))
             {
                 throw new ArgumentException("Provider profile IDs must be non-empty and unique.", nameof(profiles));
             }
 
-            if (profile.IsCloud && string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar))
-            {
-                throw new ArgumentException($"Cloud provider profile '{profile.Id}' must name its key environment variable.", nameof(profiles));
-            }
         }
 
         _profiles = dictionary;

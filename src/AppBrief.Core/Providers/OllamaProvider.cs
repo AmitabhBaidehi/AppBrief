@@ -14,6 +14,7 @@ public sealed class OllamaProvider : ITextGenerationProvider
     public OllamaProvider(ProviderProfile profile, HttpClient httpClient, TimeProvider? timeProvider = null, TimeSpan? retryDelay = null)
     {
         _profile = profile ?? throw new ArgumentNullException(nameof(profile));
+        _profile.Validate();
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _timeProvider = timeProvider ?? TimeProvider.System;
         _retryDelay = retryDelay ?? TimeSpan.FromMilliseconds(100);

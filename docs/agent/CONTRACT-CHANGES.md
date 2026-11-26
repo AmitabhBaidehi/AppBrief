@@ -35,3 +35,11 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - `OllamaProvider` uses `/api/chat` with `stream=false`, JSON format, temperature, `num_predict`, and configurable `num_ctx`; `/api/tags` discovery returns an installed model tag. The production Ollama host/model remains unverified on this development PC.
 - Transient failures get at most one retry; `Retry-After` is honored. Schema-invalid AISectionOutput receives at most one correction request containing validation errors. `GenerationResult` includes optional finish metadata while preserving old constructor call sites.
 - `ScriptedMockHttpMessageHandler` drives offline protocol scenarios; it creates no socket. No provider was called live.
+
+## Cloud/offline guardrails — Recovery Plan v1.2 Phase B
+
+- New workspaces store `ProjectProcessingPolicy` with LocalOnly + Confidential defaults. Existing manifests without this optional field resolve to the same default. Workspace autosave preserves the policy.
+- A cloud provider is allowed only for CloudAllowed + Synthetic projects with a timestamped opt-in and disclosure. LocalOnly also denies any configured non-loopback host before the request handler runs. The selected provider is the only provider used; no fallback is present.
+- `ProviderStatus` reports mode, classification, provider ID and model; `ProviderRuntime.StatusFor(request)` reflects a per-request model override.
+- Provider errors do not include response bodies or exception messages. API keys are resolved only from the profile-named environment variable, held on the request Authorization header, and are not written to profiles, workspace state, logs or result JSON. No provider logging surface exists in this implementation.
+- `CitationValidator.ValidateJson` validates raw JSON before DTO deserialization. This catches malformed JSON and unknown fields; parseable schema-invalid statements are downgraded, while malformed text is rejected with zero accepted statements.

@@ -1,3 +1,5 @@
+using AppBrief.Contracts.Generation;
+
 namespace AppBrief.Contracts.Workspace;
 
 /// <summary>
@@ -16,7 +18,8 @@ public sealed record WorkspaceProjectFile(
     IReadOnlyList<string>? InputPaths = null,
     DateTimeOffset? CreatedAtUtc = null,
     DateTimeOffset? LastOpenedAtUtc = null,
-    IReadOnlyList<SuppliedDocumentEntry>? SuppliedDocuments = null);
+    IReadOnlyList<SuppliedDocumentEntry>? SuppliedDocuments = null,
+    ProjectProcessingPolicy? ProcessingPolicy = null);
 
 /// <summary>
 /// Resolved paths within an initialized or opened workspace folder layout (SRS Section 12).

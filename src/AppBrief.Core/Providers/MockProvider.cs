@@ -44,6 +44,7 @@ public sealed class ScriptedMockHttpMessageHandler : HttpMessageHandler
     private readonly object _sync = new();
     private int _requestCount;
     private string? _lastRequestJson;
+    private Uri? _lastRequestUri;
 
     public ScriptedMockHttpMessageHandler(IEnumerable<MockHttpScenario> scenarios, TimeSpan? slowResponseDelay = null)
     {
@@ -54,10 +55,12 @@ public sealed class ScriptedMockHttpMessageHandler : HttpMessageHandler
 
     public int RequestCount => Volatile.Read(ref _requestCount);
     public string? LastRequestJson => Volatile.Read(ref _lastRequestJson);
+    public Uri? LastRequestUri => Volatile.Read(ref _lastRequestUri);
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref _requestCount);
+        Volatile.Write(ref _lastRequestUri, request.RequestUri);
         if (request.Content is not null)
         {
             Volatile.Write(ref _lastRequestJson, await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));

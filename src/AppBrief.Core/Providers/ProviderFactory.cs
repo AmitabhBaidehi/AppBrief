@@ -8,6 +8,7 @@ public static class ProviderFactory
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(httpClient);
+        profile.Validate();
 
         return profile.Kind.ToUpperInvariant() switch
         {

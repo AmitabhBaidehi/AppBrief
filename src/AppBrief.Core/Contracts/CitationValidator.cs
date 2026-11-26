@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AppBrief.Contracts.Ai;
 using AppBrief.Contracts.Generation;
+using AppBrief.Contracts.Serialization;
 
 namespace AppBrief.Core.Contracts;
 
@@ -150,6 +151,76 @@ public sealed class CitationValidator : ICitationValidator
             structurallyValidCount,
             anchorValidCount,
             acceptedCount);
+    }
+
+    /// <summary>Validates raw provider JSON before deserialization can discard unknown fields.</summary>
+    public CitationValidationResult ValidateJson(
+        string outputJson,
+        EvidenceBundle bundle,
+        IReadOnlyDictionary<string, FactRecord> factStore,
+        IReadOnlyDictionary<string, ClaimRecord> claimStore) =>
+        ValidateJson(outputJson, bundle, factStore, claimStore, out _);
+
+    public CitationValidationResult ValidateJson(
+        string outputJson,
+        EvidenceBundle bundle,
+        IReadOnlyDictionary<string, FactRecord> factStore,
+        IReadOnlyDictionary<string, ClaimRecord> claimStore,
+        out AISectionOutput? normalizedOutput)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputJson);
+        ArgumentNullException.ThrowIfNull(bundle);
+        ArgumentNullException.ThrowIfNull(factStore);
+        ArgumentNullException.ThrowIfNull(claimStore);
+
+        var schemaResult = _schemaValidator.ValidateJson(ContractSchema.AISectionOutput, outputJson);
+        AISectionOutput? output = null;
+        try
+        {
+            output = ContractJsonSerializer.Deserialize<AISectionOutput>(outputJson);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Invalid JSON has no safe statement structure to mutate or accept.
+            output = null;
+        }
+
+        if (!schemaResult.IsValid)
+        {
+            var count = output?.Statements?.Count ?? 0;
+            if (output?.Statements is not null)
+            {
+                for (var index = 0; index < output.Statements.Count; index++)
+                {
+                    output.Statements[index] = output.Statements[index] with
+                    {
+                        Classification = "Unknown",
+                        ReviewRequired = true
+                    };
+                }
+            }
+
+            normalizedOutput = output;
+            return new CitationValidationResult(
+                false,
+                new[] { new CitationIssue(string.Empty, CitationIssueCodes.SchemaInvalid, "AI section output does not satisfy its JSON schema.", null) },
+                count,
+                0,
+                0,
+                0);
+        }
+
+        if (output is null)
+        {
+            normalizedOutput = null;
+            return new CitationValidationResult(false,
+                new[] { new CitationIssue(string.Empty, CitationIssueCodes.SchemaInvalid, "AI section output could not be parsed.", null) },
+                0, 0, 0, 0);
+        }
+
+        var result = Validate(output, bundle, factStore, claimStore);
+        normalizedOutput = output;
+        return result;
     }
 
     private static IReadOnlyList<string> ExtractAnchors(string text)

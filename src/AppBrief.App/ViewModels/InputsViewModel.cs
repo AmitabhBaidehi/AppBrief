@@ -974,7 +974,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 InputPaths: InputPaths(),
                 CreatedAtUtc: existing.CreatedAtUtc,
                 LastOpenedAtUtc: DateTimeOffset.UtcNow,
-                SuppliedDocuments: SuppliedDocuments.Select(row => row.Entry).ToList());
+                SuppliedDocuments: SuppliedDocuments.Select(row => row.Entry).ToList(),
+                ProcessingPolicy: existing.ProcessingPolicy ?? AppBrief.Contracts.Generation.ProjectProcessingPolicy.Default);
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
             if (notifyUser)

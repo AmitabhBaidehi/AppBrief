@@ -24,6 +24,7 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
         TimeSpan? retryDelay = null)
     {
         _profile = profile ?? throw new ArgumentNullException(nameof(profile));
+        _profile.Validate();
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _apiKeyResolver = apiKeyResolver ?? (() => string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar)
             ? null
