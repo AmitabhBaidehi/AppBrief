@@ -1185,3 +1185,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Added the legacy-to-recovery mapping and registry-driven plan builder. Legacy IDs 1/2/3/4/5/15 map to D02/D06/D07/D08/D09/D10; D01/D03/D04/D05 have no legacy generator in this phase.
 - D06 currently embeds ERD images in Section 8, so G01 records that source mapping; G01–G03 plan rows remain Planned pending per-workspace outputs. D03/D04/D05 are NotSupportedYet; existing registered documents default Planned.
 - Added allowed per-row status overrides and row-derived status counts. Release build: 0 warnings, 0 errors. New plan tests: **3 passed, 0 failed, 0 skipped**; plan validates against the fixed 10-document + 3-diagram schema and status totals reconcile to 13 rows.
+
+### Recovery thin-slice Phase B / Step 9 — D01 evidence and AI section (2026-11-26)
+
+- Added `ProjectOverviewDocumentProducer`: stable bounded Fact Store selection, secret-masked `ProjectSummary.v1` EvidenceBundle, hashed bundle/cache key, provider generation behind an injected `ProviderRuntime`, schema/citation validation, cache/replay, and deterministic Extracted fallback.
+- Cache entries contain provider/model, original timestamp, token counts, source, and raw schema-valid output; replay miss does not call a provider. Provider exceptions/errors and rejected schema output fall back with a visible reason.
+- D01 blocks retain classification in the wire DocumentModel and DOCX. The schema validates D01 as `ProjectOverview`; provenance table uses Fact Store source locations.
+
+

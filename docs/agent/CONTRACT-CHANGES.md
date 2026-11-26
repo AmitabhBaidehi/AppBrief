@@ -57,3 +57,11 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - The registry-driven plan uses `Planned` for registered generators and `NotSupportedYet` for unmapped documents. Runtime status overrides are restricted to the deliverable-plan schema enum and known IDs.
 - Existing D06 output may embed database ERD imagery under Section 8; G01 maps to that current output reference. G02/G03 have no equivalent existing output. All diagram plan rows remain `Planned` until a workspace run reports otherwise.
 - `RecoveryDeliverablePlanBuilder.CountRows` derives status totals from document and diagram rows; totals reconcile with the contract's ten documents and three diagrams.
+
+## Recovery thin slice — D01 Project Overview
+
+- Added registry ID 16 for D01 and mapped it to schema document type `ProjectOverview` (`DOC-16`). The mapping is a recovery deliverable mapping; legacy IDs 1/2/3/4/5/15 remain mapped to D02/D06/D07/D08/D09/D10. D03/D04/D05 remain unsupported.
+- `WorkspaceProjectFile` adds optional `ProviderProfileId`, `ProviderModelTag`, and `AiReplayOnly`; old workspace files retain LocalOnly/Confidential and default to the Ollama profile. `PipelineRunHost` uses existing `IDocumentProducer` / `DocumentWritingStage`, with the provider kept behind `ProviderAccessGate`.
+- `ProjectOverviewDocumentProducer` reads deterministic Fact Store facts, masks secret values, builds a token-bounded bundle with stable hash and allow-list, calls `ProjectSummary.v1`, validates raw JSON/citations, and stores/replays cache entries under `outputs/ai-cache`. Replay misses and provider/schema failures use Extracted-only facts with an explicit unavailability note.
+- Added `ClassifiedParagraphElement` so AISectionOutput classification is preserved in DOCX labels and in the DocumentModel contract. EvidenceBased maps to wire `Extracted`; AIInference maps to `AIInference`; downgraded statements map to `Unknown` and include validator issue codes. DOCX remains editable OpenXML.
+- End-to-end fixture run: 67 included evidence facts, estimated 7,928 input tokens of 8,000; mock-only, no network. DOCX schema errors: 0. Generated artifact path and extracted text are recorded in `docs/progress/PROGRESS.md` and the task report. Provider production/live behavior, full suite, and visual review remain Not verified.

@@ -74,6 +74,10 @@ public static class DocxDocumentWriter
                         body.AppendChild(CreateParagraph(p.Text, p.Confidence));
                         break;
 
+                    case ClassifiedParagraphElement p:
+                        body.AppendChild(CreateParagraph($"[{p.Classification}] {p.Text}", DocumentElementConfidence.None));
+                        break;
+
                     case TableElement tbl:
                         if (!string.IsNullOrWhiteSpace(tbl.Caption))
                         {

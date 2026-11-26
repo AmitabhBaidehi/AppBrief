@@ -18,6 +18,9 @@ public sealed record ParagraphElement(
     string Text,
     DocumentElementConfidence Confidence = DocumentElementConfidence.None) : DocumentElement;
 
+/// <summary>A D01 paragraph whose Tier A classification must survive wire serialization.</summary>
+public sealed record ClassifiedParagraphElement(string Text, string Classification, string? ContractClassification = null) : DocumentElement;
+
 public sealed record TableCell(string Text);
 
 public sealed record TableRow(IReadOnlyList<TableCell> Cells);

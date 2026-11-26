@@ -1,0 +1,268 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Globalization;
+using AppBrief.Contracts.Ai;
+using AppBrief.Contracts.Facts;
+using AppBrief.Contracts.Generation;
+using AppBrief.Contracts.Serialization;
+using AppBrief.Core.Contracts;
+using AppBrief.Core.Providers;
+using AppBrief.Core.Security;
+using AppBrief.Documents.Catalog;
+using AppBrief.Documents.Model;
+using AppBrief.Documents.Naming;
+using AppBrief.Documents.Writers;
+
+namespace AppBrief.Documents.Stages;
+
+/// <summary>D01 thin slice: deterministic Fact Store evidence, gated generation, cache/replay and editable exports.</summary>
+public sealed class ProjectOverviewDocumentProducer : IDocumentProducer
+{
+    public const string PromptTemplateVersion = "ProjectSummary.v1";
+    private const string SectionId = "project-overview";
+    private static readonly string[] MetadataHeaders = { "Field", "Value" };
+    private static readonly string[] ValidationHeaders = { "Statements checked", "Structurally valid", "Anchor-valid", "Accepted", "Downgraded", "Rejected" };
+    private static readonly string[] TraceHeaders = { "Statement ID", "Label", "FactIds", "ClaimIds", "Source locations" };
+    private readonly IFactStore _factStore;
+    private readonly string _projectName;
+    private readonly string _projectId;
+    private readonly string _workspaceRoot;
+    private readonly ProviderRuntime _runtime;
+    private readonly string _modelTag;
+    private readonly bool _replayOnly;
+    private readonly TimeProvider _timeProvider;
+
+    public ProjectOverviewDocumentProducer(
+        IFactStore factStore,
+        string projectName,
+        string projectId,
+        string workspaceRoot,
+        ProviderRuntime runtime,
+        string? modelTag = null,
+        bool replayOnly = false,
+        TimeProvider? timeProvider = null)
+    {
+        _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
+        _projectName = projectName;
+        _projectId = projectId;
+        _workspaceRoot = workspaceRoot;
+        _runtime = runtime;
+        _modelTag = modelTag ?? runtime.Status.ModelTag;
+        _replayOnly = replayOnly;
+        _timeProvider = timeProvider ?? TimeProvider.System;
+    }
+
+    public int DocumentNumber => 16;
+    public string Title => "Project Overview";
+    public DocumentInputRequirement Requirement => DocumentInputRequirement.None;
+
+    public async ValueTask<IReadOnlyList<string>> ProduceAsync(string outputDirectory, CancellationToken cancellationToken)
+    {
+        var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
+        var bundle = BuildBundle(facts, _projectId, 8000, _timeProvider.GetUtcNow());
+        var key = ComputeCacheKey(_modelTag, bundle);
+        var cacheDirectory = Path.Combine(_workspaceRoot, "outputs", "ai-cache");
+        Directory.CreateDirectory(cacheDirectory);
+        var cachePath = Path.Combine(cacheDirectory, key + ".json");
+        var source = "Live";
+        var cachedAt = _timeProvider.GetUtcNow();
+        AISectionOutput? output = null;
+        GenerationResult? generation = null;
+        CitationValidationResult? citationResult = null;
+        string? unavailableReason = null;
+
+        if (_replayOnly)
+        {
+            if (File.Exists(cachePath))
+            {
+                try
+                {
+                    var entry = ContractJsonSerializer.Deserialize<CacheEntry>(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
+                    output = ContractJsonSerializer.Deserialize<AISectionOutput>(entry.OutputJson);
+                    generation = new GenerationResult(true, entry.OutputJson, null, null, entry.InputTokens, entry.OutputTokens, null, entry.Provider, entry.Model, "cached");
+                    cachedAt = entry.Timestamp;
+                    source = "Cached";
+                }
+                catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+                {
+                    unavailableReason = "replay cache is unreadable";
+                }
+            }
+            else unavailableReason = "replay cache miss";
+        }
+        else
+        {
+            var prompt = BuildPrompt(bundle);
+            var request = new GenerationRequest(_projectId, bundle.BundleId, SectionId, prompt, 1400, "AISectionOutput", _modelTag);
+            try
+            {
+                generation = await _runtime.Provider.GenerateAsync(request, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException)
+            {
+                unavailableReason = "provider request failed";
+            }
+            if (unavailableReason is null && (generation is null || !generation.Success || string.IsNullOrWhiteSpace(generation.OutputJson)))
+                unavailableReason = generation?.ErrorCode ?? "provider unavailable";
+            else if (unavailableReason is null && generation is not null)
+            {
+                var citations = new CitationValidator(new ContractSchemaValidator());
+                var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
+                var valid = citations.ValidateJson(generation.OutputJson!, bundle, records, new Dictionary<string, ClaimRecord>(), out var normalized);
+                citationResult = valid;
+                if (normalized is null || valid.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
+                    unavailableReason = "provider output was rejected";
+                else
+                {
+                    output = normalized;
+                    cachedAt = _timeProvider.GetUtcNow();
+                    var entry = new CacheEntry(generation.ProviderName, generation.ModelTag, cachedAt, generation.InputTokens, generation.OutputTokens, source, generation.OutputJson!);
+                    await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
+                }
+            }
+        }
+
+        if (output is not null && citationResult is null)
+        {
+            var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
+            citationResult = new CitationValidator(new ContractSchemaValidator()).Validate(output, bundle, records, new Dictionary<string, ClaimRecord>());
+        }
+        var document = BuildDocument(bundle, facts, output, generation, citationResult, source, cachedAt, unavailableReason);
+        var wire = DocumentModelContractAdapter.ToContract(document, _projectId);
+        var validation = new ContractSchemaValidator().Validate(ContractSchema.DocumentModel, wire);
+        if (!validation.IsValid) throw new InvalidDataException("D01 DocumentModel did not satisfy its schema.");
+        Directory.CreateDirectory(outputDirectory);
+        var fileName = DocumentFileNaming.GenerateFileName(_projectName, Title, document.Metadata.CreatedAtUtc, "1.0", "docx");
+        var path = Path.Combine(outputDirectory, fileName);
+        await using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            DocxDocumentWriter.Write(document, stream);
+        return new[] { path };
+    }
+
+    public static EvidenceBundle BuildBundle(IReadOnlyList<Fact> facts, string projectId, int maxInputTokens, DateTimeOffset createdAt)
+    {
+        var candidates = facts.OrderBy(f => f.Type).ThenBy(f => f.Name, StringComparer.Ordinal).ThenBy(f => f.Id.Value, StringComparer.Ordinal).ToArray();
+        var included = new List<EvidenceFact>();
+        foreach (var fact in candidates)
+        {
+            var summary = SecretMasker.Mask(fact.Name + (string.IsNullOrWhiteSpace(fact.NaturalKey) ? "" : " — " + fact.NaturalKey));
+            var evidence = new EvidenceFact(fact.Id.Value, fact.Type.ToString(), SecretMasker.Mask(fact.Name), summary,
+                new[] { new EvidenceSourceReference("workspace-source", new EvidenceSourceLocation(fact.Location.FilePath, Heading: fact.Location.DatabaseObject ?? fact.Location.DocumentLocation)) });
+            included.Add(evidence);
+            if (EstimatePromptTokens(included, projectId, maxInputTokens, createdAt) > maxInputTokens) included.RemoveAt(included.Count - 1);
+        }
+        var canonical = string.Join("\n", included.Select(f => $"{f.FactId}|{f.FactType}|{f.Name}|{f.Summary}"));
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(PromptTemplateVersion + "\n" + canonical)));
+        return new EvidenceBundle("bundle-" + hash[..24], projectId, "ProjectSummary", included, Array.Empty<EvidenceClaim>(),
+            included.Select(f => f.FactId).ToArray(), Array.Empty<string>(), maxInputTokens, PromptTemplateVersion, createdAt);
+    }
+
+    private async Task<List<Fact>> ReadFactsAsync(CancellationToken cancellationToken)
+    {
+        var facts = new List<Fact>();
+        foreach (var type in Enum.GetValues<EntityType>())
+        {
+            await foreach (var fact in _factStore.QueryByTypeAsync(type, cancellationToken).ConfigureAwait(false)) facts.Add(fact);
+        }
+        return facts.OrderBy(f => f.Type).ThenBy(f => f.Name, StringComparer.Ordinal).ThenBy(f => f.Id.Value, StringComparer.Ordinal).ToList();
+    }
+
+    private static string BuildPrompt(EvidenceBundle bundle) =>
+        $"You are writing a deterministic project overview. Use ONLY supplied facts. Cite FactIds from allowedFactIds. Classify each statement EvidenceBased, AIInference, or Unknown. Never invent IDs. Write 'Not found in analysed inputs' when evidence is absent. Return AISectionOutput JSON only. Prompt template: {PromptTemplateVersion}. Bundle: {ContractJsonSerializer.Serialize(bundle)}";
+
+    private static int EstimatePromptTokens(IReadOnlyList<EvidenceFact> facts, string projectId, int maxInputTokens, DateTimeOffset createdAt)
+    {
+        var json = ContractJsonSerializer.Serialize(new EvidenceBundle("bundle-estimate", projectId, "ProjectSummary", facts,
+            Array.Empty<EvidenceClaim>(), facts.Select(f => f.FactId).ToArray(), Array.Empty<string>(), maxInputTokens, PromptTemplateVersion, createdAt));
+        var promptPrefixLength = BuildPromptPrefixLength();
+        return (json.Length + promptPrefixLength + 3) / 4;
+    }
+
+    private static int BuildPromptPrefixLength() =>
+        $"You are writing a deterministic project overview. Use ONLY supplied facts. Cite FactIds from allowedFactIds. Classify each statement EvidenceBased, AIInference, or Unknown. Never invent IDs. Write 'Not found in analysed inputs' when evidence is absent. Return AISectionOutput JSON only. Prompt template: {PromptTemplateVersion}. Bundle: ".Length;
+
+    private DocumentModel BuildDocument(EvidenceBundle bundle, IReadOnlyList<Fact> facts, AISectionOutput? output, GenerationResult? generation, CitationValidationResult? citationResult, string source, DateTimeOffset timestamp, string? unavailable)
+    {
+        var created = _timeProvider.GetUtcNow();
+        var elements = new List<DocumentElement>();
+        var status = generation is null ? "LocalOnly" : _runtime.Status.Mode.ToString();
+        elements.Add(new HeadingElement("Generation information", 2));
+        elements.Add(new TableElement(MetadataHeaders, new[]
+        {
+            Row("Project", _projectName), Row("Processing mode", status), Row("Provider", generation?.ProviderName ?? _runtime.Status.ProviderId),
+            Row("Model", generation?.ModelTag ?? _modelTag), Row("Source", source), Row("Timestamp", timestamp.ToString("O")),
+            Row("Bundle hash", bundle.BundleId), Row("Prompt template", PromptTemplateVersion)
+        }, "Generation metadata", DocumentElementConfidence.Confirmed));
+        if (unavailable is not null) elements.Add(new ParagraphElement("AI section unavailable: " + SecretMasker.Mask(unavailable), DocumentElementConfidence.Skipped));
+        var validationCounts = new int[6];
+        var traceRows = new List<TableRow>();
+        if (output is not null)
+        {
+            validationCounts[0] = citationResult?.CheckedStatementCount ?? output.Statements.Count;
+            validationCounts[1] = citationResult?.StructurallyValidStatementCount ?? 0;
+            validationCounts[2] = citationResult?.AnchorValidStatementCount ?? 0;
+            validationCounts[3] = citationResult?.AcceptedStatementCount ?? 0;
+            validationCounts[4] = output.Statements.Count(s => s.ReviewRequired);
+            validationCounts[5] = Math.Max(0, validationCounts[0] - validationCounts[1]);
+            foreach (var statement in output.Statements)
+            {
+                var ids = statement.FactIds.Where(bundle.AllowedFactIds.Contains).ToArray();
+                if (ids.Length == 0 && statement.Classification != "Unknown") { validationCounts[5]++; continue; }
+                var label = statement.ReviewRequired ? "Unknown / NeedsReview" : statement.Classification;
+                var wireClassification = statement.ReviewRequired || statement.Classification == "Unknown"
+                    ? "Unknown"
+                    : statement.Classification == "EvidenceBased" ? "Extracted" : "AIInference";
+                elements.Add(new ClassifiedParagraphElement(SecretMasker.Mask(statement.Text), label, wireClassification));
+                foreach (var id in ids)
+                {
+                    var fact = facts.FirstOrDefault(f => f.Id.Value == id);
+                    traceRows.Add(new TableRow(new[] { Cell(statement.StatementId), Cell(label), Cell(id), Cell(string.Join(",", statement.ClaimIds)), Cell(fact?.Location.FilePath ?? fact?.Location.DatabaseObject ?? "Not recorded") }));
+                }
+            }
+            if (citationResult is not null)
+            {
+                foreach (var issue in citationResult.Issues)
+                    elements.Add(new ClassifiedParagraphElement($"{issue.Code}: statement {issue.StatementId}", "NeedsReview", "Unknown"));
+            }
+            foreach (var item in output.OpenQuestions) elements.Add(new ParagraphElement("[AIInference] Open question: " + SecretMasker.Mask(item), DocumentElementConfidence.Inferred));
+            foreach (var item in output.Limitations) elements.Add(new ParagraphElement("[AIInference] Limitation: " + SecretMasker.Mask(item), DocumentElementConfidence.Inferred));
+        }
+        else
+        {
+            if (citationResult is not null)
+            {
+                validationCounts[0] = citationResult.CheckedStatementCount;
+                validationCounts[1] = citationResult.StructurallyValidStatementCount;
+                validationCounts[2] = citationResult.AnchorValidStatementCount;
+                validationCounts[3] = citationResult.AcceptedStatementCount;
+                validationCounts[4] = citationResult.CheckedStatementCount - citationResult.AcceptedStatementCount;
+                validationCounts[5] = citationResult.CheckedStatementCount - citationResult.StructurallyValidStatementCount;
+            }
+            foreach (var fact in bundle.Facts)
+            {
+                elements.Add(new ClassifiedParagraphElement($"{fact.FactType}: {fact.Summary}", "Extracted"));
+                traceRows.Add(new TableRow(new[] { Cell(fact.FactId), Cell("Extracted"), Cell(fact.FactId), Cell(""), Cell(fact.SourceRefs.Count > 0 ? fact.SourceRefs[0].Location.FilePath ?? "Not recorded" : "Not recorded") }));
+            }
+            if (bundle.Facts.Count == 0) elements.Add(new ClassifiedParagraphElement("Not found in analysed inputs.", "Extracted"));
+        }
+        elements.Add(new HeadingElement("Validation summary", 2));
+        elements.Add(new TableElement(ValidationHeaders,
+            new[] { new TableRow(validationCounts.Select(x => Cell(x.ToString(CultureInfo.InvariantCulture))).ToArray()) }, "Validation summary", DocumentElementConfidence.Confirmed));
+        elements.Add(new HeadingElement("Traceability", 2));
+        elements.Add(new TableElement(TraceHeaders, traceRows, "Traceability appendix", DocumentElementConfidence.Confirmed));
+        elements.Add(new HeadingElement("Open questions / limitations", 2));
+        if (unavailable is not null) elements.Add(new ClassifiedParagraphElement("AI unavailable; this document contains deterministic extracted facts only.", "Extracted"));
+        if (facts.Count == 0) elements.Add(new ClassifiedParagraphElement("Not found in analysed inputs.", "Extracted"));
+        var metadata = new DocumentMetadata(Title, _projectName, "DOC-16", "1.0", created, Status: "Draft");
+        return new DocumentModel(metadata, new[] { new DocumentSection("Project Overview", elements, bundle.Facts.Select(f => f.FactId).ToArray()) });
+    }
+
+    private static string ComputeCacheKey(string model, EvidenceBundle bundle) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(PromptTemplateVersion + "|" + model + "|" + bundle.BundleId + "|" + SectionId)));
+    private static TableRow Row(string a, string b) => new(new[] { Cell(a), Cell(SecretMasker.Mask(b)) });
+    private static TableCell Cell(string value) => new(SecretMasker.Mask(value));
+    private sealed record CacheEntry(string Provider, string Model, DateTimeOffset Timestamp, int? InputTokens, int? OutputTokens, string Source, string OutputJson);
+}

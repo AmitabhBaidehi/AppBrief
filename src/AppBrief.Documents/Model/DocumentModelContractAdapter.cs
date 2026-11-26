@@ -78,6 +78,13 @@ public static class DocumentModelContractAdapter
                 new { text = paragraph.Text },
                 factIds,
                 MapClassification(paragraph.Confidence)),
+            ClassifiedParagraphElement paragraph => CreateBlock(
+                sectionIndex,
+                blockIndex,
+                "Paragraph",
+                new { text = paragraph.Text },
+                factIds,
+                paragraph.ContractClassification ?? paragraph.Classification),
             TableElement table => CreateBlock(
                 sectionIndex,
                 blockIndex,
@@ -130,6 +137,7 @@ public static class DocumentModelContractAdapter
         "DOC-04" => "InterfacesIntegrations",
         "DOC-05" => "RolesSecurity",
         "DOC-15" => "GapsRisks",
+        "DOC-16" => "ProjectOverview",
         _ => throw new NotSupportedException($"Document ID '{documentId}' has no DocumentModel contract type mapping.")
     };
 
