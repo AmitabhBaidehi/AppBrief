@@ -884,3 +884,9 @@
   work); the report lists them by family. This is a bookkeeping gap, not a claim that the work exists.
 - Stale rows corrected against existing tests: UI-01 (four screens), UI-05 (Documents reachable, Plan and Documents
   agree) and FR-PRG-05 (the tree shows a New chip and clears it when the row is opened). All three stay Partial.
+
+## Recovery Plan v1.2 adopted; previous sequencing superseded (2026-11-26)
+
+- Step 1 / WP0: tag `pre-recovery-v1.2` created at `8762425e82a19de4e5e6afdd3693273b0d429323`. Audit baseline is `5931f7f143da58cb897f76c838e3adc9227a8e97`; 70 committed paths differ. Delta report: `docs/agent/WP0-DELTA-REPORT.md`.
+- Targeted presence: six M13 generators, DocumentModel, DOCX writer, Inputs create-project flow, Documents UI, and DPAPI store are present. AI/Ollama provider and supplied-document parsers were not found. No tests run; historical cancellation-latency issue is recorded in the report.
+- Limitation: pre-existing working tree has 130 status entries; preserved. Clean status after commit cannot be asserted.
