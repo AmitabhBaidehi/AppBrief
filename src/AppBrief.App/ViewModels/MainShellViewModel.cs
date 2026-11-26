@@ -233,7 +233,8 @@ public sealed partial class MainShellViewModel : ObservableObject
         SelectedItem = NavItems[2];
         Mascot.SetState(MascotState.Scanning, "Scanning the selected application inputs.");
         await LiveRun.StartAsync(request).ConfigureAwait(true);
-        if (request.SelectedDocumentIds?.Contains(16) == true)
+        if (request.SelectedDocumentIds is { } selectedIds
+            && (selectedIds.Contains(10) || selectedIds.Contains(11) || selectedIds.Contains(12) || selectedIds.Contains(16)))
         {
             Documents.CompleteProjectOverview(LiveRun.RunState is AppRunState.Success or AppRunState.Warning);
         }
@@ -257,7 +258,7 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     private async Task StartProjectOverviewAsync(RunRequest request)
     {
-        await StartRunAsync(request with { SelectedDocumentIds = new HashSet<int> { 16 } }).ConfigureAwait(true);
+        await StartRunAsync(request with { SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 } }).ConfigureAwait(true);
         SelectedItem = NavItems[3];
     }
 

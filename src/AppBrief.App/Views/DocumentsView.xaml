@@ -221,8 +221,8 @@
                                    TextWrapping="Wrap" Margin="0,6,0,4" />
                         <TextBlock Text="{Binding DeliverablePlanSummary}" Style="{StaticResource HelperText}"
                                    TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.Name="Deliverable status counts" />
-                        <Button Content="Generate project overview" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding GenerateProjectOverviewCommand}" AutomationProperties.Name="Generate project overview" />
+                        <Button Content="Generate AI documents" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding GenerateAiDocumentsCommand}" AutomationProperties.Name="Generate AI documents" />
                         <TextBlock Text="{Binding ProjectOverviewResult}" Style="{StaticResource HelperText}"
                                    TextWrapping="Wrap" Margin="0,6,0,8" AutomationProperties.LiveSetting="Polite" />
                         <ItemsControl ItemsSource="{Binding DeliverablePlanRows}" AutomationProperties.Name="Deliverable plan">

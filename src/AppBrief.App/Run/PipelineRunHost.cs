@@ -146,7 +146,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             new ExporterDocumentProducer(5, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
             new ExporterDocumentProducer(15, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage)
         };
-        if (request.SelectedDocumentIds is null || request.SelectedDocumentIds.Contains(16))
+        var selectedAiDocument = request.SelectedDocumentIds is null
+            || request.SelectedDocumentIds.Contains(10)
+            || request.SelectedDocumentIds.Contains(11)
+            || request.SelectedDocumentIds.Contains(12)
+            || request.SelectedDocumentIds.Contains(16);
+        if (selectedAiDocument)
         {
             var profileFile = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
             var catalog = ProviderProfileCatalog.Load(profileFile);
@@ -169,6 +174,18 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 runtime,
                 projectSettings.ProviderModelTag,
                 projectSettings.AiReplayOnly));
+            foreach (var documentNumber in new[] { 10, 11, 12 })
+            {
+                producers.Add(new MultiSectionAiDocumentProducer(
+                    documentNumber,
+                    factStore,
+                    request.ProjectName,
+                    StableProjectId(layout.RootDirectory),
+                    layout.RootDirectory,
+                    runtime,
+                    projectSettings.ProviderModelTag,
+                    projectSettings.AiReplayOnly));
+            }
         }
         if (request.SelectedDocumentIds is not null)
         {

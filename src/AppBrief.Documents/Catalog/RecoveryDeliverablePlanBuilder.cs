@@ -29,9 +29,9 @@ public static class RecoveryDeliverableMapping
     {
         new RecoveryDocumentMapping("D01", 16, "Project Overview", null),
         new RecoveryDocumentMapping("D02", 1, "Inventory and Technology Stack", null),
-        new RecoveryDocumentMapping("D03", null, "No legacy generator", null),
-        new RecoveryDocumentMapping("D04", null, "No legacy generator", null),
-        new RecoveryDocumentMapping("D05", null, "No legacy generator", null),
+        new RecoveryDocumentMapping("D03", 10, "Reverse-engineered SRS", null),
+        new RecoveryDocumentMapping("D04", 11, "High-Level Design", null),
+        new RecoveryDocumentMapping("D05", 12, "Low-Level Design", null),
         new RecoveryDocumentMapping("D06", 2, "Database Documentation", null),
         new RecoveryDocumentMapping("D07", 3, "Code Structure and Architecture", null),
         new RecoveryDocumentMapping("D08", 4, "Interfaces, APIs and Integrations", null),

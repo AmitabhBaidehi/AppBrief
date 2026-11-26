@@ -1,5 +1,12 @@
 # Progress Log
 
+## Recovery v1.2 — Step 18: D03/D04/D05 and one generation action
+- **Commit**: Pending.
+- Registered document IDs 10/11/12 as D03/D04/D05 and connected all three to the multi-section producers.
+- Added one Generate AI documents action for D01/D03/D04/D05 with per-document Live/Cached/no-AI results and section progress.
+- Section plans: D01=1, D03=6, D04=5, D05=5 (17 sections total).
+- Release build: 0 warnings, 0 errors. Focused tests: App 25/0/0; Unit 53/0/0.
+
 ## Recovery v1.2 — Step 17: Multi-section AI document engine
 - **Commit**: Pending.
 - Added ordered section plans: D01=1 section, D03=6, D04=5, D05=5 (17 total).

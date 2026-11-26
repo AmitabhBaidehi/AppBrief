@@ -15,7 +15,7 @@ namespace AppBrief.Tests.App;
 public sealed class PlanCatalogTests
 {
     private static readonly string[] LayerCodes = { "L0", "L1", "L2", "L3", "L4" };
-    private static readonly int[] RegisteredDocuments = { 1, 2, 3, 4, 5, 15, 16 };
+    private static readonly int[] RegisteredDocuments = { 1, 2, 3, 4, 5, 10, 11, 12, 15, 16 };
 
     [Test]
     public void Catalog_HasSixteenDocumentsAndTwentyTwoDiagrams_InNumberOrder()
@@ -66,7 +66,7 @@ public sealed class PlanCatalogTests
         Assert.That(harness.ViewModel.HasValidCodeInput, Is.True);
         Assert.That(Row(plan, 1).Status, Is.EqualTo("Will be produced"));
         Assert.That(Row(plan, 1).WillBeProduced, Is.True);
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 6 now, 10 in later releases"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 9 now, 7 in later releases"));
     }
 
     [Test]

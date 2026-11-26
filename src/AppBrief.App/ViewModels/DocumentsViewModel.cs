@@ -107,7 +107,7 @@ public interface IDocumentPreviewSource
 /// </summary>
 public sealed partial class DocumentsViewModel : ObservableObject
 {
-    private static readonly string[] D01ReasonBreakMarkers = { "Bundle hash", "Prompt template", "Facts omitted" };
+    private static readonly string[] D01ReasonBreakMarkers = { "[Extracted]", "[Unknown]", "Validation summary", "Bundle hash", "Prompt template", "Facts omitted" };
     private readonly InputsViewModel _inputs;
     private readonly IDocumentPreviewSource _previewSource;
     private readonly IDocumentExportService? _exportService;
@@ -129,7 +129,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
     private string _deliverablePlanSummary = string.Empty;
 
     [ObservableProperty]
-    private string _projectOverviewResult = "Choose Generate project overview to create D01.";
+    private string _projectOverviewResult = "Choose Generate AI documents to create D01, D03, D04, and D05.";
 
     [ObservableProperty]
     private int _selectedTabIndex;
@@ -209,7 +209,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanGenerateProjectOverview))]
-    public void GenerateProjectOverview()
+    public void GenerateAiDocuments()
     {
         var request = _inputs.BuildRunRequest();
         if (request is null)
@@ -217,8 +217,8 @@ public sealed partial class DocumentsViewModel : ObservableObject
             ProjectOverviewResult = "Create or open a project first.";
             return;
         }
-        ProjectOverviewResult = "Generating project overview…";
-        ProjectOverviewRequested?.Invoke(this, new RunRequestedEventArgs(request with { SelectedDocumentIds = new HashSet<int> { 16 } }));
+        ProjectOverviewResult = "Generating AI documents…";
+        ProjectOverviewRequested?.Invoke(this, new RunRequestedEventArgs(request with { SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 } }));
     }
 
     public void CompleteProjectOverview(bool runSucceeded)
@@ -228,33 +228,30 @@ public sealed partial class DocumentsViewModel : ObservableObject
             ProjectOverviewResult = "Project overview was not generated. Review the run details and try again.";
             return;
         }
-        var path = ReadProducedFiles(_inputs.WorkspaceFolder).GetValueOrDefault(16)?.FirstOrDefault(File.Exists);
-        if (path is null)
+        var produced = ReadProducedFiles(_inputs.WorkspaceFolder);
+        var outcomes = new List<string>();
+        foreach (var entry in new[] { (16, "D01"), (10, "D03"), (11, "D04"), (12, "D05") })
         {
-            ProjectOverviewResult = "Project overview was not generated. Check the run details and available project inputs.";
-            return;
+            var path = produced.GetValueOrDefault(entry.Item1)?.FirstOrDefault(File.Exists);
+            if (path is null) { outcomes.Add(entry.Item2 + ": not generated"); continue; }
+            try
+            {
+                var visibleText = ReadDocxVisibleText(path);
+                var marker = "AI section unavailable:";
+                var markerIndex = visibleText.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                if (markerIndex >= 0)
+                {
+                    var reason = visibleText[(markerIndex + marker.Length)..].Split(D01ReasonBreakMarkers, StringSplitOptions.None)[0].Trim(' ', '.', ';', '\r', '\n');
+                    outcomes.Add(entry.Item2 + ": " + FormatProjectOverviewResult(false, false, string.IsNullOrWhiteSpace(reason) ? "provider unavailable" : reason));
+                }
+                else outcomes.Add(entry.Item2 + ": " + FormatProjectOverviewResult(true, visibleText.Contains("Cached", StringComparison.Ordinal), null));
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
+            {
+                outcomes.Add(entry.Item2 + ": saved; open the document to review it");
+            }
         }
-        string visibleText;
-        try
-        {
-            visibleText = ReadDocxVisibleText(path);
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
-        {
-            ProjectOverviewResult = "Project overview was saved, but its result could not be read. Open the document to review it.";
-            return;
-        }
-        if (visibleText.Contains("AI section unavailable:", StringComparison.OrdinalIgnoreCase))
-        {
-            var marker = "AI section unavailable:";
-            var start = visibleText.IndexOf(marker, StringComparison.OrdinalIgnoreCase) + marker.Length;
-            var reason = visibleText[start..].Split(D01ReasonBreakMarkers, StringSplitOptions.None)[0].Trim(' ', '.', ';', '\r', '\n');
-            ProjectOverviewResult = FormatProjectOverviewResult(false, false, reason);
-        }
-        else
-        {
-            ProjectOverviewResult = FormatProjectOverviewResult(true, visibleText.Contains("Cached", StringComparison.Ordinal), null);
-        }
+        ProjectOverviewResult = string.Join(" · ", outcomes);
         Refresh();
     }
 

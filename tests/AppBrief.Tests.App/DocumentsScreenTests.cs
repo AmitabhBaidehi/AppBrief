@@ -91,12 +91,12 @@ public sealed class DocumentsScreenTests
         {
             Assert.That(screen.DeliverablePlanRows.Select(row => row.DeliverableId), Is.EqualTo(DeliverableIds));
             Assert.That(screen.DeliverablePlanRows.Count, Is.EqualTo(13));
-            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Planned"), Is.EqualTo(10));
-            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "NotSupportedYet"), Is.EqualTo(3));
+            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Planned"), Is.EqualTo(13));
+            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "NotSupportedYet"), Is.Zero);
             Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Generated"), Is.Zero);
             Assert.That(groupedCount, Is.EqualTo(screen.DeliverablePlanRows.Count));
-            Assert.That(screen.DeliverablePlanSummary, Does.Contain("Planned: 10"));
-            Assert.That(screen.DeliverablePlanSummary, Does.Contain("NotSupportedYet: 3"));
+            Assert.That(screen.DeliverablePlanSummary, Does.Contain("Planned: 13"));
+            Assert.That(screen.DeliverablePlanSummary, Does.Not.Contain("NotSupportedYet"));
         });
     }
 

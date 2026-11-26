@@ -20,16 +20,16 @@ public sealed class RecoveryDeliverablePlanTests
             Assert.That(RecoveryDeliverableMapping.Documents.Where(item => item.LegacyGeneratorId.HasValue)
                 .Select(item => (item.LegacyGeneratorId, item.DeliverableId)), Is.EqualTo(new List<(int?, string)>
                 {
-                    ((int?)16, "D01"), ((int?)1, "D02"), ((int?)2, "D06"), ((int?)3, "D07"),
-                    ((int?)4, "D08"), ((int?)5, "D09"), ((int?)15, "D10")
+                    ((int?)16, "D01"), ((int?)1, "D02"), ((int?)10, "D03"), ((int?)11, "D04"), ((int?)12, "D05"),
+                    ((int?)2, "D06"), ((int?)3, "D07"), ((int?)4, "D08"), ((int?)5, "D09"), ((int?)15, "D10")
                 }));
             Assert.That(RecoveryDeliverableMapping.Documents.Where(item => item.LegacyGeneratorId is null)
-                .Select(item => item.DeliverableId), Is.EqualTo(new List<string> { "D03", "D04", "D05" }));
+                .Select(item => item.DeliverableId), Is.Empty);
             Assert.That(plan.PlannedDocuments.Select(item => item.DeliverableId),
                 Is.EqualTo(Enumerable.Range(1, 10).Select(index => $"D{index:00}")));
             Assert.That(plan.PlannedDiagrams.Select(item => item.DeliverableId), Is.EqualTo(new List<string> { "G01", "G02", "G03" }));
             Assert.That(plan.PlannedDocuments.Where(item => item.DeliverableId is "D03" or "D04" or "D05")
-                .All(item => item.Status == "NotSupportedYet"), Is.True);
+                .All(item => item.Status == "Planned"), Is.True);
             Assert.That(plan.PlannedDocuments.Single(item => item.DeliverableId == "D01").Status, Is.EqualTo("Planned"));
             Assert.That(RecoveryDeliverableMapping.Diagrams.Single(item => item.DeliverableId == "G01").ExistingOutputReference,
                 Is.EqualTo("D06 / Database Documentation / Section 8: Entity-Relationship Diagrams"));

@@ -24,6 +24,9 @@ public static class DocumentGeneratorRegistry
             [3] = DocumentInputRequirement.SourceCode,
             [4] = DocumentInputRequirement.SourceCode,
             [5] = DocumentInputRequirement.SourceCode,
+            [10] = DocumentInputRequirement.SourceCode,
+            [11] = DocumentInputRequirement.SourceCode,
+            [12] = DocumentInputRequirement.SourceCode,
             [15] = DocumentInputRequirement.None,
             [16] = DocumentInputRequirement.None
         };
