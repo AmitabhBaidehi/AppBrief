@@ -43,3 +43,7 @@ __pycache__/
 
 ## Rendered UI snapshots
 artifacts/
+
+# Compressed documentation bundles
+/docs.zip
+/docs/recovery-pack.zip

@@ -367,7 +367,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{StaticResource InfoChipTextBrush}"
                                                Margin="0,0,8,0" VerticalAlignment="Top" />
-                                <TextBlock Text="Files are stored with the project. Their contents are not analyzed in this phase."
+                                <TextBlock Text="Files are saved with the project for reference."
                                            Style="{StaticResource HelperText}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>

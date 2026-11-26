@@ -1147,3 +1147,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Anchor extraction is deliberately lexical (quoted/qualified identifiers and identifiers next to named entity-kind words); it does not establish factual entailment. The validator checks output structure and citation/anchor membership only.
 - Release build: 0 warnings, 0 errors. Contracts-focused unit tests: 19 passed, 0 failed, 0 skipped (includes schema/adapter and citation tests). Phase A fast suite remains 327 total = 326 successful + 1 failed + 0 skipped; its visible-copy failure was not addressed here.
 - Phase B implemented; ready for product owner review. Provider implementation, generators, parsers, and UI remain outside this phase. No full suite or heavy audit run.
+
+### Recovery provider Phase 0 / housekeeping (2026-11-26)
+
+- Reworded the supplied-file note on Inputs to “Files are saved with the project for reference.” The CopyRules test scans all application XAML and C# string literals for the configured internal-planning phrases; the focused test is the scan for this scope.
+- Added root `docs.zip` and `docs/recovery-pack.zip` to `.gitignore`; files were retained. Large SRS and baseline DOCX files were not staged.
+- Release app test runs: CopyRules **1 passed, 0 failed, 0 skipped**; InputsViewModel + supplied-document view models **21 passed, 0 failed, 0 skipped**. No copy rule or test was edited.
