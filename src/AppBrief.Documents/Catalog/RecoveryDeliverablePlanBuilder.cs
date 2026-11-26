@@ -27,7 +27,7 @@ public static class RecoveryDeliverableMapping
 {
     public static IReadOnlyList<RecoveryDocumentMapping> Documents { get; } = Array.AsReadOnly(new[]
     {
-        new RecoveryDocumentMapping("D01", null, "No legacy generator", null),
+        new RecoveryDocumentMapping("D01", 16, "Project Overview", null),
         new RecoveryDocumentMapping("D02", 1, "Inventory and Technology Stack", null),
         new RecoveryDocumentMapping("D03", null, "No legacy generator", null),
         new RecoveryDocumentMapping("D04", null, "No legacy generator", null),

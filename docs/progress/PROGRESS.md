@@ -1192,4 +1192,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Cache entries contain provider/model, original timestamp, token counts, source, and raw schema-valid output; replay miss does not call a provider. Provider exceptions/errors and rejected schema output fall back with a visible reason.
 - D01 blocks retain classification in the wire DocumentModel and DOCX. The schema validates D01 as `ProjectOverview`; provenance table uses Fact Store source locations.
 
+### Recovery thin-slice Phase B / Step 10 — D01 registry and DOCX path (2026-11-26)
+
+- Registered generator ID 16 / D01 and wired it into the existing `DocumentWritingStage` path. Workspace settings select provider/model and replay mode; default provider is Ollama behind the existing access gate. The provider profile file is copied to app output.
+- GoldenWebForms end-to-end test ran existing inventory/extraction stages then D01 with an injected offline mock runtime. DOCX validation reported 0 schema errors. Fixture bundle had 67 facts; prompt estimate was 7,928 tokens (8,000 limit).
+- Generated DOCX: `artifacts/D01-E2E-07109537aafa47cfbbd2bbf5b56904e4/outputs/1.0/GoldenWebForms-Project_Overview-20261126-1.0.docx`. Text was extracted from the DOCX package; visual review was not performed.
+
 

@@ -24,7 +24,8 @@ public static class DocumentGeneratorRegistry
             [3] = DocumentInputRequirement.SourceCode,
             [4] = DocumentInputRequirement.SourceCode,
             [5] = DocumentInputRequirement.SourceCode,
-            [15] = DocumentInputRequirement.None
+            [15] = DocumentInputRequirement.None,
+            [16] = DocumentInputRequirement.None
         };
 
     /// <summary>Gets the document numbers with a registered generator, in ascending order.</summary>

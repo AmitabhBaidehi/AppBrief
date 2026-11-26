@@ -1,9 +1,14 @@
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Net.Http;
 using AppBrief.Contracts.Coverage;
 using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Documents;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Workspace;
+using AppBrief.Contracts.Generation;
+using AppBrief.Core.Providers;
 using AppBrief.Documents.Stages;
 using AppBrief.Extractors.Code.Stage;
 using AppBrief.Extractors.Database.Catalog;
@@ -25,12 +30,14 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
     private readonly IWorkspaceService _workspace;
     private readonly IDiagramArtifactService? _diagramArtifacts;
+    private readonly Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? _providerRuntimeFactory;
     private readonly SemaphoreSlim _initLock = new(1, 1);
 
     private RunRequest? _request;
     private SqliteFactStore? _factStore;
     private SqliteCoverageLedger? _coverageLedger;
     private SqliteEntityCoverageLedger? _entityCoverage;
+    private HttpClient? _providerHttpClient;
     private IDocumentArtifactSink? _sink;
     private bool _disposed;
 
@@ -38,10 +45,14 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     /// Initializes the host.
     /// </summary>
     /// <param name="workspace">Workspace service.</param>
-    public PipelineRunHost(IWorkspaceService workspace, IDiagramArtifactService? diagramArtifacts = null)
+    public PipelineRunHost(
+        IWorkspaceService workspace,
+        IDiagramArtifactService? diagramArtifacts = null,
+        Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? providerRuntimeFactory = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _diagramArtifacts = diagramArtifacts;
+        _providerRuntimeFactory = providerRuntimeFactory;
     }
 
     /// <summary>Gets what the document stage did in the last run.</summary>
@@ -121,6 +132,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         }
 
         var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
+        var projectSettings = _workspace.ReadProjectFile(request.WorkspaceRoot);
         var databaseForDocuments = request.Database is null
             ? null
             : string.IsNullOrWhiteSpace(request.DatabaseName) ? request.Database.Database : request.DatabaseName;
@@ -134,6 +146,30 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             new ExporterDocumentProducer(5, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
             new ExporterDocumentProducer(15, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage)
         };
+        if (request.SelectedDocumentIds is null || request.SelectedDocumentIds.Contains(16))
+        {
+            var profileFile = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
+            var catalog = ProviderProfileCatalog.Load(profileFile);
+            var profile = catalog.Get(string.IsNullOrWhiteSpace(projectSettings.ProviderProfileId) ? "ollama" : projectSettings.ProviderProfileId);
+            ProviderRuntime runtime;
+            if (_providerRuntimeFactory is not null)
+            {
+                runtime = _providerRuntimeFactory(profile, projectSettings.ProcessingPolicy);
+            }
+            else
+            {
+                _providerHttpClient ??= new HttpClient();
+                runtime = ProviderAccessGate.Create(profile, projectSettings.ProcessingPolicy, _providerHttpClient);
+            }
+            producers.Add(new ProjectOverviewDocumentProducer(
+                factStore,
+                request.ProjectName,
+                StableProjectId(layout.RootDirectory),
+                layout.RootDirectory,
+                runtime,
+                projectSettings.ProviderModelTag,
+                projectSettings.AiReplayOnly));
+        }
         if (request.SelectedDocumentIds is not null)
         {
             producers = producers.Where(producer => request.SelectedDocumentIds.Contains(producer.DocumentNumber)).ToList();
@@ -157,6 +193,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
         LastDocumentOutcome = documentStage.LastOutcome;
         return result;
+    }
+
+    private static string StableProjectId(string workspaceRoot)
+    {
+        var normalized = Path.GetFullPath(workspaceRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return "project-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)))[..20];
     }
 
     /// <inheritdoc />
@@ -196,6 +238,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         _entityCoverage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _coverageLedger?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _factStore?.Dispose();
+        _providerHttpClient?.Dispose();
         _initLock.Dispose();
         _disposed = true;
     }

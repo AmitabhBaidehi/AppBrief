@@ -19,7 +19,10 @@ public sealed record WorkspaceProjectFile(
     DateTimeOffset? CreatedAtUtc = null,
     DateTimeOffset? LastOpenedAtUtc = null,
     IReadOnlyList<SuppliedDocumentEntry>? SuppliedDocuments = null,
-    ProjectProcessingPolicy? ProcessingPolicy = null);
+    ProjectProcessingPolicy? ProcessingPolicy = null,
+    string? ProviderProfileId = null,
+    string? ProviderModelTag = null,
+    bool AiReplayOnly = false);
 
 /// <summary>
 /// Resolved paths within an initialized or opened workspace folder layout (SRS Section 12).

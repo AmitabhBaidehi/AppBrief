@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="..\..\appbrief.providers.json" Link="appbrief.providers.json" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="..\..\assets\fonts\Inter-*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
     <Resource Include="..\..\assets\fonts\SourceSerif4-*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
   </ItemGroup>
