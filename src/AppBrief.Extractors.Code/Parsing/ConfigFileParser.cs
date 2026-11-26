@@ -12,7 +12,7 @@ namespace AppBrief.Extractors.Code.Parsing;
 public static class ConfigFileParser
 {
     private static readonly Regex SecretKeyNameRegex = new(
-        @"(secret|password|pwd|token|apikey|api_key|clientsecret|connstr|connectionstring)",
+        @"(secret|password|pwd|token|apikey|api_key|clientsecret|credential|authorization|connstr|connectionstring)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>

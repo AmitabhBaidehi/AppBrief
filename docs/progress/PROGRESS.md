@@ -1,4 +1,12 @@
-﻿# Progress Log
+# Progress Log
+
+## Recovery v1.2 — Step 16: Safety Negative Tests
+- **Commit**: Pending.
+- Added a destructive SQL statement matrix, batch mutation cases, and allowed sys.* catalog SELECT cases.
+- Added config-ingestion assertions for a connection-string password and a credential-named appSetting.
+- The first config test exposed that credential and uthorization key names were not treated as likely secrets; ConfigFileParser now masks those names at ingestion.
+- Focused verification: AppBrief.Tests.Unit, 20 passed, 0 failed, 0 skipped (gateway and config ingestion tests only).
+- Source non-execution and downstream persistence/export sinks remain Not verified in this step.
 
 ## Milestone M1e: Generated Truthful Reporting & Audit Upgrades
 

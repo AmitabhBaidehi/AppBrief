@@ -125,4 +125,28 @@ public class ReadOnlyGatewayAndConnectionTests
         Assert.Throws<InvalidOperationException>(() =>
             ReadOnlyQueryGateway.ValidateReadOnlyQuery("bad4", "DROP TABLE sys.tables"));
     }
+
+    [TestCase("CREATE TABLE dbo.Bad (Id int)")]
+    [TestCase("ALTER TABLE dbo.Good ADD Bad int")]
+    [TestCase("DROP TABLE dbo.Good")]
+    [TestCase("INSERT INTO dbo.Good VALUES (1)")]
+    [TestCase("UPDATE dbo.Good SET Id = 2")]
+    [TestCase("DELETE FROM dbo.Good")]
+    [TestCase("MERGE dbo.Good AS t USING dbo.Other AS s ON 1=0 WHEN NOT MATCHED THEN INSERT (Id) VALUES (1);")]
+    [TestCase("TRUNCATE TABLE dbo.Good")]
+    [TestCase("EXEC dbo.usp_DeleteAll")]
+    [TestCase("SELECT 1; DELETE FROM dbo.Good")]
+    [TestCase("WITH c AS (SELECT 1 AS Id) SELECT Id FROM c; EXEC dbo.usp_DeleteAll")]
+    public void ReadOnlyGateway_RejectsEveryMutationAndMutatingBatch(string sql)
+    {
+        Assert.Throws<InvalidOperationException>(() => ReadOnlyQueryGateway.ValidateReadOnlyQuery("synthetic", sql));
+    }
+
+    [TestCase("SELECT name FROM sys.tables")]
+    [TestCase("SELECT name FROM sys.columns")]
+    [TestCase("SELECT name FROM sys.databases")]
+    public void ReadOnlyGateway_AllowsCatalogAndMetadataSelects(string sql)
+    {
+        Assert.DoesNotThrow(() => ReadOnlyQueryGateway.ValidateReadOnlyQuery("catalog", sql));
+    }
 }
