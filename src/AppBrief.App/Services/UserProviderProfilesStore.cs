@@ -34,4 +34,4 @@ public sealed class UserProviderProfilesStore
     }
 }
 
-public sealed record UserProviderSettings(IReadOnlyList<ProviderProfile> Profiles, IReadOnlyList<string> DisabledBuiltInIds);
+public sealed record UserProviderSettings(IReadOnlyList<ProviderProfile> Profiles, IReadOnlyList<string> DisabledBuiltInIds, IReadOnlyDictionary<string, string>? ModelTags = null);

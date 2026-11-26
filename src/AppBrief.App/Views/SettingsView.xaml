@@ -54,8 +54,8 @@
                         <WrapPanel Margin="0,4,0,0"><Button Content="Save key" Click="OnSaveAiApiKey" /><Button Content="Remove key" Command="{Binding Inputs.RemoveApiKeyCommand}" Margin="8,0,0,0" /></WrapPanel>
                         <TextBlock Text="{Binding Inputs.KeyStatus}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
                     </StackPanel>
-                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding Inputs.CanTestProvider, Converter={StaticResource BooleanToVisibility}}">
-                        <Button Content="Test connection" Command="{Binding Inputs.TestProviderConnectionCommand}" />
+                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding Inputs.CanShowConnectionTest, Converter={StaticResource BooleanToVisibility}}">
+                        <Button Content="Test connection" Command="{Binding Inputs.TestProviderConnectionCommand}" IsEnabled="{Binding Inputs.CanTestProvider}" />
                         <ComboBox ItemsSource="{Binding Inputs.AvailableModels}" SelectedItem="{Binding Inputs.SelectedModel, Mode=TwoWay}" Margin="8,0,0,0" MinWidth="180" />
                     </WrapPanel>
                     <TextBlock Text="{Binding Inputs.AiSettingsMessage}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />

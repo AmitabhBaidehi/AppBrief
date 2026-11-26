@@ -325,6 +325,7 @@ public sealed partial class MainShellViewModel : ObservableObject
                 CurrentContent = Documents;
                 break;
             case AppScreen.Settings:
+                Inputs.LoadProviderModels();
                 ScreenTitle = "Settings";
                 ScreenSubtitle = "Choose how AppBrief uses providers and project data.";
                 CurrentContent = new SettingsPageViewModel(Inputs);

@@ -104,6 +104,9 @@ public sealed class SettingsPageTests
             new SqlConnectionTester(), secureSecretStore: secrets,
             aiSettingsHttpClient: client, userProviderProfilesStore: new UserProviderProfilesStore(Path.Combine(harness.Root, "providers")));
         var cloud = viewModel.ProviderProfiles.First(p => p.IsCloud);
+        viewModel.ProviderProfileId = cloud.Id;
+        Assert.That(viewModel.CanShowConnectionTest, Is.True);
+        Assert.That(viewModel.CanTestProvider, Is.False);
         await viewModel.TestProviderConnectionCommand.ExecuteAsync(null);
         Assert.That(handler.RequestCount, Is.EqualTo(0), "A blocked gate must not send a request.");
         viewModel.DataClassification = AppBrief.Contracts.Generation.DataClassification.Synthetic;
@@ -115,6 +118,7 @@ public sealed class SettingsPageTests
         {
             Assert.That(viewModel.AiSettingsMessage, Is.EqualTo("Connected (2 models)"));
             Assert.That(viewModel.AvailableModels, Is.EqualTo(DiscoveredModels));
+            Assert.That(viewModel.ProviderModelTag, Is.EqualTo("model-one"));
             Assert.That(handler.RequestCount, Is.EqualTo(1));
         });
     }

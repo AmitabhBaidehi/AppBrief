@@ -82,6 +82,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly UserProviderProfilesStore _userProfilesStore;
     private UserProviderSettings _userProfileSettings = new(Array.Empty<ProviderProfile>(), Array.Empty<string>());
     private readonly HashSet<string> _builtInProfileIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _profileModelTags = new(StringComparer.OrdinalIgnoreCase);
     private string? _loadedCredentialKey;
 
     private readonly TimeProvider _timeProvider;
@@ -106,7 +107,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public ObservableCollection<string> AvailableModels { get; } = new();
     public bool IsCloudProfile => SelectedProviderProfile?.IsCloud == true;
     public bool IsModelRequired => SelectedProviderProfile is { IsCloud: true } && string.IsNullOrWhiteSpace(ProviderModelTag);
-    public bool CanTestProvider => SelectedProviderProfile is { } p && !string.Equals(p.Kind, "mock", StringComparison.OrdinalIgnoreCase) && CanUseCloud;
+    public bool CanShowConnectionTest => SelectedProviderProfile is { } p && !string.Equals(p.Kind, "mock", StringComparison.OrdinalIgnoreCase);
+    public bool CanTestProvider => SelectedProviderProfile is { Enabled: true } p && (!p.IsCloud || CanUseCloud);
 
     [ObservableProperty]
     private bool _cloudConsentAccepted;
@@ -118,7 +120,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private bool _isReplayOnly;
 
     public ObservableCollection<ProviderProfile> ProviderProfiles { get; } = new();
-    public IEnumerable<ProviderProfile> SelectableProviderProfiles => ProviderProfiles.Where(profile => profile.Enabled && (!profile.IsCloud || CanUseCloud));
+    public IEnumerable<ProviderProfile> SelectableProviderProfiles => ProviderProfiles.Where(profile => profile.Enabled);
     public IReadOnlyList<string> ProviderKinds { get; } = new[] { "ollama", "openai-compatible" };
     [ObservableProperty] private ProviderProfile? _selectedSettingsProfile;
     [ObservableProperty] private string _newProfileName = string.Empty;
@@ -168,21 +170,34 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _processingPolicy = _processingPolicy with { Mode = value };
         OnPropertyChanged(nameof(ProcessingModeBadge)); OnPropertyChanged(nameof(ProcessingBanner)); OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings();
     }
-    partial void OnDataClassificationChanged(DataClassification value) { _processingPolicy = _processingPolicy with { Classification = value }; OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings(); }
+    partial void OnDataClassificationChanged(DataClassification value)
+    {
+        _processingPolicy = _processingPolicy with { Classification = value };
+        OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions();
+        if (CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
+        SaveAiSettings();
+    }
     partial void OnProviderProfileIdChanged(string value)
     {
         var profile = ProviderProfiles.FirstOrDefault(item => string.Equals(item.Id, value, StringComparison.OrdinalIgnoreCase));
-        if (profile?.IsCloud == true && !CanUseCloud)
+        if (profile is not null)
         {
-            AiSettingsMessage = CloudGateReason;
-            _providerProfileId = "ollama";
-            OnPropertyChanged(nameof(ProviderProfileId));
-            return;
+            ProviderModelTag = _profileModelTags.TryGetValue(profile.Id, out var savedModel) ? savedModel : profile.ModelId;
+            SelectedModel = ProviderModelTag;
         }
-        if (profile is not null && string.IsNullOrWhiteSpace(ProviderModelTag)) ProviderModelTag = profile.ModelId;
-        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
+        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(CanShowConnectionTest)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
+        if (profile is { Enabled: true } && CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
+        else if (profile?.IsCloud == true) AiSettingsMessage = CloudGateReason;
     }
-    partial void OnProviderModelTagChanged(string value) { OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(IsModelRequired)); RefreshValidation(); SaveAiSettings(); }
+    partial void OnProviderModelTagChanged(string value)
+    {
+        OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(IsModelRequired)); RefreshValidation(); SaveAiSettings();
+        if (!_loadingAiSettings && !string.IsNullOrWhiteSpace(ProviderProfileId))
+        {
+            _profileModelTags[ProviderProfileId] = value;
+            SaveUserProviderProfiles();
+        }
+    }
     partial void OnIsReplayOnlyChanged(bool value) { OnPropertyChanged(nameof(ReplayBadge)); SaveAiSettings(); }
     partial void OnCloudConsentAcceptedChanged(bool value)
     {
@@ -199,6 +214,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
         OnPropertyChanged(nameof(CloudGateReason));
         RefreshCloudOptions();
+        if (CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
         SaveAiSettings();
     }
 
@@ -287,7 +303,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         _userProfileSettings = new UserProviderSettings(
             ProviderProfiles.Where(p => !_builtInProfileIds.Contains(p.Id)).ToArray(),
-            ProviderProfiles.Where(p => _builtInProfileIds.Contains(p.Id) && !p.Enabled).Select(p => p.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray());
+            ProviderProfiles.Where(p => _builtInProfileIds.Contains(p.Id) && !p.Enabled).Select(p => p.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray(),
+            new Dictionary<string, string>(_profileModelTags, StringComparer.OrdinalIgnoreCase));
         _userProfilesStore.Save(_userProfileSettings);
         OnPropertyChanged(nameof(SelectableProviderProfiles));
     }
@@ -349,7 +366,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private async Task TestProviderConnectionAsync(CancellationToken cancellationToken)
     {
         var profile = SelectedProviderProfile;
-        if (profile is null || !CanTestProvider) { AiSettingsMessage = CloudGateReason; return; }
+        if (profile is null || !CanTestProvider) { AiSettingsMessage = profile?.IsCloud == true ? CloudGateReason : "Choose an enabled provider first."; return; }
         var key = _secureSecretStore?.TryGet($"ai/{profile.Id}", out var saved) == true && !string.IsNullOrWhiteSpace(saved)
             ? saved : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar);
         if (profile.IsCloud && string.IsNullOrWhiteSpace(key)) { AiSettingsMessage = "Key not found"; return; }
@@ -369,6 +386,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 ? array.EnumerateArray().Select(item => item.TryGetProperty(property, out var name) ? name.GetString() : null).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.Ordinal).Take(20).ToArray()
                 : Array.Empty<string?>();
             AvailableModels.Clear(); foreach (var model in models) if (model is not null) AvailableModels.Add(model);
+            if (string.IsNullOrWhiteSpace(ProviderModelTag) && AvailableModels.Count > 0) SelectedModel = AvailableModels[0];
             AiSettingsMessage = $"Connected ({AvailableModels.Count} models)";
         }
         catch (HttpRequestException) { AiSettingsMessage = "No network"; }
@@ -383,8 +401,14 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(CanUseCloud));
         OnPropertyChanged(nameof(CanTestProvider));
+        OnPropertyChanged(nameof(CanShowConnectionTest));
         OnPropertyChanged(nameof(SelectableProviderProfiles));
-        if (!CanUseCloud && SelectedProviderProfile?.IsCloud == true) ProviderProfileId = "ollama";
+    }
+
+    public void LoadProviderModels()
+    {
+        if (CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
+        else if (SelectedProviderProfile?.IsCloud == true) AiSettingsMessage = CloudGateReason;
     }
 
     [ObservableProperty]
@@ -504,6 +528,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             foreach (var profile in ProviderProfileCatalog.Load(providerPath).Profiles) { ProviderProfiles.Add(profile); _builtInProfileIds.Add(profile.Id); }
         }
         _userProfileSettings = _userProfilesStore.Load();
+        if (_userProfileSettings.ModelTags is not null)
+            foreach (var pair in _userProfileSettings.ModelTags) _profileModelTags[pair.Key] = pair.Value;
         foreach (var id in _userProfileSettings.DisabledBuiltInIds)
         {
             var index = FindProfileIndex(id);
