@@ -890,3 +890,7 @@
 - Step 1 / WP0: tag `pre-recovery-v1.2` created at `8762425e82a19de4e5e6afdd3693273b0d429323`. Audit baseline is `5931f7f143da58cb897f76c838e3adc9227a8e97`; 70 committed paths differ. Delta report: `docs/agent/WP0-DELTA-REPORT.md`.
 - Targeted presence: six M13 generators, DocumentModel, DOCX writer, Inputs create-project flow, Documents UI, and DPAPI store are present. AI/Ollama provider and supplied-document parsers were not found. No tests run; historical cancellation-latency issue is recorded in the report.
 - Limitation: pre-existing working tree has 130 status entries; preserved. Clean status after commit cannot be asserted.
+
+- Step 2: copied pack project context and appended verified repo map at `docs/agent/PROJECT-CONTEXT.md`.
+- Step 3 / WP1-lite: `fixtures/manifest.json` hashes 111 WebForms files and 6 db500 files. db500 backup absent; fixture-specific licence terms Not verified. No restore/build was performed.
+- Step 4: `ollama list` unavailable; GPU reported `NVIDIA GeForce GT 730, 2048 MiB`. No benchmark or generation run.
