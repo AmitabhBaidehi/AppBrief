@@ -1153,3 +1153,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Reworded the supplied-file note on Inputs to “Files are saved with the project for reference.” The CopyRules test scans all application XAML and C# string literals for the configured internal-planning phrases; the focused test is the scan for this scope.
 - Added root `docs.zip` and `docs/recovery-pack.zip` to `.gitignore`; files were retained. Large SRS and baseline DOCX files were not staged.
 - Release app test runs: CopyRules **1 passed, 0 failed, 0 skipped**; InputsViewModel + supplied-document view models **21 passed, 0 failed, 0 skipped**. No copy rule or test was edited.
+
+### Recovery provider Phase A / providers (2026-11-26)
+
+- Added OpenAI-compatible and Ollama `ITextGenerationProvider` implementations with built-in `HttpClient`/`System.Text.Json`, bounded single retries for transient failures, `Retry-After` support, token usage and finish metadata. Schema-invalid AISectionOutput gets one correction request with only validation errors appended.
+- Added no-secret root provider profiles for Gemini, Groq, OpenRouter, NVIDIA, Ollama and mock. Cloud model IDs remain empty; service base URLs are labeled not live-verified. Ollama base URL and context are configurable; `/api/tags` discovery is available.
+- Added scripted mock HTTP scenarios and provider tests. Release build: 0 warnings, 0 errors. Provider-specific tests: **10 passed, 0 failed, 0 skipped**. No live requests; live service: Not verified. Phase B safety-gate tests follow in the next step.

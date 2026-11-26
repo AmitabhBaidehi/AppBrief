@@ -1,0 +1,57 @@
+[
+  {
+    "id": "gemini",
+    "kind": "openai-compatible",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "modelId": "",
+    "apiKeyEnvVar": "GEMINI_API_KEY",
+    "isCloud": true,
+    "comment": "Default base URL; Not verified against live service."
+  },
+  {
+    "id": "groq",
+    "kind": "openai-compatible",
+    "baseUrl": "https://api.groq.com/openai/v1",
+    "modelId": "",
+    "apiKeyEnvVar": "GROQ_API_KEY",
+    "isCloud": true,
+    "comment": "Default base URL; Not verified against live service."
+  },
+  {
+    "id": "openrouter",
+    "kind": "openai-compatible",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "modelId": "",
+    "apiKeyEnvVar": "OPENROUTER_API_KEY",
+    "isCloud": true,
+    "comment": "Default base URL; Not verified against live service."
+  },
+  {
+    "id": "nvidia",
+    "kind": "openai-compatible",
+    "baseUrl": "https://integrate.api.nvidia.com/v1",
+    "modelId": "",
+    "apiKeyEnvVar": "NVIDIA_API_KEY",
+    "isCloud": true,
+    "comment": "Default base URL; Not verified against live service."
+  },
+  {
+    "id": "ollama",
+    "kind": "ollama",
+    "baseUrl": "http://localhost:11434",
+    "modelId": "",
+    "apiKeyEnvVar": null,
+    "isCloud": false,
+    "comment": "Local default; production host can override baseUrl.",
+    "numContext": 32768
+  },
+  {
+    "id": "mock",
+    "kind": "mock",
+    "baseUrl": "http://mock.local",
+    "modelId": "mock-scripted",
+    "apiKeyEnvVar": null,
+    "isCloud": false,
+    "comment": "Use with ScriptedMockHttpMessageHandler; no network connection is opened."
+  }
+]

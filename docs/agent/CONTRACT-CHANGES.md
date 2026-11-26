@@ -28,3 +28,10 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 ## Citation semantics
 
 `CitationValidator` checks schema and FactId/ClaimId existence plus bundle allow-list membership, then checks named anchors against cited fact `SearchText`. Failures change the affected output statement to `Unknown` and set `reviewRequired=true`. Anchor extraction is lexical and intentionally limited to quoted/qualified identifiers and identifiers explicitly adjacent to entity-kind words; it does not establish factual entailment.
+
+## Provider implementations — Recovery Plan v1.2 Phase A
+
+- `OpenAiCompatibleProvider` serves Gemini, Groq, OpenRouter, and NVIDIA through root `appbrief.providers.json` profiles. Cloud `modelId` values stay blank until explicitly selected. The profile key environment variable is the only credential source; provider errors use fixed safe messages and never include response bodies or exception text.
+- `OllamaProvider` uses `/api/chat` with `stream=false`, JSON format, temperature, `num_predict`, and configurable `num_ctx`; `/api/tags` discovery returns an installed model tag. The production Ollama host/model remains unverified on this development PC.
+- Transient failures get at most one retry; `Retry-After` is honored. Schema-invalid AISectionOutput receives at most one correction request containing validation errors. `GenerationResult` includes optional finish metadata while preserving old constructor call sites.
+- `ScriptedMockHttpMessageHandler` drives offline protocol scenarios; it creates no socket. No provider was called live.

@@ -30,7 +30,8 @@ public sealed record GenerationResult(
     int? OutputTokens,
     TimeSpan? Elapsed,
     string ProviderName,
-    string ModelTag);
+    string ModelTag,
+    string? FinishReason = null);
 
 public sealed record CitationIssue(
     string StatementId,
