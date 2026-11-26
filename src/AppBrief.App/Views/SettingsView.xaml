@@ -49,7 +49,7 @@
                     <TextBox Text="{Binding Inputs.ProviderModelTag, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Text="Enter a model name" Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" />
                     <StackPanel Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}">
-                        <TextBlock Text="API key" Style="{StaticResource LabelText}" Margin="0,8,0,4" />
+                        <TextBlock Text="API key (paste here)" Style="{StaticResource LabelText}" Margin="0,8,0,4" />
                         <PasswordBox x:Name="AiApiKeyBox" PasswordChanged="OnAiApiKeyChanged" />
                         <WrapPanel Margin="0,4,0,0"><Button Content="Save key" Click="OnSaveAiApiKey" /><Button Content="Remove key" Command="{Binding Inputs.RemoveApiKeyCommand}" Margin="8,0,0,0" /></WrapPanel>
                         <TextBlock Text="{Binding Inputs.KeyStatus}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />

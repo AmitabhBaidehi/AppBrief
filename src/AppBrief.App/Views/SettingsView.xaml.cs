@@ -12,7 +12,6 @@ public partial class SettingsView : UserControl
     {
         if (sender is PasswordBox box && DataContext is SettingsPageViewModel settings)
         {
-            if (settings.Inputs.ApiKeyInput.Length == 0 && box.Password.Length > 0) { box.Clear(); return; }
             settings.Inputs.ApiKeyInput = box.Password;
         }
     }
