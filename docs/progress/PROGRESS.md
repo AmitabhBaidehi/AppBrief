@@ -1305,3 +1305,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Set the `InputAssetStatusRow` display-only `Run.Text` bindings to OneWay. Their default binding mode attempted to write into the read-only `Type` property while rendering saved input rows, which caused a `XamlParseException` when opening a project.
 - Isolated Release App build: 0 warnings, 0 errors. `SingleSourceOfTruthTests`: 2 reported, 0 failed, 0 skipped, including opening the existing project. The regular output path was locked by the running AppBrief process; visual review remains Not verified.
 - Status: Implemented; Ready for product owner review.
+
+## Recovery v1.2 — Step 30: unresolved code inventory references (2026-11-27)
+
+- Reproduced the FK abort: `ITM.Business.csproj` sorts before the referenced `ITM.Common.csproj`, while `CodeInventoryStage` wrote each relationship inline before its target fact. The target exists under the source root; this was a save-order defect. Root-level and helper-folder `.cs` files also inferred owners with no corresponding project entity.
+- Deferred resolved project-reference edges until inventory facts exist. Out-of-root/excluded project references and projectless files now remain in inventory and add visible unresolved coverage warnings instead of triggering invalid relationships. SQL foreign keys remain enabled.
+- New synthetic regressions reproduced before the fix and now report: 3 tests, 0 failed, 0 skipped. Headless run on the owner's source path, with Fact Store output only in the disposable project copy: 4 projects, 270 file facts, 8 `References` edges, 15 unresolved ownership warnings, 87 exclusions/skipped entries, 0 failed coverage entries.
+- Other relationship writers reviewed; no equivalent unguarded edge was found in the C# extraction, WebForms markup, SQL module/FK, subject-area, SharePoint or WebServices paths. Details are in `docs/agent/E2E-FIX-NOTES.md`.
+- Status: Implemented; Ready for product owner review. Documents-writing flow remains Not done.

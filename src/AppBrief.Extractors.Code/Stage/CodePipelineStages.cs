@@ -49,6 +49,8 @@ public sealed class CodeInventoryStage : IPipelineStage
         var inventory = await SourceInventoryScanner.ScanAsync(_sourceRoot, _options, cancellationToken).ConfigureAwait(false);
 
         var batch = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>();
+        var projectReferenceRelationships = new List<Relationship>();
+        var discoveredProjectNames = inventory.Projects.Select(project => project.ProjectName).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // 1. Projects
         foreach (var proj in inventory.Projects)
@@ -83,8 +85,20 @@ public sealed class CodeInventoryStage : IPipelineStage
             // Project references
             foreach (var pref in proj.ProjectReferences)
             {
+                if (!discoveredProjectNames.Contains(pref))
+                {
+                    var warning = $"Unresolved project reference: {proj.ProjectName} -> {pref}";
+                    await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                        $"{proj.RelativePath} -> {pref}",
+                        "ProjectReference",
+                        CoverageItemStatus.Unresolved,
+                        warning,
+                        projId), cancellationToken).ConfigureAwait(false);
+                    continue;
+                }
+
                 var targetId = EntityIdGenerator.Compute(EntityType.Project, pref);
-                rels.Add(new Relationship(
+                projectReferenceRelationships.Add(new Relationship(
                     projId,
                     targetId,
                     "References",
@@ -173,9 +187,10 @@ public sealed class CodeInventoryStage : IPipelineStage
                 }, JsonOptions));
 
             var projId = EntityIdGenerator.Compute(EntityType.Project, file.ProjectName);
-            var rels = new List<Relationship>
+            var rels = new List<Relationship>();
+            if (discoveredProjectNames.Contains(file.ProjectName))
             {
-                new(
+                rels.Add(new Relationship(
                     projId,
                     fileId,
                     "Contains",
@@ -185,8 +200,17 @@ public sealed class CodeInventoryStage : IPipelineStage
                     "Roslyn",
                     _runVersion,
                     file.Sha256Hash,
-                    loc)
-            };
+                    loc));
+            }
+            else
+            {
+                var warning = $"Unresolved project ownership: {file.RelativePath} -> {file.ProjectName}";
+                await _coverageLedger.RecordEntryAsync(new CoverageEntry(
+                    $"{file.RelativePath} -> {file.ProjectName}",
+                    "ProjectFileOwnership",
+                    CoverageItemStatus.Unresolved,
+                    warning), cancellationToken).ConfigureAwait(false);
+            }
 
             batch.Add((fileFact, rels));
         }
@@ -199,6 +223,15 @@ public sealed class CodeInventoryStage : IPipelineStage
                 excl.IsDirectory ? "DirectoryExclusion" : "FileExclusion",
                 CoverageItemStatus.Skipped,
                 $"Excluded by default exclusion rule: '{excl.ExclusionRule}'"), cancellationToken).ConfigureAwait(false);
+        }
+
+        // The batch writes each relationship immediately after its fact. Defer project-to-project edges until
+        // every inventory entity has been written, so a valid target later in sort order already exists.
+        if (projectReferenceRelationships.Count > 0)
+        {
+            var last = batch[^1];
+            batch[^1] = (last.Fact, (last.Relationships ?? Array.Empty<Relationship>())
+                .Concat(projectReferenceRelationships).ToArray());
         }
 
         // Save batch
