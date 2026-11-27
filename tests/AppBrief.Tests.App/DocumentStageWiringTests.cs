@@ -22,7 +22,7 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public sealed class DocumentStageWiringTests
 {
-    private static readonly int[] ExpectedPublishedDocuments = { 1, 3, 4, 5, 15 };
+    private static readonly int[] ExpectedPublishedDocuments = { 1, 3, 4, 5, 10, 11, 12, 15, 16 };
 
 
     [Test]

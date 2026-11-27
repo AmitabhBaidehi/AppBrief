@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.IO;
 using AppBrief.Core.Providers;
+using AppBrief.Core.Identity;
 
 namespace AppBrief.App.Services;
 
@@ -12,7 +13,7 @@ public sealed class UserProviderProfilesStore
 
     public UserProviderProfilesStore(string? directory = null)
     {
-        var root = directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AppBrief");
+        var root = directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ProductIdentity.Instance.Name);
         _path = Path.Combine(root, "providers.user.json");
     }
 

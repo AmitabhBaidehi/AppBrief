@@ -23,7 +23,7 @@ namespace AppBrief.Tests.App;
 [Category("Integration")]
 public sealed class Gate1CombinedRunIntegrationTests
 {
-    private static readonly int[] ExpectedDocumentNumbers = [1, 2, 3, 4, 5, 15];
+    private static readonly int[] ExpectedDocumentNumbers = [1, 2, 3, 4, 5, 10, 11, 12, 15, 16];
 
     [Test]
     public async Task CombinedCodeAndDatabaseRun_WritesDocumentsAndErdsWithoutSourceMutation()
@@ -81,7 +81,7 @@ public sealed class Gate1CombinedRunIntegrationTests
 
             var outputDirectory = Path.Combine(workspace.OutputsDirectory, DocumentWritingStage.RevisionFolder);
             var outputs = Directory.GetFiles(outputDirectory, "*", SearchOption.TopDirectoryOnly);
-            Assert.That(outputs.Count(path => path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)), Is.EqualTo(6));
+            Assert.That(outputs.Count(path => path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)), Is.EqualTo(10));
             Assert.That(outputs.Count(path => path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)), Is.EqualTo(6));
             Assert.That(outputs.Count(path => path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)), Is.EqualTo(6));
 

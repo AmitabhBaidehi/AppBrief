@@ -1331,3 +1331,16 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - The Ready documents card now says documents appear as created and directs users to Documents to review or export. Failed runs already summarize the missing downstream results and the corrective action; the header badge now uses an error color after failure.
 - Focused LiveRunViewModel, UI snapshots, and visible-copy checks: 17 reported, 0 failed, 0 skipped.
 - Status: Implemented; Ready for product owner review.
+
+## Recovery v1.2 — Step 5: headless end-to-end fallback (2026-11-27)
+
+- UI automation could not drive AppBrief: the process was listed, but its screenshot resolved to the Codex desktop; Inputs click returned `coordinate input geometry is unavailable`, and the second window did not expose accessibility state. No user settings or API keys were changed; no screenshots could be saved.
+- Headless golden WebForms mock-provider D01 flow generated and validated a DOCX (1 reported, 0 failed, 0 skipped). Owner source mock-provider flow generated D01 in `E:\Temp\appbrief-e2e\Test-copy-20261127\analysis-step5-mock` (1 reported, 0 failed, 0 skipped). Step 2 owner-copy flow generated five deterministic documents in DOCX/MD/PDF.
+- Step 6 full-suite run completed once.
+
+## Recovery v1.2 — Step 34: full-suite findings (2026-11-27)
+
+- Full solution suite was run once with TRX: reported 419 passed, 10 failed, 0 skipped across Golden (28/1), Unit (293/4), App (88/4), and Architecture (10/1; the console also listed one skipped test). Four Unit failures were path lookups rooted at `E:\src`/`E:\docs` due to isolated output configuration; the diagram benchmark measured 2097 ms against a 2000 ms limit. Remaining failures were the two stale registered-document sets, the brand literal, navigation count (5 actual vs 4 expected), and a real-engine progress assertion (88% vs 100%).
+- Updated the two stale document-number expectations (added 10, 11, 12, 16), the combined-run DOCX count (6 -> 10), and replaced the brand literal in `UserProviderProfilesStore` with the canonical identity name. Focused verification after corrections: document-stage + combined-run, 3 reported, 0 failed, 0 skipped; branding test, 1 reported, 0 failed, 0 skipped.
+- App Release build: 0 warnings, 0 errors.
+- Status: Not ready for product owner review: navigation count, progress assertion, benchmark, and isolated-output path failures remain unresolved; Step 5 UI screenshots were not captured.
