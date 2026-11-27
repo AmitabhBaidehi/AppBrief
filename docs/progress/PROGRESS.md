@@ -1285,3 +1285,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Release App build: 0 warnings, 0 errors. Focused SettingsPageTests: 4 passed, 0 failed, 0 skipped. Focused copy/registry/Settings selection: 5 passed, 0 failed, 0 skipped. No live provider calls.
 - Routing, ordered failover, section spreading and per-section validation metadata are **Not done**; the page labels routing as “Coming next”. Per-row key status, direct On/Off row toggles, runtime key/status behavior and visual review are **Not verified**. App launch was not attempted.
 - Status: Implemented (Settings page layout); Ready for product owner review. Routing/spread: Not done.
+
+## Recovery v1.2 — Step 28 follow-up: provider connect flow (2026-11-27)
+
+- Replaced the broad profile editor with a provider dropdown for Gemini, Groq, OpenRouter, NVIDIA and Ollama. Cloud services show a masked key box; a successful Test connection stores the entered key in the existing secure store, shows green Connected status and loads the provider's model IDs with available owner/context details. Model selection remains the project's provider/model setting used by document generation. Ollama uses its local model endpoint and has no API key field.
+- Provider selection clears the previous key input, model list and connection status; changing selection does not make a network call. Cloud calls remain gated by Cloud allowed, Synthetic data and consent.
+- Focused synthetic HTTP tests: 7 reported, 0 failed, 0 skipped. App Release build: 0 warnings, 0 errors. No live provider requests; actual service compatibility and on-screen review are Not verified.
+- Status: Implemented; Ready for product owner review.

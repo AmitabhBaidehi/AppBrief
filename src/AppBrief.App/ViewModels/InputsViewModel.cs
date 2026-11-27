@@ -34,6 +34,10 @@ public sealed record InputAssetStatusRow(InputAsset Asset, long SizeBytes, strin
 }
 public sealed record ProcessingModeOption(ProcessingMode Value, string Label);
 public sealed record DataClassificationOption(DataClassification Value, string Label);
+public sealed record ProviderModelOption(string Id, string Details, string Display)
+{
+    public static ProviderModelOption Create(string id, string details) => new(id, details, string.IsNullOrWhiteSpace(details) ? id : $"{id}  ·  {details}");
+}
 
 /// <summary>
 /// One supplied-document row (FR-INP-06).
@@ -105,6 +109,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _apiKeyInput = string.Empty;
     [ObservableProperty] private string? _selectedModel;
     public ObservableCollection<string> AvailableModels { get; } = new();
+    public ObservableCollection<ProviderModelOption> AvailableModelOptions { get; } = new();
+    [ObservableProperty] private bool _providerConnectionSucceeded;
     public bool IsCloudProfile => SelectedProviderProfile?.IsCloud == true;
     public bool IsModelRequired => SelectedProviderProfile is { IsCloud: true } && string.IsNullOrWhiteSpace(ProviderModelTag);
     public bool CanShowConnectionTest => SelectedProviderProfile is { } p && !string.Equals(p.Kind, "mock", StringComparison.OrdinalIgnoreCase);
@@ -120,6 +126,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private bool _isReplayOnly;
 
     public ObservableCollection<ProviderProfile> ProviderProfiles { get; } = new();
+    public IEnumerable<ProviderProfile> ConnectableProviderProfiles => ProviderProfiles.Where(profile => profile.Enabled && !string.Equals(profile.Kind, "mock", StringComparison.OrdinalIgnoreCase));
     public IEnumerable<ProviderProfile> SelectableProviderProfiles => ProviderProfiles.Where(profile => profile.Enabled);
     public IReadOnlyList<string> ProviderKinds { get; } = new[] { "ollama", "openai-compatible" };
     [ObservableProperty] private ProviderProfile? _selectedSettingsProfile;
@@ -157,6 +164,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         : DataClassification != DataClassification.Synthetic ? "Choose Synthetic data to use a cloud provider."
         : !CloudConsentAccepted ? "Give consent to allow cloud processing."
         : "Cloud processing is allowed for Synthetic data.";
+    public string CloudGateNotice => CanUseCloud ? string.Empty : CloudGateReason;
     public bool CanUseCloud => ProcessingMode == ProcessingMode.CloudAllowed && DataClassification == DataClassification.Synthetic && CloudConsentAccepted;
 
     partial void OnProcessingModeChanged(ProcessingMode value)
@@ -168,13 +176,12 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             return;
         }
         _processingPolicy = _processingPolicy with { Mode = value };
-        OnPropertyChanged(nameof(ProcessingModeBadge)); OnPropertyChanged(nameof(ProcessingBanner)); OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions(); SaveAiSettings();
+        OnPropertyChanged(nameof(ProcessingModeBadge)); OnPropertyChanged(nameof(ProcessingBanner)); OnPropertyChanged(nameof(CloudGateReason)); OnPropertyChanged(nameof(CloudGateNotice)); RefreshCloudOptions(); SaveAiSettings();
     }
     partial void OnDataClassificationChanged(DataClassification value)
     {
         _processingPolicy = _processingPolicy with { Classification = value };
-        OnPropertyChanged(nameof(CloudGateReason)); RefreshCloudOptions();
-        if (CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
+        OnPropertyChanged(nameof(CloudGateReason)); OnPropertyChanged(nameof(CloudGateNotice)); RefreshCloudOptions();
         SaveAiSettings();
     }
     partial void OnProviderProfileIdChanged(string value)
@@ -183,11 +190,11 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         if (profile is not null)
         {
             ProviderModelTag = _profileModelTags.TryGetValue(profile.Id, out var savedModel) ? savedModel : profile.ModelId;
-            SelectedModel = ProviderModelTag;
+            SelectedSettingsProfile = profile;
         }
+        AvailableModels.Clear(); AvailableModelOptions.Clear();
+        AiSettingsMessage = string.Empty; ProviderConnectionSucceeded = false; ApiKeyInput = string.Empty;
         OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(CanShowConnectionTest)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
-        if (profile is { Enabled: true } && CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
-        else if (profile?.IsCloud == true) AiSettingsMessage = CloudGateReason;
     }
     partial void OnProviderModelTagChanged(string value)
     {
@@ -212,9 +219,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             _processingPolicy = _processingPolicy with { CloudConsentRecordedAtUtc = null, CloudDisclosureText = null };
             if (ProcessingMode == ProcessingMode.CloudAllowed) ProcessingMode = ProcessingMode.LocalOnly;
         }
-        OnPropertyChanged(nameof(CloudGateReason));
+        OnPropertyChanged(nameof(CloudGateReason)); OnPropertyChanged(nameof(CloudGateNotice));
         RefreshCloudOptions();
-        if (CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
         SaveAiSettings();
     }
 
@@ -312,6 +318,11 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     partial void OnSelectedSettingsProfileChanged(ProviderProfile? value)
     {
         if (value is null) return;
+        if (!string.Equals(ProviderProfileId, value.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            ProviderProfileId = value.Id;
+            return;
+        }
         NewProfileName = value.DisplayName ?? value.Id;
         NewProfileKind = value.Kind;
         NewProfileEndpoint = value.BaseUrl.AbsoluteUri.TrimEnd('/');
@@ -366,10 +377,12 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private async Task TestProviderConnectionAsync(CancellationToken cancellationToken)
     {
         var profile = SelectedProviderProfile;
+        ProviderConnectionSucceeded = false;
         if (profile is null || !CanTestProvider) { AiSettingsMessage = profile?.IsCloud == true ? CloudGateReason : "Choose an enabled provider first."; return; }
-        var key = _secureSecretStore?.TryGet($"ai/{profile.Id}", out var saved) == true && !string.IsNullOrWhiteSpace(saved)
+        var enteredKey = ApiKeyInput;
+        var key = !string.IsNullOrWhiteSpace(enteredKey) ? enteredKey : _secureSecretStore?.TryGet($"ai/{profile.Id}", out var saved) == true && !string.IsNullOrWhiteSpace(saved)
             ? saved : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar);
-        if (profile.IsCloud && string.IsNullOrWhiteSpace(key)) { AiSettingsMessage = "Key not found"; return; }
+        if (profile.IsCloud && string.IsNullOrWhiteSpace(key)) { AiSettingsMessage = "Enter an API key."; return; }
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(profile.BaseUrl.AbsoluteUri.TrimEnd('/') + (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "/api/tags" : "/models")));
         if (profile.IsCloud) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
         try
@@ -383,10 +396,27 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             var listName = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "models" : "data";
             var property = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "name" : "id";
             var models = doc.RootElement.TryGetProperty(listName, out var array) && array.ValueKind == JsonValueKind.Array
-                ? array.EnumerateArray().Select(item => item.TryGetProperty(property, out var name) ? name.GetString() : null).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.Ordinal).Take(20).ToArray()
-                : Array.Empty<string?>();
-            AvailableModels.Clear(); foreach (var model in models) if (model is not null) AvailableModels.Add(model);
-            if (string.IsNullOrWhiteSpace(ProviderModelTag) && AvailableModels.Count > 0) SelectedModel = AvailableModels[0];
+                ? array.EnumerateArray().Select(item => ReadModel(item, property, profile.Kind)).Where(model => model is not null).Cast<ProviderModelOption>().DistinctBy(model => model.Id, StringComparer.Ordinal).ToArray()
+                : Array.Empty<ProviderModelOption>();
+            AvailableModels.Clear(); AvailableModelOptions.Clear();
+            foreach (var model in models) { AvailableModels.Add(model.Id); AvailableModelOptions.Add(model); }
+            if (!string.IsNullOrWhiteSpace(enteredKey) && profile.IsCloud && _secureSecretStore is not null)
+            {
+                try
+                {
+                    _secureSecretStore.Save($"ai/{profile.Id}", enteredKey);
+                    ApiKeyInput = string.Empty;
+                    OnPropertyChanged(nameof(KeyStatus));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+                {
+                    ProviderConnectionSucceeded = true;
+                    AiSettingsMessage = "Connected, but the key could not be saved securely.";
+                    return;
+                }
+            }
+            if (string.IsNullOrWhiteSpace(ProviderModelTag) && AvailableModels.Count > 0) ProviderModelTag = AvailableModels[0];
+            ProviderConnectionSucceeded = true;
             AiSettingsMessage = $"Connected ({AvailableModels.Count} models)";
         }
         catch (HttpRequestException) { AiSettingsMessage = "No network"; }
@@ -394,12 +424,32 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         catch (JsonException) { AiSettingsMessage = "No network"; }
     }
 
+    private static ProviderModelOption? ReadModel(JsonElement item, string property, string kind)
+    {
+        if (!item.TryGetProperty(property, out var idElement) || idElement.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(idElement.GetString())) return null;
+        var id = idElement.GetString()!;
+        if (kind.Equals("ollama", StringComparison.OrdinalIgnoreCase))
+        {
+            var details = item.TryGetProperty("details", out var d) && d.ValueKind == JsonValueKind.Object
+                ? string.Join(" · ", new[] { GetString(d, "family"), GetString(d, "parameter_size"), GetString(d, "quantization_level") }.Where(s => !string.IsNullOrWhiteSpace(s)))
+                : string.Empty;
+            if (item.TryGetProperty("size", out var size) && size.TryGetInt64(out var bytes)) details = string.Join(" · ", new[] { details, $"{bytes / 1_000_000_000d:0.#} GB" }.Where(s => s.Length > 0));
+            return ProviderModelOption.Create(id, details);
+        }
+        var owner = GetString(item, "owned_by");
+        var context = item.TryGetProperty("context_length", out var contextElement) && contextElement.TryGetInt32(out var contextValue) ? $"context {contextValue:N0}" : string.Empty;
+        return ProviderModelOption.Create(id, string.Join(" · ", new[] { owner, context }.Where(s => !string.IsNullOrWhiteSpace(s))));
+    }
+
+    private static string? GetString(JsonElement item, string property) => item.TryGetProperty(property, out var element) && element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+
     partial void OnSelectedModelChanged(string? value) { if (!string.IsNullOrWhiteSpace(value)) ProviderModelTag = value; }
     partial void OnApiKeyInputChanged(string value) { if (value.Length == 0) OnPropertyChanged(nameof(ApiKeyInput)); }
 
     private void RefreshCloudOptions()
     {
         OnPropertyChanged(nameof(CanUseCloud));
+        OnPropertyChanged(nameof(CloudGateNotice));
         OnPropertyChanged(nameof(CanTestProvider));
         OnPropertyChanged(nameof(CanShowConnectionTest));
         OnPropertyChanged(nameof(SelectableProviderProfiles));

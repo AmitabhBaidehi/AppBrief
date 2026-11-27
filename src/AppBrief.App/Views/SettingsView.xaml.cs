@@ -16,10 +16,15 @@ public partial class SettingsView : UserControl
         }
     }
 
-    private void OnSaveAiApiKey(object sender, RoutedEventArgs e)
+    private void OnProviderChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AiApiKeyBox is not null) AiApiKeyBox.Clear();
+    }
+
+    private async void OnTestConnection(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SettingsPageViewModel settings) return;
-        settings.Inputs.SaveApiKeyCommand.Execute(null);
-        if (string.IsNullOrEmpty(settings.Inputs.ApiKeyInput)) AiApiKeyBox.Clear();
+        await settings.Inputs.TestProviderConnectionCommand.ExecuteAsync(null);
+        if (settings.Inputs.ProviderConnectionSucceeded && settings.Inputs.KeyStatus == "Key saved") AiApiKeyBox.Clear();
     }
 }

@@ -7,7 +7,7 @@
              d:DataContext="{d:DesignInstance Type=vm:SettingsPageViewModel}"
              mc:Ignorable="d" FontFamily="{StaticResource InterFont}" FontSize="13">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="1000" HorizontalAlignment="Center" Margin="20,12">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="20,12">
             <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
                 <StackPanel>
@@ -24,46 +24,37 @@
             </Border>
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
                 <StackPanel>
-                    <TextBlock Text="PROVIDERS" Style="{StaticResource CardTitleText}" />
-                    <ListBox ItemsSource="{Binding Inputs.ProviderProfiles}" SelectedItem="{Binding Inputs.SelectedSettingsProfile, Mode=TwoWay}" ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0,6,0,0">
-                        <ListBox.ItemTemplate><DataTemplate>
-                            <Grid Margin="2,1">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition Width="150"/><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding Enabled, StringFormat={}{0}}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text="{Binding Kind}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="3" Text="{Binding ModelId}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="4" Text="Key status appears for selected provider" VerticalAlignment="Center" Style="{StaticResource HelperText}" />
-                            </Grid>
-                        </DataTemplate></ListBox.ItemTemplate>
-                    </ListBox>
-                    <WrapPanel Margin="0,6,0,4">
-                        <Button Content="Add provider" Command="{Binding Inputs.AddProviderProfileCommand}" />
-                        <Button Content="Enable or disable" Command="{Binding Inputs.ToggleProviderProfileCommand}" Margin="8,0,0,0" />
-                        <Button Content="Remove" Command="{Binding Inputs.RemoveProviderProfileCommand}" Margin="8,0,0,0" />
-                    </WrapPanel>
-                    <TextBlock Text="EDIT SELECTED" Style="{StaticResource CardTitleText}" Margin="0,8,0,2" />
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,3,8,3"><TextBlock Text="Name"/><TextBox Height="32" Text="{Binding Inputs.NewProfileName, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
-                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,3,0,3"><TextBlock Text="Type"/><ComboBox Height="32" ItemsSource="{Binding Inputs.ProviderKinds}" SelectedItem="{Binding Inputs.NewProfileKind, Mode=TwoWay}" /></StackPanel>
-                        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,3"><TextBlock Text="Address"/><TextBox Height="32" Text="{Binding Inputs.NewProfileEndpoint, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
-                        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,3"><TextBlock Text="Model"/><DockPanel><Button DockPanel.Dock="Right" Content="Find models" Command="{Binding Inputs.TestProviderConnectionCommand}" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding Inputs.AvailableModels}" IsEditable="True" Text="{Binding Inputs.ProviderModelTag, UpdateSourceTrigger=PropertyChanged}" Height="32" /></DockPanel></StackPanel>
-                        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Margin="0,3" Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}"><TextBlock Text="API key"/><DockPanel><Button DockPanel.Dock="Right" Content="Remove key" Command="{Binding Inputs.RemoveApiKeyCommand}" Margin="8,0,0,0"/><Button DockPanel.Dock="Right" Content="Save key" Click="OnSaveAiApiKey" Margin="0,0,8,0"/><PasswordBox x:Name="AiApiKeyBox" Height="32" PasswordChanged="OnAiApiKeyChanged" /></DockPanel><TextBlock Text="{Binding Inputs.KeyStatus}" Style="{StaticResource HelperText}" Margin="0,3,0,0" /></StackPanel>
-                        <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,3,8,3"><TextBlock Text="Max requests per minute (optional)"/><TextBox Height="32" Text="{Binding Inputs.NewProfileRequestsPerMinute, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
-                        <Expander Grid.Row="4" Grid.Column="1" Header="Advanced" Margin="8,3,0,3"><StackPanel><TextBlock Text="Environment variable name"/><TextBox Text="{Binding Inputs.NewProfileEnvironmentVariable, UpdateSourceTrigger=PropertyChanged}" /></StackPanel></Expander>
-                    </Grid>
-                    <DockPanel Margin="0,6,0,0"><Button DockPanel.Dock="Right" Content="Save provider" Command="{Binding Inputs.AddProviderProfileCommand}"/><TextBlock DockPanel.Dock="Right" Text="{Binding Inputs.AiSettingsMessage}" Style="{StaticResource HelperText}" VerticalAlignment="Center" Margin="10,0,10,0"/><Button Content="Check connection" Command="{Binding Inputs.TestProviderConnectionCommand}" IsEnabled="{Binding Inputs.CanTestProvider}"/></DockPanel>
+                    <TextBlock Text="LANGUAGE MODEL" Style="{StaticResource CardTitleText}" />
+                    <TextBlock Text="Choose a service. Cloud services use your saved key; Ollama runs on this computer." Style="{StaticResource HelperText}" Margin="0,4,0,8" TextWrapping="Wrap" />
+                    <TextBlock Text="Provider" Style="{StaticResource LabelText}" />
+                    <ComboBox Width="360" HorizontalAlignment="Left" Height="34"
+                              ItemsSource="{Binding Inputs.ConnectableProviderProfiles}"
+                              DisplayMemberPath="Name" SelectedValuePath="Id"
+                              SelectedValue="{Binding Inputs.ProviderProfileId, Mode=TwoWay}" SelectionChanged="OnProviderChanged" />
+                    <StackPanel Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}" Margin="0,10,0,0">
+                        <TextBlock Text="API key" Style="{StaticResource LabelText}" />
+                        <TextBlock Text="Paste your key here. It is stored securely on this computer after a successful connection." Style="{StaticResource HelperText}" Margin="0,2,0,5" TextWrapping="Wrap" />
+                        <PasswordBox x:Name="AiApiKeyBox" Height="34" MaxWidth="560" HorizontalAlignment="Left" PasswordChanged="OnAiApiKeyChanged" />
+                        <TextBlock Text="{Binding Inputs.KeyStatus}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Test connection" Click="OnTestConnection" IsEnabled="{Binding Inputs.CanTestProvider}" />
+                        <TextBlock Text="{Binding Inputs.CloudGateNotice}" Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Inputs.AiSettingsMessage}" Margin="0,6,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource HelperText}">
+                                <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                <Style.Triggers><DataTrigger Binding="{Binding Inputs.ProviderConnectionSucceeded}" Value="True"><Setter Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" /></DataTrigger></Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="Model" Style="{StaticResource LabelText}" Margin="0,12,0,4" />
+                    <ComboBox ItemsSource="{Binding Inputs.AvailableModelOptions}" DisplayMemberPath="Display" SelectedValuePath="Id"
+                              SelectedValue="{Binding Inputs.ProviderModelTag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              Height="36" MaxWidth="680" HorizontalAlignment="Left" IsEnabled="{Binding Inputs.ProviderConnectionSucceeded}" />
+                    <TextBlock Text="Connect to load the models available for this provider." Style="{StaticResource HelperText}" Margin="0,4,0,0" />
                     <TextBlock Text="{Binding Inputs.IsModelRequired, StringFormat=Enter a model name}" Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
-                <StackPanel>
-                    <TextBlock Text="WHO DOES WHAT" Style="{StaticResource CardTitleText}" />
-                    <TextBlock Text="This is how several providers work together." Style="{StaticResource HelperText}" Margin="0,3,0,6" />
-                    <TextBlock Text="Drafting, Summary and Review routing controls — Coming next" Style="{StaticResource HelperText}" />
-                    <TextBlock Text="Provider routing and section spreading are not available yet." Style="{StaticResource HelperText}" Margin="0,3,0,0" />
                 </StackPanel>
             </Border>
             <Button Content="Save settings" Command="{Binding Inputs.SaveSettingsCommand}" HorizontalAlignment="Left" />

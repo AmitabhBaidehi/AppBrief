@@ -123,6 +123,45 @@ public sealed class SettingsPageTests
         });
     }
 
+    [Test]
+    public async Task TestConnection_UsesEnteredKeyStoresItOnlyAfterSuccessAndShowsModelDetails()
+    {
+        using var harness = new TestHarness();
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("{\"data\":[{\"id\":\"model-one\",\"owned_by\":\"provider-team\",\"context_length\":128000}]}")
+        };
+        string? sentKey = null;
+        using var handler = new StubHandler(request =>
+        {
+            sentKey = request.Headers.Authorization?.Parameter;
+            return response;
+        });
+        using var client = new HttpClient(handler);
+        var secrets = new InMemorySecretStore();
+        var settingsDirectory = Path.Combine(harness.Root, "provider-settings");
+        using var viewModel = new InputsViewModel(harness.Workspace, harness.Picker, harness.Preferences, harness.Inventory,
+            new SqlConnectionTester(), secureSecretStore: secrets, aiSettingsHttpClient: client,
+            userProviderProfilesStore: new UserProviderProfilesStore(settingsDirectory));
+        var cloud = viewModel.ProviderProfiles.Single(profile => profile.Id == "gemini");
+        viewModel.DataClassification = AppBrief.Contracts.Generation.DataClassification.Synthetic;
+        viewModel.CloudConsentAccepted = true;
+        viewModel.ProviderProfileId = cloud.Id;
+        viewModel.ApiKeyInput = "temporary-test-key";
+
+        await viewModel.TestProviderConnectionCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sentKey, Is.EqualTo("temporary-test-key"));
+            Assert.That(secrets.TryGet($"ai/{cloud.Id}", out var stored) && stored == "temporary-test-key", Is.True);
+            Assert.That(viewModel.ApiKeyInput, Is.Empty);
+            Assert.That(viewModel.ProviderConnectionSucceeded, Is.True);
+            Assert.That(viewModel.AvailableModelOptions.Single().Display, Does.Contain("provider-team").And.Contain("128,000"));
+            Assert.That(File.ReadAllText(Path.Combine(settingsDirectory, "providers.user.json")), Does.Not.Contain("temporary-test-key"));
+        });
+    }
+
     private static InputsViewModel CreateViewModel(TestHarness harness, UserProviderProfilesStore profilesStore, InMemorySecretStore? secrets = null) => new(
         harness.Workspace, harness.Picker, harness.Preferences, harness.Inventory,
         new SqlConnectionTester(), userProviderProfilesStore: profilesStore, secureSecretStore: secrets ?? new InMemorySecretStore());
