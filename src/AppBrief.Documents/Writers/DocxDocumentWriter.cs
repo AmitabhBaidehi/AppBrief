@@ -3,6 +3,7 @@ using System.IO;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
+using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Model;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
@@ -38,7 +39,8 @@ public static class DocxDocumentWriter
         AddStylesPart(mainPart);
 
         // Header and Footer parts
-        var (headerPartId, footerPartId) = AddHeaderFooterParts(mainPart, document.Metadata.ProjectName, document.Metadata.DocumentId);
+        var visibleDocumentId = RecoveryDeliverableMapping.UserVisibleDocumentId(document.Metadata.DocumentId);
+        var (headerPartId, footerPartId) = AddHeaderFooterParts(mainPart, document.Metadata.ProjectName, visibleDocumentId);
         uint drawingId = 1;
 
         // 1. Cover Page
@@ -170,7 +172,7 @@ public static class DocxDocumentWriter
                 new Justification { Val = JustificationValues.Left }),
             new Run(
                 detailsRunPr,
-                new Text($"Deliverable ID: {meta.DocumentId}"),
+                new Text($"Deliverable ID: {RecoveryDeliverableMapping.UserVisibleDocumentId(meta.DocumentId)}"),
                 new Break(),
                 new Text($"Revision: {meta.Revision}"),
                 new Break(),
@@ -197,7 +199,7 @@ public static class DocxDocumentWriter
         table.AppendChild(CreateControlRow("Property", "Specification / Value", isHeader: true));
         table.AppendChild(CreateControlRow("Document Title", meta.Title));
         table.AppendChild(CreateControlRow("Project Name", meta.ProjectName));
-        table.AppendChild(CreateControlRow("Document Identifier", meta.DocumentId));
+            table.AppendChild(CreateControlRow("Document Identifier", RecoveryDeliverableMapping.UserVisibleDocumentId(meta.DocumentId)));
         table.AppendChild(CreateControlRow("Revision", meta.Revision));
         table.AppendChild(CreateControlRow("Publication Date", meta.CreatedAtUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         table.AppendChild(CreateControlRow("Prepared By", meta.Author));

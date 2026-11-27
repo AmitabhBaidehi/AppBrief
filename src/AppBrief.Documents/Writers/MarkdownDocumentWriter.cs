@@ -1,4 +1,5 @@
 using System.Text;
+using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Model;
 
 namespace AppBrief.Documents.Writers;
@@ -29,7 +30,7 @@ public static class MarkdownDocumentWriter
         await writer.WriteLineAsync("| Document Property | Value |").ConfigureAwait(false);
         await writer.WriteLineAsync("| :--- | :--- |").ConfigureAwait(false);
         await writer.WriteLineAsync($"| **Project** | {EscapeTableCell(document.Metadata.ProjectName)} |").ConfigureAwait(false);
-        await writer.WriteLineAsync($"| **Document ID** | {EscapeTableCell(document.Metadata.DocumentId)} |").ConfigureAwait(false);
+        await writer.WriteLineAsync($"| **Document ID** | {EscapeTableCell(RecoveryDeliverableMapping.UserVisibleDocumentId(document.Metadata.DocumentId))} |").ConfigureAwait(false);
         await writer.WriteLineAsync($"| **Revision** | {EscapeTableCell(document.Metadata.Revision)} |").ConfigureAwait(false);
         await writer.WriteLineAsync($"| **Date** | {document.Metadata.CreatedAtUtc:yyyy-MM-dd} |").ConfigureAwait(false);
         await writer.WriteLineAsync($"| **Author** | {EscapeTableCell(document.Metadata.Author)} |").ConfigureAwait(false);

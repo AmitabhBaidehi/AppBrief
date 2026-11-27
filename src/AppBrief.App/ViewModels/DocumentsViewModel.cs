@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
 using System.IO.Compression;
+using System.Diagnostics;
 using System.Xml.Linq;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
@@ -66,11 +67,13 @@ public sealed partial class DocumentRow : ObservableObject
     /// <summary>Gets or sets a value indicating whether the document exists in the outputs folder.</summary>
     public bool Exists { get; set; }
 
+    public string? FilePath { get; set; }
+
     /// <summary>Gets the row label shown in the tree.</summary>
     public string Label => $"{Number} - {Title}";
 
     /// <summary>Gets the status label; never colour alone (UI-02).</summary>
-    public string StatusText => Exists ? "Ready" : IsReady ? "Not produced yet" : "Planned";
+    public string StatusText => Exists ? "Generated" : IsReady ? "Not produced yet" : "Planned";
 
     /// <summary>Gets the delivery-stage label.</summary>
     public string StageText => $"Stage {Phase}";
@@ -84,7 +87,13 @@ public sealed partial class DocumentRow : ObservableObject
 public sealed record DocumentGroupNode(string Title, IReadOnlyList<DocumentRow> Rows);
 
 /// <summary>One deliverable shown in the project plan.</summary>
-public sealed record DeliverablePlanRow(string DeliverableId, string Name, string Status, string Origin);
+public sealed record DeliverablePlanRow(
+    string DeliverableId,
+    string Name,
+    string Status,
+    string Origin,
+    int? CatalogDocumentNumber = null,
+    string? Reason = null);
 
 /// <summary>
 /// Loads the document model a row points at. The default implementation rebuilds it from the project's Fact Store,
@@ -139,6 +148,16 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     [ObservableProperty]
     private string _viewerMeta = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenFileCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenFolderCommand))]
+    private string? _selectedFilePath;
+
+    public bool HasSelectedFile => !string.IsNullOrWhiteSpace(SelectedFilePath);
+
+    [ObservableProperty]
+    private string _filePreviewMessage = string.Empty;
 
     [ObservableProperty]
     private bool _hasPreview;
@@ -256,7 +275,10 @@ public sealed partial class DocumentsViewModel : ObservableObject
     }
 
     public static string FormatProjectOverviewResult(bool usedAi, bool cached, string? reason) =>
-        usedAi ? cached ? "Generated (AI, Cached)" : "Generated (AI, Live)" : $"Generated (no AI - {reason ?? "provider unavailable"})";
+        usedAi ? cached ? "Generated (AI, Cached)" : "Generated (AI, Live)"
+        : reason?.Contains("replay cache", StringComparison.OrdinalIgnoreCase) == true
+            ? "No AI was called because saved results were not available. Turn off 'Use saved results only' in Settings to call the AI provider."
+            : $"Generated (no AI - {reason ?? "provider unavailable"})";
 
     private bool CanGenerateProjectOverview() => _inputs.HasProject;
 
@@ -290,25 +312,59 @@ public sealed partial class DocumentsViewModel : ObservableObject
     /// </summary>
     public void Refresh()
     {
-        var produced = ReadProducedNumbers(_inputs.WorkspaceFolder);
-        var documentStatuses = RecoveryDeliverableMapping.Documents
-            .Where(item => item.LegacyGeneratorId is { } id && produced.Contains(id))
-            .ToDictionary(item => item.DeliverableId, _ => "Generated", StringComparer.Ordinal);
+        var produced = ReadProducedFiles(_inputs.WorkspaceFolder);
+        var revisionFolder = string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder)
+            ? string.Empty
+            : Path.Combine(_inputs.WorkspaceFolder, "outputs", ExporterDocumentProducer.Revision);
+        var hasCompletedOutputIndex = !string.IsNullOrEmpty(revisionFolder)
+            && File.Exists(Path.Combine(revisionFolder, DocumentOutputIndex.FileName));
+        var documentStatuses = new Dictionary<string, string>(StringComparer.Ordinal);
+        var diagramStatuses = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var mapping in RecoveryDeliverableMapping.Documents)
+        {
+            if (mapping.LegacyGeneratorId is { } id && produced.ContainsKey(id))
+            {
+                documentStatuses[mapping.DeliverableId] = "Generated";
+            }
+            else if (hasCompletedOutputIndex && mapping.LegacyGeneratorId is { } missingId
+                && DocumentGeneratorRegistry.IsRegistered(missingId))
+            {
+                documentStatuses[mapping.DeliverableId] = "Skipped";
+            }
+        }
+        if (documentStatuses.GetValueOrDefault("D06") == "Generated")
+        {
+            diagramStatuses["G01"] = "Generated";
+        }
+        else if (hasCompletedOutputIndex)
+        {
+            diagramStatuses["G01"] = "Skipped";
+        }
+        if (hasCompletedOutputIndex)
+        {
+            diagramStatuses["G02"] = "Skipped";
+            diagramStatuses["G03"] = "Skipped";
+        }
         var plan = RecoveryDeliverablePlanBuilder.Build(
             string.IsNullOrWhiteSpace(_inputs.ProjectName) ? "current-project" : _inputs.ProjectName,
-            documentStatuses);
+            documentStatuses,
+            diagramStatuses);
         DeliverablePlanRows.Clear();
         foreach (var item in plan.PlannedDocuments)
         {
             var mapping = RecoveryDeliverableMapping.Documents.Single(row => row.DeliverableId == item.DeliverableId);
             DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, item.Status,
-                mapping.LegacyGeneratorId is null || mapping.LegacyGeneratorId == 16 ? "New" : "Existing"));
+                mapping.LegacyGeneratorId is null || mapping.LegacyGeneratorId == 16 ? "New" : "Existing",
+                mapping.LegacyGeneratorId,
+                item.Status == "Skipped" ? SkipReason(mapping.LegacyGeneratorId) : null));
         }
         foreach (var item in plan.PlannedDiagrams)
         {
             var mapping = RecoveryDeliverableMapping.Diagrams.Single(row => row.DeliverableId == item.DeliverableId);
             DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, item.Status,
-                mapping.ExistingOutputReference is null ? "New" : "Existing"));
+                mapping.ExistingOutputReference is null ? "New" : "Existing",
+                mapping.DeliverableId == "G01" ? 2 : null,
+                item.Status == "Skipped" ? "No diagram file was written in the completed run." : null));
         }
         DeliverablePlanSummary = string.Join(" · ", DeliverablePlanRows
             .GroupBy(row => row.Status, StringComparer.Ordinal)
@@ -326,7 +382,8 @@ public sealed partial class DocumentsViewModel : ObservableObject
                 var row = new DocumentRow(entry.Id, entry.Title, entry.Content, entry.Phase)
                 {
                     IsReady = DocumentGeneratorRegistry.IsRegistered(entry.Id),
-                    Exists = produced.Contains(entry.Id),
+                    Exists = produced.ContainsKey(entry.Id),
+                    FilePath = produced.TryGetValue(entry.Id, out var availableFiles) && availableFiles.Count > 0 ? availableFiles[0] : null,
                     IsSelectable = DocumentGeneratorRegistry.IsRegistered(entry.Id) && IsSupportedByInputs(entry.Id),
                     IsSelected = DocumentGeneratorRegistry.IsRegistered(entry.Id) && IsSupportedByInputs(entry.Id) && !_excludedDocumentIds.Contains(entry.Id)
                 };
@@ -375,6 +432,8 @@ public sealed partial class DocumentsViewModel : ObservableObject
         }
 
         SelectedDocument = row;
+        SelectedFilePath = row.FilePath is { } savedPath && File.Exists(savedPath) ? savedPath : null;
+        FilePreviewMessage = string.Empty;
         row.IsNew = false;
         _seenPreviously.Add(row.Number);
 
@@ -393,10 +452,43 @@ public sealed partial class DocumentsViewModel : ObservableObject
         if (document is null)
         {
             ViewerTitle = row.Label;
-            ViewerMeta = row.IsReady
-                ? "This document has not been written yet. Run the analysis to produce it."
-                : "This document is planned for a later release.";
+            if (SelectedFilePath is { } path)
+            {
+                try
+                {
+                    var text = Path.GetExtension(path).ToUpperInvariant() switch
+                    {
+                        ".DOCX" => ReadDocxVisibleText(path),
+                        ".MD" => await File.ReadAllTextAsync(path).ConfigureAwait(true),
+                        _ => string.Empty
+                    };
+                    text = MapLegacyVisibleId(text, row.Number);
+                    if (!string.IsNullOrWhiteSpace(text))
+                    {
+                        PreviewBlocks.Add(new PreviewBlock("paragraph", text));
+                        HasPreview = true;
+                        ViewerMeta = "Preview of the saved file. Source and revision details are shown when available.";
+                    }
+                    else
+                    {
+                        FilePreviewMessage = "This file cannot be previewed here. Open it with the default app or open its folder.";
+                        ViewerMeta = FilePreviewMessage;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
+                {
+                    FilePreviewMessage = "This file could not be previewed. Open it with the default app or open its folder.";
+                    ViewerMeta = FilePreviewMessage;
+                }
+            }
+            else
+            {
+                ViewerMeta = row.IsReady
+                    ? "This document has not been written yet. Run the analysis to produce it."
+                    : "This document is planned for a later release.";
+            }
             OnPropertyChanged(nameof(SelectedDocument));
+            OnPropertyChanged(nameof(ShowEmptyState));
             return;
         }
 
@@ -426,6 +518,78 @@ public sealed partial class DocumentsViewModel : ObservableObject
     }
 
     partial void OnHasPreviewChanged(bool value) => OnPropertyChanged(nameof(ShowEmptyState));
+
+    [RelayCommand]
+    private async Task OpenDeliverableAsync(DeliverablePlanRow? deliverable)
+    {
+        if (deliverable?.CatalogDocumentNumber is not { } number)
+        {
+            return;
+        }
+
+        var row = Documents.FirstOrDefault(item => item.Number == number);
+        if (row is not null)
+        {
+            await OpenAsync(row).ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenFile))]
+    private void OpenFile()
+    {
+        if (SelectedFilePath is not { } path || !File.Exists(path))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            ViewerMeta = "The file could not be opened. Check that an app is installed for this file type.";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenFolder))]
+    private void OpenFolder()
+    {
+        if (SelectedFilePath is not { } path || !File.Exists(path))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(Path.GetDirectoryName(path)!) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            ViewerMeta = "The output folder could not be opened.";
+        }
+    }
+
+    private bool CanOpenFile() => SelectedFilePath is { } path && File.Exists(path);
+    private bool CanOpenFolder() => CanOpenFile();
+
+    partial void OnSelectedFilePathChanged(string? value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(HasSelectedFile));
+    }
+
+    private string SkipReason(int? documentNumber)
+    {
+        if (documentNumber is null) return "Not written in the completed run.";
+        var requirement = DocumentGeneratorRegistry.RequirementFor(documentNumber.Value);
+        return requirement switch
+        {
+            DocumentInputRequirement.Database when !_inputs.HasValidDatabaseInput => "Needs a database input.",
+            DocumentInputRequirement.SourceCode when !_inputs.HasValidCodeInput => "Needs a source folder.",
+            _ => "Not written in the completed run."
+        };
+    }
 
     /// <summary>Exports the selected document as DOCX.</summary>
     [RelayCommand(CanExecute = nameof(CanExportSelectedDocument))]
@@ -669,7 +833,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
     };
 
     private static HashSet<int> ReadProducedNumbers(string? workspaceFolder)
-        => ReadProducedFiles(workspaceFolder).Where(entry => entry.Value.Any(File.Exists)).Select(entry => entry.Key).ToHashSet();
+        => ReadProducedFiles(workspaceFolder).Keys.ToHashSet();
 
     private static Dictionary<int, IReadOnlyList<string>> ReadProducedFiles(string? workspaceFolder)
     {
@@ -680,30 +844,91 @@ public sealed partial class DocumentsViewModel : ObservableObject
         }
 
         var revisionFolder = Path.Combine(workspaceFolder, "outputs", "1.0");
-        var indexPath = Path.Combine(revisionFolder, DocumentOutputIndex.FileName);
-        if (!File.Exists(indexPath))
+        if (!Directory.Exists(revisionFolder))
         {
             return produced;
         }
-
-        try
+        var indexPath = Path.Combine(revisionFolder, DocumentOutputIndex.FileName);
+        if (File.Exists(indexPath))
         {
-            var entries = JsonSerializer.Deserialize<List<DocumentOutputIndexEntry>>(File.ReadAllText(indexPath));
-            foreach (var entry in entries ?? new List<DocumentOutputIndexEntry>())
+            try
             {
-                produced[entry.DocumentNumber] = entry.Files;
+                var entries = JsonSerializer.Deserialize<List<DocumentOutputIndexEntry>>(File.ReadAllText(indexPath));
+                foreach (var entry in entries ?? new List<DocumentOutputIndexEntry>())
+                {
+                    var localFiles = entry.Files
+                        .Select(file => ResolveOutputFile(revisionFolder, file))
+                        .Where(path => path is not null)
+                        .Select(path => path!)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    if (localFiles.Count > 0)
+                    {
+                        produced[entry.DocumentNumber] = localFiles;
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // Recover the visible file list from the known document names below.
+            }
+            catch (IOException)
+            {
+                // Recover the visible file list from the known document names below.
             }
         }
-        catch (JsonException)
+
+        foreach (var mapping in RecoveryDeliverableMapping.Documents.Where(item => item.LegacyGeneratorId is not null))
         {
-            return produced;
-        }
-        catch (IOException)
-        {
-            return produced;
+            var titleKey = NormalizeOutputName(mapping.LegacyName);
+            var files = Directory.EnumerateFiles(revisionFolder, "*", SearchOption.TopDirectoryOnly)
+                .Where(path => Path.GetExtension(path).ToUpperInvariant() is ".DOCX" or ".MD" or ".PDF")
+                .Where(path => NormalizeOutputName(Path.GetFileNameWithoutExtension(path)).Contains(titleKey, StringComparison.Ordinal))
+                .OrderBy(path => Path.GetExtension(path).ToUpperInvariant() switch { ".DOCX" => 0, ".MD" => 1, _ => 2 })
+                .ToList();
+            if (files.Count > 0)
+            {
+                produced[mapping.LegacyGeneratorId!.Value] = files;
+            }
         }
 
         return produced;
+    }
+
+    private static string? ResolveOutputFile(string revisionFolder, string indexedPath)
+    {
+        var localFile = Path.Combine(revisionFolder, Path.GetFileName(indexedPath));
+        if (File.Exists(localFile))
+        {
+            return localFile;
+        }
+
+        if (!Path.IsPathRooted(indexedPath))
+        {
+            var relativeFile = Path.GetFullPath(Path.Combine(revisionFolder, indexedPath));
+            var root = Path.GetFullPath(revisionFolder) + Path.DirectorySeparatorChar;
+            return relativeFile.StartsWith(root, StringComparison.OrdinalIgnoreCase) && File.Exists(relativeFile)
+                ? relativeFile
+                : null;
+        }
+
+        var fullPath = Path.GetFullPath(indexedPath);
+        var outputRoot = Path.GetFullPath(revisionFolder) + Path.DirectorySeparatorChar;
+        return fullPath.StartsWith(outputRoot, StringComparison.OrdinalIgnoreCase) && File.Exists(fullPath)
+            ? fullPath
+            : null;
+    }
+
+    private static string NormalizeOutputName(string value) => new(value
+        .Where(char.IsLetterOrDigit)
+        .Select(char.ToUpperInvariant)
+        .ToArray());
+
+    private static string MapLegacyVisibleId(string text, int documentNumber)
+    {
+        var legacyId = $"DOC-{documentNumber:00}";
+        var visibleId = RecoveryDeliverableMapping.UserVisibleDocumentId(legacyId);
+        return string.Equals(legacyId, visibleId, StringComparison.Ordinal) ? text : text.Replace(legacyId, visibleId, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string ReadDocxVisibleText(string path)

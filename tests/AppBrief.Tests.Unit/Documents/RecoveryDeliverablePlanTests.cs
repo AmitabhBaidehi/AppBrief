@@ -9,6 +9,17 @@ namespace AppBrief.Tests.Unit.Documents;
 public sealed class RecoveryDeliverablePlanTests
 {
     [Test]
+    public void UserVisibleDocumentId_MapsLegacyIdsToRecoveryIds()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(RecoveryDeliverableMapping.UserVisibleDocumentId("DOC-01"), Is.EqualTo("D02"));
+            Assert.That(RecoveryDeliverableMapping.UserVisibleDocumentId("DOC-03"), Is.EqualTo("D07"));
+            Assert.That(RecoveryDeliverableMapping.UserVisibleDocumentId("D03"), Is.EqualTo("D03"));
+        });
+    }
+
+    [Test]
     public void MappingAndRegistry_BuildExactSchemaValidTenPlusThreePlan()
     {
         var plan = RecoveryDeliverablePlanBuilder.Build("PROJECT-1");

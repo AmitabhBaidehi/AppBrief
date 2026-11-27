@@ -19,6 +19,7 @@ public sealed class DocumentsScreenTests
 {
     private static readonly string[] DeliverableIds = Enumerable.Range(1, 10).Select(number => $"D{number:00}")
         .Concat(new[] { "G01", "G02", "G03" }).ToArray();
+    private static readonly int[] LegacyDocumentIds = { 1, 2, 3, 4, 5, 10, 11, 12, 15, 16 };
     private string _root = null!;
 
     [SetUp]
@@ -108,6 +109,8 @@ public sealed class DocumentsScreenTests
             Assert.That(DocumentsViewModel.FormatProjectOverviewResult(true, false, null), Is.EqualTo("Generated (AI, Live)"));
             Assert.That(DocumentsViewModel.FormatProjectOverviewResult(true, true, null), Is.EqualTo("Generated (AI, Cached)"));
             Assert.That(DocumentsViewModel.FormatProjectOverviewResult(false, false, "local provider unavailable"), Is.EqualTo("Generated (no AI - local provider unavailable)"));
+            Assert.That(DocumentsViewModel.FormatProjectOverviewResult(false, false, "Replay cache miss"), Does.Contain("No AI was called"));
+            Assert.That(DocumentsViewModel.FormatProjectOverviewResult(false, false, "Replay cache miss"), Does.Contain("Turn off 'Use saved results only' in Settings to call the AI provider"));
         });
     }
 
@@ -184,6 +187,42 @@ public sealed class DocumentsScreenTests
     }
 
     [Test]
+    public async Task CopiedProject_IndexesAllWrittenDocumentsAndDeliverableClickOpensSameCatalogEntry()
+    {
+        using var harness = new TestHarness();
+        var project = Path.Combine(_root, "NewTest-copy");
+        var revision = Path.Combine(project, "outputs", "1.0");
+        Directory.CreateDirectory(revision);
+        foreach (var mapping in RecoveryDeliverableMapping.Documents.Where(item => item.LegacyGeneratorId.HasValue))
+        {
+            var legacyId = $"DOC-{mapping.LegacyGeneratorId!.Value:00}";
+            await File.WriteAllTextAsync(Path.Combine(revision, $"NewTest-{mapping.LegacyName.Replace(' ', '_')}.md"), $"# {mapping.LegacyName}\nDocument ID: {legacyId}").ConfigureAwait(false);
+        }
+
+        var oldAbsoluteEntries = LegacyDocumentIds.Where(number => number is 10 or 11 or 12 or 16).Select(number =>
+            new DocumentOutputIndexEntry(number, "legacy", new[] { Path.Combine(_root, "original", "legacy.docx") }, DateTimeOffset.UtcNow));
+        await File.WriteAllTextAsync(Path.Combine(revision, DocumentOutputIndex.FileName), System.Text.Json.JsonSerializer.Serialize(oldAbsoluteEntries)).ConfigureAwait(false);
+        harness.ViewModel.WorkspaceFolder = project;
+        var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(null));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Generated"), Is.EqualTo(11));
+            Assert.That(screen.DeliverablePlanRows.Any(row => row.Status == "Planned"), Is.False);
+            Assert.That(screen.Documents.Where(row => LegacyDocumentIds.Contains(row.Number))
+                .All(row => row.Exists && row.FilePath is not null && row.FilePath.StartsWith(revision, StringComparison.OrdinalIgnoreCase)), Is.True);
+        });
+
+        await screen.OpenDeliverableCommand.ExecuteAsync(screen.DeliverablePlanRows.Single(row => row.DeliverableId == "D07")).ConfigureAwait(false);
+        Assert.That(screen.SelectedDocument?.Number, Is.EqualTo(3));
+        Assert.That(screen.HasPreview, Is.True);
+        Assert.That(string.Join(" ", screen.PreviewBlocks.Select(block => block.Text)), Does.Contain("D07"));
+        Assert.That(string.Join(" ", screen.PreviewBlocks.Select(block => block.Text)), Does.Not.Contain("DOC-03"));
+        Assert.That(screen.OpenFileCommand.CanExecute(null), Is.True);
+        Assert.That(screen.OpenFolderCommand.CanExecute(null), Is.True);
+    }
+
+    [Test]
     public void NoDocumentYet_ShowsTheEmptyState()
     {
         using var harness = new TestHarness();
@@ -191,6 +230,8 @@ public sealed class DocumentsScreenTests
 
         Assert.That(screen.ShowEmptyState, Is.True);
         Assert.That(screen.EmptyStateText, Is.EqualTo("No documents yet. Run the analysis to produce them."));
+        Assert.That(screen.OpenFileCommand.CanExecute(null), Is.False);
+        Assert.That(screen.OpenFolderCommand.CanExecute(null), Is.False);
     }
 
     [Test]

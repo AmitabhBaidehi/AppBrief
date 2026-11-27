@@ -45,6 +45,15 @@ public static class RecoveryDeliverableMapping
         new RecoveryDiagramMapping("G02", null),
         new RecoveryDiagramMapping("G03", null)
     });
+
+    public static string UserVisibleDocumentId(string documentId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+        var legacy = Documents.FirstOrDefault(item =>
+            item.LegacyGeneratorId is { } number
+            && string.Equals(documentId, $"DOC-{number:00}", StringComparison.OrdinalIgnoreCase));
+        return legacy?.DeliverableId ?? documentId;
+    }
 }
 
 /// <summary>Builds the fixed-order Recovery v1.2 plan from the legacy generator registry and current run statuses.</summary>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Model;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
@@ -35,7 +36,8 @@ public static class PdfDocumentWriter
 
         var doc = new Document();
         doc.Info.Title = model.Metadata.Title;
-        doc.Info.Subject = $"{model.Metadata.ProjectName} - {model.Metadata.DocumentId}";
+        var visibleDocumentId = RecoveryDeliverableMapping.UserVisibleDocumentId(model.Metadata.DocumentId);
+        doc.Info.Subject = $"{model.Metadata.ProjectName} - {visibleDocumentId}";
         doc.Info.Author = model.Metadata.ProjectName;
 
         PdfSharp.Fonts.GlobalFontSettings.FontResolver ??= new BundledFontResolver();
@@ -51,7 +53,7 @@ public static class PdfDocumentWriter
         projectPara.Format.SpaceBefore = Unit.FromCentimeter(4);
 
         cover.AddParagraph(model.Metadata.Title, "CoverTitle");
-        cover.AddParagraph($"Document ID: {model.Metadata.DocumentId}  |  Revision: {model.Metadata.Revision}", "CoverMeta");
+        cover.AddParagraph($"Document ID: {visibleDocumentId}  |  Revision: {model.Metadata.Revision}", "CoverMeta");
         cover.AddParagraph($"Generated: {model.Metadata.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)}", "CoverMeta");
 
         // Content section

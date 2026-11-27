@@ -205,7 +205,7 @@ public sealed class DocumentWritingStage : IPipelineStage
         {
             if (orderedProduced.Count > 0)
             {
-                await WriteIndexAsync(orderedProduced, cancellationToken).ConfigureAwait(false);
+                await WriteIndexAsync(orderedProduced, skipped, cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception ex) when (IsRecoverable(ex))
@@ -224,24 +224,70 @@ public sealed class DocumentWritingStage : IPipelineStage
                 : WorkStatus.Done;
 
         LastOutcome = new DocumentStageOutcome(orderedProduced, skipped, failed, status);
+        progress.ReportProgress(new RunProgressSnapshot(
+            Name,
+            1,
+            1,
+            $"{orderedProduced.Count} documents written, {skipped.Count} skipped"));
         return status;
     }
 
-    private async Task WriteIndexAsync(IReadOnlyList<DocumentArtifact> documents, CancellationToken cancellationToken)
+    private async Task WriteIndexAsync(
+        IReadOnlyList<DocumentArtifact> documents,
+        IReadOnlyList<DocumentSkip> skipped,
+        CancellationToken cancellationToken)
     {
-        var entries = documents
-            .Select(document => new DocumentOutputIndexEntry(
+        var entriesByNumber = new Dictionary<int, DocumentOutputIndexEntry>();
+        foreach (var mapping in RecoveryDeliverableMapping.Documents.Where(item => item.LegacyGeneratorId is not null))
+        {
+            var titleKey = NormalizeOutputName(mapping.LegacyName);
+            var files = Directory.EnumerateFiles(_outputDirectory, "*", SearchOption.TopDirectoryOnly)
+                .Where(path => Path.GetExtension(path).ToUpperInvariant() is ".DOCX" or ".MD" or ".PDF")
+                .Where(path => NormalizeOutputName(Path.GetFileNameWithoutExtension(path)).Contains(titleKey, StringComparison.Ordinal))
+                .OrderBy(path => Path.GetExtension(path) is ".docx" ? 0 : Path.GetExtension(path) is ".md" ? 1 : 2)
+                .ToList();
+            if (files.Count > 0)
+            {
+                entriesByNumber[mapping.LegacyGeneratorId!.Value] = new DocumentOutputIndexEntry(
+                    mapping.LegacyGeneratorId.Value,
+                    mapping.LegacyName,
+                    files.Select(path => Path.GetRelativePath(_outputDirectory, path)).ToList(),
+                    files.Select(File.GetLastWriteTimeUtc).Max(),
+                    "Generated");
+            }
+        }
+
+        foreach (var document in documents)
+        {
+            entriesByNumber[document.DocumentNumber] = new DocumentOutputIndexEntry(
                 document.DocumentNumber,
                 document.Title,
-                document.Paths,
-                document.ReadyAtUtc))
-            .ToList();
+                document.Paths.Select(path => Path.GetRelativePath(_outputDirectory, Path.GetFullPath(path))).ToList(),
+                document.ReadyAtUtc,
+                "Generated");
+        }
+
+        foreach (var item in skipped)
+        {
+            if (!entriesByNumber.ContainsKey(item.DocumentNumber))
+            {
+                entriesByNumber[item.DocumentNumber] = new DocumentOutputIndexEntry(
+                    item.DocumentNumber, item.Title, Array.Empty<string>(), _timeProvider.GetUtcNow(), "Skipped", item.Reason);
+            }
+        }
+
+        var entries = entriesByNumber.Values.OrderBy(item => item.DocumentNumber).ToList();
 
         var path = Path.Combine(_outputDirectory, DocumentOutputIndex.FileName);
         await using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
         await System.Text.Json.JsonSerializer.SerializeAsync(stream, entries, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
     }
+
+    private static string NormalizeOutputName(string value) => new(value
+        .Where(char.IsLetterOrDigit)
+        .Select(char.ToUpperInvariant)
+        .ToArray());
 
     private static bool IsRecoverable(Exception ex) =>
         ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException;

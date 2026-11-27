@@ -254,6 +254,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             AddLog("Run", LiveLogSeverity.Info, $"Started {Stages.Count} stages.");
 
             var result = await _host.ExecuteAsync(_plan, this, _pauseToken, _cancellation.Token).ConfigureAwait(true);
+            FlushPending();
             await ApplyResultAsync(result).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
@@ -438,7 +439,10 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                     .FirstOrDefault(unit => unit.Status == WorkStatus.Failed && !string.IsNullOrWhiteSpace(unit.ErrorMessage))
                     ?.ErrorMessage;
                 row.Detail = stepResult.SkipReason ?? unitFailure ?? (stepResult.Status is StepStatus.Done ? string.Empty : "The stage did not finish. Open the log for the details.");
-                row.CurrentItem = stepResult.Status == StepStatus.Done ? "Finished" : row.CurrentItem;
+                row.CurrentItem = stepResult.Status == StepStatus.Done
+                    && !string.Equals(stepResult.StepId.Value, "documents.write", StringComparison.Ordinal)
+                        ? "Finished"
+                        : row.CurrentItem;
 
                 if (stepResult.Status == StepStatus.Failed)
                 {

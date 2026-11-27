@@ -166,6 +166,14 @@
                     <TextBlock Text="{Binding ViewerTitle}" FontFamily="{StaticResource SerifFont}" FontSize="22"
                                FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource InkBrush}" />
                     <TextBlock Text="{Binding ViewerMeta}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding FilePreviewMessage}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+                                Visibility="{Binding HasSelectedFile, Converter={StaticResource BooleanToVisibility}}">
+                        <Button Content="Open file" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding OpenFileCommand}" AutomationProperties.Name="Open selected document file" />
+                        <Button Content="Open folder" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                                Command="{Binding OpenFolderCommand}" AutomationProperties.Name="Open selected document folder" />
+                    </StackPanel>
                 </StackPanel>
 
                 <TabControl SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0">
@@ -228,19 +236,24 @@
                         <ItemsControl ItemsSource="{Binding DeliverablePlanRows}" AutomationProperties.Name="Deliverable plan">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:DeliverablePlanRow}">
-                                    <Grid Margin="0,3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="38" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding DeliverableId}" Style="{StaticResource HelperText}" FontWeight="SemiBold" />
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
-                                            <TextBlock Style="{StaticResource HelperText}" TextWrapping="Wrap">
-                                                <Run Text="{Binding Status}" /><Run Text=" · " /><Run Text="{Binding Origin}" />
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </Grid>
+                                    <Button Style="{StaticResource LinkButton}" HorizontalContentAlignment="Stretch"
+                                            Command="{Binding DataContext.OpenDeliverableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding DeliverableId}" Style="{StaticResource HelperText}" FontWeight="SemiBold" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+                                                <TextBlock Style="{StaticResource HelperText}" TextWrapping="Wrap">
+                                                    <Run Text="{Binding Status}" /><Run Text=" · " /><Run Text="{Binding Origin}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Reason}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

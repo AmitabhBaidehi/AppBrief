@@ -11,7 +11,9 @@ public sealed record DocumentOutputIndexEntry(
     int DocumentNumber,
     string Title,
     IReadOnlyList<string> Files,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    string Status = "Generated",
+    string? SkipReason = null);
 
 /// <summary>
 /// Index of the documents present in an outputs revision folder, so a reopened project can list them without

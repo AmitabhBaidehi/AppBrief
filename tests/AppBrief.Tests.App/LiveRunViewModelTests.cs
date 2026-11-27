@@ -224,6 +224,7 @@ public sealed class LiveRunViewModelTests
         Assert.That(vm.RunState, Is.EqualTo(AppRunState.Warning));
         Assert.That(vm.Stages[1].Status, Is.EqualTo(StepStatus.Warning));
         Assert.That(vm.Stages[1].StatusLabel, Is.EqualTo("Warning"));
+        Assert.That(vm.ProgressText, Is.EqualTo("100%"));
     }
 
     [Test]
@@ -235,6 +236,7 @@ public sealed class LiveRunViewModelTests
         Assert.That(vm.HeaderState, Is.EqualTo(RunHeaderState.Completed));
         Assert.That(vm.RunState, Is.EqualTo(AppRunState.Success));
         Assert.That(vm.IsFinished, Is.True);
+        Assert.That(vm.ProgressText, Is.EqualTo("100%"));
         _ = host;
     }
 
