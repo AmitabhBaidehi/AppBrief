@@ -12,7 +12,7 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public class InputsViewModelTests
 {
-    private static readonly int[] ExpectedStepNumbers = { 1, 2, 3, 4 };
+    private static readonly int[] ExpectedStepNumbers = { 1, 2, 3, 4, 5 };
 
     private static readonly SourceInventory SampleInventory = new(
         new[] { "Shop.sln" },
@@ -223,7 +223,7 @@ public class InputsViewModelTests
         using var liveRun = new LiveRunViewModel(new FakeRunHost(), new RecordingDispatcher(), new FakeConfirmation());
         var shell = new MainShellViewModel(Core.Identity.ProductIdentity.Instance, harness.ViewModel, plan, liveRun);
 
-        Assert.That(shell.NavItems.Count, Is.EqualTo(4));
+        Assert.That(shell.NavItems.Count, Is.EqualTo(5));
         Assert.That(shell.NavItems.Select(item => item.Number), Is.EqualTo(ExpectedStepNumbers));
         Assert.That(shell.NavItems[0].IsEnabled, Is.True);
         Assert.That(shell.NavItems[1].IsEnabled, Is.True);

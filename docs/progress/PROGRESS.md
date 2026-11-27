@@ -1344,3 +1344,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Updated the two stale document-number expectations (added 10, 11, 12, 16), the combined-run DOCX count (6 -> 10), and replaced the brand literal in `UserProviderProfilesStore` with the canonical identity name. Focused verification after corrections: document-stage + combined-run, 3 reported, 0 failed, 0 skipped; branding test, 1 reported, 0 failed, 0 skipped.
 - App Release build: 0 warnings, 0 errors.
 - Status: Not ready for product owner review: navigation count, progress assertion, benchmark, and isolated-output path failures remain unresolved; Step 5 UI screenshots were not captured.
+
+## Recovery v1.2 — Step 35: remaining test cleanup (2026-11-27)
+
+- RealEngine regression comparison: the test failed both at pre-Step-30 parent `0b0b98e` and HEAD (Entities 13, expected 7), so no Step 30 code or test changes were made. Under full-suite load HEAD also observed progress 88%, expected 100%.
+- Navigation expectation now includes Settings as item 5; the navigation test reported without failure. Four fixed-depth path tests passed when the final run used the normal `tests/<project>/bin/Release` output depth. Root cause and one-line suggested fix are recorded in `docs/agent/E2E-FIX-NOTES.md`.
+- Release solution build: 0 warnings, 0 errors. Final single full-suite run: App 92 (91/1/0), Architecture 12 (12/0/0), Golden 29 (28/1/0), Unit 297 (292/1/4); total 423 passed, 3 failed, 4 skipped. Failures were RealEngine progress, the 25-node benchmark, and a traceability CSV field quoting issue. The CSV issue was corrected and its focused test reports 1/0/0; the full suite was not repeated.
+- Status: Not ready for product owner review; RealEngine and benchmark remain unresolved, with no product change attempted for either.
