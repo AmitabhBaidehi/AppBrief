@@ -1277,3 +1277,11 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Status: Implemented; Ready for product owner review for Step 25.
 - **Step 25 follow-up:** Cloud profiles remain selectable while the gate is closed so the UI can show a visible, disabled Test connection button and the gate reason. Ollama tests are allowed locally; selecting an allowed provider or opening Settings automatically fetches up to 20 models. A discovered first model is selected when no model is saved; model tags persist per profile in user settings. Focused tests used an injected handler only; no live provider calls. Release build: 0 warnings, 0 errors; App 6 passed, Unit 15 passed, 0 failed, 0 skipped.
 - **Settings paste fix (2026-11-27):** Removed the PasswordBox change handler condition that cleared a newly pasted key; clarified the label as “API key (paste here)”. Release App build: 0 warnings, 0 errors. Runtime paste behavior: Not verified on-screen.
+
+## Recovery v1.2 — Step 28: Settings page rebuilt (2026-11-27)
+
+- Rebuilt the Settings page with compact Processing, Providers, selected-provider editor and Who Does What sections. Removed the old Provider profile selector and duplicate Model control; the editor has one Model combo and one masked API-key box, plus one Check connection button. Reused the existing provider profile store, gate, DPAPI key store and connection/model discovery command.
+- Profile metadata remains in `%AppData%\\AppBrief\\providers.user.json`; key values remain in DPAPI. No routing preferences or key values were added to the profile settings file.
+- Release App build: 0 warnings, 0 errors. Focused SettingsPageTests: 4 passed, 0 failed, 0 skipped. Focused copy/registry/Settings selection: 5 passed, 0 failed, 0 skipped. No live provider calls.
+- Routing, ordered failover, section spreading and per-section validation metadata are **Not done**; the page labels routing as “Coming next”. Per-row key status, direct On/Off row toggles, runtime key/status behavior and visual review are **Not verified**. App launch was not attempted.
+- Status: Implemented (Settings page layout); Ready for product owner review. Routing/spread: Not done.
