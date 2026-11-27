@@ -840,6 +840,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ReplayBadge));
             OnPropertyChanged(nameof(CloudGateReason));
             RefreshCloudOptions();
+            Server = project.DatabaseServer ?? string.Empty;
+            AuthMode = Enum.TryParse<SqlAuthMode>(project.DatabaseAuthMode, ignoreCase: true, out var savedAuthMode)
+                ? savedAuthMode
+                : SqlAuthMode.Windows;
+            SelectedDatabase = project.DatabaseName;
+            ConnectionSucceeded = false;
+            ConnectionStatusText = string.IsNullOrWhiteSpace(Server)
+                ? "Windows authentication is used by default."
+                : "Saved database settings restored. Test the connection to continue.";
             LoadSuppliedDocuments(project.SuppliedDocuments);
             foreach (var entry in project.SuppliedDocuments ?? Array.Empty<SuppliedDocumentEntry>())
             {
@@ -989,6 +998,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 ConnectionStatusText = $"✔ Connected. {Databases.Count} databases found.";
                 RememberServer(Server);
                 SaveDatabaseCredential();
+                SaveProjectNow(notifyUser: false);
             }
             else
             {
@@ -1466,7 +1476,10 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 ProcessingPolicy: _processingPolicy,
                 ProviderProfileId: ProviderProfileId,
                 ProviderModelTag: ProviderModelTag,
-                AiReplayOnly: IsReplayOnly);
+                AiReplayOnly: IsReplayOnly,
+                DatabaseServer: string.IsNullOrWhiteSpace(Server) ? null : Server.Trim(),
+                DatabaseName: string.IsNullOrWhiteSpace(SelectedDatabase) ? null : SelectedDatabase.Trim(),
+                DatabaseAuthMode: AuthMode.ToString());
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
             if (notifyUser)

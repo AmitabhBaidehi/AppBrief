@@ -1313,3 +1313,15 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - New synthetic regressions reproduced before the fix and now report: 3 tests, 0 failed, 0 skipped. Headless run on the owner's source path, with Fact Store output only in the disposable project copy: 4 projects, 270 file facts, 8 `References` edges, 15 unresolved ownership warnings, 87 exclusions/skipped entries, 0 failed coverage entries.
 - Other relationship writers reviewed; no equivalent unguarded edge was found in the C# extraction, WebForms markup, SQL module/FK, subject-area, SharePoint or WebServices paths. Details are in `docs/agent/E2E-FIX-NOTES.md`.
 - Status: Implemented; Ready for product owner review. Documents-writing flow remains Not done.
+
+## Recovery v1.2 — Step 31: owner-copy document flow (2026-11-27)
+
+- The disposable owner-project copy completed the deterministic headless flow: `code.inventory`, `code.csharp`, and `documents.write` reported `Done`; overall run was `Completed`.
+- Five documents were generated in DOCX, Markdown, and PDF (15 files): Code Structure and Architecture; Gaps, Risks and Open Questions; Interfaces, APIs and Integrations; Inventory and Technology Stack; Roles and Security. No live provider call was made.
+- No code change or commit was needed for this step. Status: Implemented; Ready for product owner review.
+
+## Recovery v1.2 — Step 32: restore existing project inputs (2026-11-27)
+
+- Existing projects now restore database server, selected database, and authentication mode from non-secret project fields. Source root, results/workspace folder, supplied-document list/status rows, and existing generated document discovery were already restored.
+- Passwords and SQL usernames are not serialized. Existing-project regression selection: 2 reported, 0 failed, 0 skipped; it checks restored source/database/auth inputs, supplied-file rows, and absent password.
+- Status: Implemented; Ready for product owner review.

@@ -63,6 +63,14 @@ public sealed class SingleSourceOfTruthTests
             var inputs = provider.GetRequiredService<InputsViewModel>();
             inputs.ProjectName = "Contoso";
             inputs.WorkspaceFolder = projectFolder;
+            var source = Path.Combine(_root, "source");
+            Directory.CreateDirectory(source);
+            inputs.SourceRoot = source;
+            inputs.Server = "sql01";
+            inputs.AuthMode = AppBrief.Extractors.Database.Connection.SqlAuthMode.SqlPassword;
+            inputs.UserName = "reader";
+            inputs.Password = "synthetic-secret";
+            inputs.SelectedDatabase = "ContosoDb";
             inputs.CreateProject();
 
             var chosen = new List<string> { first, second };
@@ -81,6 +89,16 @@ public sealed class SingleSourceOfTruthTests
             Assert.That(reopened.SuppliedDocuments.Select(row => row.Entry.OriginalFileName),
                 Is.EqualTo(ExpectedFileNames),
                 "The Inputs list must equal the persisted list after reopening the project");
+            Assert.Multiple(() =>
+            {
+                Assert.That(reopened.SourceRoot, Is.EqualTo(Path.Combine(_root, "source")));
+                Assert.That(reopened.Server, Is.EqualTo("sql01"));
+                Assert.That(reopened.SelectedDatabase, Is.EqualTo("ContosoDb"));
+                Assert.That(reopened.AuthMode, Is.EqualTo(AppBrief.Extractors.Database.Connection.SqlAuthMode.SqlPassword));
+                Assert.That(reopened.Password, Is.Empty);
+                Assert.That(File.ReadAllText(Path.Combine(projectFolder, "appbrief.json")), Does.Not.Contain("synthetic-secret"));
+                Assert.That(reopened.InputFiles.Count, Is.EqualTo(2));
+            });
         }
     }
 

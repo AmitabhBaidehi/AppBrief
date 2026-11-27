@@ -22,7 +22,10 @@ public sealed record WorkspaceProjectFile(
     ProjectProcessingPolicy? ProcessingPolicy = null,
     string? ProviderProfileId = null,
     string? ProviderModelTag = null,
-    bool AiReplayOnly = false);
+    bool AiReplayOnly = false,
+    string? DatabaseServer = null,
+    string? DatabaseName = null,
+    string? DatabaseAuthMode = null);
 
 /// <summary>
 /// Resolved paths within an initialized or opened workspace folder layout (SRS Section 12).
