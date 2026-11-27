@@ -1299,3 +1299,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Settings shows a prominent status chip for a saved/provider environment key and explains that secret values are never revealed. The actual key remains masked and is not populated from secure storage.
 - Focused tests: supplied documents, Settings, AI settings: 9 reported, 0 failed, 0 skipped; visible-copy: 1 reported, 0 failed, 0 skipped. App Release build completed with 0 warnings and 0 errors. Picker click-through and visual review: Not verified.
 - Status: Implemented; Ready for product owner review.
+
+## Recovery v1.2 — Existing project XAML binding fix (2026-11-27)
+
+- Set the `InputAssetStatusRow` display-only `Run.Text` bindings to OneWay. Their default binding mode attempted to write into the read-only `Type` property while rendering saved input rows, which caused a `XamlParseException` when opening a project.
+- Isolated Release App build: 0 warnings, 0 errors. `SingleSourceOfTruthTests`: 2 reported, 0 failed, 0 skipped, including opening the existing project. The regular output path was locked by the running AppBrief process; visual review remains Not verified.
+- Status: Implemented; Ready for product owner review.

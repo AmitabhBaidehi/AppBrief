@@ -396,7 +396,7 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Asset.FileName}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                             <TextBlock Style="{StaticResource HelperText}" TextWrapping="Wrap">
-                                                <Run Text="{Binding Type}" /><Run Text=" · " /><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ParseStatus}" />
+                                                <Run Text="{Binding Type, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ParseStatus, Mode=OneWay}" />
                                             </TextBlock>
                                             <TextBlock Text="{Binding Asset.ContentHash}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
                                             <TextBlock Text="{Binding Message}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
