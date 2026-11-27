@@ -35,7 +35,29 @@
                         <TextBlock Text="API key" Style="{StaticResource LabelText}" />
                         <TextBlock Text="Paste your key here. It is stored securely on this computer after a successful connection." Style="{StaticResource HelperText}" Margin="0,2,0,5" TextWrapping="Wrap" />
                         <PasswordBox x:Name="AiApiKeyBox" Height="34" MaxWidth="560" HorizontalAlignment="Left" PasswordChanged="OnAiApiKeyChanged" />
-                        <TextBlock Text="{Binding Inputs.KeyStatus}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                        <Border CornerRadius="10" Padding="9,4" Margin="0,5,0,0" HorizontalAlignment="Left"
+                                ToolTip="Saved keys are never shown here. Paste a replacement key and test the connection to update it.">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource NeutralChipBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Inputs.KeyStatus}" Value="Key saved"><Setter Property="Background" Value="{StaticResource SuccessChipBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Inputs.KeyStatus}" Value="Key found (environment)"><Setter Property="Background" Value="{StaticResource SuccessChipBrush}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding Inputs.KeyStatus}" FontSize="12" FontWeight="SemiBold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource NeutralChipTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Inputs.KeyStatus}" Value="Key saved"><Setter Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Inputs.KeyStatus}" Value="Key found (environment)"><Setter Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <Button Content="Test connection" Click="OnTestConnection" IsEnabled="{Binding Inputs.CanTestProvider}" />

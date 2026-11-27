@@ -1292,3 +1292,10 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Provider selection clears the previous key input, model list and connection status; changing selection does not make a network call. Cloud calls remain gated by Cloud allowed, Synthetic data and consent.
 - Focused synthetic HTTP tests: 7 reported, 0 failed, 0 skipped. App Release build: 0 warnings, 0 errors. No live provider requests; actual service compatibility and on-screen review are Not verified.
 - Status: Implemented; Ready for product owner review.
+
+## Recovery v1.2 — Settings and upload usability fixes (2026-11-27)
+
+- The Inputs page keeps the supplied-documents section expanded and explains the create/open project prerequisite beside Add files. Add files is clickable without a project and now presents the prerequisite instead of appearing disabled. The file picker and drag/drop still save documents into an existing project for reference; parsing them is not implemented yet.
+- Settings shows a prominent status chip for a saved/provider environment key and explains that secret values are never revealed. The actual key remains masked and is not populated from secure storage.
+- Focused tests: supplied documents, Settings, AI settings: 9 reported, 0 failed, 0 skipped; visible-copy: 1 reported, 0 failed, 0 skipped. App Release build completed with 0 warnings and 0 errors. Picker click-through and visual review: Not verified.
+- Status: Implemented; Ready for product owner review.

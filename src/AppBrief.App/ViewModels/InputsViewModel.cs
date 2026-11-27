@@ -1043,7 +1043,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Adds files chosen with the picker (FR-INP-06).
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanAddSuppliedDocuments))]
+    [RelayCommand]
     public async Task AddSuppliedDocumentsAsync()
     {
         if (!HasProject)
@@ -1055,8 +1055,6 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         var files = _filePicker.PickFiles("Add project input files");
         await AddSuppliedFilesAsync(files).ConfigureAwait(true);
     }
-
-    private bool CanAddSuppliedDocuments() => HasProject;
 
     /// <summary>
     /// Adds files dropped on the drop zone or chosen with the picker (FR-INP-06).
