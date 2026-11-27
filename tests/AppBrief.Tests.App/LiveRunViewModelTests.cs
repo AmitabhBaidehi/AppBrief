@@ -249,6 +249,7 @@ public sealed class LiveRunViewModelTests
         vm.StartAsync(TestPlans.Request()).GetAwaiter().GetResult();
 
         Assert.That(vm.HeaderState, Is.EqualTo(RunHeaderState.Failed));
+        Assert.That(vm.HeaderIsFailed, Is.True);
         Assert.That(vm.RunState, Is.EqualTo(AppRunState.Failed));
         Assert.That(vm.CompletionMessage, Does.Not.Contain("Every stage completed"));
         Assert.That(vm.Stages[1].StatusLabel, Is.EqualTo("Failed"));

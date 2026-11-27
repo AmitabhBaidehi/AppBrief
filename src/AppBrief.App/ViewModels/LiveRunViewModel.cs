@@ -204,6 +204,8 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         _ => "ErrorCircle24"
     };
 
+    public bool HeaderIsFailed => HeaderState == RunHeaderState.Failed;
+
     /// <summary>Gets a value indicating whether the run can be paused.</summary>
     public bool CanPause => IsBusy && HeaderState == RunHeaderState.Running;
 
@@ -408,6 +410,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     partial void OnHeaderStateChanged(RunHeaderState value)
     {
+        OnPropertyChanged(nameof(HeaderIsFailed));
         OnPropertyChanged(nameof(HeaderLabel));
         OnPropertyChanged(nameof(HeaderGlyph));
         RaiseCommandStates();

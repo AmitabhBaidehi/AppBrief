@@ -24,7 +24,16 @@
                     <StackPanel>
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Style="{StaticResource ChipReady}" Margin="0,0,12,0">
+                                <Border Margin="0,0,12,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource ChipReady}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HeaderIsFailed}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource ErrorFillBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <StackPanel Orientation="Horizontal">
                                         <ui:SymbolIcon Symbol="{Binding HeaderGlyph}" FontSize="12" Margin="0,0,6,0" />
                                         <TextBlock Text="{Binding HeaderLabel}" FontSize="12" FontWeight="SemiBold"
@@ -160,7 +169,7 @@
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Text="Ready documents" Style="{StaticResource CardTitleText}" Margin="0,0,0,8" />
-                        <TextBlock Text="Documents appear here as soon as they are ready. Document export is not part of this version yet."
+                        <TextBlock Text="Documents appear here as they are created. Open Documents to review or export them."
                                    Style="{StaticResource HelperText}"
                                    Visibility="{Binding HasArtifacts, Converter={StaticResource InverseBooleanToVisibility}}" />
                         <ItemsControl ItemsSource="{Binding Artifacts}" AutomationProperties.Name="Ready documents" />

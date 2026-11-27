@@ -1325,3 +1325,9 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - Existing projects now restore database server, selected database, and authentication mode from non-secret project fields. Source root, results/workspace folder, supplied-document list/status rows, and existing generated document discovery were already restored.
 - Passwords and SQL usernames are not serialized. Existing-project regression selection: 2 reported, 0 failed, 0 skipped; it checks restored source/database/auth inputs, supplied-file rows, and absent password.
 - Status: Implemented; Ready for product owner review.
+
+## Recovery v1.2 — Step 33: accurate Live Run messages (2026-11-27)
+
+- The Ready documents card now says documents appear as created and directs users to Documents to review or export. Failed runs already summarize the missing downstream results and the corrective action; the header badge now uses an error color after failure.
+- Focused LiveRunViewModel, UI snapshots, and visible-copy checks: 17 reported, 0 failed, 0 skipped.
+- Status: Implemented; Ready for product owner review.
