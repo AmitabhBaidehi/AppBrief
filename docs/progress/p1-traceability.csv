@@ -77,7 +77,7 @@ FR-SET-04,Must,"Connection tests for each provider and database, with a clear fa
 FR-SET-06,Must,The Platform sends no telemetry off the machine.,Partial,no telemetry code and no network APIs; no test proving no telemetry
 FR-SET-07,Should,The workspace location is configurable and cache and output cleanup tools are provided.,Done,PhaseBReviewAndRtmTests.SettingsPageViewModel_CleanupCommands_RequireConfirmation_AndDeleteTargets
 FR-INT-01,Must,The Platform runs standalone with no ScanSharp installation.,Partial,evidence weak: no ScanSharp dependency in code; not stated or tested as a requirement
-FR-INT-02,Should,"A ScanSharp menu item launches the separate executable. No code, process or settings are shared.",Not started,no asserting test
+FR-INT-02,Should,"A ScanSharp menu item launches the separate executable. No code, process or settings are shared.",Parked,Product Owner decision: ScanSharp external launch not needed.
 UI-01,Must,"Every screen has a defined empty, loading, partial, error and success state with plain-English messages that say what happened and what to do.",Partial,three screens have empty/loading/error/success text; Documents screen absent
 UI-02,Must,Status is never shown by colour alone. Each status has a label and an icon.,Partial,status labels carry word/glyph and are asserted; not checked on every screen
 UI-03,Must,The minimum supported window is 1280 by 720 at 100 to 200 percent display scaling.,Partial,Window is resizable with native caption controls; minimum reduced to 960x640 and source/database cards stack below 1100px. Inputs compact layout rendered at 100% and 150%; native caption and popup position still need manual owner review.

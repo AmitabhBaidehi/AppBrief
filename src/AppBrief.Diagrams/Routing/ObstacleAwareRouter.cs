@@ -594,7 +594,26 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         var pStartStub = StepStub(start, startDir, 16.0, cw, ch);
         var pEndStub = StepStub(end, endDir, 16.0, cw, ch);
 
-        // 2. Build candidate grid lines from barriers and ports
+        // 2. Try cheap deterministic direct paths first. If a clean direct path exists
+        // with zero border penalty, zero shared tracks, and zero crossings, A* cannot
+        // beat its score, so skip grid construction and A* search.
+        var directPaths = GenerateCandidateDirectPaths(start, pStartStub, pEndStub, end, barriers, cw, ch);
+        if (directPaths.Count > 0)
+        {
+            var bestDirect = directPaths
+                .OrderBy(p => PathCollinearBorderPenalty(p, barriers))
+                .ThenBy(p => ScorePath(p, existingSegments))
+                .ThenBy(p => p.Count)
+                .First();
+
+            if (PathCollinearBorderPenalty(bestDirect, barriers) <= 0.01 &&
+                ScorePath(bestDirect, existingSegments) <= ManhattanAndBendBaseline(bestDirect) + 0.01)
+            {
+                return bestDirect;
+            }
+        }
+
+        // 3. Build candidate grid lines from barriers and ports
         var xCoords = new SortedSet<double> { 20.0, cw - 20.0, start.X, end.X, pStartStub.X, pEndStub.X };
         var yCoords = new SortedSet<double> { 20.0, ch - 20.0, start.Y, end.Y, pStartStub.Y, pEndStub.Y };
 
@@ -606,9 +625,7 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             yCoords.Add(Math.Min(ch - 15.0, b.Bottom + 8.0));
         }
 
-        // Add clearance channels beside already-routed tracks. Without these grid
-        // lines A* can see the shared-track penalty but has no nearby parallel lane
-        // to choose, so dense hubs repeatedly reuse the same obstacle-edge channels.
+        // Add clearance channels beside already-routed tracks.
         foreach (var (p1, p2) in existingSegments)
         {
             if (Math.Abs(p1.X - p2.X) < 0.1)
@@ -624,12 +641,7 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         var xList = xCoords.ToList();
         var yList = yCoords.ToList();
 
-        // 3. Build deterministic direct and grid-search candidates. The direct routes
-        // are cheap, but choosing among only those can force shared tracks when a free
-        // route exists in another obstacle channel.
-        var directPaths = GenerateCandidateDirectPaths(start, pStartStub, pEndStub, end, barriers, cw, ch);
-        // 4. A* Search over the candidate grid, even when a direct route is possible,
-        // so an uncongested alternative can compete with a shorter shared track.
+        // 4. A* Search over the candidate grid when direct routes have overlap/crossings or are blocked.
         var path = RunAStar(pStartStub, pEndStub, xList, yList, barriers, cw, ch, existingSegments);
         if (path.Count > 0)
         {
@@ -906,6 +918,16 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         return false;
     }
 
+    private static double ManhattanAndBendBaseline(List<(double X, double Y)> path)
+    {
+        double score = Math.Max(0, path.Count - 2) * 20.0;
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            score += Math.Abs(path[i].X - path[i + 1].X) + Math.Abs(path[i].Y - path[i + 1].Y);
+        }
+        return score;
+    }
+
     private static double ScorePath(
         List<(double X, double Y)> path,
         List<((double X, double Y) P1, (double X, double Y) P2)> existingSegments)
@@ -998,20 +1020,70 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
         double ch,
         List<((double X, double Y) P1, (double X, double Y) P2)> existingSegments)
     {
-        // Grid A* implementation finding valid obstacle-free Manhattan steps
-        var openSet = new PriorityQueue<(int XIdx, int YIdx, int LastDir), double>();
-        var dist = new Dictionary<(int XIdx, int YIdx, int LastDir), double>();
-        var parent = new Dictionary<(int XIdx, int YIdx, int LastDir), (int XIdx, int YIdx, int LastDir)>();
+        // Grid A* implementation finding valid obstacle-free Manhattan steps.
+        // State index encodes (xIdx, yIdx, lastDir + 1) in [0, w * h * 5).
+        int w = xGrid.Count;
+        int h = yGrid.Count;
+        int strideY = w * 5;
+        int totalStates = h * strideY;
 
-        // Closest grid indices to start and goal
+        var dist = new double[totalStates];
+        Array.Fill(dist, double.PositiveInfinity);
+        var parent = new int[totalStates];
+        Array.Fill(parent, -1);
+        var closed = new bool[totalStates];
+        var openSet = new PriorityQueue<int, double>();
+
         int sX = FindClosestIndex(xGrid, start.X);
         int sY = FindClosestIndex(yGrid, start.Y);
         int gX = FindClosestIndex(xGrid, goal.X);
         int gY = FindClosestIndex(yGrid, goal.Y);
 
-        var startState = (sX, sY, -1);
+        double goalX = xGrid[gX];
+        double goalY = yGrid[gY];
+
+        // Pre-partition existing segments into horizontal and vertical for O(1)/O(k) checks in A*.
+        var horizSegs = new List<(double Y, double MinX, double MaxX, (double X, double Y) P1, (double X, double Y) P2)>();
+        var vertSegs = new List<(double X, double MinY, double MaxY, (double X, double Y) P1, (double X, double Y) P2)>();
+        foreach (var ex in existingSegments)
+        {
+            if (Math.Abs(ex.P1.Y - ex.P2.Y) < 0.1)
+            {
+                horizSegs.Add((ex.P1.Y, Math.Min(ex.P1.X, ex.P2.X), Math.Max(ex.P1.X, ex.P2.X), ex.P1, ex.P2));
+            }
+            else
+            {
+                vertSegs.Add((ex.P1.X, Math.Min(ex.P1.Y, ex.P2.Y), Math.Max(ex.P1.Y, ex.P2.Y), ex.P1, ex.P2));
+            }
+        }
+
+        // Pre-filter barriers per grid column (for vertical moves) and per grid row (for horizontal moves).
+        var colBarriers = new List<RoutingBox>[w];
+        for (int xi = 0; xi < w; xi++)
+        {
+            double x = xGrid[xi];
+            var list = new List<RoutingBox>();
+            foreach (var b in barriers)
+            {
+                if (x >= b.X - 1.0 && x <= b.Right + 1.0) list.Add(b);
+            }
+            colBarriers[xi] = list;
+        }
+        var rowBarriers = new List<RoutingBox>[h];
+        for (int yi = 0; yi < h; yi++)
+        {
+            double y = yGrid[yi];
+            var list = new List<RoutingBox>();
+            foreach (var b in barriers)
+            {
+                if (y >= b.Y - 1.0 && y <= b.Bottom + 1.0) list.Add(b);
+            }
+            rowBarriers[yi] = list;
+        }
+
+        int startState = (sY * strideY) + (sX * 5); // LastDir = -1 => slot 0
         dist[startState] = 0;
-        openSet.Enqueue(startState, Manhattan(xGrid[sX], yGrid[sY], xGrid[gX], yGrid[gY]));
+        openSet.Enqueue(startState, Manhattan(xGrid[sX], yGrid[sY], goalX, goalY));
 
         var dirs = new (int Dx, int Dy, int Dir)[]
         {
@@ -1021,32 +1093,44 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
             (-1, 0, 3)  // West
         };
 
-        (int XIdx, int YIdx, int LastDir)? endState = null;
+        int endState = -1;
 
-        while (openSet.Count > 0)
+        while (openSet.TryDequeue(out int cur, out _))
         {
-            var cur = openSet.Dequeue();
-            if (cur.XIdx == gX && cur.YIdx == gY)
+            if (closed[cur]) continue;
+            closed[cur] = true;
+
+            int rem = cur % strideY;
+            int curY = cur / strideY;
+            int curX = rem / 5;
+            int lastDir = (rem % 5) - 1;
+
+            if (curX == gX && curY == gY)
             {
                 endState = cur;
                 break;
             }
 
             double curDist = dist[cur];
+            var pFrom = (X: xGrid[curX], Y: yGrid[curY]);
 
             foreach (var (dx, dy, dCode) in dirs)
             {
-                int nx = cur.XIdx + dx;
-                int ny = cur.YIdx + dy;
+                int nx = curX + dx;
+                int ny = curY + dy;
 
-                if (nx < 0 || nx >= xGrid.Count || ny < 0 || ny >= yGrid.Count) continue;
+                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
 
-                var pFrom = (X: xGrid[cur.XIdx], Y: yGrid[cur.YIdx]);
+                int nextState = (ny * strideY) + (nx * 5) + (dCode + 1);
+                if (closed[nextState]) continue;
+
                 var pTo = (X: xGrid[nx], Y: yGrid[ny]);
+                bool isVertical = dx == 0;
+                var relevantBarriers = isVertical ? colBarriers[curX] : rowBarriers[curY];
 
-                // Check collision against all obstacles
+                // Check collision against relevant obstacles on this row/column
                 bool blocked = false;
-                foreach (var b in barriers)
+                foreach (var b in relevantBarriers)
                 {
                     if (SegmentIntersectsBox(pFrom, pTo, b))
                     {
@@ -1057,30 +1141,57 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                 if (blocked) continue;
 
                 double stepCost = Math.Abs(pTo.X - pFrom.X) + Math.Abs(pTo.Y - pFrom.Y);
-                if (cur.LastDir != -1 && cur.LastDir != dCode)
+                if (lastDir != -1 && lastDir != dCode)
                 {
                     stepCost += 15.0; // Bend penalty
                 }
 
                 // Penalize crossings and shared track length, matching direct-path scoring.
-                foreach (var ex in existingSegments)
+                if (isVertical)
                 {
-                    double sharedLength = SharedTrackLength(pFrom, pTo, ex.P1, ex.P2);
-                    if (sharedLength > 2.0)
+                    double x = pFrom.X;
+                    double minY = Math.Min(pFrom.Y, pTo.Y);
+                    double maxY = Math.Max(pFrom.Y, pTo.Y);
+                    foreach (var v in vertSegs)
                     {
-                        stepCost += 400.0 + (sharedLength * 8.0);
-                    }
-                    else
-                    {
-                        if (SegmentsIntersect(pFrom, pTo, ex.P1, ex.P2))
+                        if (Math.Abs(v.X - x) <= 2.0 && v.MaxY > minY && v.MinY < maxY)
                         {
-                            stepCost += 300.0;
+                            double sharedLength = SharedTrackLength(pFrom, pTo, v.P1, v.P2);
+                            if (sharedLength > 2.0) stepCost += 400.0 + (sharedLength * 8.0);
+                        }
+                    }
+                    foreach (var hs in horizSegs)
+                    {
+                        if (hs.Y >= minY && hs.Y <= maxY && x >= hs.MinX && x <= hs.MaxX)
+                        {
+                            if (SegmentsIntersect(pFrom, pTo, hs.P1, hs.P2)) stepCost += 300.0;
+                        }
+                    }
+                }
+                else
+                {
+                    double y = pFrom.Y;
+                    double minX = Math.Min(pFrom.X, pTo.X);
+                    double maxX = Math.Max(pFrom.X, pTo.X);
+                    foreach (var hs in horizSegs)
+                    {
+                        if (Math.Abs(hs.Y - y) <= 2.0 && hs.MaxX > minX && hs.MinX < maxX)
+                        {
+                            double sharedLength = SharedTrackLength(pFrom, pTo, hs.P1, hs.P2);
+                            if (sharedLength > 2.0) stepCost += 400.0 + (sharedLength * 8.0);
+                        }
+                    }
+                    foreach (var v in vertSegs)
+                    {
+                        if (v.X >= minX && v.X <= maxX && y >= v.MinY && y <= v.MaxY)
+                        {
+                            if (SegmentsIntersect(pFrom, pTo, v.P1, v.P2)) stepCost += 300.0;
                         }
                     }
                 }
 
                 // Penalize segments that run collinear with any barrier border (causes A3/CHK-11)
-                foreach (var b in barriers)
+                foreach (var b in relevantBarriers)
                 {
                     if (IsSegmentCollinearWithBarrierBorder(pFrom, pTo, b))
                     {
@@ -1092,29 +1203,30 @@ public sealed class ObstacleAwareRouter : IEdgeRouter
                     }
                 }
 
-                var nextState = (nx, ny, dCode);
                 double newDist = curDist + stepCost;
 
-                if (!dist.TryGetValue(nextState, out double existingDist) || newDist < existingDist)
+                if (newDist < dist[nextState])
                 {
                     dist[nextState] = newDist;
                     parent[nextState] = cur;
-                    double h = Manhattan(pTo.X, pTo.Y, xGrid[gX], yGrid[gY]);
-                    openSet.Enqueue(nextState, newDist + h);
+                    double heuristic = Manhattan(pTo.X, pTo.Y, goalX, goalY);
+                    openSet.Enqueue(nextState, newDist + heuristic);
                 }
             }
         }
 
-        if (endState == null) return new List<(double X, double Y)>();
+        if (endState == -1) return new List<(double X, double Y)>();
 
         var rawPath = new List<(double X, double Y)>();
-        var curr = endState.Value;
-        while (parent.ContainsKey(curr))
+        int curr = endState;
+        while (curr != -1)
         {
-            rawPath.Add((xGrid[curr.XIdx], yGrid[curr.YIdx]));
+            int rem = curr % strideY;
+            int cy = curr / strideY;
+            int cx = rem / 5;
+            rawPath.Add((xGrid[cx], yGrid[cy]));
             curr = parent[curr];
         }
-        rawPath.Add((xGrid[curr.XIdx], yGrid[curr.YIdx]));
         rawPath.Reverse();
 
         return SimplifyOrthogonalPath(rawPath);
