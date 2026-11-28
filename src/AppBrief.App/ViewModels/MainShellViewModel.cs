@@ -95,6 +95,15 @@ public sealed partial class MainShellViewModel : ObservableObject
     private NavigationItem? _selectedItem;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasToast))]
+    private string _toastMessage = string.Empty;
+
+    public bool HasToast => !string.IsNullOrWhiteSpace(ToastMessage);
+
+    [RelayCommand]
+    private void DismissToast() => ToastMessage = string.Empty;
+
+    [ObservableProperty]
     private bool _isMascotExpanded;
 
     [RelayCommand]
@@ -377,6 +386,12 @@ public sealed partial class MainShellViewModel : ObservableObject
         if (e.PropertyName is nameof(InputsViewModel.ProjectName))
         {
             OnPropertyChanged(nameof(Breadcrumb));
+        }
+
+        if (e.PropertyName is nameof(InputsViewModel.AiSettingsMessage) &&
+            Inputs.AiSettingsMessage == "Settings saved")
+        {
+            ToastMessage = "Settings saved.";
         }
     }
 

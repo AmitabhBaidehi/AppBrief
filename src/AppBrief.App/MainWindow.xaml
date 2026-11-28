@@ -215,6 +215,23 @@
                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
             </Grid>
 
+            <!-- Non-blocking Toast Banner (Bottom-Left) -->
+            <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="20,0,0,20"
+                    Padding="14,10" CornerRadius="10"
+                    Background="{StaticResource SuccessStripBrush}"
+                    BorderBrush="{StaticResource SuccessStripBorderBrush}" BorderThickness="1"
+                    Visibility="{Binding HasToast, Converter={StaticResource BooleanToVisibility}}"
+                    AutomationProperties.Name="Notification banner">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding ToastMessage}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{StaticResource SuccessChipTextBrush}" VerticalAlignment="Center" />
+                    <Button Content="×" Command="{Binding DismissToastCommand}" Margin="10,0,0,0"
+                            Background="Transparent" BorderThickness="0" Padding="4,0" FontSize="15"
+                            Foreground="{StaticResource SuccessChipTextBrush}"
+                            ToolTip="Dismiss notification" AutomationProperties.Name="Dismiss notification" />
+                </StackPanel>
+            </Border>
+
             <!-- Floating Scout Mascot Companion (Bottom-Right, 20px offset) -->
             <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,20,20"
                         Visibility="{Binding Mascot.IsVisible, Converter={StaticResource BooleanToVisibility}}">
