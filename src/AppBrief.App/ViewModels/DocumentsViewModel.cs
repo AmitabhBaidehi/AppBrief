@@ -69,11 +69,17 @@ public sealed partial class DocumentRow : ObservableObject
 
     public string? FilePath { get; set; }
 
+    /// <summary>Gets the optional recovery deliverable ID (e.g. D01, G01).</summary>
+    public string? DisplayId { get; init; }
+
+    /// <summary>Gets or sets the explicit status label derived from the deliverable plan.</summary>
+    public string? LiveStatusText { get; set; }
+
     /// <summary>Gets the row label shown in the tree.</summary>
-    public string Label => $"{Number} - {Title}";
+    public string Label => $"{DisplayId ?? Number.ToString(System.Globalization.CultureInfo.InvariantCulture)} - {Title}";
 
     /// <summary>Gets the status label; never colour alone (UI-02).</summary>
-    public string StatusText => Exists ? "Generated" : IsReady ? "Not produced yet" : "Planned";
+    public string StatusText => LiveStatusText ?? (Exists ? "Generated" : IsReady ? "Not produced yet" : "Not built yet");
 
     /// <summary>Gets the delivery-stage label.</summary>
     public string StageText => $"Stage {Phase}";
@@ -345,68 +351,95 @@ public sealed partial class DocumentsViewModel : ObservableObject
             diagramStatuses["G02"] = "Skipped";
             diagramStatuses["G03"] = "Skipped";
         }
-        var plan = RecoveryDeliverablePlanBuilder.Build(
-            string.IsNullOrWhiteSpace(_inputs.ProjectName) ? "current-project" : _inputs.ProjectName,
-            documentStatuses,
-            diagramStatuses);
+        var plan = DeliverablePlanDefaults.Create(
+            string.IsNullOrWhiteSpace(_inputs.ProjectName) ? "current-project" : _inputs.ProjectName);
         DeliverablePlanRows.Clear();
+        var docRows = new List<DocumentRow>();
         foreach (var item in plan.PlannedDocuments)
         {
             var mapping = RecoveryDeliverableMapping.Documents.Single(row => row.DeliverableId == item.DeliverableId);
-            DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, item.Status,
+            var legacyId = mapping.LegacyGeneratorId;
+            var registered = legacyId is int id && DocumentGeneratorRegistry.IsRegistered(id);
+            var status = hasCompletedOutputIndex
+                ? documentStatuses.GetValueOrDefault(item.DeliverableId, registered ? "Skipped" : "Not built yet")
+                : !registered || legacyId is null
+                    ? "Not built yet"
+                    : IsSupportedByInputs(legacyId.Value)
+                        ? "Ready"
+                        : DocumentGeneratorRegistry.RequirementFor(legacyId.Value) == DocumentInputRequirement.Database
+                            ? "Needs database"
+                            : "Needs source code";
+
+            DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, status,
                 mapping.LegacyGeneratorId is null || mapping.LegacyGeneratorId == 16 ? "New" : "Existing",
                 mapping.LegacyGeneratorId,
-                item.Status == "Skipped" ? SkipReason(mapping.LegacyGeneratorId) : null));
+                status == "Skipped" ? SkipReason(mapping.LegacyGeneratorId) : null));
+
+            var catalogEntry = legacyId is int catId ? DeliverableCatalog.Documents.FirstOrDefault(d => d.Id == catId) : null;
+            var row = new DocumentRow(legacyId ?? 0, item.Name, catalogEntry?.Content ?? item.Name, "P0")
+            {
+                DisplayId = item.DeliverableId,
+                LiveStatusText = status,
+                IsReady = registered,
+                Exists = legacyId is int docNum && produced.ContainsKey(docNum),
+                FilePath = legacyId is int docNum2 && produced.TryGetValue(docNum2, out var availableFiles) && availableFiles.Count > 0 ? availableFiles[0] : null,
+                IsSelectable = registered && legacyId is int docNum3 && IsSupportedByInputs(docNum3),
+                IsSelected = registered && legacyId is int docNum4 && IsSupportedByInputs(docNum4) && !_excludedDocumentIds.Contains(docNum4)
+            };
+            row.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(DocumentRow.IsSelected) && row.Number > 0)
+                {
+                    if (row.IsSelected) _excludedDocumentIds.Remove(row.Number);
+                    else _excludedDocumentIds.Add(row.Number);
+                    SelectionChanged?.Invoke(this, EventArgs.Empty);
+                }
+            };
+            row.IsNew = row.Exists && legacyId is int docNum5 && !_seenPreviously.Contains(docNum5);
+            docRows.Add(row);
         }
+
+        var diagramRows = new List<DocumentRow>();
         foreach (var item in plan.PlannedDiagrams)
         {
             var mapping = RecoveryDeliverableMapping.Diagrams.Single(row => row.DeliverableId == item.DeliverableId);
-            DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, item.Status,
+            var hasOutputRef = mapping.ExistingOutputReference is not null;
+            var status = hasCompletedOutputIndex
+                ? diagramStatuses.GetValueOrDefault(item.DeliverableId, hasOutputRef ? "Skipped" : "Not built yet")
+                : !hasOutputRef
+                    ? "Not built yet"
+                    : _inputs.HasValidDatabaseInput ? "Ready" : "Needs database";
+
+            DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, status,
                 mapping.ExistingOutputReference is null ? "New" : "Existing",
                 mapping.DeliverableId == "G01" ? 2 : null,
-                item.Status == "Skipped" ? "No diagram file was written in the completed run." : null));
+                status == "Skipped" ? "No diagram file was written in the completed run." : null));
+
+            var gRow = new DocumentRow(mapping.DeliverableId == "G01" ? 2 : 0, item.Name, item.Name, "P0")
+            {
+                DisplayId = item.DeliverableId,
+                LiveStatusText = status,
+                IsReady = hasOutputRef,
+                Exists = mapping.DeliverableId == "G01" && produced.ContainsKey(2),
+                FilePath = mapping.DeliverableId == "G01" && produced.TryGetValue(2, out var gFiles) && gFiles.Count > 0 ? gFiles[0] : null,
+                IsSelectable = false,
+                IsSelected = false
+            };
+            diagramRows.Add(gRow);
         }
+
         DeliverablePlanSummary = string.Join(" · ", DeliverablePlanRows
             .GroupBy(row => row.Status, StringComparer.Ordinal)
             .OrderBy(group => group.Key, StringComparer.Ordinal)
             .Select(group => $"{group.Key}: {group.Count()}"));
 
         Tree.Clear();
-        foreach (var pack in DeliverableCatalog.Packs)
-
-        {
-            var rows = new List<DocumentRow>();
-            foreach (var number in pack.DocumentIds)
-            {
-                var entry = DeliverableCatalog.Documents.Single(document => document.Id == number);
-                var row = new DocumentRow(entry.Id, entry.Title, entry.Content, entry.Phase)
-                {
-                    IsReady = DocumentGeneratorRegistry.IsRegistered(entry.Id),
-                    Exists = produced.ContainsKey(entry.Id),
-                    FilePath = produced.TryGetValue(entry.Id, out var availableFiles) && availableFiles.Count > 0 ? availableFiles[0] : null,
-                    IsSelectable = DocumentGeneratorRegistry.IsRegistered(entry.Id) && IsSupportedByInputs(entry.Id),
-                    IsSelected = DocumentGeneratorRegistry.IsRegistered(entry.Id) && IsSupportedByInputs(entry.Id) && !_excludedDocumentIds.Contains(entry.Id)
-                };
-                row.PropertyChanged += (_, args) =>
-                {
-                    if (args.PropertyName == nameof(DocumentRow.IsSelected))
-                    {
-                        if (row.IsSelected) _excludedDocumentIds.Remove(row.Number);
-                        else _excludedDocumentIds.Add(row.Number);
-                        SelectionChanged?.Invoke(this, EventArgs.Empty);
-                    }
-                };
-
-                row.IsNew = row.Exists && !_seenPreviously.Contains(entry.Id);
-                rows.Add(row);
-            }
-
-            Tree.Add(new DocumentGroupNode(pack.Name, rows));
-        }
+        Tree.Add(new DocumentGroupNode("Documents (D01–D10)", docRows));
+        Tree.Add(new DocumentGroupNode("Diagrams (G01–G03)", diagramRows));
 
         CatalogSummary =
-            $"{Tree.Sum(group => group.Rows.Count)} documents in {Tree.Count} packs. "
-            + $"{Documents.Count(row => row.IsSelectable)} supported by current inputs; select what to produce.";
+            $"{docRows.Count} documents + {diagramRows.Count} diagrams ({docRows.Count + diagramRows.Count} deliverables). "
+            + $"{docRows.Count(row => row.IsSelectable)} ready with current inputs.";
 
         OnPropertyChanged(nameof(ShowEmptyState));
 

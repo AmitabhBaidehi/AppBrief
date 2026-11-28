@@ -144,7 +144,7 @@ public static class DeliverableCatalog
     /// Gets the document ids the product can generate today. Everything else is listed as planned so the
     /// user always sees the full catalog (FR-GEN-02).
     /// </summary>
-    public static IReadOnlyList<int> AvailableDocumentIds { get; } = new[] { 1, 2 };
+    public static IReadOnlyList<int> AvailableDocumentIds { get; } = new[] { 1, 2, 3, 4, 5, 10, 11, 12, 15, 16 };
 
     /// <summary>
     /// Gets a value indicating whether a document can be generated today.

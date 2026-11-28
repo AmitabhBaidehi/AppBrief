@@ -70,7 +70,7 @@ public sealed partial class PlanDocumentRow : ObservableObject
     public string SelectionLabel => $"Include {Number} - {Title} in this run";
 
     /// <summary>Gets a value indicating whether the document will be produced by this run.</summary>
-    public bool WillBeProduced => Status == "Will be produced";
+    public bool WillBeProduced => Status == "Ready";
 
     /// <summary>Gets a value indicating whether a registered document is missing its input.</summary>
     public bool NeedsInput => Status.StartsWith("Needs", StringComparison.Ordinal);
@@ -151,19 +151,18 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     /// <summary>Gets the readiness checklist.</summary>
     public ObservableCollection<PlanChecklistItem> Checklist { get; } = new();
 
-    /// <summary>Gets the documents card title with real counts.</summary>
+    /// <summary>Gets the documents card title with real counts from the 10-document deliverable plan.</summary>
     public string DocumentsTitle
     {
         get
         {
-            var now = Documents.Count(row => row.WillBeProduced);
-            var later = Documents.Count - now;
-            return $"Documents - {now} now, {later} in later releases";
+            var ready = Documents.Count(row => row.WillBeProduced);
+            return $"Documents - {ready} ready of {Documents.Count}";
         }
     }
 
-    /// <summary>Gets the muted line listing the diagrams left for later releases.</summary>
-    public string DiagramsNote => $"{DeliverableCatalog.Diagrams.Count - Diagrams.Count} more in later releases.";
+    /// <summary>Gets the muted line describing the 3 deliverable-plan diagrams.</summary>
+    public string DiagramsNote => $"{Diagrams.Count} diagrams in deliverable plan (G01–G03).";
 
     /// <summary>Gets a value indicating whether the supplied-documents note is shown.</summary>
     public bool HasSuppliedNote => _inputs.SuppliedDocuments.Count > 0;
@@ -263,26 +262,34 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     private void RefreshCatalog()
     {
         Documents.Clear();
+        var plan = DeliverablePlanDefaults.Create("plan");
+        var mappingById = RecoveryDeliverableMapping.Documents.ToDictionary(item => item.DeliverableId, StringComparer.Ordinal);
 
-        foreach (var entry in DeliverableCatalog.Documents)
+        foreach (var item in plan.PlannedDocuments)
         {
-            var registered = DocumentGeneratorRegistry.IsRegistered(entry.Id);
-            var status = DescribeDocumentStatus(entry, registered);
-            var selectable = registered && status == "Will be produced";
-            var selected = _documentSelection?.IsDocumentSelected(entry.Id) ?? selectable;
+            var mapping = mappingById[item.DeliverableId];
+            var legacyId = mapping.LegacyGeneratorId;
+            var registered = legacyId is int id && DocumentGeneratorRegistry.IsRegistered(id);
+            var status = DescribeDeliverableStatus(legacyId, registered);
+            var selectable = registered && status == "Ready";
+            var selected = legacyId is int docId && (_documentSelection?.IsDocumentSelected(docId) ?? selectable);
+            var catalogEntry = legacyId is int catId ? DeliverableCatalog.Documents.FirstOrDefault(d => d.Id == catId) : null;
             var row = new PlanDocumentRow(
-                entry.Id,
-                entry.Title,
-                PackName(entry.Id),
-                entry.BuiltFrom,
+                legacyId ?? 0,
+                $"{item.DeliverableId} · {item.Name}",
+                "Deliverables",
+                catalogEntry?.BuiltFrom ?? "Code, database",
                 status,
                 !registered,
-                entry.BuiltFrom.Contains("supplied", StringComparison.OrdinalIgnoreCase),
+                false,
                 selectable,
                 selected);
             row.PropertyChanged += (_, _) =>
             {
-                _documentSelection?.SetDocumentSelected(row.Number, row.IsSelected);
+                if (row.Number > 0)
+                {
+                    _documentSelection?.SetDocumentSelected(row.Number, row.IsSelected);
+                }
                 OnPropertyChanged(nameof(CanRun));
                 RunCommand.NotifyCanExecuteChanged();
             };
@@ -290,9 +297,14 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         }
 
         Diagrams.Clear();
-        foreach (var diagram in DeliverableCatalog.Diagrams.Where(item => item.Phase == "P1"))
+        var diagramMappings = RecoveryDeliverableMapping.Diagrams.ToDictionary(item => item.DeliverableId, StringComparer.Ordinal);
+        foreach (var diagram in plan.PlannedDiagrams)
         {
-            Diagrams.Add(new PlanDiagramRow(diagram.Name, "Planned", true));
+            var hasExisting = diagramMappings[diagram.DeliverableId].ExistingOutputReference is not null;
+            var status = !hasExisting
+                ? "Not built yet"
+                : _inputs.HasValidDatabaseInput ? "Ready" : "Needs database";
+            Diagrams.Add(new PlanDiagramRow($"{diagram.DeliverableId} · {diagram.Name}", status, !hasExisting));
         }
 
         Checklist.Clear();
@@ -309,14 +321,15 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         OnPropertyChanged(nameof(SuppliedNote));
     }
 
-    private string DescribeDocumentStatus(DocumentCatalogEntry entry, bool registered)
+    private string DescribeDeliverableStatus(int? legacyId, bool registered)
     {
-        if (!registered)
+        if (!registered || legacyId is not int id)
         {
-            return entry.Phase.StartsWith("P1", StringComparison.Ordinal) ? "Planned" : "Later release";
+            return "Not built yet";
         }
 
-        var satisfied = DocumentGeneratorRegistry.RequirementFor(entry.Id) switch
+        var requirement = DocumentGeneratorRegistry.RequirementFor(id);
+        var satisfied = requirement switch
         {
             DocumentInputRequirement.SourceCode => _inputs.HasValidCodeInput,
             DocumentInputRequirement.Database => _inputs.HasValidDatabaseInput,
@@ -325,18 +338,12 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
 
         if (satisfied)
         {
-            return "Will be produced";
+            return "Ready";
         }
 
-        return DocumentGeneratorRegistry.RequirementFor(entry.Id) == DocumentInputRequirement.Database
-            ? "Needs a database"
+        return requirement == DocumentInputRequirement.Database
+            ? "Needs database"
             : "Needs source code";
-    }
-
-    private static string PackName(int documentId)
-    {
-        var pack = DeliverableCatalog.Packs.FirstOrDefault(item => item.DocumentIds.Contains(documentId));
-        return pack?.Name ?? "Other";
     }
 
     private string DescribeSummary()
