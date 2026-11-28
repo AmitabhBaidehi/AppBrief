@@ -7,8 +7,11 @@ using AppBrief.FactStore.Storage;
 using AppBrief.Pipeline.Progress;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Presentation;
+using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
 using NUnit.Framework;
+using PptText = DocumentFormat.OpenXml.Drawing.Text;
 
 namespace AppBrief.Tests.Unit.Documents;
 
@@ -32,7 +35,44 @@ public sealed class SuppliedDocumentParsingTests
             using (var doc = WordprocessingDocument.Create(docxPath, WordprocessingDocumentType.Document))
             {
                 var main = doc.AddMainDocumentPart();
-                main.Document = new Document(new Body(new Paragraph(new Run(new Text("Architecture overview from supplied DOCX.")))));
+                main.Document = new Document(new Body(new Paragraph(new DocumentFormat.OpenXml.Wordprocessing.Run(new DocumentFormat.OpenXml.Wordprocessing.Text("Architecture overview from supplied DOCX.")))));
+            }
+
+            var xlsxPath = Path.Combine(layout.InputsDirectory, "matrix.xlsx");
+            using (var xdoc = SpreadsheetDocument.Create(xlsxPath, SpreadsheetDocumentType.Workbook))
+            {
+                var wb = xdoc.AddWorkbookPart();
+                wb.Workbook = new Workbook();
+                var wsPart = wb.AddNewPart<WorksheetPart>();
+                var sd = new SheetData();
+                sd.Append(new Row(new Cell { DataType = CellValues.InlineString, InlineString = new InlineString(new DocumentFormat.OpenXml.Spreadsheet.Text("Endpoint")) }));
+                wsPart.Worksheet = new Worksheet(sd);
+                wb.Workbook.AppendChild(new Sheets()).Append(new Sheet { Id = wb.GetIdOfPart(wsPart), SheetId = 1, Name = "Endpoints" });
+            }
+
+            var pptxPath = Path.Combine(layout.InputsDirectory, "deck.pptx");
+            using (var pdoc = PresentationDocument.Create(pptxPath, PresentationDocumentType.Presentation))
+            {
+                var pres = pdoc.AddPresentationPart();
+                pres.Presentation = new Presentation(new SlideIdList());
+                var slidePart = pres.AddNewPart<SlidePart>();
+                slidePart.Slide = new Slide(new CommonSlideData(new ShapeTree(
+                    new DocumentFormat.OpenXml.Presentation.NonVisualGroupShapeProperties(
+                        new DocumentFormat.OpenXml.Presentation.NonVisualDrawingProperties { Id = 1, Name = "" },
+                        new DocumentFormat.OpenXml.Presentation.NonVisualGroupShapeDrawingProperties(),
+                        new ApplicationNonVisualDrawingProperties()),
+                    new GroupShapeProperties(),
+                    new DocumentFormat.OpenXml.Presentation.Shape(
+                        new DocumentFormat.OpenXml.Presentation.NonVisualShapeProperties(
+                            new DocumentFormat.OpenXml.Presentation.NonVisualDrawingProperties { Id = 2, Name = "T" },
+                            new DocumentFormat.OpenXml.Presentation.NonVisualShapeDrawingProperties(),
+                            new ApplicationNonVisualDrawingProperties()),
+                        new DocumentFormat.OpenXml.Presentation.ShapeProperties(),
+                        new DocumentFormat.OpenXml.Presentation.TextBody(
+                            new DocumentFormat.OpenXml.Drawing.BodyProperties(),
+                            new DocumentFormat.OpenXml.Drawing.ListStyle(),
+                            new DocumentFormat.OpenXml.Drawing.Paragraph(new DocumentFormat.OpenXml.Drawing.Run(new PptText("System Overview Slide"))))))));
+                pres.Presentation.SlideIdList!.Append(new SlideId { Id = 256, RelationshipId = pres.GetIdOfPart(slidePart) });
             }
 
             var vsdxPath = Path.Combine(layout.InputsDirectory, "flow.vsdx");
@@ -52,6 +92,8 @@ public sealed class SuppliedDocumentParsingTests
             {
                 new SuppliedDocumentEntry(Guid.NewGuid(), "reqs.md", "inputs/reqs.md", new FileInfo(mdPath).Length, SuppliedDocumentType.RequirementDocument),
                 new SuppliedDocumentEntry(Guid.NewGuid(), "notes.docx", "inputs/notes.docx", new FileInfo(docxPath).Length, SuppliedDocumentType.DesignNote),
+                new SuppliedDocumentEntry(Guid.NewGuid(), "matrix.xlsx", "inputs/matrix.xlsx", new FileInfo(xlsxPath).Length, SuppliedDocumentType.Other),
+                new SuppliedDocumentEntry(Guid.NewGuid(), "deck.pptx", "inputs/deck.pptx", new FileInfo(pptxPath).Length, SuppliedDocumentType.DesignNote),
                 new SuppliedDocumentEntry(Guid.NewGuid(), "flow.vsdx", "inputs/flow.vsdx", new FileInfo(vsdxPath).Length, SuppliedDocumentType.FlowDiagram),
             };
 
@@ -63,7 +105,7 @@ public sealed class SuppliedDocumentParsingTests
             var reporter = new PipelineProgressReporter();
 
             var units = await stage.GetWorkUnitsAsync();
-            Assert.That(units.Count, Is.EqualTo(3));
+            Assert.That(units.Count, Is.EqualTo(5));
             foreach (var u in units)
             {
                 var res = await stage.ExecuteUnitAsync(u, reporter);
@@ -75,7 +117,7 @@ public sealed class SuppliedDocumentParsingTests
             var reqs = new List<Fact>();
             await foreach (var f in store.QueryByTypeAsync(EntityType.Requirement)) reqs.Add(f);
 
-            Assert.That(docs.Count, Is.EqualTo(3));
+            Assert.That(docs.Count, Is.EqualTo(5));
             Assert.That(reqs.Count, Is.GreaterThanOrEqualTo(2));
             Assert.That(reqs.All(r => !(r.DisplayDataJson ?? string.Empty).Contains("SuperSecretValue123!", StringComparison.Ordinal)), Is.True);
         }

@@ -9,7 +9,7 @@ namespace AppBrief.Tests.Unit.Documents;
 [TestFixture]
 public sealed class DeliverableCatalogTests
 {
-    private static readonly int[] ExpectedAvailableDocuments = { 1, 2 };
+    private static readonly int[] ExpectedAvailableDocuments = { 1, 2, 3, 4, 5, 10, 11, 12, 15, 16 };
 
     [Test]
     public void Documents_AreSixteen_NumberedInGenerationOrder()
@@ -86,7 +86,7 @@ public sealed class DeliverableCatalogTests
         {
             Assert.That(
                 DeliverableCatalog.IsAvailable(document.Id),
-                Is.EqualTo(document.Id is 1 or 2),
+                Is.EqualTo(ExpectedAvailableDocuments.Contains(document.Id)),
                 $"Availability for document {document.Id} does not match the registered generators");
         }
     }

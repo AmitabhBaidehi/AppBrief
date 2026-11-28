@@ -111,10 +111,10 @@ public sealed class SingleSourceOfTruthTests
         var plan = provider.GetRequiredService<AnalysisPlanViewModel>();
 
         Assert.That(
-            documents.Documents.Where(row => row.IsReady).Select(row => row.Number),
+            documents.Tree[0].Rows.Where(row => row.IsReady).Select(row => row.Number).OrderBy(id => id).ToList(),
             Is.EqualTo(DocumentGeneratorRegistry.RegisteredDocumentIds));
 
-        foreach (var row in documents.Documents)
+        foreach (var row in documents.Tree[0].Rows)
         {
             var planRow = plan.Documents.Single(item => item.Number == row.Number);
             Assert.That(

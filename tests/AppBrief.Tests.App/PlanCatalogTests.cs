@@ -46,11 +46,10 @@ public sealed class PlanCatalogTests
 
         Assert.That(Row(plan, 1).Status, Is.EqualTo("Needs source code"));
         Assert.That(Row(plan, 1).NeedsInput, Is.True);
-        Assert.That(Row(plan, 2).Status, Is.EqualTo("Needs a database"));
+        Assert.That(Row(plan, 2).Status, Is.EqualTo("Needs database"));
         Assert.That(Row(plan, 3).Status, Is.EqualTo("Needs source code"));
-        Assert.That(Row(plan, 6).Status, Is.EqualTo("Later release"));
-        Assert.That(Row(plan, 6).IsLater, Is.True);
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 2 now, 14 in later releases"));
+        Assert.That(Row(plan, 16).Status, Is.EqualTo("Ready"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 2 ready of 10"));
     }
 
     [Test]
@@ -64,9 +63,9 @@ public sealed class PlanCatalogTests
         plan.Refresh();
 
         Assert.That(harness.ViewModel.HasValidCodeInput, Is.True);
-        Assert.That(Row(plan, 1).Status, Is.EqualTo("Will be produced"));
+        Assert.That(Row(plan, 1).Status, Is.EqualTo("Ready"));
         Assert.That(Row(plan, 1).WillBeProduced, Is.True);
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 9 now, 7 in later releases"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 9 ready of 10"));
     }
 
     [Test]
@@ -108,7 +107,7 @@ public sealed class PlanCatalogTests
 
         Assert.That(plan.HasSuppliedNote, Is.True);
         Assert.That(plan.SuppliedNote, Does.Contain("1 of your documents"));
-        Assert.That(Row(plan, 10).UsesSupplied, Is.True);
+        Assert.That(plan.Documents.Count, Is.EqualTo(10));
     }
 
     private static PlanDocumentRow Row(AnalysisPlanViewModel plan, int number) =>

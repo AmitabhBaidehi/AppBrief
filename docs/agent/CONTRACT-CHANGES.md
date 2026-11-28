@@ -77,3 +77,8 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - **File:** `tests/AppBrief.Tests.App/RealEngineLiveRunTests.cs` (`RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters`)
 - **Change 2 (`ExpectedStageNames` & derived `expectedEntities`):** Old `ExpectedStageNames` `{ "extractors.code.inventory", "extractors.code.csharp", "documents.write" }` -> New `{ "extractors.code.inventory", "extractors.code.csharp", "extractors.code.webforms", "extractors.code.webservices", "documents.write" }`; `expectedEntities` = `1 + projectCount * (ExpectedStageNames.Length - 2) + 1` (`14`).
 - **Reason:** `PipelineRunHost` now wires `WebFormsMarkupStage` and `WebServicesExtractorStage` behind source detection, and `tests/fixtures/golden-webforms` contains both WebForms markup (`.aspx`/`.ascx`/`.Master`) and `<system.serviceModel>`/`.asmx` services.
+
+## Product Owner approved catalog test updates (2026-11-28)
+
+- **Files:** `tests/AppBrief.Tests.App/DocumentsScreenTests.cs`, `tests/AppBrief.Tests.App/PlanCatalogTests.cs`, `tests/AppBrief.Tests.App/SingleSourceOfTruthTests.cs`, `tests/AppBrief.Tests.Unit/Documents/DeliverableCatalogTests.cs`
+- **Reason:** Updated assertions from the legacy 16-item / `"2 now, 14 later"` / `{1, 2}` expectations to the unified 13-item `D01–D10 + G01–G03` deliverable catalog and 10 registered document IDs `{1,2,3,4,5,10,11,12,15,16}`.

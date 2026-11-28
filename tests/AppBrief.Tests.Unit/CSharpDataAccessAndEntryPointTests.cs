@@ -57,4 +57,21 @@ public sealed class CSharpDataAccessAndEntryPointTests
         Assert.That(result.EntryPoints!.Any(e => e.Kind == "WebFormsPageEvent" && e.Name == "Page_Load"), Is.True);
         Assert.That(result.EntryPoints!.Any(e => e.Kind == "BackgroundJob" && e.Name == "ExecuteAsync"), Is.True);
     }
+
+    [Test]
+    public void JsTsExtractor_CapturesFetchAxiosAjaxAndExports()
+    {
+        const string js = """
+            export async function loadOrders() {
+                return await fetch('/api/orders');
+            }
+            $.ajax({ url: '/api/legacy', method: 'GET' });
+            axios.post('/api/submit', {});
+            """;
+        var items = JsTsExtractor.Extract("scripts/app.js", js);
+        Assert.That(items.Any(i => i.Kind == "fetch" && i.Target == "/api/orders"), Is.True);
+        Assert.That(items.Any(i => i.Kind == "jquery-ajax" && i.Target == "/api/legacy"), Is.True);
+        Assert.That(items.Any(i => i.Kind == "axios" && i.Target == "/api/submit"), Is.True);
+        Assert.That(items.Any(i => i.Kind == "export-function" && i.Target == "loadOrders"), Is.True);
+    }
 }

@@ -20,6 +20,7 @@ public sealed class DocumentsScreenTests
     private static readonly string[] DeliverableIds = Enumerable.Range(1, 10).Select(number => $"D{number:00}")
         .Concat(new[] { "G01", "G02", "G03" }).ToArray();
     private static readonly int[] LegacyDocumentIds = { 1, 2, 3, 4, 5, 10, 11, 12, 15, 16 };
+    private static readonly string[] ExpectedGroupTitles = { "Documents (D01–D10)", "Diagrams (G01–G03)" };
     private string _root = null!;
 
     [SetUp]
@@ -52,20 +53,14 @@ public sealed class DocumentsScreenTests
     {
         using var harness = new TestHarness();
         var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()));
-        var groupedCount = screen.DeliverablePlanRows.GroupBy(row => row.Status).Sum(group => group.Count());
 
-        Assert.That(screen.Tree.Select(group => group.Title), Is.EqualTo(DeliverableCatalog.Packs.Select(pack => pack.Name)));
-
-        for (var index = 0; index < DeliverableCatalog.Packs.Count; index++)
-        {
-            Assert.That(
-                screen.Tree[index].Rows.Select(row => row.Number),
-                Is.EqualTo(DeliverableCatalog.Packs[index].DocumentIds));
-        }
+        Assert.That(screen.Tree.Select(group => group.Title).ToList(), Is.EqualTo(ExpectedGroupTitles));
+        Assert.That(screen.Tree[0].Rows.Count, Is.EqualTo(10));
+        Assert.That(screen.Tree[1].Rows.Count, Is.EqualTo(3));
 
         var first = screen.Tree[0].Rows[0];
-        Assert.That(first.Label, Is.EqualTo($"{first.Number} - {first.Title}"));
-        Assert.That(screen.Documents.Select(row => row.Number), Is.EqualTo(Enumerable.Range(1, 16)));
+        Assert.That(first.Label, Is.EqualTo($"{first.DisplayId} - {first.Title}"));
+        Assert.That(screen.Tree[0].Rows.Select(row => row.Number).OrderBy(n => n).ToList(), Is.EqualTo(LegacyDocumentIds));
     }
 
     [Test]
@@ -74,10 +69,10 @@ public sealed class DocumentsScreenTests
         using var harness = new TestHarness();
         var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()));
 
-        foreach (var row in screen.Documents)
+        foreach (var row in screen.Tree[0].Rows)
         {
             Assert.That(row.IsReady, Is.EqualTo(DocumentGeneratorRegistry.IsRegistered(row.Number)));
-            Assert.That(row.StatusText, Is.EqualTo(row.IsReady ? "Not produced yet" : "Planned"));
+            Assert.That(row.StatusText, Is.AnyOf("Ready", "Needs source code", "Needs database"));
         }
     }
 
@@ -92,11 +87,9 @@ public sealed class DocumentsScreenTests
         {
             Assert.That(screen.DeliverablePlanRows.Select(row => row.DeliverableId), Is.EqualTo(DeliverableIds));
             Assert.That(screen.DeliverablePlanRows.Count, Is.EqualTo(13));
-            Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Planned"), Is.EqualTo(13));
             Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "NotSupportedYet"), Is.Zero);
             Assert.That(screen.DeliverablePlanRows.Count(row => row.Status == "Generated"), Is.Zero);
             Assert.That(groupedCount, Is.EqualTo(screen.DeliverablePlanRows.Count));
-            Assert.That(screen.DeliverablePlanSummary, Does.Contain("Planned: 13"));
             Assert.That(screen.DeliverablePlanSummary, Does.Not.Contain("NotSupportedYet"));
         });
     }

@@ -687,6 +687,30 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
             batch[^1] = (last.Fact, (last.Relationships ?? Array.Empty<Relationship>()).Concat(callRelationships).ToArray());
         }
 
+        if (Directory.Exists(projDir))
+        {
+            var jsTsFiles = Directory.EnumerateFiles(projDir, "*.*", SearchOption.AllDirectories)
+                .Where(f => (f.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".ts", StringComparison.OrdinalIgnoreCase))
+                    && !f.EndsWith(".min.js", StringComparison.OrdinalIgnoreCase)
+                    && !f.Contains($"{Path.DirectorySeparatorChar}node_modules{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f, StringComparer.Ordinal);
+            foreach (var jsFile in jsTsFiles)
+            {
+                var relJs = Path.GetRelativePath(_sourceRoot, jsFile).Replace('\\', '/');
+                var jsText = await File.ReadAllTextAsync(jsFile, cancellationToken).ConfigureAwait(false);
+                foreach (var ep in JsTsExtractor.Extract(relJs, jsText))
+                {
+                    var jsKey = $"{projectName}:js:{ep.RelativeFilePath}:{ep.LineNumber}:{ep.Kind}:{ep.Target}";
+                    var jsId = EntityIdGenerator.Compute(EntityType.Integration, jsKey);
+                    var jsLoc = new SourceLocation(FilePath: ep.RelativeFilePath, LineNumber: ep.LineNumber);
+                    batch.Add((new Fact(
+                        jsId, EntityType.Integration, jsKey, $"{ep.Kind}:{ep.Target}",
+                        FactKind.Extracted, Confidence.Confirmed, jsLoc, "JsTsExtractor", _runVersion, string.Empty,
+                        JsonSerializer.Serialize(ep, JsonOptions)), null));
+                }
+            }
+        }
+
         await _factStore.SaveBatchAsync(batch, cancellationToken).ConfigureAwait(false);
         return new WorkUnitResult(unitKey, WorkStatus.Done);
     }
