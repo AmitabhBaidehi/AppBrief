@@ -120,6 +120,22 @@ public sealed record DiscoveredConfigEntry(
     string Value,
     bool IsSecret);
 
+public sealed record DiscoveredDataAccess(
+    string Technology,
+    string OperationKind,
+    string TargetName,
+    string RelativeFilePath,
+    int LineNumber,
+    string? ContainingMethod = null);
+
+public sealed record DiscoveredEntryPoint(
+    string Kind,
+    string Name,
+    string? RouteOrTrigger,
+    string RelativeFilePath,
+    int LineNumber,
+    string? ContainingType = null);
+
 public sealed record FileExtractionResult(
     string RelativeFilePath,
     string OwningProject,
@@ -127,4 +143,6 @@ public sealed record FileExtractionResult(
     IReadOnlyList<DiscoveredType> Types,
     IReadOnlyList<DiscoveredReflectionPattern> ReflectionPatterns,
     bool HasSyntaxErrors,
-    IReadOnlyList<string> ErrorMessages);
+    IReadOnlyList<string> ErrorMessages,
+    IReadOnlyList<DiscoveredDataAccess>? DataAccessUsages = null,
+    IReadOnlyList<DiscoveredEntryPoint>? EntryPoints = null);

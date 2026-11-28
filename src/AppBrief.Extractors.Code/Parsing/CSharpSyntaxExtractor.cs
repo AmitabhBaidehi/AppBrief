@@ -46,15 +46,24 @@ public static class CSharpSyntaxExtractor
 
         var types = new List<DiscoveredType>();
         var reflectionPatterns = new List<DiscoveredReflectionPattern>();
+        var dataAccess = new List<DiscoveredDataAccess>();
+        var entryPoints = new List<DiscoveredEntryPoint>();
 
         // Traverse root nodes
         TraverseCompilationUnit(root, relativeFilePath, owningProject, types, reflectionPatterns, cancellationToken);
+        ExtractDataAccessAndEntryPoints(root, relativeFilePath, dataAccess, entryPoints);
 
         // Sort ordinally for determinism
         types.Sort((a, b) => string.Compare(a.TypeFqn, b.TypeFqn, StringComparison.Ordinal));
         reflectionPatterns.Sort((a, b) => a.LineNumber != b.LineNumber
             ? a.LineNumber.CompareTo(b.LineNumber)
             : string.Compare(a.ExpressionSnippet, b.ExpressionSnippet, StringComparison.Ordinal));
+        dataAccess.Sort((a, b) => a.LineNumber != b.LineNumber
+            ? a.LineNumber.CompareTo(b.LineNumber)
+            : string.Compare(a.TargetName, b.TargetName, StringComparison.Ordinal));
+        entryPoints.Sort((a, b) => a.LineNumber != b.LineNumber
+            ? a.LineNumber.CompareTo(b.LineNumber)
+            : string.Compare(a.Name, b.Name, StringComparison.Ordinal));
 
         return new FileExtractionResult(
             relativeFilePath,
@@ -63,7 +72,9 @@ public static class CSharpSyntaxExtractor
             types,
             reflectionPatterns,
             hasSyntaxErrors,
-            errorMessages);
+            errorMessages,
+            dataAccess,
+            entryPoints);
     }
 
     private static void TraverseCompilationUnit(
@@ -400,6 +411,110 @@ public static class CSharpSyntaxExtractor
                         "dynamic keyword",
                         "Dynamic dispatch bypasses compile-time type verification."));
                 }
+            }
+        }
+    }
+
+    private static void ExtractDataAccessAndEntryPoints(
+        CompilationUnitSyntax root,
+        string relPath,
+        List<DiscoveredDataAccess> dataAccess,
+        List<DiscoveredEntryPoint> entryPoints)
+    {
+        foreach (var prop in root.DescendantNodes().OfType<PropertyDeclarationSyntax>())
+        {
+            var typeText = prop.Type.ToString();
+            if (typeText.StartsWith("DbSet<", StringComparison.Ordinal) || typeText.Contains(".DbSet<", StringComparison.Ordinal))
+            {
+                var start = typeText.IndexOf('<', StringComparison.Ordinal);
+                var end = typeText.LastIndexOf('>');
+                if (start >= 0 && end > start)
+                {
+                    var entity = typeText[(start + 1)..end].Trim();
+                    var line = prop.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                    dataAccess.Add(new DiscoveredDataAccess("EntityFramework", "DbSet", entity, relPath, line, prop.Identifier.ValueText));
+                }
+            }
+        }
+
+        foreach (var obj in root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>())
+        {
+            var typeName = obj.Type.ToString();
+            if (typeName.EndsWith("SqlCommand", StringComparison.Ordinal) || typeName.EndsWith("SqlDataAdapter", StringComparison.Ordinal))
+            {
+                var firstArg = obj.ArgumentList?.Arguments.FirstOrDefault()?.Expression;
+                if (firstArg is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression))
+                {
+                    var sql = AppBrief.Core.Security.SecretMasker.Mask(lit.Token.ValueText);
+                    var line = obj.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                    var method = obj.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText;
+                    var opKind = sql.Contains(' ', StringComparison.Ordinal) ? "InlineSql" : "StoredProcedure";
+                    dataAccess.Add(new DiscoveredDataAccess("ADO.NET", opKind, sql.Length > 120 ? sql[..120] : sql, relPath, line, method));
+                }
+            }
+        }
+
+        foreach (var inv in root.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            var name = inv.Expression switch
+            {
+                MemberAccessExpressionSyntax ma => ma.Name.Identifier.ValueText,
+                IdentifierNameSyntax id => id.Identifier.ValueText,
+                _ => string.Empty
+            };
+
+            if (name is "Query" or "QueryAsync" or "QueryFirst" or "QueryFirstOrDefault" or "QueryFirstOrDefaultAsync"
+                or "QuerySingle" or "QuerySingleOrDefault" or "Execute" or "ExecuteAsync"
+                or "FromSqlRaw" or "FromSqlInterpolated" or "ExecuteSqlRaw" or "ExecuteSqlRawAsync")
+            {
+                var firstArg = inv.ArgumentList.Arguments.FirstOrDefault()?.Expression;
+                if (firstArg is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression))
+                {
+                    var sql = AppBrief.Core.Security.SecretMasker.Mask(lit.Token.ValueText);
+                    var tech = name.Contains("Sql", StringComparison.Ordinal) ? "EntityFramework" : "Dapper";
+                    var line = inv.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                    var method = inv.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText;
+                    dataAccess.Add(new DiscoveredDataAccess(tech, "SqlQuery", sql.Length > 120 ? sql[..120] : sql, relPath, line, method));
+                }
+            }
+        }
+
+        foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+        {
+            var mName = method.Identifier.ValueText;
+            var line = method.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+            var cls = method.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault();
+            var clsName = cls?.Identifier.ValueText;
+
+            var attrs = method.AttributeLists.SelectMany(al => al.Attributes).ToList();
+            foreach (var attr in attrs)
+            {
+                var attrName = attr.Name.ToString();
+                var simple = attrName.Contains('.', StringComparison.Ordinal) ? attrName[(attrName.LastIndexOf('.') + 1)..] : attrName;
+                if (simple.EndsWith("Attribute", StringComparison.Ordinal)) simple = simple[..^9];
+
+                if (simple is "HttpGet" or "HttpPost" or "HttpPut" or "HttpDelete" or "HttpPatch")
+                {
+                    var route = attr.ArgumentList?.Arguments.FirstOrDefault()?.ToString().Trim('"');
+                    entryPoints.Add(new DiscoveredEntryPoint("MvcOrApiAction", mName, $"{simple} {route}".Trim(), relPath, line, clsName));
+                }
+                else if (simple is "WebMethod" or "OperationContract")
+                {
+                    entryPoints.Add(new DiscoveredEntryPoint(simple, mName, simple, relPath, line, clsName));
+                }
+            }
+
+            if (mName is "Page_Load" or "Page_Init" or "Page_PreRender" || mName.EndsWith("_Click", StringComparison.Ordinal) || mName.EndsWith("_RowCommand", StringComparison.Ordinal))
+            {
+                entryPoints.Add(new DiscoveredEntryPoint("WebFormsPageEvent", mName, mName, relPath, line, clsName));
+            }
+            else if (mName is "Application_Start" or "Application_End" or "Application_Error" or "Session_Start" or "Session_End" or "Application_BeginRequest")
+            {
+                entryPoints.Add(new DiscoveredEntryPoint("GlobalAsaxHandler", mName, mName, relPath, line, clsName));
+            }
+            else if (mName is "ExecuteAsync" or "StartAsync" && cls?.BaseList?.Types.Any(bt => bt.ToString().Contains("BackgroundService", StringComparison.Ordinal) || bt.ToString().Contains("IHostedService", StringComparison.Ordinal)) == true)
+            {
+                entryPoints.Add(new DiscoveredEntryPoint("BackgroundJob", mName, clsName, relPath, line, clsName));
             }
         }
     }

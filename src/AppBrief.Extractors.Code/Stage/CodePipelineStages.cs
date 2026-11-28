@@ -572,6 +572,46 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                     batch.Add((memberFact, memberRels));
                 }
             }
+
+            foreach (var da in res.DataAccessUsages ?? Array.Empty<DiscoveredDataAccess>())
+            {
+                var daKey = $"{projectName}:data:{da.RelativeFilePath}:{da.LineNumber}:{da.TargetName}";
+                var daId = EntityIdGenerator.Compute(EntityType.Integration, daKey);
+                var daLoc = new SourceLocation(FilePath: da.RelativeFilePath, LineNumber: da.LineNumber);
+                var daFact = new Fact(
+                    daId,
+                    EntityType.Integration,
+                    daKey,
+                    $"{da.Technology}:{da.TargetName}",
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    daLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(da, JsonOptions));
+                batch.Add((daFact, null));
+            }
+
+            foreach (var ep in res.EntryPoints ?? Array.Empty<DiscoveredEntryPoint>())
+            {
+                var epKey = $"{projectName}:entry:{ep.RelativeFilePath}:{ep.LineNumber}:{ep.Name}";
+                var epId = EntityIdGenerator.Compute(EntityType.Route, epKey);
+                var epLoc = new SourceLocation(FilePath: ep.RelativeFilePath, LineNumber: ep.LineNumber);
+                var epFact = new Fact(
+                    epId,
+                    EntityType.Route,
+                    epKey,
+                    string.IsNullOrWhiteSpace(ep.ContainingType) ? ep.Name : $"{ep.ContainingType}.{ep.Name}",
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    epLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(ep, JsonOptions));
+                batch.Add((epFact, null));
+            }
         }
 
         await _factStore.SaveBatchAsync(batch, cancellationToken).ConfigureAwait(false);
