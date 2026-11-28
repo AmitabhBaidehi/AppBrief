@@ -129,6 +129,14 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             new StageId(DocumentWritingStage.StageName),
             PipelineLayer.L3Writing,
             steps.Select(step => step.Id).ToList()));
+        if (_diagramArtifacts is not null)
+        {
+            steps.Add(new PlanStep(
+                new StepId("diagrams.write"),
+                new StageId(DiagramWritingStage.StageName),
+                PipelineLayer.L3Writing,
+                steps.Where(s => s.Id.Value != DocumentsStepId).Select(s => s.Id).ToList()));
+        }
 
         return RunPlanBuilder.Build(new RunId("run-" + Guid.NewGuid().ToString("N")), steps);
     }
@@ -260,6 +268,14 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             _sink,
             TimeProvider.System);
         stages.Add(documentStage);
+        if (_diagramArtifacts is not null)
+        {
+            stages.Add(new DiagramWritingStage(
+                factStore,
+                _diagramArtifacts,
+                request.ProjectName,
+                Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder)));
+        }
 
         var engine = new PipelineEngine(stages);
         var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);

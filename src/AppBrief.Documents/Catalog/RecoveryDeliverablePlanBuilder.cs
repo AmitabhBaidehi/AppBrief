@@ -42,8 +42,8 @@ public static class RecoveryDeliverableMapping
     public static IReadOnlyList<RecoveryDiagramMapping> Diagrams { get; } = Array.AsReadOnly(new[]
     {
         new RecoveryDiagramMapping("G01", "D06 / Database Documentation / Section 8: Entity-Relationship Diagrams"),
-        new RecoveryDiagramMapping("G02", null),
-        new RecoveryDiagramMapping("G03", null)
+        new RecoveryDiagramMapping("G02", "G02-System_Context.svg"),
+        new RecoveryDiagramMapping("G03", "G03-Component_Dependency.svg")
     });
 
     public static string UserVisibleDocumentId(string documentId)

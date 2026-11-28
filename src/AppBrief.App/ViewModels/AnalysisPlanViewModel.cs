@@ -297,14 +297,21 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         }
 
         Diagrams.Clear();
-        var diagramMappings = RecoveryDeliverableMapping.Diagrams.ToDictionary(item => item.DeliverableId, StringComparer.Ordinal);
         foreach (var diagram in plan.PlannedDiagrams)
         {
-            var hasExisting = diagramMappings[diagram.DeliverableId].ExistingOutputReference is not null;
-            var status = !hasExisting
-                ? "Not built yet"
-                : _inputs.HasValidDatabaseInput ? "Ready" : "Needs database";
-            Diagrams.Add(new PlanDiagramRow($"{diagram.DeliverableId} · {diagram.Name}", status, !hasExisting));
+            string status;
+            bool isLater;
+            if (diagram.DeliverableId == "G01")
+            {
+                status = _inputs.HasValidDatabaseInput ? "Ready" : "Needs database";
+                isLater = false;
+            }
+            else
+            {
+                status = (_inputs.HasValidCodeInput || _inputs.HasValidDatabaseInput) ? "Ready" : "Needs source code";
+                isLater = false;
+            }
+            Diagrams.Add(new PlanDiagramRow($"{diagram.DeliverableId} · {diagram.Name}", status, isLater));
         }
 
         Checklist.Clear();

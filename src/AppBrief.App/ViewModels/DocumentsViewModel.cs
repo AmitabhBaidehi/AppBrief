@@ -403,12 +403,17 @@ public sealed partial class DocumentsViewModel : ObservableObject
         foreach (var item in plan.PlannedDiagrams)
         {
             var mapping = RecoveryDeliverableMapping.Diagrams.Single(row => row.DeliverableId == item.DeliverableId);
-            var hasOutputRef = mapping.ExistingOutputReference is not null;
-            var status = hasCompletedOutputIndex
-                ? diagramStatuses.GetValueOrDefault(item.DeliverableId, hasOutputRef ? "Skipped" : "Not built yet")
-                : !hasOutputRef
-                    ? "Not built yet"
-                    : _inputs.HasValidDatabaseInput ? "Ready" : "Needs database";
+            var diagramFile = item.DeliverableId != "G01" && !string.IsNullOrEmpty(revisionFolder) && Directory.Exists(revisionFolder)
+                ? Directory.EnumerateFiles(revisionFolder, $"{item.DeliverableId}-*.svg", SearchOption.TopDirectoryOnly).FirstOrDefault()
+                : null;
+            var exists = item.DeliverableId == "G01" ? produced.ContainsKey(2) : diagramFile is not null;
+            var status = exists
+                ? "Generated"
+                : hasCompletedOutputIndex
+                    ? diagramStatuses.GetValueOrDefault(item.DeliverableId, "Skipped")
+                    : item.DeliverableId == "G01"
+                        ? (_inputs.HasValidDatabaseInput ? "Ready" : "Needs database")
+                        : ((_inputs.HasValidCodeInput || _inputs.HasValidDatabaseInput) ? "Ready" : "Needs source code");
 
             DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, status,
                 mapping.ExistingOutputReference is null ? "New" : "Existing",
@@ -419,9 +424,11 @@ public sealed partial class DocumentsViewModel : ObservableObject
             {
                 DisplayId = item.DeliverableId,
                 LiveStatusText = status,
-                IsReady = hasOutputRef,
-                Exists = mapping.DeliverableId == "G01" && produced.ContainsKey(2),
-                FilePath = mapping.DeliverableId == "G01" && produced.TryGetValue(2, out var gFiles) && gFiles.Count > 0 ? gFiles[0] : null,
+                IsReady = true,
+                Exists = exists,
+                FilePath = item.DeliverableId == "G01"
+                    ? (produced.TryGetValue(2, out var gFiles) && gFiles.Count > 0 ? gFiles[0] : null)
+                    : diagramFile,
                 IsSelectable = false,
                 IsSelected = false
             };
