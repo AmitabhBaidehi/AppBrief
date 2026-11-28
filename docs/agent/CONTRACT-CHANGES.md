@@ -65,3 +65,9 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - `ProjectOverviewDocumentProducer` reads deterministic Fact Store facts, masks secret values, builds a token-bounded bundle with stable hash and allow-list, calls `ProjectSummary.v1`, validates raw JSON/citations, and stores/replays cache entries under `outputs/ai-cache`. Replay misses and provider/schema failures use Extracted-only facts with an explicit unavailability note.
 - Added `ClassifiedParagraphElement` so AISectionOutput classification is preserved in DOCX labels and in the DocumentModel contract. EvidenceBased maps to wire `Extracted`; AIInference maps to `AIInference`; downgraded statements map to `Unknown` and include validator issue codes. DOCX remains editable OpenXML.
 - End-to-end fixture run: 67 included evidence facts, estimated 7,928 input tokens of 8,000; mock-only, no network. DOCX schema errors: 0. Generated artifact path and extracted text are recorded in `docs/progress/PROGRESS.md` and the task report. Provider production/live behavior, full suite, and visual review remain Not verified.
+
+## Product Owner approved oracle correction — Phase 1 (2026-11-28)
+
+- **File:** `tests/AppBrief.Tests.App/RealEngineLiveRunTests.cs` (`RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters`)
+- **Change 1 (`Entities` expectation):** Old value `7` -> New value `Directory.GetFiles(source, "*.csproj", SearchOption.AllDirectories).Length + 2` (`6`).
+- **Reason:** `tests/fixtures/golden-webforms` contains 4 `.csproj` files (`1` `code.inventory` + `4` `code.csharp` + `1` `documents.write` = `6` work units). The prior `7` was caused by `LiveRunViewModel` double-counting `1` completed snapshot from `UpdateAggregates()` on top of `units.Count` (`6`), and Step 37's `FlushPending()` turned it into `2 + 6 = 8`. Fixing `LiveRunViewModel` to set `Entities` once from `units.Count` produces the true count `6`.

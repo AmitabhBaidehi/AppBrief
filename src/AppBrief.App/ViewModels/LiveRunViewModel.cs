@@ -429,6 +429,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         var failed = result.StepResults.Any(step => step.Status == StepStatus.Failed);
         var warned = result.StepResults.Any(step => step.Status is StepStatus.Warning or StepStatus.Skipped or StepStatus.Cancelled);
 
+        var finalEntities = 0;
         foreach (var stepResult in result.StepResults)
         {
             if (_rowsByStep.TryGetValue(stepResult.StepId.Value, out var row))
@@ -455,10 +456,12 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             }
 
             var units = stepResult.UnitResults;
-            Entities += units.Count;
+            finalEntities += units.Count;
             Warnings += units.Count(unit => unit.Status is WorkStatus.Warning or WorkStatus.Failed);
             Files += units.Count(unit => unit.UnitKey.Contains('/', StringComparison.OrdinalIgnoreCase) || unit.UnitKey.Contains(System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
         }
+
+        Entities = finalEntities;
 
         var incomplete = !coverage.IsComplete && coverage.TotalItems > 0;
         if (incomplete)

@@ -8,7 +8,6 @@
              mc:Ignorable="d" FontFamily="{StaticResource InterFont}" FontSize="13">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="20,12">
-            <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
                 <StackPanel>
                     <TextBlock Text="PROCESSING" Style="{StaticResource CardTitleText}" />
@@ -34,7 +33,7 @@
                     <StackPanel Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}" Margin="0,10,0,0">
                         <TextBlock Text="API key" Style="{StaticResource LabelText}" />
                         <TextBlock Text="Paste your key here. It is stored securely on this computer after a successful connection." Style="{StaticResource HelperText}" Margin="0,2,0,5" TextWrapping="Wrap" />
-                        <PasswordBox x:Name="AiApiKeyBox" Height="34" MaxWidth="560" HorizontalAlignment="Left" PasswordChanged="OnAiApiKeyChanged" />
+                        <PasswordBox x:Name="AiApiKeyBox" Height="34" Width="360" HorizontalAlignment="Left" PasswordChanged="OnAiApiKeyChanged" />
                         <Border CornerRadius="10" Padding="9,4" Margin="0,5,0,0" HorizontalAlignment="Left"
                                 ToolTip="Saved keys are never shown here. Paste a replacement key and test the connection to update it.">
                             <Border.Style>
@@ -74,9 +73,9 @@
                     <TextBlock Text="Model" Style="{StaticResource LabelText}" Margin="0,12,0,4" />
                     <ComboBox ItemsSource="{Binding Inputs.AvailableModelOptions}" DisplayMemberPath="Display" SelectedValuePath="Id"
                               SelectedValue="{Binding Inputs.ProviderModelTag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              Height="36" MaxWidth="680" HorizontalAlignment="Left" IsEnabled="{Binding Inputs.ProviderConnectionSucceeded}" />
+                              Height="36" IsEnabled="{Binding Inputs.ProviderConnectionSucceeded}" />
                     <TextBlock Text="Connect to load the models available for this provider." Style="{StaticResource HelperText}" Margin="0,4,0,0" />
-                    <TextBlock Text="{Binding Inputs.IsModelRequired, StringFormat=Enter a model name}" Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                    <TextBlock Text="Enter a model name" Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
             <Button Content="Save settings" Command="{Binding Inputs.SaveSettingsCommand}" HorizontalAlignment="Left" />

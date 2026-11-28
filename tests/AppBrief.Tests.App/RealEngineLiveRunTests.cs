@@ -40,10 +40,10 @@ public sealed class RealEngineLiveRunTests
             "Stages must run in plan order and end with the document stage");
         Assert.That(vm.Stages.All(stage => stage.Status == StepStatus.Done), Is.True, string.Join(", ", vm.Stages.Select(stage => stage.Name + "=" + stage.StatusLabel)));
         Assert.That(vm.ProgressText, Is.EqualTo("100%"));
-        // The engine reports work units per project (1 inventory unit + 5 project units), not per file:
+        // The engine reports work units per stage/project (1 inventory unit + N project units + 1 document stage unit):
         // file-level counters need stage telemetry that does not exist yet (FR-PRG-03 partial).
-        // The document stage adds one work unit of its own (the engine counts units per stage).
-        Assert.That(vm.Entities, Is.EqualTo(7), "Entities=" + vm.Entities);
+        var expectedEntities = Directory.GetFiles(source, "*.csproj", SearchOption.AllDirectories).Length + 2;
+        Assert.That(vm.Entities, Is.EqualTo(expectedEntities), "Entities=" + vm.Entities);
         Assert.That(vm.FilesText, Is.EqualTo("—"));
         Assert.That(vm.CompletionMessage, Does.Contain("items that need review"));
 
