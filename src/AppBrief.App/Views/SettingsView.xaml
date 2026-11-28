@@ -78,6 +78,17 @@
                     <TextBlock Text="Enter a model name" Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="CLEANUP TOOLS" Style="{StaticResource CardTitleText}" />
+                    <TextBlock Text="Remove cached AI/diagram files or generated outputs for the open project. Both actions ask for confirmation first." Style="{StaticResource HelperText}" Margin="0,4,0,8" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Clear cache" Style="{StaticResource SecondaryButton}" Command="{Binding ClearCacheCommand}" AutomationProperties.Name="Clear cached files" />
+                        <Button Content="Clear outputs" Style="{StaticResource SecondaryButton}" Command="{Binding ClearOutputsCommand}" Margin="8,0,0,0" AutomationProperties.Name="Clear generated outputs" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding CleanupStatus}" Style="{StaticResource HelperText}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
             <Button Content="Save settings" Command="{Binding Inputs.SaveSettingsCommand}" HorizontalAlignment="Left" />
         </StackPanel>
     </ScrollViewer>

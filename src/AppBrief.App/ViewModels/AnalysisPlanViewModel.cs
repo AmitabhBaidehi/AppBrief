@@ -332,7 +332,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     {
         if (!registered || legacyId is not int id)
         {
-            return "Not built yet";
+            return "Not available";
         }
 
         var requirement = DocumentGeneratorRegistry.RequirementFor(id);

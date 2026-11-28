@@ -627,11 +627,11 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
             foreach (var ep in res.EntryPoints ?? Array.Empty<DiscoveredEntryPoint>())
             {
                 var epKey = $"{projectName}:entry:{ep.RelativeFilePath}:{ep.LineNumber}:{ep.Name}";
-                var epId = EntityIdGenerator.Compute(EntityType.Route, epKey);
+                var epId = EntityIdGenerator.Compute(EntityType.Feature, epKey);
                 var epLoc = new SourceLocation(FilePath: ep.RelativeFilePath, LineNumber: ep.LineNumber);
                 var epFact = new Fact(
                     epId,
-                    EntityType.Route,
+                    EntityType.Feature,
                     epKey,
                     string.IsNullOrWhiteSpace(ep.ContainingType) ? ep.Name : $"{ep.ContainingType}.{ep.Name}",
                     FactKind.Extracted,

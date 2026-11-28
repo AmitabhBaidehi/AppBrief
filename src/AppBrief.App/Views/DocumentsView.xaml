@@ -220,8 +220,12 @@
                         <DockPanel Margin="0,12,0,0">
                             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                                 <TextBlock Text="{Binding TraceabilitySummary}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <Button Content="Export RTM CSV" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
-                                        Command="{Binding ExportRtmCsvCommand}" AutomationProperties.Name="Export traceability matrix CSV" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Export RTM CSV" Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding ExportRtmCsvCommand}" AutomationProperties.Name="Export traceability matrix CSV" />
+                                    <Button Content="Export RTM Excel" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                                            Command="{Binding ExportRtmExcelCommand}" AutomationProperties.Name="Export traceability matrix Excel" />
+                                </StackPanel>
                             </StackPanel>
                             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,4,8,0">
                                 <ItemsControl ItemsSource="{Binding TraceabilityRows}">

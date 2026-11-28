@@ -89,7 +89,8 @@ public class InputsViewModelTests
         {
             Assert.That(viewModel.InputFiles.Count, Is.EqualTo(4));
             Assert.That(viewModel.InputFiles.All(row => !string.IsNullOrWhiteSpace(row.Asset.ContentHash)), Is.True);
-            Assert.That(viewModel.InputFiles.Count(row => row.ParseStatus == "NotSupportedYet"), Is.EqualTo(3));
+            Assert.That(viewModel.InputFiles.Count(row => row.ParseStatus == "NotSupportedYet"), Is.EqualTo(1));
+            Assert.That(viewModel.InputFiles.Count(row => row.ParseStatus == "Pending"), Is.EqualTo(3));
             Assert.That(viewModel.InputFiles.Single(row => row.Asset.FileName == "schema.sql").ParseStatus, Is.EqualTo("Pending"));
             Assert.That(viewModel.InputFiles[0].Asset.RelativePath, Does.Contain("inputs"));
             Assert.That(viewModel.InputFiles[^1].Message, Does.Contain("new version"));

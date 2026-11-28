@@ -9,6 +9,7 @@ using AppBrief.App.Services;
 using AppBrief.Contracts.Documents;
 using AppBrief.Core.Review;
 using AppBrief.Documents.Catalog;
+using AppBrief.Documents.Exporters;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
 using AppBrief.Documents.Preview;
@@ -82,7 +83,7 @@ public sealed partial class DocumentRow : ObservableObject
     public string Label => $"{DisplayId ?? Number.ToString(System.Globalization.CultureInfo.InvariantCulture)} - {Title}";
 
     /// <summary>Gets the status label; never colour alone (UI-02).</summary>
-    public string StatusText => LiveStatusText ?? (Exists ? "Generated" : IsReady ? "Not produced yet" : "Not built yet");
+    public string StatusText => LiveStatusText ?? (Exists ? "Generated" : IsReady ? "Not produced yet" : "Not available");
 
     /// <summary>Gets the delivery-stage label.</summary>
     public string StageText => $"Stage {Phase}";
@@ -383,9 +384,9 @@ public sealed partial class DocumentsViewModel : ObservableObject
             var legacyId = mapping.LegacyGeneratorId;
             var registered = legacyId is int id && DocumentGeneratorRegistry.IsRegistered(id);
             var status = hasCompletedOutputIndex
-                ? documentStatuses.GetValueOrDefault(item.DeliverableId, registered ? "Skipped" : "Not built yet")
+                ? documentStatuses.GetValueOrDefault(item.DeliverableId, registered ? "Skipped" : "Not available")
                 : !registered || legacyId is null
-                    ? "Not built yet"
+                    ? "Not available"
                     : IsSupportedByInputs(legacyId.Value)
                         ? "Ready"
                         : DocumentGeneratorRegistry.RequirementFor(legacyId.Value) == DocumentInputRequirement.Database
@@ -770,6 +771,31 @@ public sealed partial class DocumentsViewModel : ObservableObject
         var outPath = Path.Combine(outDir, "traceability-matrix.csv");
         await File.WriteAllTextAsync(outPath, csv, cancellationToken).ConfigureAwait(true);
         ExportStatus = $"Saved RTM CSV: {outPath}";
+    }
+
+    [RelayCommand]
+    private async Task ExportRtmExcelAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder))
+        {
+            ExportStatus = "Open a project first.";
+            return;
+        }
+
+        var factsPath = Path.Combine(_inputs.WorkspaceFolder, "facts.db");
+        if (!File.Exists(factsPath))
+        {
+            ExportStatus = "Run the analysis before exporting RTM.";
+            return;
+        }
+
+        using var store = new SqliteFactStore(factsPath);
+        await store.InitializeAsync(cancellationToken).ConfigureAwait(true);
+        var matrix = await TraceabilityMatrixBuilder.BuildAsync(store, cancellationToken).ConfigureAwait(true);
+        var outDir = Path.Combine(_inputs.WorkspaceFolder, "outputs", ExporterDocumentProducer.Revision);
+        var outPath = Path.Combine(outDir, "traceability-matrix.xlsx");
+        ExcelWorkbookExporter.ExportTraceabilityMatrix(matrix, outPath);
+        ExportStatus = $"Saved RTM Excel: {outPath}";
     }
 
     [RelayCommand]

@@ -82,3 +82,6 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 
 - **Files:** `tests/AppBrief.Tests.App/DocumentsScreenTests.cs`, `tests/AppBrief.Tests.App/PlanCatalogTests.cs`, `tests/AppBrief.Tests.App/SingleSourceOfTruthTests.cs`, `tests/AppBrief.Tests.Unit/Documents/DeliverableCatalogTests.cs`
 - **Reason:** Updated assertions from the legacy 16-item / `"2 now, 14 later"` / `{1, 2}` expectations to the unified 13-item `D01–D10 + G01–G03` deliverable catalog and 10 registered document IDs `{1,2,3,4,5,10,11,12,15,16}`.
+
+## InputsViewModelTests — Supplied document parsing (2026-11-28)
+- `SelectedFiles_ProduceOneStatusRowPerSelectionAndKeepRepeatedSelections` in `tests/AppBrief.Tests.App/InputsViewModelTests.cs` updated from `NotSupportedYet == 3` to `NotSupportedYet == 1` (`.svg`) and `Pending == 3` (`.sql` + `.md` added twice), reflecting `SuppliedDocumentParser` support for `.md`, `.txt`, `.docx`, `.xlsx`, `.pptx`, `.vsdx`, and `.pdf` (FR-INP-13: `.drawio` explicitly unsupported in Phase 1).
