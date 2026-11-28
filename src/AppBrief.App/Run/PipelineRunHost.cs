@@ -227,10 +227,30 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             else
             {
                 _providerHttpClient ??= new HttpClient();
-                runtime = ProviderAccessGate.Create(profile, projectSettings.ProcessingPolicy, _providerHttpClient,
-                    () => _secureSecretStore is not null && _secureSecretStore.TryGet($"ai/{profile.Id}", out var saved) && !string.IsNullOrWhiteSpace(saved)
+                Func<ProviderProfile, string?> keyFor = p =>
+                    _secureSecretStore is not null && _secureSecretStore.TryGet($"ai/{p.Id}", out var saved) && !string.IsNullOrWhiteSpace(saved)
                         ? saved
-                        : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar));
+                        : string.IsNullOrWhiteSpace(p.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(p.ApiKeyEnvVar);
+
+                var primaryRuntime = ProviderAccessGate.Create(profile, projectSettings.ProcessingPolicy, _providerHttpClient, () => keyFor(profile));
+                var providers = new Dictionary<string, ITextGenerationProvider>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [profile.Id] = primaryRuntime.Provider
+                };
+                var order = new List<string> { profile.Id };
+                var allowCloud = projectSettings.ProcessingPolicy?.Mode == AppBrief.Contracts.Generation.ProcessingMode.CloudAllowed
+                    && projectSettings.ProcessingPolicy?.Classification == DataClassification.Synthetic
+                    && projectSettings.ProcessingPolicy?.CloudConsentRecordedAtUtc is not null;
+
+                foreach (var alt in catalog.Profiles.Where(p => p.Enabled && !string.Equals(p.Id, profile.Id, StringComparison.OrdinalIgnoreCase) && !string.Equals(p.Kind, "mock", StringComparison.OrdinalIgnoreCase)))
+                {
+                    if (alt.IsCloud && !allowCloud) continue;
+                    providers[alt.Id] = ProviderAccessGate.Create(alt, projectSettings.ProcessingPolicy, _providerHttpClient, () => keyFor(alt)).Provider;
+                    order.Add(alt.Id);
+                }
+
+                var router = new AiProviderRouter(providers, order);
+                runtime = new ProviderRuntime(router, primaryRuntime.Status, primaryRuntime.DiscoverCapabilitiesAsync);
             }
             producers.Add(new ProjectOverviewDocumentProducer(
                 factStore,

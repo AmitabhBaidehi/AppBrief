@@ -215,6 +215,36 @@
                                           ItemTemplateSelector="{StaticResource PreviewBlockSelector}" />
                         </ScrollViewer>
                     </TabItem>
+
+                    <TabItem Header="Traceability (RTM)" AutomationProperties.Name="Traceability matrix tab">
+                        <DockPanel Margin="0,12,0,0">
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <TextBlock Text="{Binding TraceabilitySummary}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <Button Content="Export RTM CSV" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                                        Command="{Binding ExportRtmCsvCommand}" AutomationProperties.Name="Export traceability matrix CSV" />
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,4,8,0">
+                                <ItemsControl ItemsSource="{Binding TraceabilityRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,5">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="100" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="140" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding ItemKind}" Style="{StaticResource HelperText}" FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" Margin="6,0" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Status}" Style="{StaticResource HelperText}" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </TabItem>
                 </TabControl>
             </DockPanel>
         </Border>
@@ -292,6 +322,11 @@
                             <TextBlock Text="Needs review" Style="{StaticResource BodyText}" />
                             <TextBlock Grid.Column="1" Text="{Binding NeedsReviewCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
                         </Grid>
+                        <TextBox Text="{Binding ReviewComment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,8,0,0" ToolTip="Optional review note" />
+                        <Button Content="Approve document" Style="{StaticResource SecondaryButton}" Margin="0,6,0,0"
+                                Command="{Binding ApproveSelectedCommand}" AutomationProperties.Name="Approve selected document" />
+                        <TextBlock Text="{Binding ReviewStatus}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
 

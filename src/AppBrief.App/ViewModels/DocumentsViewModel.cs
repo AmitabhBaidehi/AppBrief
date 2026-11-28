@@ -7,11 +7,14 @@ using System.Xml.Linq;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
 using AppBrief.Contracts.Documents;
+using AppBrief.Core.Review;
 using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
 using AppBrief.Documents.Preview;
 using AppBrief.Documents.Stages;
+using AppBrief.Documents.Traceability;
+using AppBrief.FactStore.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -312,6 +315,18 @@ public sealed partial class DocumentsViewModel : ObservableObject
     /// <summary>Gets the items the method and limitations section says could not be determined.</summary>
     public ObservableCollection<string> CouldNotDetermine { get; } = new();
 
+    /// <summary>Gets the requirements traceability matrix rows for the current workspace.</summary>
+    public ObservableCollection<TraceabilityRow> TraceabilityRows { get; } = new();
+
+    [ObservableProperty]
+    private string _traceabilitySummary = "No traceability data yet.";
+
+    [ObservableProperty]
+    private string _reviewComment = string.Empty;
+
+    [ObservableProperty]
+    private string _reviewStatus = string.Empty;
+
     /// <summary>Gets the line shown while no document has been written yet.</summary>
     public string EmptyStateText => "No documents yet. Run the analysis to produce them.";
 
@@ -455,6 +470,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
             $"{docRows.Count} documents + {diagramRows.Count} diagrams ({docRows.Count + diagramRows.Count} deliverables). "
             + $"{docRows.Count(row => row.IsSelectable)} ready with current inputs.";
 
+        RefreshTraceability(_inputs.WorkspaceFolder);
         OnPropertyChanged(nameof(ShowEmptyState));
 
     }
@@ -692,6 +708,93 @@ public sealed partial class DocumentsViewModel : ObservableObject
     private bool CanExportSelectedPack() => _exportService is not null && SelectedDocument is not null && !IsExporting;
 
     private bool CanExportAll() => _exportService is not null && !IsExporting && Documents.Any(row => row.Exists);
+
+    private void RefreshTraceability(string? workspaceFolder)
+    {
+        TraceabilityRows.Clear();
+        if (string.IsNullOrWhiteSpace(workspaceFolder))
+        {
+            TraceabilitySummary = "No traceability data yet.";
+            return;
+        }
+
+        var factsPath = Path.Combine(workspaceFolder, "facts.db");
+        if (!File.Exists(factsPath))
+        {
+            TraceabilitySummary = "Run the analysis to populate traceability.";
+            return;
+        }
+
+        try
+        {
+            var matrix = Task.Run(async () =>
+            {
+                using var store = new SqliteFactStore(factsPath);
+                await store.InitializeAsync().ConfigureAwait(false);
+                return await TraceabilityMatrixBuilder.BuildAsync(store).ConfigureAwait(false);
+            }).GetAwaiter().GetResult();
+            foreach (var row in matrix.Rows)
+            {
+                TraceabilityRows.Add(row);
+            }
+            TraceabilitySummary = $"Linked: {matrix.LinkedCount} · Orphan reqs: {matrix.OrphanRequirementsCount} · Undocumented entry points: {matrix.UndocumentedEntryPointsCount} · Orphan tests: {matrix.OrphanTestsCount}";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        {
+            TraceabilitySummary = "Traceability could not be loaded.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportRtmCsvAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder))
+        {
+            ExportStatus = "Open a project first.";
+            return;
+        }
+
+        var factsPath = Path.Combine(_inputs.WorkspaceFolder, "facts.db");
+        if (!File.Exists(factsPath))
+        {
+            ExportStatus = "Run the analysis before exporting RTM.";
+            return;
+        }
+
+        using var store = new SqliteFactStore(factsPath);
+        await store.InitializeAsync(cancellationToken).ConfigureAwait(true);
+        var matrix = await TraceabilityMatrixBuilder.BuildAsync(store, cancellationToken).ConfigureAwait(true);
+        var csv = TraceabilityMatrixBuilder.ToCsv(matrix);
+        var outDir = Path.Combine(_inputs.WorkspaceFolder, "outputs", ExporterDocumentProducer.Revision);
+        Directory.CreateDirectory(outDir);
+        var outPath = Path.Combine(outDir, "traceability-matrix.csv");
+        await File.WriteAllTextAsync(outPath, csv, cancellationToken).ConfigureAwait(true);
+        ExportStatus = $"Saved RTM CSV: {outPath}";
+    }
+
+    [RelayCommand]
+    private async Task ApproveSelectedAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder) || SelectedDocument is null)
+        {
+            ReviewStatus = "Open a document before approving.";
+            return;
+        }
+
+        var svc = new HumanCorrectionService(_inputs.WorkspaceFolder);
+        await svc.RecordAsync(
+            SelectedDocument.Label,
+            SelectedDocument.Label,
+            SelectedDocument.FilePath ?? string.Empty,
+            ReviewAction.Approved,
+            Environment.UserName,
+            SelectedDocument.StatusText,
+            "HumanApproved",
+            string.IsNullOrWhiteSpace(ReviewComment) ? null : ReviewComment,
+            cancellationToken).ConfigureAwait(true);
+        ReviewStatus = $"Approved {SelectedDocument.Label}.";
+        ReviewComment = string.Empty;
+    }
 
     private bool CanCancelExport() => _exportCancellation is not null && !_exportCancellation.IsCancellationRequested;
 
