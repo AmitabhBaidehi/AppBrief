@@ -94,6 +94,36 @@ public sealed partial class MainShellViewModel : ObservableObject
     [ObservableProperty]
     private NavigationItem? _selectedItem;
 
+    [ObservableProperty]
+    private bool _isMascotExpanded;
+
+    [RelayCommand]
+    private void ToggleMascotExpanded()
+    {
+        IsMascotExpanded = !IsMascotExpanded;
+        if (IsMascotExpanded)
+        {
+            Mascot.PerformGreeting();
+        }
+    }
+
+    [RelayCommand]
+    private void OpenSettings() => SelectedItem = NavItems[^1];
+
+    [RelayCommand]
+    private void GoToInputs()
+    {
+        SelectedItem = NavItems[0];
+        IsMascotExpanded = false;
+    }
+
+    [RelayCommand]
+    private void HideMascot()
+    {
+        Mascot.IsVisible = false;
+        IsMascotExpanded = false;
+    }
+
     /// <summary>
     /// Initializes the shell.
     /// </summary>

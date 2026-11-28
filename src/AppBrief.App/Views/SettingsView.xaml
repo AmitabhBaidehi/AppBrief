@@ -7,7 +7,7 @@
              d:DataContext="{d:DesignInstance Type=vm:SettingsPageViewModel}"
              mc:Ignorable="d" FontFamily="{StaticResource InterFont}" FontSize="13">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="20,12">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Center" Margin="20,12">
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
                 <StackPanel>
                     <TextBlock Text="PROCESSING" Style="{StaticResource CardTitleText}" />

@@ -36,16 +36,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (DataContext is MainShellViewModel viewModel) viewModel.SelectedItem = viewModel.NavItems[^1];
     }
 
-    private void OnMascotClick(object sender, RoutedEventArgs e)
-    {
-        _ = sender;
-        _ = e;
-        if (DataContext is MainShellViewModel viewModel)
-        {
-            viewModel.Mascot.PerformGreeting();
-        }
-    }
-
     private void OnMinimizeWindow(object sender, RoutedEventArgs e)
     {
         _ = sender;

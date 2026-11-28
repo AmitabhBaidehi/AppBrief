@@ -17,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
-            <StackPanel>
+            <StackPanel MaxWidth="1200">
 
                 <!-- Overall state -->
                 <Border Style="{StaticResource CardStyle}">

@@ -51,7 +51,7 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
-            <StackPanel>
+            <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch">
 
                 <!-- Project -->
                 <Border Style="{StaticResource InputCardStyle}">
@@ -64,7 +64,12 @@
                         </Grid.RowDefinitions>
 
                         <Grid>
-                            <TextBlock Text="Project" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Project" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource ChipSuccess}" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Read-only safe" Style="{StaticResource ChipTextSuccess}" />
+                                </Border>
+                            </StackPanel>
                             <Button Content="Open existing project…" Style="{StaticResource LinkButton}"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                     Command="{Binding OpenProjectCommand}"

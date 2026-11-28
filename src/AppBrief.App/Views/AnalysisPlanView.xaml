@@ -10,7 +10,7 @@
              FontFamily="{StaticResource InterFont}"
              AutomationProperties.Name="Analysis plan screen">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
-        <StackPanel Margin="0,2,0,0">
+        <StackPanel MaxWidth="1200" Margin="0,2,0,0">
 
             <Border Style="{StaticResource CardStyle}">
                 <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyText}" AutomationProperties.Name="Plan summary" />
@@ -18,7 +18,7 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <TextBlock Text="What was found" Style="{StaticResource CardTitleText}" Margin="0,0,0,16" />
+                    <TextBlock Text="What was found" Style="{StaticResource CardTitleText}" Margin="0,0,0,14" />
                     <ItemsControl ItemsSource="{Binding Stats}" AutomationProperties.Name="Summary of inputs">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -27,10 +27,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:PlanStatItem}">
-                                <StackPanel Margin="0,0,12,0">
-                                    <TextBlock Text="{Binding Value}" Style="{StaticResource StatValueText}" />
-                                    <TextBlock Text="{Binding Label}" Style="{StaticResource StatLabelText}" />
-                                </StackPanel>
+                                <Border Background="{StaticResource AppBackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Value}" Style="{StaticResource StatValueText}" />
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource StatLabelText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
