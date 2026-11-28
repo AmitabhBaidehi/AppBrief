@@ -84,8 +84,26 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
         if (!string.IsNullOrWhiteSpace(request.SourceRoot))
         {
+            var codeStages = DetectCodeStages(request.SourceRoot);
+            var csharpStepId = new StepId("code.csharp");
             steps.Add(new PlanStep(new StepId("code.inventory"), new StageId(CodeInventoryStage.StageName), PipelineLayer.L0Inventory, Array.Empty<StepId>()));
-            steps.Add(new PlanStep(new StepId("code.csharp"), new StageId(CSharpExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { new StepId("code.inventory") }));
+            steps.Add(new PlanStep(csharpStepId, new StageId(CSharpExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { new StepId("code.inventory") }));
+            if (codeStages.HasWebForms)
+            {
+                steps.Add(new PlanStep(new StepId("code.webforms"), new StageId(WebFormsMarkupStage.StageName), PipelineLayer.L1FactExtraction, new[] { csharpStepId }));
+            }
+            if (codeStages.HasMvcCore)
+            {
+                steps.Add(new PlanStep(new StepId("code.mvccore"), new StageId(MvcCoreExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { csharpStepId }));
+            }
+            if (codeStages.HasSharePoint)
+            {
+                steps.Add(new PlanStep(new StepId("code.sharepoint"), new StageId(SharePointExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { csharpStepId }));
+            }
+            if (codeStages.HasWebServices)
+            {
+                steps.Add(new PlanStep(new StepId("code.webservices"), new StageId(WebServicesExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { csharpStepId }));
+            }
         }
 
         if (request.Database is not null)
@@ -123,8 +141,25 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
         if (!string.IsNullOrWhiteSpace(request.SourceRoot))
         {
+            var codeStages = DetectCodeStages(request.SourceRoot);
             stages.Add(new CodeInventoryStage(factStore, ledger, request.SourceRoot));
             stages.Add(new CSharpExtractorStage(factStore, ledger, request.SourceRoot));
+            if (codeStages.HasWebForms)
+            {
+                stages.Add(new WebFormsMarkupStage(factStore, ledger, request.SourceRoot));
+            }
+            if (codeStages.HasMvcCore)
+            {
+                stages.Add(new MvcCoreExtractorStage(factStore, ledger, request.SourceRoot));
+            }
+            if (codeStages.HasSharePoint)
+            {
+                stages.Add(new SharePointExtractorStage(factStore, ledger, request.SourceRoot));
+            }
+            if (codeStages.HasWebServices)
+            {
+                stages.Add(new WebServicesExtractorStage(factStore, ledger, request.SourceRoot));
+            }
         }
 
         if (request.Database is not null)
@@ -226,6 +261,108 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     {
         var normalized = Path.GetFullPath(workspaceRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         return "project-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)))[..20];
+    }
+
+    private sealed record CodeStageSelection(bool HasWebForms, bool HasMvcCore, bool HasSharePoint, bool HasWebServices);
+
+    private static CodeStageSelection DetectCodeStages(string sourceRoot)
+    {
+        if (!Directory.Exists(sourceRoot))
+        {
+            return new CodeStageSelection(false, false, false, false);
+        }
+
+        bool hasWebForms = false, hasMvcCore = false, hasSharePoint = false, hasWebServices = false;
+        var excludedDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "bin", "obj", ".git", "packages", "node_modules", ".vs" };
+        var stack = new Stack<string>();
+        stack.Push(sourceRoot);
+
+        while (stack.Count > 0 && !(hasWebForms && hasMvcCore && hasSharePoint && hasWebServices))
+        {
+            var dir = stack.Pop();
+            foreach (var sub in Directory.EnumerateDirectories(dir).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+            {
+                if (!excludedDirs.Contains(Path.GetFileName(sub)))
+                {
+                    stack.Push(sub);
+                }
+            }
+
+            foreach (var file in Directory.EnumerateFiles(dir).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+            {
+                var name = Path.GetFileName(file);
+                var ext = Path.GetExtension(file);
+
+                if (!hasWebForms && (ext.Equals(".aspx", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".ascx", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".master", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".ashx", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".asax", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("web.sitemap", StringComparison.OrdinalIgnoreCase)))
+                {
+                    hasWebForms = true;
+                }
+
+                if (!hasMvcCore && (ext.Equals(".cshtml", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".razor", StringComparison.OrdinalIgnoreCase)))
+                {
+                    hasMvcCore = true;
+                }
+
+                if (!hasSharePoint && (ext.Equals(".package", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".feature", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".webpart", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Feature.xml", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Elements.xml", StringComparison.OrdinalIgnoreCase)))
+                {
+                    hasSharePoint = true;
+                }
+
+                if (!hasWebServices && (ext.Equals(".asmx", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".svc", StringComparison.OrdinalIgnoreCase)))
+                {
+                    hasWebServices = true;
+                }
+
+                if (ext.Equals(".csproj", StringComparison.OrdinalIgnoreCase))
+                {
+                    var text = File.ReadAllText(file);
+                    if (!hasMvcCore && (text.Contains("Microsoft.AspNetCore", StringComparison.OrdinalIgnoreCase) || text.Contains("System.Web.Mvc", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        hasMvcCore = true;
+                    }
+                    if (!hasSharePoint && text.Contains("Microsoft.SharePoint", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasSharePoint = true;
+                    }
+                    if (!hasWebServices && text.Contains("System.ServiceModel", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasWebServices = true;
+                    }
+                }
+                else if (!hasWebServices && ext.Equals(".cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    var text = File.ReadAllText(file);
+                    if (text.Contains("[ServiceContract", StringComparison.Ordinal)
+                        || text.Contains("[WebService", StringComparison.Ordinal)
+                        || text.Contains("[ApiController", StringComparison.Ordinal)
+                        || text.Contains(": ApiController", StringComparison.Ordinal))
+                    {
+                        hasWebServices = true;
+                    }
+                }
+                else if (!hasWebServices && ext.Equals(".config", StringComparison.OrdinalIgnoreCase))
+                {
+                    var text = File.ReadAllText(file);
+                    if (text.Contains("<system.serviceModel", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasWebServices = true;
+                    }
+                }
+            }
+        }
+
+        return new CodeStageSelection(hasWebForms, hasMvcCore, hasSharePoint, hasWebServices);
     }
 
     /// <inheritdoc />

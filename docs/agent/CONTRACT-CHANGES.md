@@ -71,3 +71,9 @@ No Draft 2020-12 validator existed in the repository. `AppBrief.Core.Contracts.C
 - **File:** `tests/AppBrief.Tests.App/RealEngineLiveRunTests.cs` (`RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters`)
 - **Change 1 (`Entities` expectation):** Old value `7` -> New value `Directory.GetFiles(source, "*.csproj", SearchOption.AllDirectories).Length + 2` (`6`).
 - **Reason:** `tests/fixtures/golden-webforms` contains 4 `.csproj` files (`1` `code.inventory` + `4` `code.csharp` + `1` `documents.write` = `6` work units). The prior `7` was caused by `LiveRunViewModel` double-counting `1` completed snapshot from `UpdateAggregates()` on top of `units.Count` (`6`), and Step 37's `FlushPending()` turned it into `2 + 6 = 8`. Fixing `LiveRunViewModel` to set `Entities` once from `units.Count` produces the true count `6`.
+
+## Product Owner approved oracle correction — Phase 2 (2026-11-28)
+
+- **File:** `tests/AppBrief.Tests.App/RealEngineLiveRunTests.cs` (`RealEngine_GoldenWebForms_EndsWithDoneStagesAndRealCounters`)
+- **Change 2 (`ExpectedStageNames` & derived `expectedEntities`):** Old `ExpectedStageNames` `{ "extractors.code.inventory", "extractors.code.csharp", "documents.write" }` -> New `{ "extractors.code.inventory", "extractors.code.csharp", "extractors.code.webforms", "extractors.code.webservices", "documents.write" }`; `expectedEntities` = `1 + projectCount * (ExpectedStageNames.Length - 2) + 1` (`14`).
+- **Reason:** `PipelineRunHost` now wires `WebFormsMarkupStage` and `WebServicesExtractorStage` behind source detection, and `tests/fixtures/golden-webforms` contains both WebForms markup (`.aspx`/`.ascx`/`.Master`) and `<system.serviceModel>`/`.asmx` services.
