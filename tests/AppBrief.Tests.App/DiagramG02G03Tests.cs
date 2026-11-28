@@ -36,11 +36,30 @@ public sealed class DiagramG02G03Tests
             Assert.That(File.Exists(Path.Combine(outDir, "G02-System_Context.png")), Is.True);
             Assert.That(File.Exists(Path.Combine(outDir, "G03-Component_Dependency.svg")), Is.True);
             Assert.That(File.Exists(Path.Combine(outDir, "G03-Component_Dependency.png")), Is.True);
+            Assert.That(host.CanResume, Is.True);
+
+            using var harness = new TestHarness();
+            harness.ViewModel.WorkspaceFolder = tempDir;
+            harness.ViewModel.ProjectName = "GoldenDiagrams";
+            var docs = new DocumentsViewModel(harness.ViewModel, exportService: new FakeExportService());
+            Assert.That(docs.ExportAllCommand.CanExecute(null), Is.True);
+            var g02Row = docs.DeliverablePlanRows.Single(r => r.DeliverableId == "G02");
+            await docs.OpenDeliverableCommand.ExecuteAsync(g02Row);
+            Assert.That(docs.HasPreviewImage, Is.True);
+            Assert.That(docs.PreviewImagePath, Does.EndWith("G02-System_Context.png"));
         }
         finally
         {
             try { Directory.Delete(tempDir, recursive: true); } catch (IOException) { }
         }
+    }
+
+    private sealed class FakeExportService : IDocumentExportService
+    {
+        public Task<string?> ExportDocumentAsync(AppBrief.Documents.Model.DocumentModel document, AppBrief.Contracts.Documents.ExportFormat format, string defaultFileName, CancellationToken cancellationToken)
+            => Task.FromResult<string?>("out.docx");
+        public Task<string?> ExportPackAsync(IReadOnlyList<string> filePaths, string projectName, CancellationToken cancellationToken)
+            => Task.FromResult<string?>("out.zip");
     }
 
     private static string FindRepositoryRoot()

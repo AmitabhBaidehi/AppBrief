@@ -36,9 +36,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     private readonly SemaphoreSlim _initLock = new(1, 1);
 
     private RunRequest? _request;
+    private RunPlan? _lastPlan;
+    private IReadOnlyList<IPipelineStage>? _lastStages;
     private SqliteFactStore? _factStore;
     private SqliteCoverageLedger? _coverageLedger;
     private SqliteEntityCoverageLedger? _entityCoverage;
+    private SqliteRunStateStore? _runStateStore;
     private HttpClient? _providerHttpClient;
     private IDocumentArtifactSink? _sink;
     private bool _disposed;
@@ -72,7 +75,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     }
 
     /// <inheritdoc />
-    public bool CanResume => false;
+    public bool CanResume => _runStateStore is not null && _lastPlan is not null && _lastStages is not null;
 
     /// <inheritdoc />
     public RunPlan CreatePlan(RunRequest request)
@@ -277,7 +280,9 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder)));
         }
 
-        var engine = new PipelineEngine(stages);
+        _lastPlan = plan;
+        _lastStages = stages;
+        var engine = new PipelineEngine(stages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
         var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
         LastDocumentOutcome = documentStage.LastOutcome;
         return result;
@@ -392,12 +397,16 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     }
 
     /// <inheritdoc />
-    public Task<RunExecutionResult> ResumeAsync(IRunProgressReporter reporter, PipelinePauseTokenSource pauseToken, CancellationToken cancellationToken)
+    public async Task<RunExecutionResult> ResumeAsync(IRunProgressReporter reporter, PipelinePauseTokenSource pauseToken, CancellationToken cancellationToken)
     {
-        _ = reporter;
-        _ = pauseToken;
-        _ = cancellationToken;
-        throw new InvalidOperationException("Resuming a stopped run is not available yet. What to do: start the analysis again from the Inputs screen.");
+        if (_runStateStore is null || _lastPlan is null || _lastStages is null || _request is null)
+        {
+            throw new InvalidOperationException("No paused or interrupted run is available to resume. Start the analysis from the Inputs screen.");
+        }
+
+        var layout = _workspace.OpenWorkspace(_request.WorkspaceRoot);
+        var engine = new PipelineEngine(_lastStages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
+        return await engine.ResumeAsync(_lastPlan.RunId, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -425,6 +434,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             return;
         }
 
+        _runStateStore?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _entityCoverage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _coverageLedger?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _factStore?.Dispose();
@@ -455,10 +465,13 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             await ledger.InitializeAsync(cancellationToken).ConfigureAwait(false);
             var entityCoverage = new SqliteEntityCoverageLedger(Path.Combine(layout.RootDirectory, "entity-coverage.db"));
             await entityCoverage.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            var runStateStore = new SqliteRunStateStore(Path.Combine(layout.RootDirectory, "run-state.db"));
+            await runStateStore.InitializeAsync(cancellationToken).ConfigureAwait(false);
 
             _factStore = factStore;
             _coverageLedger = ledger;
             _entityCoverage = entityCoverage;
+            _runStateStore = runStateStore;
         }
         finally
         {

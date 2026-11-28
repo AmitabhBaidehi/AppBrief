@@ -184,6 +184,9 @@
                                            TextWrapping="Wrap" Margin="0,12,0,0"
                                            Visibility="{Binding ShowEmptyState, Converter={StaticResource BooleanToVisibility}}"
                                            AutomationProperties.Name="No documents yet" />
+                                <Image Source="{Binding PreviewImagePath}" Stretch="Uniform" MaxHeight="620" Margin="0,8,0,12"
+                                       Visibility="{Binding HasPreviewImage, Converter={StaticResource BooleanToVisibility}}"
+                                       AutomationProperties.Name="Diagram preview image" />
                                 <ItemsControl ItemsSource="{Binding PreviewBlocks}"
                                               ItemTemplateSelector="{StaticResource PreviewBlockSelector}"
                                               AutomationProperties.Name="Document preview" />

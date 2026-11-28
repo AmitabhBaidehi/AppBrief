@@ -188,6 +188,13 @@ public sealed partial class DocumentsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportAllCommand))]
     private bool _isExporting;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPreviewImage))]
+    private string? _previewImagePath;
+
+    /// <summary>Gets a value indicating whether a diagram image is loaded in the preview pane.</summary>
+    public bool HasPreviewImage => !string.IsNullOrEmpty(PreviewImagePath);
+
     /// <summary>
     /// Initializes the Documents screen.
     /// </summary>
@@ -478,6 +485,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         _seenPreviously.Add(row.Number);
 
         PreviewBlocks.Clear();
+        PreviewImagePath = null;
         Sources.Clear();
         RevisionBlocks.Clear();
         CouldNotDetermine.Clear();
@@ -485,6 +493,27 @@ public sealed partial class DocumentsViewModel : ObservableObject
         ConfirmedCount = 0;
         InferredCount = 0;
         NeedsReviewCount = 0;
+
+        if ((row.Number == 0 || (row.FilePath?.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) == true))
+            && row.FilePath is { } diagramPath)
+        {
+            var pngPath = Path.ChangeExtension(diagramPath, ".png");
+            ViewerTitle = row.Label;
+            if (File.Exists(pngPath))
+            {
+                PreviewImagePath = pngPath;
+                HasPreview = true;
+                ViewerMeta = "Diagram preview (SVG + 300 DPI PNG).";
+            }
+            else
+            {
+                FilePreviewMessage = "Diagram image is not available yet. Run the analysis to generate it.";
+                ViewerMeta = FilePreviewMessage;
+            }
+            OnPropertyChanged(nameof(SelectedDocument));
+            OnPropertyChanged(nameof(ShowEmptyState));
+            return;
+        }
 
         var document = await _previewSource.LoadAsync(row.Number, _inputs.WorkspaceFolder, CancellationToken.None)
             .ConfigureAwait(true);
@@ -562,12 +591,16 @@ public sealed partial class DocumentsViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenDeliverableAsync(DeliverablePlanRow? deliverable)
     {
-        if (deliverable?.CatalogDocumentNumber is not { } number)
+        if (deliverable is null)
         {
             return;
         }
 
-        var row = Documents.FirstOrDefault(item => item.Number == number);
+        var row = Tree.SelectMany(group => group.Rows)
+            .FirstOrDefault(item => string.Equals(item.DisplayId, deliverable.DeliverableId, StringComparison.Ordinal))
+            ?? (deliverable.CatalogDocumentNumber is { } number
+                ? Documents.FirstOrDefault(item => item.Number == number)
+                : null);
         if (row is not null)
         {
             await OpenAsync(row).ConfigureAwait(true);
@@ -658,7 +691,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     private bool CanExportSelectedPack() => _exportService is not null && SelectedDocument is not null && !IsExporting;
 
-    private bool CanExportAll() => _exportService is not null && !IsExporting;
+    private bool CanExportAll() => _exportService is not null && !IsExporting && Documents.Any(row => row.Exists);
 
     private bool CanCancelExport() => _exportCancellation is not null && !_exportCancellation.IsCancellationRequested;
 
