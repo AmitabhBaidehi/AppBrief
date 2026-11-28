@@ -103,23 +103,32 @@ public static class ConfigFileParser
                 IsSecret: false));
         }
 
-        var authzNode = doc.SelectSingleNode("//system.web/authorization");
-        if (authzNode != null)
+        var authzNodes = doc.SelectNodes("//system.web/authorization");
+        if (authzNodes != null)
         {
-            foreach (XmlNode rule in authzNode.ChildNodes)
+            var ruleIndex = 0;
+            foreach (XmlNode authzNode in authzNodes)
             {
-                if (rule.NodeType == XmlNodeType.Element)
+                var locationScope = authzNode.ParentNode?.ParentNode?.Name == "location"
+                    ? authzNode.ParentNode.ParentNode.Attributes?["path"]?.Value
+                    : null;
+                foreach (XmlNode rule in authzNode.ChildNodes)
                 {
+                    if (rule.NodeType != XmlNodeType.Element) continue;
                     var verb = rule.Name;
-                    var users = rule.Attributes?["users"]?.Value;
                     var roles = rule.Attributes?["roles"]?.Value;
+                    var scopePrefix = string.IsNullOrWhiteSpace(locationScope) ? string.Empty : $"{locationScope}:";
                     if (!string.IsNullOrEmpty(roles))
                     {
+                        var key = ruleIndex == 0 && string.IsNullOrWhiteSpace(locationScope)
+                            ? $"{verb}_roles"
+                            : $"{scopePrefix}{verb}_roles_{ruleIndex}";
+                        ruleIndex++;
                         results.Add(new DiscoveredConfigEntry(
                             relativeFilePath,
                             owningProject,
                             "authorization",
-                            $"{verb}_roles",
+                            key,
                             roles,
                             IsSecret: false));
                     }

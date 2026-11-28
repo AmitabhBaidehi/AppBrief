@@ -113,6 +113,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             steps.Add(new PlanStep(new StepId("db.subjectareas"), new StageId(DatabaseSubjectAreaStage.StageName), PipelineLayer.L2Analysis, new[] { new StepId("db.modules") }));
         }
 
+        var projectSettings = _workspace.ReadProjectFile(request.WorkspaceRoot);
+        if (projectSettings.SuppliedDocuments is { Count: > 0 })
+        {
+            steps.Add(new PlanStep(new StepId("documents.supplied.parse"), new StageId(SuppliedDocumentParsingStage.StageName), PipelineLayer.L1FactExtraction, Array.Empty<StepId>()));
+        }
+
         if (steps.Count == 0)
         {
             throw new InvalidOperationException("There is nothing to analyse. What to do: add a source folder or a database on the Inputs screen.");
@@ -172,6 +178,10 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
         var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
         var projectSettings = _workspace.ReadProjectFile(request.WorkspaceRoot);
+        if (projectSettings.SuppliedDocuments is { Count: > 0 })
+        {
+            stages.Add(new SuppliedDocumentParsingStage(factStore, ledger, layout.RootDirectory, projectSettings.SuppliedDocuments));
+        }
         var databaseForDocuments = request.Database is null
             ? null
             : string.IsNullOrWhiteSpace(request.DatabaseName) ? request.Database.Database : request.DatabaseName;

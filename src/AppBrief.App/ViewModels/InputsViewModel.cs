@@ -1132,7 +1132,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             var key = Path.GetFullPath(path);
             _latestAssets.TryGetValue(key, out var previous);
             var version = previous is null ? 1 : int.TryParse(previous.Version, out var oldVersion) ? oldVersion + 1 : 2;
-            var hasReader = extension is ".CS" or ".VB" or ".ASPX" or ".ASCX" or ".CONFIG" or ".CSPROJ" or ".SLN" or ".SQL";
+            var hasReader = extension is ".CS" or ".VB" or ".ASPX" or ".ASCX" or ".CONFIG" or ".CSPROJ" or ".SLN" or ".SQL"
+                or ".MD" or ".TXT" or ".DOCX" or ".XLSX" or ".PPTX" or ".VSDX" or ".PDF";
             var status = statusOverride ?? (hasReader ? "Pending" : "NotSupportedYet");
             var message = messageOverride ?? (status == "NotSupportedYet"
                 ? "Added. Reading this file type is not available yet."
