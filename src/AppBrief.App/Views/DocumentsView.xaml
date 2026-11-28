@@ -103,13 +103,14 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type vm:DocumentRow}">
                                                 <Grid>
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                                     <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                               IsEnabled="{Binding IsSelectable}"
+                                                              HorizontalAlignment="Left"
                                                               VerticalAlignment="Center"
                                                               AutomationProperties.Name="{Binding SelectionLabel}"
                                                               ToolTip="Selected documents will be produced on the next run." />
-                                                <Button Grid.Column="1" Style="{StaticResource LinkButton}" HorizontalContentAlignment="Left"
+                                                <Button Grid.Column="1" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
                                                         Padding="4,3" Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         AutomationProperties.Name="{Binding Label}"
@@ -177,6 +178,17 @@
                 </StackPanel>
 
                 <TabControl SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                            <Setter Property="MinWidth" Value="0" />
+                            <Setter Property="Padding" Value="10,6" />
+                        </Style>
+                    </TabControl.Resources>
+                    <TabControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </TabControl.ItemsPanel>
                     <TabItem Header="Preview" AutomationProperties.Name="Preview tab">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
                             <StackPanel>
@@ -273,7 +285,7 @@
                         <ItemsControl ItemsSource="{Binding DeliverablePlanRows}" AutomationProperties.Name="Deliverable plan">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:DeliverablePlanRow}">
-                                    <Button Style="{StaticResource LinkButton}" HorizontalContentAlignment="Stretch"
+                                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
                                             Command="{Binding DataContext.OpenDeliverableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
                                         <Grid Margin="0,3">
