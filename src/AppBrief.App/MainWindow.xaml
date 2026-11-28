@@ -75,6 +75,7 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
                             <Setter Property="ToolTip" Value="{Binding Reason}" />
                             <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
                             <Setter Property="Padding" Value="12,6" />
