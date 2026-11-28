@@ -48,10 +48,11 @@ public static class CSharpSyntaxExtractor
         var reflectionPatterns = new List<DiscoveredReflectionPattern>();
         var dataAccess = new List<DiscoveredDataAccess>();
         var entryPoints = new List<DiscoveredEntryPoint>();
+        var methodCalls = new List<DiscoveredMethodCall>();
 
         // Traverse root nodes
         TraverseCompilationUnit(root, relativeFilePath, owningProject, types, reflectionPatterns, cancellationToken);
-        ExtractDataAccessAndEntryPoints(root, relativeFilePath, dataAccess, entryPoints);
+        ExtractDataAccessAndEntryPoints(root, relativeFilePath, dataAccess, entryPoints, methodCalls);
 
         // Sort ordinally for determinism
         types.Sort((a, b) => string.Compare(a.TypeFqn, b.TypeFqn, StringComparison.Ordinal));
@@ -64,6 +65,9 @@ public static class CSharpSyntaxExtractor
         entryPoints.Sort((a, b) => a.LineNumber != b.LineNumber
             ? a.LineNumber.CompareTo(b.LineNumber)
             : string.Compare(a.Name, b.Name, StringComparison.Ordinal));
+        methodCalls.Sort((a, b) => a.CallLine != b.CallLine
+            ? a.CallLine.CompareTo(b.CallLine)
+            : string.Compare(a.TargetName, b.TargetName, StringComparison.Ordinal));
 
         return new FileExtractionResult(
             relativeFilePath,
@@ -74,7 +78,8 @@ public static class CSharpSyntaxExtractor
             hasSyntaxErrors,
             errorMessages,
             dataAccess,
-            entryPoints);
+            entryPoints,
+            methodCalls);
     }
 
     private static void TraverseCompilationUnit(
@@ -419,7 +424,8 @@ public static class CSharpSyntaxExtractor
         CompilationUnitSyntax root,
         string relPath,
         List<DiscoveredDataAccess> dataAccess,
-        List<DiscoveredEntryPoint> entryPoints)
+        List<DiscoveredEntryPoint> entryPoints,
+        List<DiscoveredMethodCall> methodCalls)
     {
         foreach (var prop in root.DescendantNodes().OfType<PropertyDeclarationSyntax>())
         {
@@ -515,6 +521,36 @@ public static class CSharpSyntaxExtractor
             else if (mName is "ExecuteAsync" or "StartAsync" && cls?.BaseList?.Types.Any(bt => bt.ToString().Contains("BackgroundService", StringComparison.Ordinal) || bt.ToString().Contains("IHostedService", StringComparison.Ordinal)) == true)
             {
                 entryPoints.Add(new DiscoveredEntryPoint("BackgroundJob", mName, clsName, relPath, line, clsName));
+            }
+
+            if (clsName is not null)
+            {
+                foreach (var inv in method.DescendantNodes().OfType<InvocationExpressionSyntax>())
+                {
+                    string? qualifier = null;
+                    string target;
+                    if (inv.Expression is MemberAccessExpressionSyntax ma)
+                    {
+                        target = ma.Name.Identifier.ValueText;
+                        qualifier = ma.Expression.ToString();
+                    }
+                    else if (inv.Expression is IdentifierNameSyntax id)
+                    {
+                        target = id.Identifier.ValueText;
+                    }
+                    else
+                    {
+                        continue;
+                    }
+
+                    if (target is "ToString" or "Equals" or "GetHashCode" or "GetType" or "ConfigureAwait" or "ThrowIfNull" or "nameof")
+                    {
+                        continue;
+                    }
+
+                    var callLine = inv.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                    methodCalls.Add(new DiscoveredMethodCall(clsName, mName, line, target, qualifier, relPath, callLine));
+                }
             }
         }
     }

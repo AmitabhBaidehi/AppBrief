@@ -398,6 +398,8 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
 
         // 4. Deterministic sorting and fact emission
         var sortedResults = extractionResults.OrderBy(r => r.RelativeFilePath, StringComparer.Ordinal).ToList();
+        var memberIdsByShortKey = new Dictionary<string, List<EntityId>>(StringComparer.Ordinal);
+        var memberIdsByName = new Dictionary<string, List<EntityId>>(StringComparer.Ordinal);
 
         foreach (var res in sortedResults)
         {
@@ -442,6 +444,7 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
             // Persist types and members
             foreach (var type in res.Types)
             {
+                var layer = LayerClassifier.Classify(type, res.DataAccessUsages, res.EntryPoints);
                 var typeId = EntityIdGenerator.Compute(EntityType.Type, type.TypeFqn);
                 var typeLoc = new SourceLocation(FilePath: type.RelativeFilePath, LineNumber: type.LineNumber);
                 var typeFact = new Fact(
@@ -455,7 +458,19 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                     "Roslyn",
                     _runVersion,
                     res.Sha256Hash,
-                    JsonSerializer.Serialize(type, JsonOptions));
+                    JsonSerializer.Serialize(new
+                    {
+                        type.TypeFqn,
+                        type.Name,
+                        type.Kind,
+                        type.Namespace,
+                        type.RelativeFilePath,
+                        type.LineNumber,
+                        type.BaseTypes,
+                        type.Interfaces,
+                        type.Members,
+                        Layer = layer
+                    }, JsonOptions));
 
                 var typeRels = new List<Relationship>
                 {
@@ -570,6 +585,22 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                     };
 
                     batch.Add((memberFact, memberRels));
+                    if (!memberIdsByShortKey.TryGetValue($"{type.Name}.{m.Name}", out var shortList))
+                    {
+                        shortList = new List<EntityId>();
+                        memberIdsByShortKey[$"{type.Name}.{m.Name}"] = shortList;
+                    }
+                    shortList.Add(memberId);
+
+                    if (!string.Equals(type.Kind, "interface", StringComparison.Ordinal))
+                    {
+                        if (!memberIdsByName.TryGetValue(m.Name, out var nameList))
+                        {
+                            nameList = new List<EntityId>();
+                            memberIdsByName[m.Name] = nameList;
+                        }
+                        nameList.Add(memberId);
+                    }
                 }
             }
 
@@ -612,6 +643,48 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                     JsonSerializer.Serialize(ep, JsonOptions));
                 batch.Add((epFact, null));
             }
+        }
+
+        // 5. Emit method call-graph relationships (FR-COD-11) after all project members are indexed
+        var callRelationships = new List<Relationship>();
+        foreach (var res in sortedResults)
+        {
+            foreach (var call in res.MethodCalls ?? Array.Empty<DiscoveredMethodCall>())
+            {
+                if (!memberIdsByShortKey.TryGetValue($"{call.CallerTypeName}.{call.CallerMethodName}", out var callers) || callers.Count == 0)
+                {
+                    continue;
+                }
+                var callerId = callers[0];
+                if (!memberIdsByName.TryGetValue(call.TargetName, out var targets) || targets.Count == 0)
+                {
+                    continue;
+                }
+
+                var callLoc = new SourceLocation(FilePath: call.RelativeFilePath, LineNumber: call.CallLine);
+                var confidence = targets.Count == 1 ? Confidence.Confirmed : Confidence.Inferred;
+                foreach (var targetId in targets)
+                {
+                    if (targetId == callerId) continue;
+                    callRelationships.Add(new Relationship(
+                        callerId,
+                        targetId,
+                        "Calls",
+                        targets.Count > 1 ? "Candidate" : null,
+                        FactKind.Extracted,
+                        confidence,
+                        "Roslyn",
+                        _runVersion,
+                        res.Sha256Hash,
+                        callLoc));
+                }
+            }
+        }
+
+        if (callRelationships.Count > 0 && batch.Count > 0)
+        {
+            var last = batch[^1];
+            batch[^1] = (last.Fact, (last.Relationships ?? Array.Empty<Relationship>()).Concat(callRelationships).ToArray());
         }
 
         await _factStore.SaveBatchAsync(batch, cancellationToken).ConfigureAwait(false);

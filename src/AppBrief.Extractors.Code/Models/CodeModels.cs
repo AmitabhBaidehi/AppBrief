@@ -136,6 +136,15 @@ public sealed record DiscoveredEntryPoint(
     int LineNumber,
     string? ContainingType = null);
 
+public sealed record DiscoveredMethodCall(
+    string CallerTypeName,
+    string CallerMethodName,
+    int CallerLine,
+    string TargetName,
+    string? QualifierName,
+    string RelativeFilePath,
+    int CallLine);
+
 public sealed record FileExtractionResult(
     string RelativeFilePath,
     string OwningProject,
@@ -145,4 +154,5 @@ public sealed record FileExtractionResult(
     bool HasSyntaxErrors,
     IReadOnlyList<string> ErrorMessages,
     IReadOnlyList<DiscoveredDataAccess>? DataAccessUsages = null,
-    IReadOnlyList<DiscoveredEntryPoint>? EntryPoints = null);
+    IReadOnlyList<DiscoveredEntryPoint>? EntryPoints = null,
+    IReadOnlyList<DiscoveredMethodCall>? MethodCalls = null);
