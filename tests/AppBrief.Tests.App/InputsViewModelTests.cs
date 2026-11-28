@@ -110,6 +110,29 @@ public class InputsViewModelTests
     }
 
     [Test]
+    public void DatabaseSelection_AllowsSwitchingBetweenDiscoveredDatabases()
+    {
+        using var harness = new TestHarness();
+        var viewModel = harness.ViewModel;
+        viewModel.ProjectName = "MultiDbTest";
+        viewModel.WorkspaceFolder = Path.Combine(harness.Root, "ws-multidb");
+        viewModel.CreateProject();
+        viewModel.Server = "localhost";
+        viewModel.Databases.Add("SalesDb");
+        viewModel.Databases.Add("ReportingDb");
+        viewModel.SelectedDatabase = "SalesDb";
+
+        Assert.That(viewModel.Databases, Has.Count.EqualTo(2));
+        Assert.That(viewModel.SelectedDatabase, Is.EqualTo("SalesDb"));
+
+        viewModel.SelectedDatabase = "ReportingDb";
+        Assert.That(viewModel.SelectedDatabase, Is.EqualTo("ReportingDb"));
+        viewModel.CreateProjectCommand.Execute(null);
+        var json = File.ReadAllText(Path.Combine(viewModel.WorkspaceFolder, "appbrief.json"));
+        Assert.That(json, Does.Contain("ReportingDb"));
+    }
+
+    [Test]
     public void SqlAuthentication_WithoutPassword_ReportsFixAndWindowsDoesNot()
     {
         using var harness = new TestHarness();

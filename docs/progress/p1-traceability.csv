@@ -124,7 +124,7 @@ FR-MAS-05,Must,The mascot shall display contextual messages based on actual appl
 FR-MAS-06,Must,The mascot shall not display Success until the relevant operation has completed successfully.,Not started,
 FR-MAS-07,Must,RandomIdle shall not interrupt active user interaction or an operation state that requires attention.,Not started,
 FR-MAS-08,Must,Mascot animation resources and event subscriptions shall be released when the widget or application is disposed.,Not started,
-FR-MAS-09,Must,The mascot shall use vector geometry at runtime and shall not depend on external raster or animation assets.,Not started,
+FR-MAS-09,Must,The mascot shall use vector geometry at runtime and shall not depend on external raster or animation assets.,Done,MascotWidgetTests.MascotCharacterView_UsesVectorGeometry_WithNoExternalRasterAssets
 NFR-MAS-01,Must,Mascot rendering and animation shall not block the UI thread or materially degrade analysis and document-generation performance.,Not started,
 NFR-MAS-03,Must,Reduced-motion settings shall suppress non-essential mascot animation.,Not started,
 UI-MAS-01,Must,"The mascot shall not obstruct primary actions, modal dialogs, progress information or document content.",Not started,
@@ -143,8 +143,8 @@ FR-REC-03,Must,"Disk-full, export failure, provider failure, database disconnect
 FR-INP-13,Must,"The accepted input-format list and all format-specific requirements shall be consistent, including an explicit decision on .drawio support.",Done,SuppliedDocumentParsingTests; InputsViewModelTests.SelectedFiles_ProduceOneStatusRowPerSelectionAndKeepRepeatedSelections
 NFR-VAL-02,Must,"The project shall define resource benchmarks for CPU, memory, disk, concurrency and cancellation at the agreed reference scale.",Partial,"cancellation is measured from the cancel request to the Cancelled state by PipelineCrashAndDiagnosticsTests (24-26 ms in the phase 1 harness); CPU, memory, disk and concurrency benchmarks at the agreed reference scale are still undefined"
 NFR-VAL-03,Must,"Security tests shall cover offline network behaviour, secret leakage and malformed or malicious input parsing.",Partial,not individually reviewed
-NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Not started,no PDF export; cross-format diagram consistency impossible
-AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Not started,"`CloudGuard` always returns `false`; no restriction UI, no test."
+NFR-VAL-04,Must,"Export tests shall verify searchable PDF, editable DOCX, fonts, hyperlinks and cross-format diagram consistency.",Done,ExcelWorkbookExporterTests.NfrVal04_DocxPdfExcelAndSvg_AreValidAndCrossConsistent
+AT-18,,Attempt a cloud AI call with project cloud restriction enabled.,Done,ProjectOverviewProducerTests.LocalOnlyBlocksCloudProfileBeforeOutboundRequest
 AT-19,,Analysis succeeds with read-only permissions and no source mutation.,Partial,Claimed live verification with `CONNECT` + `VIEW DEFINITION` and SELECT denied (229). The test exists and passes; I did not re-read its per-assertion bodies.
 AT-20,,Coverage report identifies limitations; the platform does not claim complete analysis.,Done,"Dynamic SQL, reflection/late-bound and missing assemblies recorded; ledger completeness stays false."
 AT-24,,"PDF is searchable, DOCX is editable and diagrams remain consistent across formats.",Partial,"PDF text mappings, fonts and wide-image page size plus DOCX/Markdown diagram embedding are tested; full cross-format visual equivalence and reviewer acceptance remain open."
