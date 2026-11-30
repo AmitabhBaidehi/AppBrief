@@ -112,7 +112,7 @@ public sealed class SuppliedDocumentParsingStage : IWorkUnitStage
                 string.Empty,
                 SecretMasker.Mask(JsonSerializer.Serialize(new { entry.OriginalFileName, entry.Type, parsed.Summary, parsed.UnsupportedReason }, JsonOptions)));
             await _factStore.SaveBatchAsync(new[] { (metaFact, (IEnumerable<Relationship>?)null) }, cancellationToken).ConfigureAwait(false);
-            progress?.ReportProgress(new RunProgressSnapshot(Name, 1, 1, $"Recorded review-gated metadata for {entry.OriginalFileName}"));
+            progress?.ReportProgress(new RunProgressSnapshot(Name, 1, 1, $"Queued {entry.OriginalFileName} for visual review"));
             return new WorkUnitResult(unitKey, WorkStatus.Warning, parsed.UnsupportedReason ?? "Needs user confirmation.");
         }
 

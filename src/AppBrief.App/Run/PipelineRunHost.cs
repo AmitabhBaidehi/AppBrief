@@ -320,7 +320,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     var preflight = await ProviderPreflightChecker.CheckAsync(runtime.Provider, projectSettings.ProviderModelTag, cancellationToken).ConfigureAwait(false);
                     if (!preflight.Passed)
                     {
-                        reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"Preflight warning ({preflight.ProviderName}): {preflight.FailureReason}"));
+                        reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"AI check warning ({preflight.ProviderName}): {preflight.FailureReason}"));
                     }
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -329,7 +329,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 }
                 catch (Exception ex) when (ex is HttpRequestException or TimeoutException or InvalidOperationException)
                 {
-                    reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"Preflight check skipped: {ex.Message}"));
+                    reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"AI check skipped: {ex.Message}"));
                 }
             }
             producers.Add(new ProjectOverviewDocumentProducer(

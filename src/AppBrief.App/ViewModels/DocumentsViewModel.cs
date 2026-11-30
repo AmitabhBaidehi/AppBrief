@@ -1117,7 +1117,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         var factsPath = Path.Combine(_inputs.WorkspaceFolder, "facts.db");
         if (!File.Exists(factsPath))
         {
-            ExportStatus = "Run the analysis before exporting RTM.";
+            ExportStatus = "Run the analysis before exporting the Traceability Matrix.";
             return;
         }
 
@@ -1129,7 +1129,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         Directory.CreateDirectory(outDir);
         var outPath = Path.Combine(outDir, "traceability-matrix.csv");
         await File.WriteAllTextAsync(outPath, csv, cancellationToken).ConfigureAwait(true);
-        ExportStatus = $"Saved RTM CSV: {outPath}";
+        ExportStatus = $"Saved Traceability Matrix (CSV): {outPath}";
     }
 
     [RelayCommand]
@@ -1144,7 +1144,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         var factsPath = Path.Combine(_inputs.WorkspaceFolder, "facts.db");
         if (!File.Exists(factsPath))
         {
-            ExportStatus = "Run the analysis before exporting RTM.";
+            ExportStatus = "Run the analysis before exporting the Traceability Matrix.";
             return;
         }
 
@@ -1154,7 +1154,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         var outDir = Path.Combine(_inputs.WorkspaceFolder, "outputs", ExporterDocumentProducer.Revision);
         var outPath = Path.Combine(outDir, "traceability-matrix.xlsx");
         ExcelWorkbookExporter.ExportTraceabilityMatrix(matrix, outPath);
-        ExportStatus = $"Saved RTM Excel: {outPath}";
+        ExportStatus = $"Saved Traceability Matrix (Excel): {outPath}";
     }
 
     [RelayCommand]

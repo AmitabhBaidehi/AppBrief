@@ -410,7 +410,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
             var catalogEntry = legacyId is int catId ? DeliverableCatalog.Documents.FirstOrDefault(d => d.Id == catId) : null;
             var row = new PlanDocumentRow(
                 legacyId ?? 0,
-                $"{item.DeliverableId} · {item.Name}",
+                $"{item.Name} ({item.DeliverableId})",
                 DescribePack(item.DeliverableId),
                 catalogEntry?.BuiltFrom ?? "Code, database",
                 status,
@@ -441,7 +441,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
             var selected = _documentSelection?.IsDocumentSelected(id) ?? selectable;
             var row = new PlanDocumentRow(
                 id,
-                $"DOC-{id:00} · {catalogEntry.Title}",
+                $"{catalogEntry.Title} (Document {id})",
                 "Architecture & Design",
                 catalogEntry.BuiltFrom,
                 status,
@@ -477,7 +477,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
                 status = (_inputs.HasValidCodeInput || _inputs.HasValidDatabaseInput) ? "Ready" : "Needs source code";
                 isLater = false;
             }
-            Diagrams.Add(new PlanDiagramRow($"{diagram.DeliverableId} · {diagram.Name}", status, isLater));
+            Diagrams.Add(new PlanDiagramRow($"{diagram.Name} (Diagram {diagram.DeliverableId})", status, isLater));
         }
 
         Checklist.Clear();
