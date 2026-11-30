@@ -7,14 +7,14 @@
                  PreviewMouseMove="OnUserActivity"
                  PreviewMouseDown="OnUserActivity"
                  PreviewKeyDown="OnUserActivity"
-                 StateChanged="OnWindowStateChanged"
-                 MinWidth="960" MinHeight="640"
+                 MinWidth="760" MinHeight="640"
                  Width="1440" Height="900"
                  WindowStartupLocation="CenterScreen"
-                 WindowStyle="SingleBorderWindow"
+                 WindowStyle="None"
                  ResizeMode="CanResizeWithGrip"
-                 ExtendsContentIntoTitleBar="False"
+                 ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="None"
+                 SizeChanged="OnWindowSizeChanged"
                  Background="{StaticResource AppBackgroundBrush}"
                  Foreground="{StaticResource TextBrush}"
                  FontFamily="{StaticResource InterFont}"
@@ -22,12 +22,72 @@
                  AutomationProperties.Name="Main window">
     <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
+            <RowDefinition Height="32" />
             <RowDefinition Height="60" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Sticky Top Pipeline Navigation Bar (No Left Sidebar) -->
-        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+        <!-- Window Title Bar (Minimize, Maximize/Restore, Close) -->
+        <Grid Grid.Row="0" Background="{StaticResource SurfaceBrush}" MouseLeftButtonDown="OnTitleBarMouseDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding WindowTitle}"
+                       FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                       VerticalAlignment="Center" Margin="14,0,0,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Width="44" Height="32" Background="Transparent" BorderThickness="0"
+                        Click="OnMinimizeClick" ToolTip="Minimize" AutomationProperties.Name="Minimize">
+                    <ui:SymbolIcon Symbol="Subtract16" FontSize="12" Foreground="{StaticResource TextBrush}" />
+                </Button>
+                <Button Width="44" Height="32" Background="Transparent" BorderThickness="0"
+                        Click="OnMaximizeRestoreClick" ToolTip="Maximize / Restore" AutomationProperties.Name="Maximize or restore">
+                    <ui:SymbolIcon FontSize="12" Foreground="{StaticResource TextBrush}">
+                        <ui:SymbolIcon.Style>
+                            <Style TargetType="ui:SymbolIcon">
+                                <Setter Property="Symbol" Value="Maximize16" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                        <Setter Property="Symbol" Value="SquareMultiple16" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:SymbolIcon.Style>
+                    </ui:SymbolIcon>
+                </Button>
+                <Button Width="44" Height="32" BorderThickness="0"
+                        Click="OnCloseClick" ToolTip="Close" AutomationProperties.Name="Close">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#E81123" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Sticky Top Pipeline Navigation Bar (height: 60px, white, bottom border #E5E7EB) -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
             <Grid Margin="20,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -35,28 +95,33 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: AB mark + brand + active project pill -->
+                <!-- Left: AB mark + brand + Project Switcher -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Viewbox Width="34" Height="24" VerticalAlignment="Center">
+                    <Viewbox Width="32" Height="22" VerticalAlignment="Center">
                         <Canvas Width="1000" Height="703">
                             <Path Data="{StaticResource AbMarkLetters}" Fill="{StaticResource TextBrush}" />
                             <Path Data="{StaticResource AbMarkFold}" Fill="{StaticResource AccentBrush}" />
                         </Canvas>
                     </Viewbox>
                     <TextBlock Text="{Binding ProductName}"
-                               FontSize="17" FontWeight="SemiBold"
+                               FontSize="16" FontWeight="SemiBold"
                                Margin="9,0,0,0" VerticalAlignment="Center"
                                Foreground="{StaticResource TextBrush}"
                                AutomationProperties.Name="Product name" />
-                    <Border Background="{StaticResource NeutralChipBrush}" CornerRadius="8" Padding="9,4" Margin="12,0,0,0" VerticalAlignment="Center"
-                            ToolTip="{Binding Tagline}">
-                        <TextBlock Text="{Binding Inputs.ProjectName, TargetNullValue='No project'}"
-                                   FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextLabelBrush}"
-                                   MaxWidth="160" TextTrimming="CharacterEllipsis" />
-                    </Border>
+                    <Button Command="{Binding Inputs.SwitchProjectCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            Height="30" Padding="10,0" Margin="12,0,0,0"
+                            ToolTip="{Binding Tagline}"
+                            AutomationProperties.Name="Projects">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding ProjectSwitcherLabel}"
+                                       FontSize="12" FontWeight="Medium" MaxWidth="150" TextTrimming="CharacterEllipsis" />
+                            <ui:SymbolIcon Symbol="ChevronDown16" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
-                <!-- Center: 4-Step Horizontal Pill Stepper -->
+                <!-- Center: Interactive 4-Step Horizontal Pill Stepper -->
                 <ListBox Grid.Column="1"
                          ItemsSource="{Binding NavItems}"
                          SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
@@ -110,7 +175,6 @@
                                 </Setter.Value>
                             </Setter>
                             <Style.Triggers>
-                                <!-- Settings lives on the right gear icon; keep NavItems at 5 while showing 4 pipeline pills -->
                                 <DataTrigger Binding="{Binding Screen}" Value="{x:Static vm:AppScreen.Settings}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
@@ -126,7 +190,7 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Foreground="{StaticResource TextLabelBrush}" />
                                 </Border>
-                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock x:Name="StepTitle" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
                                            VerticalAlignment="Center" Margin="0,0,4,0" />
                                 <ui:SymbolIcon x:Name="StateIcon" Symbol="Checkmark16" FontSize="12"
                                                VerticalAlignment="Center" Visibility="Collapsed"
@@ -145,70 +209,185 @@
                                     <Setter TargetName="StateIcon" Property="Foreground" Value="{StaticResource TextMutedBrush}" />
                                     <Setter TargetName="StateIcon" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
+                                <!-- Compact / split-screen: inactive steps show only their number or state icon. -->
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding DataContext.IsCompactLayout, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True" />
+                                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="StepTitle" Property="Visibility" Value="Collapsed" />
+                                </MultiDataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <!-- Right: Status pills, Settings gear button, Window controls -->
+                <!-- Right: Status pills (wide), one status popover (medium/compact) and Settings -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Style="{StaticResource ChipNeutral}" Margin="0,0,6,0"
-                            AutomationProperties.Name="{Binding Inputs.ProcessingModeBadge}"
-                            MouseLeftButtonUp="OnSettingsBadgeClick" Cursor="Hand">
-                        <TextBlock Text="{Binding Inputs.ProcessingModeBadge}" Style="{StaticResource ChipTextNeutral}" />
-                    </Border>
-                    <Border Style="{StaticResource ChipNeutral}" Margin="0,0,6,0"
-                            AutomationProperties.Name="{Binding Inputs.ProviderBadge}">
-                        <TextBlock Text="{Binding Inputs.ProviderBadge}" Style="{StaticResource ChipTextNeutral}" />
-                    </Border>
-                    <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0"
-                            AutomationProperties.Name="{Binding Inputs.ReplayBadge}">
-                        <TextBlock Text="{Binding Inputs.ReplayBadge}" Style="{StaticResource ChipTextNeutral}" />
-                    </Border>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                Visibility="{Binding IsWideChrome, Converter={StaticResource BooleanToVisibility}}">
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,6,0"
+                                AutomationProperties.Name="{Binding Inputs.ProcessingModeBadge}"
+                                MouseLeftButtonUp="OnSettingsBadgeClick" Cursor="Hand">
+                            <TextBlock Text="{Binding Inputs.ProcessingModeBadge}" Style="{StaticResource ChipTextNeutral}" />
+                        </Border>
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,6,0"
+                                AutomationProperties.Name="{Binding Inputs.ProviderBadge}">
+                            <TextBlock Text="{Binding Inputs.ProviderBadge}" Style="{StaticResource ChipTextNeutral}" />
+                        </Border>
+                        <Border Style="{StaticResource ChipNeutral}" Margin="0,0,8,0"
+                                AutomationProperties.Name="{Binding Inputs.ReplayBadge}">
+                            <TextBlock Text="{Binding Inputs.ReplayBadge}" Style="{StaticResource ChipTextNeutral}" />
+                        </Border>
+                    </StackPanel>
 
-                    <Button Command="{Binding OpenSettingsCommand}"
-                            Width="34" Height="34" Padding="0" Margin="0,0,6,0"
-                            Background="{StaticResource NeutralChipBrush}" BorderThickness="0"
-                            ToolTip="Open Settings" AutomationProperties.Name="Settings">
-                        <ui:SymbolIcon Symbol="Settings24" FontSize="16" Foreground="{StaticResource TextLabelBrush}" />
+                    <ToggleButton x:Name="StatusSummaryToggle"
+                                  Height="30" Padding="10,0" Margin="0,0,8,0" Cursor="Hand"
+                                  Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                  Visibility="{Binding IsWideChrome, Converter={StaticResource InverseBooleanToVisibility}}"
+                                  ToolTip="Run status" AutomationProperties.Name="Run status">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Frame" CornerRadius="15" Padding="{TemplateBinding Padding}"
+                                        Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBlock Text="Status" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextLabelBrush}" VerticalAlignment="Center" />
+                                        <ui:SymbolIcon Symbol="ChevronDown16" FontSize="10" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Frame" Property="Background" Value="{StaticResource AccentTintBrush}" />
+                                        <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                    <Popup PlacementTarget="{Binding ElementName=StatusSummaryToggle}" Placement="Bottom"
+                           VerticalOffset="6" StaysOpen="False" AllowsTransparency="True"
+                           IsOpen="{Binding IsChecked, ElementName=StatusSummaryToggle, Mode=TwoWay}">
+                        <Border Width="280" Padding="12" CornerRadius="12"
+                                Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#101828" BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.10" />
+                            </Border.Effect>
+                            <StackPanel>
+                                <TextBlock Text="Run status" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Processing" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource ChipNeutral}">
+                                        <TextBlock Text="{Binding Inputs.ProcessingModeBadge}" Style="{StaticResource ChipTextNeutral}" />
+                                    </Border>
+                                </Grid>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Model" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource ChipNeutral}">
+                                        <TextBlock Text="{Binding Inputs.ProviderBadge}" Style="{StaticResource ChipTextNeutral}" MaxWidth="170" TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Run mode" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource ChipNeutral}">
+                                        <TextBlock Text="{Binding Inputs.ReplayBadge}" Style="{StaticResource ChipTextNeutral}" />
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+
+                    <Button Command="{Binding ShowMascotCommand}"
+                            Width="34" Height="34" Padding="0" Margin="0,0,8,0"
+                            Background="{StaticResource NeutralChipBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                            Visibility="{Binding IsMascotVisible, Converter={StaticResource InverseBooleanToVisibility}}"
+                            ToolTip="Show Scout" AutomationProperties.Name="Show Scout">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="17" />
+                            </Style>
+                        </Button.Resources>
+                        <ui:SymbolIcon Symbol="Bot24" FontSize="16" Foreground="{StaticResource TextLabelBrush}" />
                     </Button>
 
-                    <Button Content="—" Width="32" Height="30"
-                            Background="Transparent" BorderThickness="0" FontSize="14"
-                            Click="OnMinimizeWindow" ToolTip="Minimize window"
-                            AutomationProperties.Name="Minimize window" />
-                    <Button x:Name="MaximizeWindowButton" Content="□" Width="32" Height="30"
-                            Background="Transparent" BorderThickness="0" FontSize="13"
-                            Click="OnToggleMaximizeWindow" ToolTip="Maximize window"
-                            AutomationProperties.Name="Maximize or restore window" />
-                    <Button Content="×" Width="32" Height="30"
-                            Background="Transparent" BorderThickness="0" FontSize="16"
-                            Click="OnCloseWindow" ToolTip="Close window"
-                            AutomationProperties.Name="Close window" />
+                    <Button Command="{Binding OpenSettingsCommand}"
+                            Width="34" Height="34" Padding="0"
+                            Background="{StaticResource NeutralChipBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                            ToolTip="Open Settings" AutomationProperties.Name="Settings">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="17" />
+                            </Style>
+                        </Button.Resources>
+                        <ui:SymbolIcon Symbol="Settings24" FontSize="16" Foreground="{StaticResource TextLabelBrush}" />
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Main Content Area + Floating Bottom-Right Scout Mascot -->
-        <Grid Grid.Row="1">
-            <Grid MaxWidth="1560" Margin="24,14,24,14">
+        <Grid Grid.Row="2">
+            <Grid MaxWidth="1600">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Margin" Value="24,16,24,20" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsWideChrome}" Value="False">
+                                <Setter Property="Margin" Value="16,12,16,16" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid Margin="0,0,0,12">
+                <Grid Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource PageTitleText}" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ScreenTitle}" Style="{StaticResource PageTitleText}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource ChipSuccess}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding IsInputsScreen, Converter={StaticResource BooleanToVisibility}}"
+                                    AutomationProperties.Name="Read-only safe">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="11" Margin="0,0,4,0" Foreground="{StaticResource SuccessChipTextBrush}" />
+                                    <TextBlock Text="Read-only safe" Style="{StaticResource ChipTextSuccess}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                         <TextBlock Text="{Binding ScreenSubtitle}" Style="{StaticResource HelperText}" FontSize="13" Margin="0,4,0,0" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding Breadcrumb}"
-                               Style="{StaticResource HelperText}" VerticalAlignment="Center"
-                               AutomationProperties.Name="Breadcrumb" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Export All (.zip / .md)" Style="{StaticResource SecondaryButton}" Height="32"
+                                Command="{Binding Documents.ExportAllCommand}" Margin="0,0,12,0"
+                                Visibility="{Binding IsDocumentsScreen, Converter={StaticResource BooleanToVisibility}}"
+                                ToolTip="Download every generated deliverable as a ZIP archive"
+                                AutomationProperties.Name="Export all documents" />
+                        <TextBlock Text="{Binding Breadcrumb}"
+                                   Style="{StaticResource HelperText}" VerticalAlignment="Center"
+                                   Visibility="{Binding IsCompactLayout, Converter={StaticResource InverseBooleanToVisibility}}"
+                                   AutomationProperties.Name="Breadcrumb" />
+                    </StackPanel>
                 </Grid>
 
                 <ContentControl Grid.Row="1" Content="{Binding CurrentContent}" Focusable="False"
@@ -222,6 +401,9 @@
                     BorderBrush="{StaticResource SuccessStripBorderBrush}" BorderThickness="1"
                     Visibility="{Binding HasToast, Converter={StaticResource BooleanToVisibility}}"
                     AutomationProperties.Name="Notification banner">
+                <Border.Effect>
+                    <DropShadowEffect Color="#101828" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.08" />
+                </Border.Effect>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding ToastMessage}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{StaticResource SuccessChipTextBrush}" VerticalAlignment="Center" />
@@ -232,60 +414,98 @@
                 </StackPanel>
             </Border>
 
-            <!-- Floating Scout Mascot Companion (Bottom-Right, 20px offset) -->
-            <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,20,20"
-                        Visibility="{Binding Mascot.IsVisible, Converter={StaticResource BooleanToVisibility}}">
+            <!-- Floating Scout mascot: draggable, bare character with a speech bubble. -->
+            <Grid x:Name="MascotHost" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,20,20"
+                  Visibility="{Binding IsMascotVisible, Converter={StaticResource BooleanToVisibility}}">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="MascotOffset" />
+                </Grid.RenderTransform>
+                <StackPanel>
                 <!-- Expanded Popover Card (300px wide) -->
                 <Border Width="300" Margin="0,0,0,8" Padding="14" CornerRadius="12"
                         Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                         Visibility="{Binding IsMascotExpanded, Converter={StaticResource BooleanToVisibility}}">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#101828" BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.10" />
+                    </Border.Effect>
                     <StackPanel>
-                        <Grid Margin="0,0,0,8">
+                        <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Scout companion" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                            <Border Grid.Column="1" Style="{StaticResource ChipNeutral}">
-                                <TextBlock Text="{Binding Mascot.CurrentState}" Style="{StaticResource ChipTextNeutral}" />
-                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Scout companion" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                                <Border Style="{StaticResource ChipNeutral}" HorizontalAlignment="Left" Padding="7,1" Margin="0,3,0,0">
+                                    <TextBlock Text="{Binding Mascot.CurrentState}" Style="{StaticResource ChipTextNeutral}" FontSize="11" />
+                                </Border>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="×" Width="24" Height="24" Padding="0" FontSize="14"
+                                    Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextMutedBrush}"
+                                    Command="{Binding ToggleMascotExpandedCommand}" ToolTip="Close"
+                                    AutomationProperties.Name="Close Scout popover" />
                         </Grid>
-                        <TextBlock Text="{Binding Mascot.CurrentTooltip, TargetNullValue='Ready to analyze your project.'}"
+                        <TextBlock Text="{Binding MascotTip}"
                                    FontSize="12" Foreground="{StaticResource TextLabelBrush}" TextWrapping="Wrap" Margin="0,0,0,10"
                                    AutomationProperties.Name="Mascot message" />
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="Go to Inputs" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4"
-                                    Command="{Binding GoToInputsCommand}" />
-                            <Button Content="Hide mascot" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4" Margin="8,0,0,0"
-                                    Command="{Binding HideMascotCommand}" AutomationProperties.Name="Hide mascot" />
-                        </StackPanel>
+                        <Button Content="{Binding MascotActionText}" Style="{StaticResource PrimaryButton}"
+                                Height="32" FontSize="13" Padding="12,0"
+                                Command="{Binding RunMascotActionCommand}"
+                                AutomationProperties.Name="Scout quick action" />
+                        <CheckBox Content="Hide mascot" Margin="0,10,0,0" Style="{StaticResource CheckBoxInput}"
+                                  IsChecked="{Binding IsMascotHidden, Mode=TwoWay}"
+                                  AutomationProperties.Name="Hide mascot" />
                     </StackPanel>
                 </Border>
 
-                <!-- Collapsed Pill -->
-                <Button Command="{Binding ToggleMascotExpandedCommand}"
-                        HorizontalAlignment="Right"
-                        Padding="10,6"
-                        Background="{StaticResource SurfaceBrush}"
-                        BorderBrush="{StaticResource BorderBrush}"
-                        BorderThickness="1"
-                        ToolTip="{Binding Mascot.CurrentTooltip}"
-                        AutomationProperties.Name="AppBrief mascot"
-                        AutomationProperties.HelpText="{Binding Mascot.CurrentTooltip, TargetNullValue='Ready to analyze.'}">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="24" />
-                        </Style>
-                    </Button.Resources>
-                    <StackPanel Orientation="Horizontal">
-                        <views:MascotCharacterView DataContext="{Binding Mascot}" Width="34" Height="38" />
-                        <StackPanel Margin="8,0,4,0" VerticalAlignment="Center">
-                            <TextBlock Text="Scout" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                            <TextBlock Text="{Binding Mascot.CurrentState}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        </StackPanel>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
+                <!-- Draggable mascot with its speech bubble -->
+                <StackPanel x:Name="MascotGrip" Orientation="Horizontal" HorizontalAlignment="Right"
+                            Background="Transparent" Cursor="SizeAll"
+                            MouseLeftButtonDown="OnMascotDragStart" MouseMove="OnMascotDragMove" MouseLeftButtonUp="OnMascotDragEnd"
+                            ToolTip="{Binding MascotTip}"
+                            AutomationProperties.Name="AppBrief mascot"
+                            AutomationProperties.HelpText="{Binding Mascot.CurrentTooltip, TargetNullValue='Ready to analyze.'}">
+                    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="10,6" VerticalAlignment="Center" MaxWidth="180"
+                            AutomationProperties.Name="Mascot status">
+                        <TextBlock Text="{Binding MascotStatusShort}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
+                    </Border>
+                    <Path Data="M0,0 L7,7 L0,14 Z" Fill="{StaticResource SurfaceBrush}" Stroke="{StaticResource BorderBrush}"
+                          StrokeThickness="1" VerticalAlignment="Center" Margin="0,0,-1,0" />
+                    <views:MascotCharacterView DataContext="{Binding Mascot}" Width="72" Height="72">
+                        <views:MascotCharacterView.Effect>
+                            <DropShadowEffect Color="#101828" BlurRadius="12" ShadowDepth="3" Direction="270" Opacity="0.22" />
+                        </views:MascotCharacterView.Effect>
+                    </views:MascotCharacterView>
+                </StackPanel>
+                </StackPanel>
+            </Grid>
         </Grid>
+
+        <!-- Sticky Inputs action bar: full window width, pinned below the content. -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10"
+                Visibility="{Binding IsInputsScreen, Converter={StaticResource BooleanToVisibility}}">
+            <Grid MaxWidth="1200" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                             Fill="{StaticResource WarningTextBrush}"
+                             Visibility="{Binding Inputs.CanRun, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource SuccessAccentBrush}"
+                                   Visibility="{Binding Inputs.CanRun, Converter={StaticResource BooleanToVisibility}}" />
+                    <TextBlock Text="{Binding Inputs.ReadinessText}" Style="{StaticResource HelperText}" VerticalAlignment="Center"
+                               AutomationProperties.Name="Readiness" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Continue to analysis plan →" Style="{StaticResource LiftedPrimaryButton}"
+                        Command="{Binding Inputs.ContinueCommand}"
+                        AutomationProperties.Name="Continue to the analysis plan" />
+            </Grid>
+        </Border>
     </Grid>
 </ui:FluentWindow>

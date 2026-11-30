@@ -859,12 +859,15 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     private void AddLog(string stage, LiveLogSeverity severity, string message)
     {
+        var masked = SecretMasker.Mask(message);
         var entry = new LiveLogEntry(
             Interlocked.Increment(ref _logSequence),
             _timeProvider.GetUtcNow(),
             stage,
             severity,
-            SecretMasker.Mask(message));
+            masked);
+
+        AppendLogLineToWorkspace(entry);
 
         _dispatcher.Invoke(() =>
         {
@@ -879,6 +882,26 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                 VisibleLog.Add(entry);
             }
         });
+    }
+
+    private void AppendLogLineToWorkspace(LiveLogEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(LogsPath))
+        {
+            return;
+        }
+
+        try
+        {
+            System.IO.Directory.CreateDirectory(LogsPath);
+            var runId = _plan?.RunId.Value ?? "run";
+            var line = $"{entry.Timestamp:O} [{runId}] [{entry.Severity}] [{entry.Stage}] {entry.Message}{Environment.NewLine}";
+            System.IO.File.AppendAllText(System.IO.Path.Combine(LogsPath, "run.log"), line);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            // Disk logging failure never interrupts the live run UI.
+        }
     }
 
     private void RebuildVisibleLog()
