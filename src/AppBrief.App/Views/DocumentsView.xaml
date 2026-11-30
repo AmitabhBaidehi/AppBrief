@@ -493,7 +493,7 @@
                 <Button DockPanel.Dock="Top" Content="Generate AI documents" Style="{StaticResource LiftedPrimaryButton}"
                         Command="{Binding GenerateAiDocumentsCommand}" HorizontalContentAlignment="Center"
                         AutomationProperties.Name="Generate AI documents" />
-                <TextBlock DockPanel.Dock="Top" Text="Creates D01, D03, D04, and D05." Style="{StaticResource HelperText}"
+                <TextBlock DockPanel.Dock="Top" Text="D = Document · G = Diagram" Style="{StaticResource HelperText}"
                            Margin="0,6,0,2" TextWrapping="Wrap" />
                 <TextBlock DockPanel.Dock="Top" Text="{Binding ProjectOverviewResult}" Style="{StaticResource HelperText}"
                            TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite" />
@@ -514,7 +514,8 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <Border Background="{StaticResource AccentTintBrush}" CornerRadius="6" MinWidth="34" Padding="5,3"
-                                                VerticalAlignment="Center" Margin="0,0,8,0">
+                                                VerticalAlignment="Center" Margin="0,0,8,0"
+                                                ToolTip="D = Document, G = Diagram">
                                             <TextBlock Text="{Binding DeliverableId}" FontSize="10" FontWeight="SemiBold"
                                                        HorizontalAlignment="Center"
                                                        Foreground="{StaticResource AccentTintTextBrush}" />

@@ -40,7 +40,7 @@ public sealed class DiagramWritingStage : IPipelineStage
         ArgumentNullException.ThrowIfNull(progress);
         Directory.CreateDirectory(_outputDirectory);
 
-        progress.ReportProgress(new RunProgressSnapshot(Name, 0, 5, "Rendering G01 Database ERD diagram"));
+        progress.ReportProgress(new RunProgressSnapshot(Name, 0, 22, "Drawing Database Entity-Relationship diagram"));
         var g01Graph = await RecoveryDiagramBuilder.BuildDatabaseErdAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         if (g01Graph.Nodes.Count > 0)
         {
@@ -48,22 +48,22 @@ public sealed class DiagramWritingStage : IPipelineStage
             await WriteDiagramFilesAsync("G01-Database_ERD", g01Artifact, cancellationToken).ConfigureAwait(false);
         }
 
-        progress.ReportProgress(new RunProgressSnapshot(Name, 1, 5, "Rendering G02 System Context diagram"));
+        progress.ReportProgress(new RunProgressSnapshot(Name, 1, 22, "Drawing System Context diagram"));
         var g02Graph = await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         var g02Artifact = await _diagramService.RenderAsync(g02Graph, cancellationToken).ConfigureAwait(false);
         await WriteDiagramFilesAsync("G02-System_Context", g02Artifact, cancellationToken).ConfigureAwait(false);
 
-        progress.ReportProgress(new RunProgressSnapshot(Name, 2, 5, "Rendering G03 Component Dependency diagram"));
+        progress.ReportProgress(new RunProgressSnapshot(Name, 2, 22, "Drawing Component Dependency diagram"));
         var g03Graph = await RecoveryDiagramBuilder.BuildComponentDependencyAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         var g03Artifact = await _diagramService.RenderAsync(g03Graph, cancellationToken).ConfigureAwait(false);
         await WriteDiagramFilesAsync("G03-Component_Dependency", g03Artifact, cancellationToken).ConfigureAwait(false);
 
-        progress.ReportProgress(new RunProgressSnapshot(Name, 3, 5, "Rendering G04 Application Flow diagram"));
+        progress.ReportProgress(new RunProgressSnapshot(Name, 3, 22, "Drawing Application Flow diagram"));
         var g04Graph = await RecoveryDiagramBuilder.BuildApplicationFlowAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         var g04Artifact = await _diagramService.RenderAsync(g04Graph, cancellationToken).ConfigureAwait(false);
         await WriteDiagramFilesAsync("G04-Application_Flow", g04Artifact, cancellationToken).ConfigureAwait(false);
 
-        progress.ReportProgress(new RunProgressSnapshot(Name, 4, 22, "Rendering G05 Data Flow Diagram (DFD)"));
+        progress.ReportProgress(new RunProgressSnapshot(Name, 4, 22, "Drawing Data Flow diagram"));
         var g05Graph = await RecoveryDiagramBuilder.BuildDataFlowAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         var g05Artifact = await _diagramService.RenderAsync(g05Graph, cancellationToken).ConfigureAwait(false);
         await WriteDiagramFilesAsync("G05-Data_Flow", g05Artifact, cancellationToken).ConfigureAwait(false);
@@ -108,7 +108,8 @@ public sealed class DiagramWritingStage : IPipelineStage
         var step = 5;
         foreach (var (baseName, graph) in extendedGraphs)
         {
-            progress.ReportProgress(new RunProgressSnapshot(Name, step++, 22, $"Rendering {baseName}"));
+            var friendlyName = FormatFriendlyDiagramName(baseName);
+            progress.ReportProgress(new RunProgressSnapshot(Name, step++, 22, $"Drawing {friendlyName} diagram"));
             if (graph.Nodes.Count == 0)
             {
                 continue;
@@ -117,8 +118,15 @@ public sealed class DiagramWritingStage : IPipelineStage
             await WriteDiagramFilesAsync(baseName, artifact, cancellationToken).ConfigureAwait(false);
         }
 
-        progress.ReportProgress(new RunProgressSnapshot(Name, 22, 22, "All supported SRS diagrams written"));
+        progress.ReportProgress(new RunProgressSnapshot(Name, 22, 22, "All diagrams ready"));
         return WorkStatus.Done;
+    }
+
+    private static string FormatFriendlyDiagramName(string baseName)
+    {
+        var dash = baseName.IndexOf('-', StringComparison.Ordinal);
+        var stripped = dash >= 0 && dash + 1 < baseName.Length ? baseName[(dash + 1)..] : baseName;
+        return stripped.Replace('_', ' ');
     }
 
     private async Task WriteDiagramFilesAsync(string baseName, DiagramImageArtifact artifact, CancellationToken ct)
