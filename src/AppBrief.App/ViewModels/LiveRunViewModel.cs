@@ -884,6 +884,9 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         });
     }
 
+    private readonly ConcurrentQueue<string> _pendingDiskLogs = new();
+    private int _isFlushingDiskLogs;
+
     private void AppendLogLineToWorkspace(LiveLogEntry entry)
     {
         if (string.IsNullOrWhiteSpace(LogsPath))
@@ -891,16 +894,43 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             return;
         }
 
+        var runId = _plan?.RunId.Value ?? "run";
+        var line = $"{entry.Timestamp:O} [{runId}] [{entry.Severity}] [{entry.Stage}] {entry.Message}{Environment.NewLine}";
+        _pendingDiskLogs.Enqueue(line);
+
+        if (Interlocked.CompareExchange(ref _isFlushingDiskLogs, 1, 0) == 0)
+        {
+            var logsPath = LogsPath;
+            _ = Task.Run(() => FlushDiskLogs(logsPath));
+        }
+    }
+
+    private void FlushDiskLogs(string logsPath)
+    {
         try
         {
-            System.IO.Directory.CreateDirectory(LogsPath);
-            var runId = _plan?.RunId.Value ?? "run";
-            var line = $"{entry.Timestamp:O} [{runId}] [{entry.Severity}] [{entry.Stage}] {entry.Message}{Environment.NewLine}";
-            System.IO.File.AppendAllText(System.IO.Path.Combine(LogsPath, "run.log"), line);
+            System.IO.Directory.CreateDirectory(logsPath);
+            var sb = new System.Text.StringBuilder();
+            while (_pendingDiskLogs.TryDequeue(out var line))
+            {
+                sb.Append(line);
+            }
+            if (sb.Length > 0)
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(logsPath, "run.log"), sb.ToString());
+            }
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
             // Disk logging failure never interrupts the live run UI.
+        }
+        finally
+        {
+            Volatile.Write(ref _isFlushingDiskLogs, 0);
+            if (!_pendingDiskLogs.IsEmpty && Interlocked.CompareExchange(ref _isFlushingDiskLogs, 1, 0) == 0)
+            {
+                FlushDiskLogs(logsPath);
+            }
         }
     }
 

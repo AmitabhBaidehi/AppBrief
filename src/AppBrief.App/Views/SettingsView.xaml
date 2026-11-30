@@ -154,6 +154,15 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
 
+                            <StackPanel Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource InverseBooleanToVisibility}}">
+                                <TextBlock Text="Server URL" Style="{StaticResource LabelText}" Margin="0,12,0,0" />
+                                <TextBox Style="{StaticResource TextBoxInput}" Height="34" Padding="8,0" Margin="0,4,0,0"
+                                         Text="{Binding Inputs.SelectedProviderEndpointUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Ollama server URL (for example http://localhost:11434)"
+                                         AutomationProperties.Name="Ollama server URL" />
+                                <TextBlock Text="Default local address: http://localhost:11434" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                            </StackPanel>
+
                             <StackPanel Visibility="{Binding Inputs.IsCloudProfile, Converter={StaticResource BooleanToVisibility}}">
                                 <TextBlock Text="API key" Style="{StaticResource LabelText}" Margin="0,12,0,0" />
                                 <Grid Margin="0,4,0,0">
@@ -316,7 +325,7 @@
 
                             <TextBlock Text="Model" Style="{StaticResource LabelText}" Margin="0,14,0,0" />
                             <ComboBox ItemsSource="{Binding Inputs.AvailableModelOptions}" DisplayMemberPath="Display"
-                                      SelectedValuePath="Id" IsEditable="True" IsTextSearchEnabled="True"
+                                      SelectedValuePath="Id" IsEditable="True" IsTextSearchEnabled="False"
                                       Text="{Binding Inputs.ProviderModelTag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Height="36" Margin="0,4,0,0" SelectionChanged="OnSettingChanged"
                                       PreviewMouseLeftButtonUp="OnModelComboClick"

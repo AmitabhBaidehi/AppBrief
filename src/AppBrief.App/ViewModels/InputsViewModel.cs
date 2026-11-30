@@ -190,6 +190,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         {
             ProviderModelTag = _profileModelTags.TryGetValue(profile.Id, out var savedModel) ? savedModel : profile.ModelId;
             SelectedSettingsProfile = profile;
+            _loadingAiSettings = true;
+            SelectedProviderEndpointUrl = profile.BaseUrl.AbsoluteUri.TrimEnd('/');
+            _loadingAiSettings = false;
         }
         AvailableModels.Clear(); AvailableModelOptions.Clear();
         SeedDefaultModelRecommendations(profile);
@@ -198,6 +201,27 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             ? savedKey
             : string.Empty;
         OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(CanShowConnectionTest)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
+    }
+
+    [ObservableProperty]
+    private string _selectedProviderEndpointUrl = string.Empty;
+
+    partial void OnSelectedProviderEndpointUrlChanged(string value)
+    {
+        if (_loadingAiSettings || string.IsNullOrWhiteSpace(value)) return;
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return;
+        }
+
+        var idx = FindProfileIndex(ProviderProfileId);
+        if (idx >= 0 && !Uri.Equals(ProviderProfiles[idx].BaseUrl, uri))
+        {
+            ProviderProfiles[idx] = ProviderProfiles[idx] with { BaseUrl = uri };
+            SelectedSettingsProfile = ProviderProfiles[idx];
+            SaveUserProviderProfiles();
+            OnPropertyChanged(nameof(SelectedProviderProfile));
+        }
     }
     partial void OnProviderModelTagChanged(string value)
     {
@@ -396,22 +420,58 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         var key = !string.IsNullOrWhiteSpace(enteredKey) ? enteredKey : _secureSecretStore?.TryGet($"ai/{profile.Id}", out var saved) == true && !string.IsNullOrWhiteSpace(saved)
             ? saved.Trim() : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar)?.Trim();
         if (profile.IsCloud && string.IsNullOrWhiteSpace(key)) { AiSettingsMessage = "Enter an API key."; return; }
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(profile.BaseUrl.AbsoluteUri.TrimEnd('/') + (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "/api/tags" : "/models")));
+        var isOllama = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase)
+            || profile.Id.Equals("ollama", StringComparison.OrdinalIgnoreCase);
+        var baseUriText = profile.BaseUrl.AbsoluteUri.TrimEnd('/');
+        if (isOllama && baseUriText.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
+        {
+            baseUriText = baseUriText[..^3];
+        }
+        var requestUrl = baseUriText + (isOllama ? "/api/tags" : "/models");
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(requestUrl));
         request.Headers.UserAgent.ParseAdd("AppBrief/1.0");
         if (profile.IsCloud) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
         try
         {
             using var response = await _aiSettingsHttpClient.SendAsync(request, cancellationToken);
             if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden) { AiSettingsMessage = "Key rejected"; return; }
-            if (response.StatusCode == HttpStatusCode.NotFound) { AiSettingsMessage = "Address not found"; return; }
+            if (response.StatusCode == HttpStatusCode.NotFound && !isOllama) { AiSettingsMessage = "Address not found"; return; }
             if (response.StatusCode == HttpStatusCode.TooManyRequests) { AiSettingsMessage = "Limit reached (HTTP 429)"; return; }
-            if (!response.IsSuccessStatusCode) { AiSettingsMessage = $"HTTP {(int)response.StatusCode} ({response.ReasonPhrase ?? response.StatusCode.ToString()})"; return; }
-            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-            var listName = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "models" : "data";
-            var property = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "name" : "id";
-            var models = doc.RootElement.TryGetProperty(listName, out var array) && array.ValueKind == JsonValueKind.Array
-                ? array.EnumerateArray().Select(item => ReadModel(item, property, profile.Kind)).Where(model => model is not null).Cast<ProviderModelOption>().DistinctBy(model => model.Id, StringComparer.Ordinal).ToArray()
-                : Array.Empty<ProviderModelOption>();
+            if (!response.IsSuccessStatusCode && !(isOllama && response.StatusCode == HttpStatusCode.NotFound))
+            {
+                AiSettingsMessage = $"HTTP {(int)response.StatusCode} ({response.ReasonPhrase ?? response.StatusCode.ToString()})";
+                return;
+            }
+
+            ProviderModelOption[] models = Array.Empty<ProviderModelOption>();
+            if (response.IsSuccessStatusCode)
+            {
+                using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+                var listName = isOllama ? "models" : "data";
+                var property = isOllama ? "name" : "id";
+                models = doc.RootElement.TryGetProperty(listName, out var array) && array.ValueKind == JsonValueKind.Array
+                    ? array.EnumerateArray().Select(item => ReadModel(item, property, isOllama ? "ollama" : profile.Kind)).Where(model => model is not null).Cast<ProviderModelOption>().DistinctBy(model => model.Id, StringComparer.Ordinal).ToArray()
+                    : Array.Empty<ProviderModelOption>();
+            }
+
+            if (isOllama && models.Length == 0)
+            {
+                using var fallbackReq = new HttpRequestMessage(HttpMethod.Get, new Uri(baseUriText + "/v1/models"));
+                fallbackReq.Headers.UserAgent.ParseAdd("AppBrief/1.0");
+                using var fallbackRes = await _aiSettingsHttpClient.SendAsync(fallbackReq, cancellationToken);
+                if (fallbackRes.IsSuccessStatusCode)
+                {
+                    using var doc = await JsonDocument.ParseAsync(await fallbackRes.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+                    models = doc.RootElement.TryGetProperty("data", out var array) && array.ValueKind == JsonValueKind.Array
+                        ? array.EnumerateArray().Select(item => ReadModel(item, "id", "openai-compatible")).Where(model => model is not null).Cast<ProviderModelOption>().DistinctBy(model => model.Id, StringComparer.Ordinal).ToArray()
+                        : Array.Empty<ProviderModelOption>();
+                }
+                else if (!response.IsSuccessStatusCode)
+                {
+                    AiSettingsMessage = "Address not found";
+                    return;
+                }
+            }
             AvailableModels.Clear(); AvailableModelOptions.Clear();
             foreach (var model in DecorateAndOrderModels(profile, models)) { AvailableModels.Add(model.Id); AvailableModelOptions.Add(model); }
             if (!string.IsNullOrWhiteSpace(enteredKey) && profile.IsCloud && _secureSecretStore is not null)
