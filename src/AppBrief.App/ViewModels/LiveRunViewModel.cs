@@ -458,6 +458,14 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                 Interlocked.Increment(ref _uiUpdates);
                 _dispatcher.Invoke(UpdateAggregates);
             }
+            else if (IsBusy)
+            {
+                var elapsedText = FormatDuration(_timeProvider.GetUtcNow() - _startedAt);
+                if (!string.Equals(elapsedText, ElapsedText, StringComparison.Ordinal))
+                {
+                    _dispatcher.Invoke(() => ElapsedText = elapsedText);
+                }
+            }
         }
         finally
         {
@@ -714,9 +722,19 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             _mascot.SetState(MascotState.Scanning, message);
         }
 
+        var itemChanged = !string.IsNullOrWhiteSpace(snapshot.CurrentItem)
+            && !string.Equals(row.CurrentItem, snapshot.CurrentItem, StringComparison.Ordinal);
         row.CurrentItem = string.IsNullOrWhiteSpace(snapshot.CurrentItem) ? row.CurrentItem : snapshot.CurrentItem;
         _stageProgress[snapshot.StageName] = (snapshot.CompletedUnits, snapshot.TotalUnits);
         CurrentItem = row.CurrentItem;
+        if (!string.IsNullOrWhiteSpace(row.CurrentItem))
+        {
+            CompletionMessage = row.CurrentItem;
+        }
+        if (itemChanged && string.Equals(snapshot.StageName, DocumentWritingStage.StageName, StringComparison.Ordinal))
+        {
+            AddLog(row.Name, LiveLogSeverity.Info, snapshot.CurrentItem!);
+        }
     }
 
     private void UpdateAggregates()
