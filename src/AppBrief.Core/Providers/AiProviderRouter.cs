@@ -36,6 +36,12 @@ public sealed class AiProviderRouter : ITextGenerationProvider
     private readonly IReadOnlyDictionary<string, ITextGenerationProvider> _providers;
     private readonly IReadOnlyList<string> _defaultOrder;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _taskRoutes;
+    private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _candidateModelsByProvider;
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _cooldownUntilUtc = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _providerCooldownUntilUtc = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, bool> _disabledProviders = new(StringComparer.OrdinalIgnoreCase);
+    private readonly TimeProvider _timeProvider;
+    private readonly Action<string>? _statusCallback;
     private readonly int _maxParallelism;
 
     private int _totalRequests;
@@ -49,11 +55,17 @@ public sealed class AiProviderRouter : ITextGenerationProvider
         IReadOnlyDictionary<string, ITextGenerationProvider> providers,
         IReadOnlyList<string> defaultOrder,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? taskRoutes = null,
-        int maxParallelism = 2)
+        int maxParallelism = 2,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? candidateModelsByProvider = null,
+        Action<string>? statusCallback = null,
+        TimeProvider? timeProvider = null)
     {
         _providers = providers ?? throw new ArgumentNullException(nameof(providers));
         _defaultOrder = defaultOrder ?? throw new ArgumentNullException(nameof(defaultOrder));
         _taskRoutes = taskRoutes ?? new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        _candidateModelsByProvider = candidateModelsByProvider ?? new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        _statusCallback = statusCallback;
+        _timeProvider = timeProvider ?? TimeProvider.System;
         _maxParallelism = Math.Max(1, maxParallelism);
     }
 
@@ -84,9 +96,47 @@ public sealed class AiProviderRouter : ITextGenerationProvider
         var attempts = new List<RouterAttempt>();
         GenerationResult? lastResult = null;
 
-        foreach (var providerId in order)
+        var candidates = BuildCandidates(order, request.ModelTag);
+        var now = _timeProvider.GetUtcNow();
+        var usable = candidates
+            .Where(c => !_disabledProviders.ContainsKey(c.ProviderId) && !IsProviderCoolingDown(c.ProviderId, now))
+            .ToList();
+        var activeCandidates = usable
+            .Where(c => !_cooldownUntilUtc.TryGetValue(CooldownKey(c.ProviderId, c.ModelTag), out var until) || until <= now)
+            .ToList();
+
+        if (activeCandidates.Count == 0)
+        {
+            // Try a pair that is only cooling down soon, but never one that failed permanently (unknown model or bad request).
+            activeCandidates = usable
+                .Where(c => !_cooldownUntilUtc.TryGetValue(CooldownKey(c.ProviderId, c.ModelTag), out var until)
+                            || (until != DateTimeOffset.MaxValue && until > now))
+                .ToList();
+        }
+
+        if (activeCandidates.Count == 0)
+        {
+            // Nothing is usable yet: make one attempt on the pair that recovers soonest so the run still
+            // reports the provider's own reason instead of a generic "no provider available".
+            activeCandidates = candidates
+                .Where(c => !_disabledProviders.ContainsKey(c.ProviderId)
+                            && !(_cooldownUntilUtc.TryGetValue(CooldownKey(c.ProviderId, c.ModelTag), out var until) && until == DateTimeOffset.MaxValue))
+                .OrderBy(c => _cooldownUntilUtc.TryGetValue(CooldownKey(c.ProviderId, c.ModelTag), out var until) ? until : DateTimeOffset.MinValue)
+                .ThenBy(c => c.ProviderId, StringComparer.Ordinal)
+                .ThenBy(c => c.ModelTag, StringComparer.Ordinal)
+                .Take(1)
+                .ToList();
+        }
+
+        var exhaustedProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (providerId, modelTag) in activeCandidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (exhaustedProviders.Contains(providerId))
+            {
+                continue;
+            }
+
             if (!_providers.TryGetValue(providerId, out var provider))
             {
                 continue;
@@ -97,7 +147,27 @@ public sealed class AiProviderRouter : ITextGenerationProvider
                 Interlocked.Increment(ref _failoverCount);
             }
 
-            var res = await provider.GenerateAsync(request, cancellationToken).ConfigureAwait(false);
+            var displayModel = string.IsNullOrWhiteSpace(modelTag) ? "default" : modelTag;
+            _statusCallback?.Invoke($"ACTIVE:{providerId}|{displayModel}");
+
+            var basePrompt = request.Prompt.Contains("<<<UNTRUSTED_DATA", StringComparison.Ordinal)
+                ? request.Prompt
+                : Security.PromptSafetyFencing.FenceUntrustedData("context", request.Prompt);
+            var effectiveRequest = string.IsNullOrWhiteSpace(modelTag)
+                ? request with { Prompt = basePrompt }
+                : request with { Prompt = basePrompt, ModelTag = modelTag };
+
+            var res = await provider.GenerateAsync(effectiveRequest, cancellationToken).ConfigureAwait(false);
+            if (res.Success && !string.IsNullOrWhiteSpace(res.OutputJson)
+                && Security.PromptSafetyFencing.ContainsDisallowedText(res.OutputJson, out var disallowedMatch))
+            {
+                res = res with
+                {
+                    Success = false,
+                    ErrorCode = "GuardrailRejected",
+                    ErrorMessage = $"Output rejected by safety checker ({disallowedMatch})."
+                };
+            }
             attempts.Add(new RouterAttempt(
                 providerId,
                 res.ModelTag,
@@ -116,6 +186,15 @@ public sealed class AiProviderRouter : ITextGenerationProvider
                 Interlocked.Increment(ref _succeededRequests);
                 return new RoutedGenerationResult(res, attempts);
             }
+
+            RecordFailureCooldown(providerId, modelTag, res, _timeProvider.GetUtcNow());
+            if (IsProviderWideFailure(res.ErrorCode))
+            {
+                // The provider itself refused (rate limit, outage): its other models share the same budget.
+                exhaustedProviders.Add(providerId);
+            }
+
+            _statusCallback?.Invoke($"FAILOVER:{providerId}|{displayModel}|{DescribeFailure(res)}");
         }
 
         Interlocked.Increment(ref _failedRequests);
@@ -178,4 +257,104 @@ public sealed class AiProviderRouter : ITextGenerationProvider
         }
         return _defaultOrder;
     }
+
+    private List<(string ProviderId, string ModelTag)> BuildCandidates(IReadOnlyList<string> order, string? requestedModelTag)
+    {
+        var list = new List<(string ProviderId, string ModelTag)>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        for (var i = 0; i < order.Count; i++)
+        {
+            var providerId = order[i];
+            if (!_providers.ContainsKey(providerId))
+            {
+                continue;
+            }
+
+            var providerModels = new List<string>();
+            if (i == 0 && !string.IsNullOrWhiteSpace(requestedModelTag))
+            {
+                providerModels.Add(requestedModelTag.Trim());
+            }
+
+            if (_candidateModelsByProvider.TryGetValue(providerId, out var configured))
+            {
+                providerModels.AddRange(configured.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim()));
+            }
+
+            if (providerModels.Count == 0)
+            {
+                providerModels.Add(requestedModelTag?.Trim() ?? string.Empty);
+            }
+
+            foreach (var model in providerModels)
+            {
+                var key = CooldownKey(providerId, model);
+                if (seen.Add(key))
+                {
+                    list.Add((providerId, model));
+                }
+            }
+        }
+
+        return list;
+    }
+
+    private void RecordFailureCooldown(string providerId, string modelTag, GenerationResult result, DateTimeOffset now)
+    {
+        var errorCode = result.ErrorCode;
+        if (errorCode is "HTTP_401" or "HTTP_403" or "MISSING_API_KEY")
+        {
+            _disabledProviders[providerId] = true;
+            return;
+        }
+
+        // A rejected model name never becomes valid; an oversized request does.
+        if (errorCode is "HTTP_404" or "MODEL_REQUIRED"
+            || (errorCode is "HTTP_400" && !IsRequestTooLarge(result)))
+        {
+            _cooldownUntilUtc[CooldownKey(providerId, modelTag)] = DateTimeOffset.MaxValue;
+            return;
+        }
+
+        if (IsProviderWideFailure(errorCode))
+        {
+            _providerCooldownUntilUtc[providerId] = now.AddSeconds(errorCode == "HTTP_429" ? 60 : 30);
+        }
+
+        _cooldownUntilUtc[CooldownKey(providerId, modelTag)] = now.AddSeconds(90);
+    }
+
+    private bool IsProviderCoolingDown(string providerId, DateTimeOffset now) =>
+        _providerCooldownUntilUtc.TryGetValue(providerId, out var until) && until > now;
+
+    private static bool IsProviderWideFailure(string? errorCode) =>
+        errorCode is "HTTP_429" or "HTTP_503" or "NETWORK_ERROR" or "TIMEOUT" or "RETRY_EXHAUSTED";
+
+    private static bool IsRequestTooLarge(GenerationResult result) =>
+        result.ErrorMessage is { } message
+        && (message.Contains("too large", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("context length", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("maximum context", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("reduce your message", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("tokens per minute", StringComparison.OrdinalIgnoreCase));
+
+    private static string DescribeFailure(GenerationResult result)
+    {
+        var code = result.ErrorCode ?? "ERROR";
+        if (string.IsNullOrWhiteSpace(result.ErrorMessage))
+        {
+            return code;
+        }
+
+        var detail = result.ErrorMessage.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        if (detail.Length > 200)
+        {
+            detail = detail[..200] + "…";
+        }
+
+        return $"{code}: {detail}";
+    }
+
+    private static string CooldownKey(string providerId, string modelTag) => $"{providerId}|{modelTag}";
 }

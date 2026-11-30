@@ -381,6 +381,7 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
 
         // 3. Parallel extraction of C# files (FR-COD-01, NFR-PRF-02)
         var extractionResults = new System.Collections.Concurrent.ConcurrentBag<FileExtractionResult>();
+        var semanticInputs = new System.Collections.Concurrent.ConcurrentBag<(string RelativePath, string SourceText)>();
         var parallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = _options.MaxDegreeOfParallelism,
@@ -392,9 +393,14 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
             if (!File.Exists(file.fullPath)) return;
 
             var text = await File.ReadAllTextAsync(file.fullPath, ct).ConfigureAwait(false);
+            semanticInputs.Add((file.relativePath, text));
             var result = CSharpSyntaxExtractor.ExtractFile(file.fullPath, file.relativePath, projectName, text, ct);
             extractionResults.Add(result);
         }).ConfigureAwait(false);
+
+        var semanticEdges = SemanticCallGraphResolver.Resolve(
+            semanticInputs.OrderBy(item => item.RelativePath, StringComparer.Ordinal).ToList(),
+            cancellationToken);
 
         // 4. Deterministic sorting and fact emission
         var sortedResults = extractionResults.OrderBy(r => r.RelativeFilePath, StringComparer.Ordinal).ToList();
@@ -727,6 +733,11 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
 
         // 5. Emit method call-graph relationships (FR-COD-11) after all project members are indexed
         var callRelationships = new List<Relationship>();
+        var semanticByFileLine = semanticEdges
+            .Where(edge => edge.IsSemanticallyResolved)
+            .GroupBy(edge => (edge.RelativeFilePath, edge.LineNumber))
+            .ToDictionary(group => group.Key, group => group.ToList());
+
         foreach (var res in sortedResults)
         {
             foreach (var call in res.MethodCalls ?? Array.Empty<DiscoveredMethodCall>())
@@ -742,7 +753,10 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                 }
 
                 var callLoc = new SourceLocation(FilePath: call.RelativeFilePath, LineNumber: call.CallLine);
+                var hasSemanticMatch = semanticByFileLine.TryGetValue((call.RelativeFilePath, call.CallLine), out var matchedSemantic)
+                    && matchedSemantic.Any(e => e.TargetSymbol.EndsWith($".{call.TargetName}", StringComparison.Ordinal));
                 var confidence = targets.Count == 1 ? Confidence.Confirmed : Confidence.Inferred;
+                var method = hasSemanticMatch && targets.Count == 1 ? "RoslynSemanticModel" : "Roslyn";
                 foreach (var targetId in targets)
                 {
                     if (targetId == callerId) continue;
@@ -753,7 +767,7 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                         targets.Count > 1 ? "Candidate" : null,
                         FactKind.Extracted,
                         confidence,
-                        "Roslyn",
+                        method,
                         _runVersion,
                         res.Sha256Hash,
                         callLoc));

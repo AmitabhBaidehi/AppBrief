@@ -1,6 +1,7 @@
 using System.Globalization;
 using AppBrief.Contracts.Facts;
 using AppBrief.Documents.Model;
+using AppBrief.Documents.Traceability;
 
 namespace AppBrief.Documents.Generators;
 
@@ -13,6 +14,7 @@ public sealed class BusinessProcessFlowsGenerator
     public const string DocumentId = "DOC-09";
 
     private static readonly string[] FlowHeaders = { "Entry Point / Process", "Called Step", "Source File", "Line", "Confidence" };
+    private static readonly string[] DriftHeaders = { "Step / Item", "Drift Status", "Detail" };
 
     private readonly IFactStore _factStore;
     private readonly TimeProvider _timeProvider;
@@ -67,6 +69,21 @@ public sealed class BusinessProcessFlowsGenerator
             callRows.Add(GeneratorHelpers.Row("None", "No entry points or call-graph steps extracted.", "-", "-", nameof(Confidence.NeedsReview)));
         }
 
+        var suppliedDocs = await GeneratorHelpers.LoadFactsAsync(_factStore, EntityType.Document, cancellationToken).ConfigureAwait(false);
+        var designedSteps = suppliedDocs
+            .Where(d => d.NaturalKey.StartsWith("supplied:", StringComparison.Ordinal))
+            .Select(d => d.Name)
+            .ToList();
+        var implementedSteps = features.Select(f => f.Name).Concat(callRows.Select(r => r.Cells[1].Text)).ToList();
+        var driftReport = DriftAnalyzer.Compare(designedSteps, implementedSteps);
+        var driftRows = driftReport.Items
+            .Select(d => GeneratorHelpers.Row(d.StepName, d.Kind.ToString(), d.Detail))
+            .ToList();
+        if (driftRows.Count == 0)
+        {
+            driftRows.Add(GeneratorHelpers.Row("No drift items", "Matched", "Supply flow diagrams or requirements to evaluate as-designed drift."));
+        }
+
         var sections = new List<DocumentSection>
         {
             new("1. As-Implemented Process Flows", new DocumentElement[]
@@ -76,10 +93,17 @@ public sealed class BusinessProcessFlowsGenerator
                     DocumentElementConfidence.Inferred),
                 new TableElement(FlowHeaders, callRows, "As-Implemented Call Steps", DocumentElementConfidence.Inferred)
             }, features.Concat(members).Select(f => f.Id.Value).ToList()),
+            new("2. As-Designed vs As-Implemented Drift Comparison", new DocumentElement[]
+            {
+                new ParagraphElement(
+                    $"Drift summary: {driftReport.MatchedCount} matched, {driftReport.InDesignOnlyCount} design-only, {driftReport.InCodeOnlyCount} code-only.",
+                    DocumentElementConfidence.Inferred),
+                new TableElement(DriftHeaders, driftRows, "Drift Comparison", DocumentElementConfidence.Inferred)
+            }, suppliedDocs.Concat(features).Select(f => f.Id.Value).ToList()),
             GeneratorHelpers.BuildMethodAndLimitationsSection(
-                2,
+                3,
                 "As-implemented flows are constructed deterministically from Roslyn entry points and syntax/semantic call-graph edges.",
-                "As-designed flow comparison and drift reporting require supplied flow diagrams (Phase 3).")
+                "As-designed flow comparison accuracy depends on the quality and detail of supplied flow diagrams.")
         };
 
         var metadata = new DocumentMetadata(DocumentTitle, projectName, DocumentId, revision, _timeProvider.GetUtcNow());

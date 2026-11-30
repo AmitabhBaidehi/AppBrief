@@ -52,6 +52,43 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     [ObservableProperty]
     private bool _isDarkMode;
 
+    [RelayCommand]
+    private async Task ExportProfileAsync(CancellationToken cancellationToken)
+    {
+        var folder = string.IsNullOrWhiteSpace(Inputs.WorkspaceFolder)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppBrief.Core.Identity.ProductIdentity.Instance.Name)
+            : Inputs.WorkspaceFolder;
+        var profilePath = Path.Combine(folder, "branding-profile.json");
+        var snapshot = new Dictionary<string, string>
+        {
+            ["ProviderProfileId"] = Inputs.ProviderProfileId ?? string.Empty,
+            ["ModelTag"] = Inputs.ProviderModelTag ?? string.Empty,
+            ["IsDarkMode"] = IsDarkMode.ToString()
+        };
+        await DocumentWorkspaceTools.ExportProfileAsync(profilePath, snapshot, cancellationToken).ConfigureAwait(false);
+        CleanupStatus = $"Exported settings profile to {profilePath}.";
+    }
+
+    [RelayCommand]
+    private async Task ImportProfileAsync(CancellationToken cancellationToken)
+    {
+        var folder = string.IsNullOrWhiteSpace(Inputs.WorkspaceFolder)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppBrief.Core.Identity.ProductIdentity.Instance.Name)
+            : Inputs.WorkspaceFolder;
+        var profilePath = Path.Combine(folder, "branding-profile.json");
+        var snapshot = await DocumentWorkspaceTools.ImportProfileAsync<Dictionary<string, string>>(profilePath, cancellationToken).ConfigureAwait(false);
+        if (snapshot is null)
+        {
+            CleanupStatus = "No branding-profile.json found to import.";
+            return;
+        }
+        if (snapshot.TryGetValue("IsDarkMode", out var darkText) && bool.TryParse(darkText, out var dark))
+        {
+            IsDarkMode = dark;
+        }
+        CleanupStatus = $"Imported settings profile from {profilePath}.";
+    }
+
     partial void OnIsDarkModeChanged(bool value)
     {
         var resources = Application.Current?.Resources;

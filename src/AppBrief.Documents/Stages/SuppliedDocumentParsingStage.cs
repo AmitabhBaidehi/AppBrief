@@ -71,13 +71,32 @@ public sealed class SuppliedDocumentParsingStage : IWorkUnitStage
         var docId = EntityIdGenerator.Compute(EntityType.Document, naturalKey);
         var loc = new SourceLocation(FilePath: entry.StoredRelativePath.Replace('\\', '/'));
 
-        if (!parsed.IsParsed)
+        if (!parsed.IsParsed || (string.Equals(parsed.Extension, ".PDF", StringComparison.OrdinalIgnoreCase) && parsed.Summary.Contains("Low confidence", StringComparison.OrdinalIgnoreCase)))
         {
+            var isMedia = entry.OriginalFileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                || entry.OriginalFileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                || entry.OriginalFileName.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(parsed.Extension, ".PDF", StringComparison.OrdinalIgnoreCase);
+
+            if (isMedia)
+            {
+                var mediaService = new SuppliedMediaIngestionService(new WindowsOcrEngine(), new ProviderVisionDiagramExtractor());
+                var gate = await mediaService.IngestAsync(fullPath, cancellationToken).ConfigureAwait(false);
+                var reviewPath = Path.Combine(_workspaceRoot, "media-review-queue.jsonl");
+                var queueEntry = JsonSerializer.Serialize(new
+                {
+                    gate.SourceFile,
+                    Confidence = gate.ConfidenceLevel.ToString(),
+                    Proposals = gate.Proposals
+                }) + Environment.NewLine;
+                await File.AppendAllTextAsync(reviewPath, queueEntry, cancellationToken).ConfigureAwait(false);
+            }
+
             await _coverageLedger.RecordEntryAsync(new CoverageEntry(
                 loc.FilePath!,
                 "SuppliedDocument",
                 CoverageItemStatus.Unsupported,
-                parsed.UnsupportedReason ?? "Format not supported for text extraction.",
+                parsed.UnsupportedReason ?? "Format requires user review of OCR/vision proposals before entering requirements.",
                 docId), cancellationToken).ConfigureAwait(false);
 
             var metaFact = new Fact(
@@ -86,15 +105,15 @@ public sealed class SuppliedDocumentParsingStage : IWorkUnitStage
                 naturalKey,
                 entry.OriginalFileName,
                 FactKind.Extracted,
-                Confidence.Confirmed,
+                isMedia ? Confidence.NeedsReview : Confidence.Confirmed,
                 loc,
                 "SuppliedDocumentParser",
                 _runVersion,
                 string.Empty,
                 SecretMasker.Mask(JsonSerializer.Serialize(new { entry.OriginalFileName, entry.Type, parsed.Summary, parsed.UnsupportedReason }, JsonOptions)));
             await _factStore.SaveBatchAsync(new[] { (metaFact, (IEnumerable<Relationship>?)null) }, cancellationToken).ConfigureAwait(false);
-            progress?.ReportProgress(new RunProgressSnapshot(Name, 1, 1, $"Recorded metadata for {entry.OriginalFileName}"));
-            return new WorkUnitResult(unitKey, WorkStatus.Warning, parsed.UnsupportedReason);
+            progress?.ReportProgress(new RunProgressSnapshot(Name, 1, 1, $"Recorded review-gated metadata for {entry.OriginalFileName}"));
+            return new WorkUnitResult(unitKey, WorkStatus.Warning, parsed.UnsupportedReason ?? "Needs user confirmation.");
         }
 
         var batch = new List<(Fact Fact, IEnumerable<Relationship>? Relationships)>();

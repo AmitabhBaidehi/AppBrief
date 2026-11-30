@@ -228,6 +228,91 @@ public static class Phase2DiagramBuilder
         return Graph($"{projectName} — Logic Flowchart", "Decision and validation flow across extracted rules.", DiagramDirection.TopToBottom, nodes, edges);
     }
 
+    public static async Task<DiagramGraph> BuildTechnologyStackMapAsync(IFactStore factStore, string projectName, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(factStore);
+        var projects = await CollectAsync(factStore, EntityType.Project, ct).ConfigureAwait(false);
+        var configs = await CollectAsync(factStore, EntityType.ConfigurationSetting, ct).ConfigureAwait(false);
+        var nodes = projects.Take(12).Select(p => new DiagramNode(p.Id, p.Name, DiagramLayer.BusinessAndServices))
+            .Concat(configs.Take(12).Select(c => new DiagramNode(c.Id, c.Name, DiagramLayer.Infrastructure)))
+            .ToList();
+        return Graph($"{projectName} — Technology Stack Map", "Detected projects, frameworks, and configuration stacks.", DiagramDirection.LeftToRight, nodes, Array.Empty<DiagramEdge>());
+    }
+
+    public static async Task<DiagramGraph> BuildDatabaseSubjectAreaErdAsync(IFactStore factStore, string projectName, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(factStore);
+        var tables = await CollectAsync(factStore, EntityType.Table, ct).ConfigureAwait(false);
+        var nodes = new List<DiagramNode>();
+        var edges = new List<DiagramEdge>();
+        var groups = new List<DiagramGroup>();
+        var areaIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var t in tables.Take(MaxNodes))
+        {
+            var area = t.Name.Contains('.', StringComparison.Ordinal) ? t.Name.Split('.')[0] : "dbo";
+            if (areaIds.Add(area))
+            {
+                groups.Add(new DiagramGroup(area, $"Subject Area: {area}", DiagramLayer.Data));
+            }
+            nodes.Add(new DiagramNode(t.Id, t.Name, DiagramLayer.Data, area));
+        }
+
+        foreach (var t in tables.Take(MaxNodes))
+        {
+            await foreach (var rel in factStore.QueryOutgoingRelationshipsAsync(t.Id, null, ct).ConfigureAwait(false))
+            {
+                if (string.Equals(rel.RelationshipType, "References", StringComparison.Ordinal)
+                    && nodes.Any(n => n.Id == rel.TargetId) && t.Id != rel.TargetId)
+                {
+                    edges.Add(new DiagramEdge(t.Id, rel.TargetId, "FK"));
+                }
+            }
+        }
+
+        return new DiagramGraph($"{projectName} — ERD by Subject Area", "Tables grouped by subject area and foreign-key links.", "Subject area ERD.", nodes, edges, groups, DiagramDirection.LeftToRight, LayoutMode.Layered);
+    }
+
+    public static async Task<DiagramGraph> BuildObjectDependencyAsync(IFactStore factStore, string projectName, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(factStore);
+        var procs = await CollectAsync(factStore, EntityType.Procedure, ct).ConfigureAwait(false);
+        var views = await CollectAsync(factStore, EntityType.View, ct).ConfigureAwait(false);
+        var tables = await CollectAsync(factStore, EntityType.Table, ct).ConfigureAwait(false);
+        var tableIds = tables.Select(t => t.Id).ToHashSet();
+        var nodes = procs.Concat(views).Take(12).Select(o => new DiagramNode(o.Id, o.Name, DiagramLayer.BusinessAndServices)).ToList();
+        var added = nodes.Select(n => n.Id).ToHashSet();
+        var edges = new List<DiagramEdge>();
+
+        foreach (var obj in procs.Concat(views).Take(12))
+        {
+            await foreach (var rel in factStore.QueryOutgoingRelationshipsAsync(obj.Id, null, ct).ConfigureAwait(false))
+            {
+                if (tableIds.Contains(rel.TargetId) && added.Count < MaxNodes)
+                {
+                    if (added.Add(rel.TargetId))
+                    {
+                        var tgt = tables.First(t => t.Id == rel.TargetId);
+                        nodes.Add(new DiagramNode(tgt.Id, tgt.Name, DiagramLayer.Data));
+                    }
+                    edges.Add(new DiagramEdge(obj.Id, rel.TargetId, rel.RelationshipType));
+                }
+            }
+        }
+
+        return Graph($"{projectName} — Database Object Dependency", "Views and stored procedures mapped to referenced tables.", DiagramDirection.LeftToRight, nodes, edges);
+    }
+
+    public static async Task<DiagramGraph> BuildModuleMapAsync(IFactStore factStore, string projectName, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(factStore);
+        var features = await CollectAsync(factStore, EntityType.Feature, ct).ConfigureAwait(false);
+        var types = await CollectAsync(factStore, EntityType.Type, ct).ConfigureAwait(false);
+        var nodes = features.Take(12).Select(f => new DiagramNode(f.Id, f.Name, DiagramLayer.Presentation))
+            .Concat(types.Take(12).Select(t => new DiagramNode(t.Id, t.Name, DiagramLayer.BusinessAndServices)))
+            .ToList();
+        return Graph($"{projectName} — Module Map", "Functional modules and core type clusters.", DiagramDirection.LeftToRight, nodes, Array.Empty<DiagramEdge>());
+    }
+
     private static DiagramGraph Graph(
         string title,
         string caption,

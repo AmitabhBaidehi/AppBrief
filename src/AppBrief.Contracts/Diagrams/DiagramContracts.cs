@@ -189,7 +189,7 @@ public interface IDiagramRenderer
 }
 
 /// <summary>Rendered diagram payload passed across application and document layers.</summary>
-public sealed record DiagramImageArtifact(string Svg, ReadOnlyMemory<byte> Png, string AltText, double Width, double Height);
+public sealed record DiagramImageArtifact(string Svg, ReadOnlyMemory<byte> Png, string AltText, double Width, double Height, string? DrawIoXml = null);
 
 /// <summary>Creates export-ready diagram artifacts without coupling document writers to a layout engine.</summary>
 public interface IDiagramArtifactService

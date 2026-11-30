@@ -359,34 +359,85 @@
                 <!-- Sources -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0"
                               Visibility="{Binding IsSourcesTab, Converter={StaticResource BooleanToVisibility}}">
-                    <ItemsControl ItemsSource="{Binding Sources}" AutomationProperties.Name="Section sources">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type preview:SourceFactRow}">
-                                <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,6">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding WorkspaceSearchQuery, UpdateSourceTrigger=PropertyChanged}" Height="30" Padding="8,4"
+                                     ToolTip="Search facts and source locations" AutomationProperties.Name="Search facts" />
+                            <Button Grid.Column="1" Content="Search facts" Style="{StaticResource SecondaryButton}" Height="30" Margin="8,0,0,0"
+                                    Command="{Binding SearchWorkspaceCommand}" AutomationProperties.Name="Search facts button" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding FactSearchResults}" Margin="0,0,0,10" AutomationProperties.Name="Fact search results">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,4">
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Section}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding FactId}" Style="{StaticResource HelperText}" />
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource HelperText}">
+                                                <Run Text="{Binding EntityType, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Confidence, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SourceLocation, Mode=OneWay}" />
+                                            </TextBlock>
                                         </StackPanel>
-                                        <Button Grid.Column="1" Content="Copy citation" Style="{StaticResource LinkButton}"
-                                                Tag="{Binding FactId}" Click="OnCopyFact"
-                                                AutomationProperties.Name="Copy source citation" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Sources}" AutomationProperties.Name="Section sources">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type preview:SourceFactRow}">
+                                    <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Section}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding FactId}" Style="{StaticResource HelperText}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Copy citation" Style="{StaticResource LinkButton}"
+                                                    Tag="{Binding FactId}" Click="OnCopyFact"
+                                                    AutomationProperties.Name="Copy source citation" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </ScrollViewer>
 
                 <!-- Revision history -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0"
                               Visibility="{Binding IsRevisionTab, Converter={StaticResource BooleanToVisibility}}">
-                    <ItemsControl ItemsSource="{Binding RevisionBlocks}"
-                                  ItemTemplateSelector="{StaticResource PreviewBlockSelector}" />
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding ReviewCommentDraft, UpdateSourceTrigger=PropertyChanged}" Height="30" Padding="8,4"
+                                     ToolTip="Add a reviewer comment" AutomationProperties.Name="Reviewer comment input" />
+                            <Button Grid.Column="1" Content="Add comment" Style="{StaticResource SecondaryButton}" Height="30" Margin="8,0,0,0"
+                                    Command="{Binding AddReviewCommentCommand}" AutomationProperties.Name="Add reviewer comment" />
+                            <Button Grid.Column="2" Content="Refresh history" Style="{StaticResource SecondaryButton}" Height="30" Margin="8,0,0,0"
+                                    Command="{Binding LoadWorkspaceHistoryCommand}" AutomationProperties.Name="Refresh run history" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding ReviewComments}" Margin="0,0,0,10" AutomationProperties.Name="Reviewer comments">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{StaticResource HelperText}" Margin="0,2">
+                                        <Run Text="{Binding Author, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding CommentText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding RunHistoryEntries}" Margin="0,0,0,10" AutomationProperties.Name="Run history" />
+                        <ItemsControl ItemsSource="{Binding RevisionBlocks}"
+                                      ItemTemplateSelector="{StaticResource PreviewBlockSelector}" />
+                    </StackPanel>
                 </ScrollViewer>
 
                     </Grid>

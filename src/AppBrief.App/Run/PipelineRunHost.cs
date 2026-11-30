@@ -5,6 +5,7 @@ using System.Net.Http;
 using AppBrief.Contracts.Coverage;
 using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Documents;
+using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Workspace;
 using AppBrief.Contracts.Generation;
@@ -219,7 +220,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             || request.SelectedDocumentIds.Contains(11)
             || request.SelectedDocumentIds.Contains(12)
             || request.SelectedDocumentIds.Contains(16);
-        if (selectedAiDocument)
+            if (selectedAiDocument)
         {
             var profileFile = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
             var catalog = ProviderProfileCatalog.Load(profileFile);
@@ -309,6 +310,25 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     statusCallback: msg => _activeReporter?.ReportProgress(new RunProgressSnapshot("ai.router", 0, 0, msg)));
                 runtime = new ProviderRuntime(router, primaryRuntime.Status, primaryRuntime.DiscoverCapabilitiesAsync);
             }
+            if (_providerRuntimeFactory is null && !projectSettings.AiReplayOnly && runtime.Provider.GetCapabilities().SupportsJsonMode)
+            {
+                try
+                {
+                    var preflight = await ProviderPreflightChecker.CheckAsync(runtime.Provider, projectSettings.ProviderModelTag, cancellationToken).ConfigureAwait(false);
+                    if (!preflight.Passed)
+                    {
+                        reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"Preflight warning ({preflight.ProviderName}): {preflight.FailureReason}"));
+                    }
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TimeoutException or InvalidOperationException)
+                {
+                    reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"Preflight check skipped: {ex.Message}"));
+                }
+            }
             producers.Add(new ProjectOverviewDocumentProducer(
                 factStore,
                 request.ProjectName,
@@ -362,16 +382,34 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         _activeReporter = reporter;
         try
         {
+            var baselineSnapshotPath = Path.Combine(layout.RootDirectory, "last-run-facts.json");
+            var baselineFacts = await LoadFactSnapshotAsync(baselineSnapshotPath, cancellationToken).ConfigureAwait(false);
             var startedAt = TimeProvider.System.GetUtcNow();
             var engine = new PipelineEngine(stages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
             var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
             LastDocumentOutcome = documentStage.LastOutcome;
 
+            var currentFacts = await CollectCurrentFactsAsync(factStore, cancellationToken).ConfigureAwait(false);
+            var comparison = AppBrief.Core.Analysis.RunComparisonService.Compare(baselineFacts, currentFacts);
+            var comparisonPath = Path.Combine(layout.RootDirectory, "run-comparison.json");
+            await File.WriteAllTextAsync(
+                comparisonPath,
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    Added = comparison.Added.Count,
+                    Modified = comparison.Modified.Count,
+                    Removed = comparison.Removed.Count,
+                    comparison.UnchangedCount
+                }),
+                cancellationToken).ConfigureAwait(false);
+            await SaveFactSnapshotAsync(baselineSnapshotPath, currentFacts, cancellationToken).ConfigureAwait(false);
+
             var durationSeconds = Math.Max(0, (TimeProvider.System.GetUtcNow() - startedAt).TotalSeconds);
             var tools = new Services.DocumentWorkspaceTools(layout.RootDirectory, TimeProvider.System);
             var outcomeLabel = result.Status.ToString();
+            var avgQuality = ComputeAverageQualityScore(Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder));
             await tools.RecordRunHistoryAsync(
-                new Services.RunHistoryEntry(plan.RunId.Value, startedAt, durationSeconds, outcomeLabel, 100.0),
+                new Services.RunHistoryEntry(plan.RunId.Value, startedAt, durationSeconds, outcomeLabel, avgQuality),
                 cancellationToken).ConfigureAwait(false);
             await tools.RecordAuditEntryAsync(
                 Environment.UserName,
@@ -599,5 +637,66 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         {
             _initLock.Release();
         }
+    }
+
+    private static async Task<IReadOnlyList<Fact>> LoadFactSnapshotAsync(string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path)) return Array.Empty<Fact>();
+        try
+        {
+            var json = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+            return System.Text.Json.JsonSerializer.Deserialize<List<Fact>>(json) ?? new List<Fact>();
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+        {
+            return Array.Empty<Fact>();
+        }
+    }
+
+    private static async Task SaveFactSnapshotAsync(string path, IReadOnlyList<Fact> facts, CancellationToken cancellationToken)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(facts);
+        await File.WriteAllTextAsync(path, json, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static readonly EntityType[] TrackedSnapshotTypes =
+    {
+        EntityType.Project, EntityType.Type, EntityType.Feature, EntityType.Rule,
+        EntityType.Table, EntityType.View, EntityType.Procedure, EntityType.Requirement, EntityType.Document
+    };
+
+    private static async Task<IReadOnlyList<Fact>> CollectCurrentFactsAsync(IFactStore store, CancellationToken cancellationToken)
+    {
+        var list = new List<Fact>();
+        foreach (var type in TrackedSnapshotTypes)
+        {
+            await foreach (var fact in store.QueryByTypeAsync(type, cancellationToken).ConfigureAwait(false))
+            {
+                list.Add(fact);
+            }
+        }
+        return list;
+    }
+
+    private static double ComputeAverageQualityScore(string outputDir)
+    {
+        if (!Directory.Exists(outputDir)) return 100.0;
+        var scores = new List<double>();
+        foreach (var file in Directory.EnumerateFiles(outputDir, "DOC-*-quality.json", SearchOption.TopDirectoryOnly))
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+                if (doc.RootElement.TryGetProperty("QualityScore", out var prop) && prop.TryGetDouble(out var score))
+                {
+                    scores.Add(score);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+            {
+                // Ignore malformed quality sidecar without failing the run.
+            }
+        }
+        return scores.Count > 0 ? Math.Round(scores.Average(), 2) : 100.0;
     }
 }

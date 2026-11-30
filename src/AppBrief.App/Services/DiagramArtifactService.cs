@@ -31,7 +31,8 @@ public sealed class DiagramArtifactService : IDiagramArtifactService
             _png.Render(scene, scale: 300.0 / 96.0),
             graph.AltText,
             scene.TotalWidth,
-            scene.TotalHeight);
+            scene.TotalHeight,
+            DrawIoExporter.Export(scene));
         cancellationToken.ThrowIfCancellationRequested();
         return ValueTask.FromResult(artifact);
     }

@@ -95,7 +95,13 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
 
         var document = await BuildDocumentAsync(cancellationToken).ConfigureAwait(false);
+        var qualityReport = Validation.DocumentQualityGateEvaluator.Evaluate(document);
         Directory.CreateDirectory(outputDirectory);
+        var qualityPath = Path.Combine(outputDirectory, $"DOC-{DocumentNumber:00}-quality.json");
+        await File.WriteAllTextAsync(
+            qualityPath,
+            System.Text.Json.JsonSerializer.Serialize(qualityReport),
+            cancellationToken).ConfigureAwait(false);
 
         if (_mentionLedger is not null)
         {

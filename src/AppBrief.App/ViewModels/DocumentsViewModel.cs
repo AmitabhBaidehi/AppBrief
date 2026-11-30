@@ -432,6 +432,26 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     public ObservableCollection<FactInspectionResult> FactSearchResults { get; } = new();
     public ObservableCollection<SectionReviewComment> ReviewComments { get; } = new();
+    public ObservableCollection<RunHistoryEntry> RunHistoryEntries { get; } = new();
+    public ObservableCollection<AppBrief.App.Services.AuditTrailEntry> AuditTrailEntries { get; } = new();
+
+    [RelayCommand]
+    private async Task LoadWorkspaceHistoryAsync(CancellationToken cancellationToken)
+    {
+        RunHistoryEntries.Clear();
+        AuditTrailEntries.Clear();
+        if (string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder)) return;
+
+        var tools = new DocumentWorkspaceTools(_inputs.WorkspaceFolder, TimeProvider.System);
+        foreach (var run in await tools.LoadRunHistoryAsync(cancellationToken).ConfigureAwait(false))
+        {
+            RunHistoryEntries.Add(run);
+        }
+        foreach (var audit in await tools.LoadAuditTrailAsync(cancellationToken).ConfigureAwait(false))
+        {
+            AuditTrailEntries.Add(audit);
+        }
+    }
 
     [RelayCommand]
     private async Task SearchWorkspaceAsync(CancellationToken cancellationToken)

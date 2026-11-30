@@ -1,6 +1,7 @@
 using System.Globalization;
 using AppBrief.Contracts.Facts;
 using AppBrief.Documents.Model;
+using AppBrief.Documents.Traceability;
 
 namespace AppBrief.Documents.Generators;
 
@@ -13,6 +14,7 @@ public sealed class TraceabilityMatrixDocumentGenerator
     public const string DocumentId = "DOC-14";
 
     private static readonly string[] MatrixHeaders = { "Entity Type", "Item", "Source Location", "Status", "Confidence" };
+    private static readonly string[] DriftHeaders = { "Item", "Drift Kind", "Detail" };
 
     private readonly IFactStore _factStore;
     private readonly TimeProvider _timeProvider;
@@ -51,6 +53,17 @@ public sealed class TraceabilityMatrixDocumentGenerator
             rows.Add(GeneratorHelpers.Row("None", "No traceable features, rules, or tables found.", "-", "Not found", nameof(Confidence.NeedsReview)));
         }
 
+        var drift = DriftAnalyzer.Compare(
+            reqs.Select(r => r.Name).ToList(),
+            features.Select(f => f.Name).ToList());
+        var driftRows = drift.Items
+            .Select(d => GeneratorHelpers.Row(d.StepName, d.Kind.ToString(), d.Detail))
+            .ToList();
+        if (driftRows.Count == 0)
+        {
+            driftRows.Add(GeneratorHelpers.Row("None", "Matched", "No requirement vs feature drift detected."));
+        }
+
         var sections = new List<DocumentSection>
         {
             new("1. Traceability Register (Inferred Baseline)", new DocumentElement[]
@@ -60,8 +73,15 @@ public sealed class TraceabilityMatrixDocumentGenerator
                     DocumentElementConfidence.Inferred),
                 new TableElement(MatrixHeaders, rows, "Traceability Matrix", DocumentElementConfidence.Inferred)
             }, reqs.Concat(features).Concat(rules).Concat(tables).Select(f => f.Id.Value).ToList()),
+            new("2. Requirement vs Feature Drift Report", new DocumentElement[]
+            {
+                new ParagraphElement(
+                    $"Matched: {drift.MatchedCount}, Design/Requirement-only: {drift.InDesignOnlyCount}, Code/Feature-only: {drift.InCodeOnlyCount}.",
+                    DocumentElementConfidence.Inferred),
+                new TableElement(DriftHeaders, driftRows, "Requirement Drift", DocumentElementConfidence.Inferred)
+            }, reqs.Concat(features).Select(f => f.Id.Value).ToList()),
             GeneratorHelpers.BuildMethodAndLimitationsSection(
-                2,
+                3,
                 "Traceability links are built deterministically from Fact Store entities without supplied requirement/test documents.",
                 "Full conflict detection and drift comparison against supplied SRS/test/diagram files are completed in Phase 3.")
         };
