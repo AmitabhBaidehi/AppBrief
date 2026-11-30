@@ -97,7 +97,12 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         var cacheDirectory = Path.Combine(_workspaceRoot, "outputs", "ai-cache");
         Directory.CreateDirectory(cacheDirectory);
 
-        var maxParallel = _replayOnly || string.Equals(_runtime.Status.ProviderId, "ollama", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+        var configuredParallel = int.TryParse(Environment.GetEnvironmentVariable("APPBRIEF_AI_PARALLELISM"), out var parsedParallel) && parsedParallel > 0
+            ? Math.Clamp(parsedParallel, 1, 6)
+            : 2;
+        var maxParallel = _replayOnly || string.Equals(_runtime.Status.ProviderId, "ollama", StringComparison.OrdinalIgnoreCase)
+            ? 1
+            : configuredParallel;
         using var sectionGate = new SemaphoreSlim(maxParallel, maxParallel);
         var consecutiveProviderFailures = 0;
         var completedSections = 0;

@@ -86,6 +86,7 @@ public sealed class DocumentWritingStage : IPipelineStage
     private readonly string _outputDirectory;
     private readonly IDocumentArtifactSink? _sink;
     private readonly TimeProvider _timeProvider;
+    private readonly int _maxConcurrentAiProducers;
 
     /// <summary>
     /// Initializes the stage.
@@ -95,12 +96,14 @@ public sealed class DocumentWritingStage : IPipelineStage
     /// <param name="outputDirectory">Folder the documents are written into.</param>
     /// <param name="sink">Optional live artifact receiver.</param>
     /// <param name="timeProvider">Time provider for artifact timestamps.</param>
+    /// <param name="maxConcurrentAiProducers">Maximum AI document producers allowed to run concurrently.</param>
     public DocumentWritingStage(
         IEnumerable<IDocumentProducer> producers,
         DocumentStageInputs inputs,
         string outputDirectory,
         IDocumentArtifactSink? sink = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        int maxConcurrentAiProducers = 1)
     {
         ArgumentNullException.ThrowIfNull(producers);
         ArgumentNullException.ThrowIfNull(inputs);
@@ -111,6 +114,7 @@ public sealed class DocumentWritingStage : IPipelineStage
         _outputDirectory = outputDirectory;
         _sink = sink;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _maxConcurrentAiProducers = Math.Max(1, maxConcurrentAiProducers);
     }
 
     /// <inheritdoc />
@@ -152,7 +156,7 @@ public sealed class DocumentWritingStage : IPipelineStage
 
         Directory.CreateDirectory(_outputDirectory);
 
-        using var aiGate = new SemaphoreSlim(1, 1);
+        using var aiGate = new SemaphoreSlim(_maxConcurrentAiProducers, _maxConcurrentAiProducers);
         var tasks = writeable.Select(producer => Task.Run(async () =>
         {
             if (cancellationToken.IsCancellationRequested)

@@ -209,27 +209,29 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             ? null
             : string.IsNullOrWhiteSpace(request.DatabaseName) ? request.Database.Database : request.DatabaseName;
 
-        var producers = new List<IDocumentProducer>
-        {
-            new ExporterDocumentProducer(1, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
-            new ExporterDocumentProducer(2, factStore, ledger, request.ProjectName, databaseForDocuments, TimeProvider.System, _entityCoverage, _diagramArtifacts),
-            new ExporterDocumentProducer(3, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
-            new ExporterDocumentProducer(4, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
-            new ExporterDocumentProducer(5, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
-            new ExporterDocumentProducer(15, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage)
-        };
-        foreach (var extraId in new[] { 6, 7, 8, 9, 13, 14 })
-        {
-            if (request.SelectedDocumentIds is null || request.SelectedDocumentIds.Contains(extraId))
-            {
-                producers.Add(new ExporterDocumentProducer(extraId, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage));
-            }
-        }
         var selectedAiDocument = request.SelectedDocumentIds is null
             || request.SelectedDocumentIds.Contains(10)
             || request.SelectedDocumentIds.Contains(11)
             || request.SelectedDocumentIds.Contains(12)
             || request.SelectedDocumentIds.Contains(16);
+        var maxConcurrentAiProducers = 1;
+        using var readCachedFactStore = new CachedReadOnlyFactStore(factStore);
+        var producers = new List<IDocumentProducer>
+        {
+            new ExporterDocumentProducer(1, readCachedFactStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(2, readCachedFactStore, ledger, request.ProjectName, databaseForDocuments, TimeProvider.System, _entityCoverage, _diagramArtifacts),
+            new ExporterDocumentProducer(3, readCachedFactStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(4, readCachedFactStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(5, readCachedFactStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
+            new ExporterDocumentProducer(15, readCachedFactStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage)
+        };
+        foreach (var extraId in new[] { 6, 7, 8, 9, 13, 14 })
+        {
+            if (request.SelectedDocumentIds is null || request.SelectedDocumentIds.Contains(extraId))
+            {
+                producers.Add(new ExporterDocumentProducer(extraId, readCachedFactStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage));
+            }
+        }
             if (selectedAiDocument)
         {
             var profileFile = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
@@ -238,6 +240,10 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             var userProfiles = new AppBrief.App.Services.UserProviderProfilesStore().Load();
             var profile = userProfiles.Profiles.FirstOrDefault(item => item.Id.Equals(profileId, StringComparison.OrdinalIgnoreCase))
                 ?? catalog.Get(profileId);
+            if (!string.Equals(profile.Id, "ollama", StringComparison.OrdinalIgnoreCase))
+            {
+                maxConcurrentAiProducers = 2;
+            }
             ProviderRuntime runtime;
             if (_providerRuntimeFactory is not null)
             {
@@ -316,6 +322,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 var router = new AiProviderRouter(
                     providers,
                     order,
+                    maxParallelism: 4,
                     candidateModelsByProvider: candidateModelsByProvider,
                     statusCallback: msg => _activeReporter?.ReportProgress(new RunProgressSnapshot("ai.router", 0, 0, msg)));
                 runtime = new ProviderRuntime(router, primaryRuntime.Status, primaryRuntime.DiscoverCapabilitiesAsync);
@@ -340,7 +347,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 }
             }
             producers.Add(new ProjectOverviewDocumentProducer(
-                factStore,
+                readCachedFactStore,
                 request.ProjectName,
                 StableProjectId(layout.RootDirectory),
                 layout.RootDirectory,
@@ -353,7 +360,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             {
                 producers.Add(new MultiSectionAiDocumentProducer(
                     documentNumber,
-                    factStore,
+                    readCachedFactStore,
                     request.ProjectName,
                     StableProjectId(layout.RootDirectory),
                     layout.RootDirectory,
@@ -380,12 +387,13 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             documentInputs,
             Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder),
             _sink,
-            TimeProvider.System);
+            TimeProvider.System,
+            maxConcurrentAiProducers);
         stages.Add(documentStage);
         if (!skipExtraction && _diagramArtifacts is not null)
         {
             stages.Add(new DiagramWritingStage(
-                factStore,
+                readCachedFactStore,
                 _diagramArtifacts,
                 request.ProjectName,
                 Path.Combine(layout.OutputsDirectory, DocumentWritingStage.RevisionFolder)));
@@ -502,6 +510,11 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
     private bool HasExistingExtractedFacts(RunRequest request)
     {
+        if (request.Database is not null)
+        {
+            return false;
+        }
+
         var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
         var snapshotPath = Path.Combine(layout.RootDirectory, "last-run-facts.json");
         if (!File.Exists(layout.FactStorePath) || !File.Exists(snapshotPath))
@@ -515,24 +528,39 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         }
 
         var snapshotUtc = File.GetLastWriteTimeUtc(snapshotPath);
+        var excludedDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "bin", "obj", ".git", "packages", "node_modules", ".vs" };
+        var stack = new Stack<string>();
+        stack.Push(request.SourceRoot);
         try
         {
-            foreach (var file in Directory.EnumerateFiles(request.SourceRoot, "*.*", SearchOption.AllDirectories))
+            while (stack.Count > 0)
             {
-                var ext = Path.GetExtension(file);
-                if (ext.Equals(".cs", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".vb", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".vbproj", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".sln", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".slnx", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".aspx", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".cshtml", StringComparison.OrdinalIgnoreCase)
-                    || ext.Equals(".config", StringComparison.OrdinalIgnoreCase))
+                var dir = stack.Pop();
+                foreach (var subDir in Directory.EnumerateDirectories(dir))
                 {
-                    if (File.GetLastWriteTimeUtc(file) > snapshotUtc)
+                    if (!excludedDirs.Contains(Path.GetFileName(subDir)))
                     {
-                        return false;
+                        stack.Push(subDir);
+                    }
+                }
+
+                foreach (var file in Directory.EnumerateFiles(dir))
+                {
+                    var ext = Path.GetExtension(file);
+                    if (ext.Equals(".cs", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".vb", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".vbproj", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".sln", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".slnx", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".aspx", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".cshtml", StringComparison.OrdinalIgnoreCase)
+                        || ext.Equals(".config", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (File.GetLastWriteTimeUtc(file) > snapshotUtc)
+                        {
+                            return false;
+                        }
                     }
                 }
             }
@@ -787,5 +815,47 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             }
         }
         return scores.Count > 0 ? Math.Round(scores.Average(), 2) : 100.0;
+    }
+
+    private sealed class CachedReadOnlyFactStore(IFactStore inner) : IFactStore
+    {
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<EntityType, Task<IReadOnlyList<Fact>>> _byType = new();
+
+        public ValueTask InitializeAsync(CancellationToken cancellationToken = default) => inner.InitializeAsync(cancellationToken);
+        public ValueTask SaveFactAsync(Fact fact, IEnumerable<Relationship>? relationships = null, CancellationToken cancellationToken = default) => inner.SaveFactAsync(fact, relationships, cancellationToken);
+        public ValueTask SaveBatchAsync(IEnumerable<(Fact Fact, IEnumerable<Relationship>? Relationships)> facts, CancellationToken cancellationToken = default) => inner.SaveBatchAsync(facts, cancellationToken);
+        public ValueTask<Fact?> GetFactByIdAsync(EntityId id, CancellationToken cancellationToken = default) => inner.GetFactByIdAsync(id, cancellationToken);
+
+        public async IAsyncEnumerable<Fact> QueryByTypeAsync(EntityType type, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            var task = _byType.GetOrAdd(type, t => LoadByTypeAsync(t, CancellationToken.None));
+            var items = await task.ConfigureAwait(false);
+            foreach (var item in items)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                yield return item;
+            }
+        }
+
+        private async Task<IReadOnlyList<Fact>> LoadByTypeAsync(EntityType type, CancellationToken cancellationToken)
+        {
+            var list = new List<Fact>();
+            await foreach (var fact in inner.QueryByTypeAsync(type, cancellationToken).ConfigureAwait(false))
+            {
+                list.Add(fact);
+            }
+            return list;
+        }
+
+        public IAsyncEnumerable<Fact> QueryByModuleAsync(string moduleName, CancellationToken cancellationToken = default) => inner.QueryByModuleAsync(moduleName, cancellationToken);
+        public IAsyncEnumerable<Fact> QueryByLayerAsync(FactKind kind, CancellationToken cancellationToken = default) => inner.QueryByLayerAsync(kind, cancellationToken);
+        public IAsyncEnumerable<Fact> QueryByFeatureAsync(string featureKey, CancellationToken cancellationToken = default) => inner.QueryByFeatureAsync(featureKey, cancellationToken);
+        public IAsyncEnumerable<Fact> QueryByTableAsync(string tableName, CancellationToken cancellationToken = default) => inner.QueryByTableAsync(tableName, cancellationToken);
+        public ValueTask<EntityId> EnsureUnresolvedAsync(EntityType expectedType, string naturalKey, string hintName, SourceLocation referencedFrom, string reason, CancellationToken cancellationToken = default) => inner.EnsureUnresolvedAsync(expectedType, naturalKey, hintName, referencedFrom, reason, cancellationToken);
+        public IAsyncEnumerable<Fact> QueryUnresolvedAsync(CancellationToken cancellationToken = default) => inner.QueryUnresolvedAsync(cancellationToken);
+        public IAsyncEnumerable<Relationship> QueryOutgoingRelationshipsAsync(EntityId sourceId, string? relationshipType = null, CancellationToken cancellationToken = default) => inner.QueryOutgoingRelationshipsAsync(sourceId, relationshipType, cancellationToken);
+        public IAsyncEnumerable<Relationship> QueryIncomingRelationshipsAsync(EntityId targetId, string? relationshipType = null, CancellationToken cancellationToken = default) => inner.QueryIncomingRelationshipsAsync(targetId, relationshipType, cancellationToken);
+        public void Dispose() { }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }
