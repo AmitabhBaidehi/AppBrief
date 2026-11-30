@@ -47,7 +47,7 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
         IEntityCoverageLedger? mentionLedger = null,
         IDiagramArtifactService? diagramArtifacts = null)
     {
-        if (documentNumber is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 14 or 15))
+        if (documentNumber is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 13 or 14 or 15))
         {
             throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, "Unsupported deterministic document number.");
         }
@@ -73,6 +73,7 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
             7 => BusinessRulesCatalogGenerator.DocumentTitle,
             8 => DataFlowAndCrudGenerator.DocumentTitle,
             9 => BusinessProcessFlowsGenerator.DocumentTitle,
+            13 => TestDocumentationGenerator.DocumentTitle,
             14 => TraceabilityMatrixDocumentGenerator.DocumentTitle,
             15 => GapsAndRisksGenerator.DocumentTitle,
             _ => throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, null)
@@ -179,6 +180,10 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
                     .ConfigureAwait(false);
             case 9:
                 return await new BusinessProcessFlowsGenerator(_factStore, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 13:
+                return await new TestDocumentationGenerator(_factStore, _timeProvider)
                     .BuildDocumentAsync(_projectName, Revision, cancellationToken)
                     .ConfigureAwait(false);
             case 14:
