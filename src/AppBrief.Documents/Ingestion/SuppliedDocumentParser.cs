@@ -58,7 +58,9 @@ public static class SuppliedDocumentParser
                 ".XLSX" => ParseXlsx(filePath, entry.OriginalFileName, ext),
                 ".PPTX" => ParsePptx(filePath, entry.OriginalFileName, ext),
                 ".VSDX" => ParseVsdx(filePath, entry.OriginalFileName, ext),
+                ".DRAWIO" => ParseDrawIo(filePath, entry.OriginalFileName, ext),
                 ".PDF" => ParsePdfMetadata(filePath, entry.OriginalFileName, ext),
+                ".DOC" or ".VSD" => new ParsedSuppliedDocument(entry.OriginalFileName, ext, false, string.Empty, Array.Empty<string>(), $"Legacy binary {ext} format is not supported directly; convert to {(ext == ".DOC" ? ".docx" : ".vsdx")} first."),
                 _ => new ParsedSuppliedDocument(entry.OriginalFileName, ext, false, $"Binary/image asset ({info.Length:N0} bytes).", Array.Empty<string>(), "Text extraction is not supported for this binary/image format.")
             };
         }
@@ -192,6 +194,30 @@ public static class SuppliedDocumentParser
             if (sections.Count >= MaxSections) break;
         }
         var summary = sections.Count > 0 ? string.Join(" | ", sections.Take(5)) : "Visio diagram with no shape text.";
+        return new ParsedSuppliedDocument(name, ext, true, summary, sections);
+    }
+
+    private static ParsedSuppliedDocument ParseDrawIo(string path, string name, string ext)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+        using var reader = XmlReader.Create(stream, settings);
+        var doc = new XmlDocument { XmlResolver = null };
+        doc.Load(reader);
+        var sections = new List<string>();
+        var cells = doc.SelectNodes("//mxCell[@value]");
+        if (cells is not null)
+        {
+            foreach (XmlNode cell in cells)
+            {
+                var raw = cell.Attributes?["value"]?.Value?.Trim();
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                var masked = SecretMasker.Mask(raw);
+                sections.Add(masked);
+                if (sections.Count >= MaxSections) break;
+            }
+        }
+        var summary = sections.Count > 0 ? string.Join(" | ", sections.Take(5)) : "draw.io diagram with no cell labels.";
         return new ParsedSuppliedDocument(name, ext, true, summary, sections);
     }
 
