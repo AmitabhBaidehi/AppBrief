@@ -104,8 +104,10 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
             try
             {
                 await PaceAsync(cancellationToken).ConfigureAwait(false);
+                using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                attemptCts.CancelAfter(TimeSpan.FromSeconds(90));
                 using var message = CreateRequest(request, model, key, validationErrors);
-                using var response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                using var response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, attemptCts.Token).ConfigureAwait(false);
                 if (IsTransient(response.StatusCode) && canRetry)
                 {
                     await DelayForRetryAsync(response.Headers.RetryAfter, attempt, response.StatusCode == HttpStatusCode.TooManyRequests, cancellationToken).ConfigureAwait(false);
@@ -115,14 +117,14 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
                 if (!response.IsSuccessStatusCode)
                 {
                     var status = (int)response.StatusCode;
-                    var detail = await ReadErrorDetailAsync(response, key, cancellationToken).ConfigureAwait(false);
+                    var detail = await ReadErrorDetailAsync(response, key, attemptCts.Token).ConfigureAwait(false);
                     var description = string.IsNullOrEmpty(detail)
                         ? $"Provider request failed with HTTP {status}."
                         : $"Provider request failed with HTTP {status}: {detail}";
                     return Failure($"HTTP_{status}", description, model);
                 }
 
-                return await ParseResponseAsync(response, _profile.Id, model, cancellationToken).ConfigureAwait(false);
+                return await ParseResponseAsync(response, _profile.Id, model, attemptCts.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && canRetry)
             {

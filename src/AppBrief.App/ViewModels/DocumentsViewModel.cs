@@ -377,7 +377,11 @@ public sealed partial class DocumentsViewModel : ObservableObject
             return;
         }
         ProjectOverviewResult = "Generating AI documents…";
-        ProjectOverviewRequested?.Invoke(this, new RunRequestedEventArgs(request with { SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 } }));
+        ProjectOverviewRequested?.Invoke(this, new RunRequestedEventArgs(request with
+        {
+            SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 },
+            SkipExtractionIfFactsExist = true
+        }));
     }
 
     public void CompleteProjectOverview(bool runSucceeded)

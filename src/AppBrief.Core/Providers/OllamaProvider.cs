@@ -71,11 +71,13 @@ public sealed class OllamaProvider : ITextGenerationProvider
                     format = "json",
                     options = new { temperature = request.Temperature, num_predict = request.MaxOutputTokens, num_ctx = _profile.NumContext ?? Math.Clamp(Math.Max(_profile.MaxInputTokens, 4096) + request.MaxOutputTokens, 8192, 12288) }
                 };
+                using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                attemptCts.CancelAfter(TimeSpan.FromSeconds(180));
                 using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(_profile.BaseUrl.AbsoluteUri.TrimEnd('/') + "/api/chat", UriKind.Absolute))
                 {
                     Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")
                 };
-                using var response = await _httpClient.SendAsync(message, cancellationToken).ConfigureAwait(false);
+                using var response = await _httpClient.SendAsync(message, attemptCts.Token).ConfigureAwait(false);
                 if ((response.StatusCode == System.Net.HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500) && transientRetries == 0)
                 {
                     await DelayForRetryAsync(response.Headers.RetryAfter, cancellationToken).ConfigureAwait(false);
@@ -88,8 +90,8 @@ public sealed class OllamaProvider : ITextGenerationProvider
                     return Failed($"HTTP_{(int)response.StatusCode}", $"Ollama request failed with HTTP {(int)response.StatusCode}.", model, started);
                 }
 
-                await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-                using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+                await using var stream = await response.Content.ReadAsStreamAsync(attemptCts.Token).ConfigureAwait(false);
+                using var document = await JsonDocument.ParseAsync(stream, cancellationToken: attemptCts.Token).ConfigureAwait(false);
                 var root = document.RootElement;
                 if (!root.TryGetProperty("message", out var resultMessage) || !resultMessage.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.String)
                 {

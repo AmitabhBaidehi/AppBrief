@@ -199,12 +199,14 @@ public sealed class SqliteFactStore : IFactStore
         // MARKER: WINNER_SELECTION_SQL_START
         const string sql = """
             WITH RankedProvenance AS (
-                SELECT *,
+                SELECT p.*,
                        ROW_NUMBER() OVER (
-                           PARTITION BY entity_id
-                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                           PARTITION BY p.entity_id
+                           ORDER BY p.layer DESC, p.confidence ASC, IFNULL(p.file_path, '') ASC, IFNULL(p.line_number, -1) ASC, IFNULL(p.database_object, '') ASC, IFNULL(p.document_location, '') ASC, p.extraction_method ASC
                        ) as rn
-                FROM provenances
+                FROM provenances p
+                JOIN entities e_filter ON e_filter.id = p.entity_id
+                WHERE e_filter.entity_type = @entityType
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
                    p.layer, p.confidence, p.extraction_method, p.run_version, p.source_hash,
@@ -576,12 +578,14 @@ public sealed class SqliteFactStore : IFactStore
         // MARKER: WINNER_SELECTION_SQL_START
         const string sql = """
             WITH RankedProvenance AS (
-                SELECT *,
+                SELECT p.*,
                        ROW_NUMBER() OVER (
-                           PARTITION BY entity_id
-                           ORDER BY layer DESC, confidence ASC, IFNULL(file_path, '') ASC, IFNULL(line_number, -1) ASC, IFNULL(database_object, '') ASC, IFNULL(document_location, '') ASC, extraction_method ASC
+                           PARTITION BY p.entity_id
+                           ORDER BY p.layer DESC, p.confidence ASC, IFNULL(p.file_path, '') ASC, IFNULL(p.line_number, -1) ASC, IFNULL(p.database_object, '') ASC, IFNULL(p.document_location, '') ASC, p.extraction_method ASC
                        ) as rn
-                FROM provenances
+                FROM provenances p
+                JOIN entities e_filter ON e_filter.id = p.entity_id
+                WHERE e_filter.entity_type = @entityType
             )
             SELECT e.id, e.entity_type, e.natural_key, e.name, e.display_data_json,
                    p.layer, p.confidence, p.extraction_method, p.run_version, p.source_hash,

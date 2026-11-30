@@ -36,6 +36,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
     private readonly ProviderRuntime _runtime;
     private readonly string _modelTag;
     private readonly bool _replayOnly;
+    private readonly bool _useWarmCache;
     private readonly TimeProvider _timeProvider;
     private readonly IDiagramArtifactService? _diagramArtifacts;
 
@@ -48,7 +49,8 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         string? modelTag = null,
         bool replayOnly = false,
         TimeProvider? timeProvider = null,
-        IDiagramArtifactService? diagramArtifacts = null)
+        IDiagramArtifactService? diagramArtifacts = null,
+        bool useWarmCache = false)
     {
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
         _projectName = projectName;
@@ -57,6 +59,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         _runtime = runtime;
         _modelTag = modelTag ?? runtime.Status.ModelTag;
         _replayOnly = replayOnly;
+        _useWarmCache = useWarmCache;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _diagramArtifacts = diagramArtifacts;
     }
@@ -139,36 +142,62 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         }
         else
         {
-            var prompt = BuildPrompt(bundle);
-            var request = new GenerationRequest(_projectId, bundle.BundleId, SectionId, prompt, 4096, "AISectionOutput", _modelTag);
-            try
+            if (_useWarmCache && File.Exists(cachePath))
             {
-                generation = await _runtime.Provider.GenerateAsync(request, cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException)
-            {
-                unavailableReason = "provider request failed";
-            }
-            if (unavailableReason is null && (generation is null || !generation.Success || string.IsNullOrWhiteSpace(generation.OutputJson)))
-                unavailableReason = generation?.ErrorCode ?? "provider unavailable";
-            else if (unavailableReason is null && generation is not null)
-            {
-                var citations = new CitationValidator(new ContractSchemaValidator());
-                var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
-                var valid = citations.ValidateJson(generation.OutputJson!, bundle, records, new Dictionary<string, ClaimRecord>(), out var normalized);
-                citationResult = valid;
-                if (normalized is null || valid.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
-                    unavailableReason = "provider output was rejected";
-                else
+                try
                 {
-                    output = normalized;
-                    cachedAt = _timeProvider.GetUtcNow();
-                    var entry = new CacheEntry(generation.ProviderName, generation.ModelTag, cachedAt, generation.InputTokens, generation.OutputTokens, source, SecretMasker.Mask(generation.OutputJson!));
-                    await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
+                    var entry = ContractJsonSerializer.Deserialize<CacheEntry>(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
+                    var citations = new CitationValidator(new ContractSchemaValidator());
+                    var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
+                    var valid = citations.ValidateJson(entry.OutputJson, bundle, records, new Dictionary<string, ClaimRecord>(), out var normalized);
+                    if (normalized is not null && !valid.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
+                    {
+                        output = normalized;
+                        citationResult = valid;
+                        generation = new GenerationResult(true, entry.OutputJson, null, null, entry.InputTokens, entry.OutputTokens, null, entry.Provider, entry.Model, "cached");
+                        cachedAt = entry.Timestamp;
+                        source = "Cached";
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+                {
+                    // Cache miss or corrupt entry: fall through to live generation.
+                }
+            }
+
+            if (output is null)
+            {
+                var prompt = BuildPrompt(bundle);
+                var request = new GenerationRequest(_projectId, bundle.BundleId, SectionId, prompt, 4096, "AISectionOutput", _modelTag);
+                try
+                {
+                    generation = await _runtime.Provider.GenerateAsync(request, cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException)
+                {
+                    unavailableReason = "provider request failed";
+                }
+                if (unavailableReason is null && (generation is null || !generation.Success || string.IsNullOrWhiteSpace(generation.OutputJson)))
+                    unavailableReason = generation?.ErrorCode ?? "provider unavailable";
+                else if (unavailableReason is null && generation is not null)
+                {
+                    var citations = new CitationValidator(new ContractSchemaValidator());
+                    var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
+                    var valid = citations.ValidateJson(generation.OutputJson!, bundle, records, new Dictionary<string, ClaimRecord>(), out var normalized);
+                    citationResult = valid;
+                    if (normalized is null || valid.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
+                        unavailableReason = "provider output was rejected";
+                    else
+                    {
+                        output = normalized;
+                        cachedAt = _timeProvider.GetUtcNow();
+                        var entry = new CacheEntry(generation.ProviderName, generation.ModelTag, cachedAt, generation.InputTokens, generation.OutputTokens, source, SecretMasker.Mask(generation.OutputJson!));
+                        await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
+                    }
                 }
             }
         }

@@ -47,6 +47,9 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     private HttpClient? _providerHttpClient;
     private IDocumentArtifactSink? _sink;
     private IRunProgressReporter? _activeReporter;
+    private string? _cachedSourceRoot;
+    private CodeStageSelection? _cachedCodeStages;
+    private bool _skipExtractionForPlan;
     private bool _disposed;
 
     /// <summary>
@@ -88,11 +91,14 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         ArgumentNullException.ThrowIfNull(request);
 
         _request = request;
+        _cachedSourceRoot = null;
+        _cachedCodeStages = null;
+        _skipExtractionForPlan = request.SkipExtractionIfFactsExist && HasExistingExtractedFacts(request.WorkspaceRoot);
         var steps = new List<PlanStep>();
 
-        if (!string.IsNullOrWhiteSpace(request.SourceRoot))
+        if (!_skipExtractionForPlan && !string.IsNullOrWhiteSpace(request.SourceRoot))
         {
-            var codeStages = DetectCodeStages(request.SourceRoot);
+            var codeStages = GetCodeStages(request.SourceRoot);
             var csharpStepId = new StepId("code.csharp");
             steps.Add(new PlanStep(new StepId("code.inventory"), new StageId(CodeInventoryStage.StageName), PipelineLayer.L0Inventory, Array.Empty<StepId>()));
             steps.Add(new PlanStep(csharpStepId, new StageId(CSharpExtractorStage.StageName), PipelineLayer.L1FactExtraction, new[] { new StepId("code.inventory") }));
@@ -114,7 +120,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             }
         }
 
-        if (request.Database is not null)
+        if (!_skipExtractionForPlan && request.Database is not null)
         {
             steps.Add(new PlanStep(new StepId("db.catalog"), new StageId("extractors.database.catalog"), PipelineLayer.L1FactExtraction, Array.Empty<StepId>()));
             steps.Add(new PlanStep(new StepId("db.modules"), new StageId(DatabaseModuleParsingStage.StageName), PipelineLayer.L1FactExtraction, new[] { new StepId("db.catalog") }));
@@ -122,12 +128,12 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         }
 
         var projectSettings = _workspace.ReadProjectFile(request.WorkspaceRoot);
-        if (projectSettings.SuppliedDocuments is { Count: > 0 })
+        if (!_skipExtractionForPlan && projectSettings.SuppliedDocuments is { Count: > 0 })
         {
             steps.Add(new PlanStep(new StepId("documents.supplied.parse"), new StageId(SuppliedDocumentParsingStage.StageName), PipelineLayer.L1FactExtraction, Array.Empty<StepId>()));
         }
 
-        if (steps.Count == 0)
+        if (!_skipExtractionForPlan && steps.Count == 0)
         {
             throw new InvalidOperationException("There is nothing to analyse. What to do: add a source folder or a database on the Inputs screen.");
         }
@@ -137,7 +143,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             new StageId(DocumentWritingStage.StageName),
             PipelineLayer.L3Writing,
             steps.Select(step => step.Id).ToList()));
-        if (_diagramArtifacts is not null)
+        if (!_skipExtractionForPlan && _diagramArtifacts is not null)
         {
             steps.Add(new PlanStep(
                 new StepId("diagrams.write"),
@@ -161,9 +167,10 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         var ledger = _coverageLedger!;
         var stages = new List<IPipelineStage>();
 
-        if (!string.IsNullOrWhiteSpace(request.SourceRoot))
+        var skipExtraction = _skipExtractionForPlan;
+        if (!skipExtraction && !string.IsNullOrWhiteSpace(request.SourceRoot))
         {
-            var codeStages = DetectCodeStages(request.SourceRoot);
+            var codeStages = GetCodeStages(request.SourceRoot);
             stages.Add(new CodeInventoryStage(factStore, ledger, request.SourceRoot));
             stages.Add(new CSharpExtractorStage(factStore, ledger, request.SourceRoot));
             if (codeStages.HasWebForms)
@@ -184,7 +191,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             }
         }
 
-        if (request.Database is not null)
+        if (!skipExtraction && request.Database is not null)
         {
             var databaseName = string.IsNullOrWhiteSpace(request.DatabaseName) ? request.Database.Database : request.DatabaseName;
             stages.Add(new DatabaseCatalogExtractorStage(new SqlServerCatalogDataSource(request.Database), factStore, request.Database.Server, databaseName));
@@ -194,7 +201,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
         var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
         var projectSettings = _workspace.ReadProjectFile(request.WorkspaceRoot);
-        if (projectSettings.SuppliedDocuments is { Count: > 0 })
+        if (!skipExtraction && projectSettings.SuppliedDocuments is { Count: > 0 })
         {
             stages.Add(new SuppliedDocumentParsingStage(factStore, ledger, layout.RootDirectory, projectSettings.SuppliedDocuments));
         }
@@ -340,7 +347,8 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 runtime,
                 projectSettings.ProviderModelTag,
                 projectSettings.AiReplayOnly,
-                diagramArtifacts: _diagramArtifacts));
+                diagramArtifacts: _diagramArtifacts,
+                useWarmCache: true));
             foreach (var documentNumber in new[] { 10, 11, 12 })
             {
                 producers.Add(new MultiSectionAiDocumentProducer(
@@ -352,7 +360,8 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     runtime,
                     projectSettings.ProviderModelTag,
                     projectSettings.AiReplayOnly,
-                    diagramArtifacts: _diagramArtifacts));
+                    diagramArtifacts: _diagramArtifacts,
+                    useWarmCache: true));
             }
         }
         if (request.SelectedDocumentIds is not null)
@@ -373,7 +382,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             _sink,
             TimeProvider.System);
         stages.Add(documentStage);
-        if (_diagramArtifacts is not null)
+        if (!skipExtraction && _diagramArtifacts is not null)
         {
             stages.Add(new DiagramWritingStage(
                 factStore,
@@ -478,6 +487,25 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     }
 
     private sealed record CodeStageSelection(bool HasWebForms, bool HasMvcCore, bool HasSharePoint, bool HasWebServices);
+
+    private CodeStageSelection GetCodeStages(string sourceRoot)
+    {
+        if (_cachedCodeStages is not null && string.Equals(_cachedSourceRoot, sourceRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            return _cachedCodeStages;
+        }
+
+        _cachedSourceRoot = sourceRoot;
+        _cachedCodeStages = DetectCodeStages(sourceRoot);
+        return _cachedCodeStages;
+    }
+
+    private bool HasExistingExtractedFacts(string workspaceRoot)
+    {
+        var layout = _workspace.OpenWorkspace(workspaceRoot);
+        return File.Exists(layout.FactStorePath)
+            && File.Exists(Path.Combine(layout.RootDirectory, "last-run-facts.json"));
+    }
 
     private static CodeStageSelection DetectCodeStages(string sourceRoot)
     {

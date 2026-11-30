@@ -38,6 +38,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
     private readonly ProviderRuntime _runtime;
     private readonly string _modelTag;
     private readonly bool _replayOnly;
+    private readonly bool _useWarmCache;
     private readonly TimeProvider _timeProvider;
     private readonly IReadOnlyList<SectionPlan> _plans;
     private readonly IDiagramArtifactService? _diagramArtifacts;
@@ -52,7 +53,8 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         string? modelTag = null,
         bool replayOnly = false,
         TimeProvider? timeProvider = null,
-        IDiagramArtifactService? diagramArtifacts = null)
+        IDiagramArtifactService? diagramArtifacts = null,
+        bool useWarmCache = false)
     {
         if (documentNumber is not (10 or 11 or 12)) throw new ArgumentOutOfRangeException(nameof(documentNumber));
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
@@ -62,6 +64,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
         _modelTag = modelTag ?? runtime.Status.ModelTag;
         _replayOnly = replayOnly;
+        _useWarmCache = useWarmCache;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _diagramArtifacts = diagramArtifacts;
         DocumentNumber = documentNumber;
@@ -89,67 +92,84 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
-        var sections = new List<DocumentSection>();
-        var runs = new List<SectionRun>();
+        var sectionResults = new SectionRun[_plans.Count];
+        var builtSections = new DocumentSection[_plans.Count];
         var cacheDirectory = Path.Combine(_workspaceRoot, "outputs", "ai-cache");
         Directory.CreateDirectory(cacheDirectory);
 
+        var maxParallel = _replayOnly || string.Equals(_runtime.Status.ProviderId, "ollama", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+        using var sectionGate = new SemaphoreSlim(maxParallel, maxParallel);
         var consecutiveProviderFailures = 0;
-        for (var index = 0; index < _plans.Count; index++)
+        var completedSections = 0;
+
+        var sectionTasks = Enumerable.Range(0, _plans.Count).Select(index => Task.Run(async () =>
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var plan = _plans[index];
-            progress?.ReportProgress(new RunProgressSnapshot(
-                DocumentWritingStage.StageName,
-                index,
-                _plans.Count,
-                $"{Title}: section {index + 1} of {_plans.Count} — {plan.Title}"));
-            var selected = facts.Where(plan.SelectFact).ToArray();
-            var bundle = BuildBundle(selected, plan, _runtime.Status.MaxInputTokens);
-            var skipLiveAi = consecutiveProviderFailures >= 2
-                || (_runtime.Provider is AiProviderRouter router && router.GetTelemetry() is { SucceededRequests: 0, FailedRequests: >= 2 });
-            if (!skipLiveAi && selected.Length > bundle.Facts.Count)
+            await sectionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
             {
-                var overflowClaims = await ChunkedContextSummarizer.SummarizeOverflowAsync(
-                    selected, bundle, _runtime, _projectId, _modelTag, cacheDirectory, _replayOnly, progress, cancellationToken)
-                    .ConfigureAwait(false);
-                if (overflowClaims.Count > 0)
+                cancellationToken.ThrowIfCancellationRequested();
+                var plan = _plans[index];
+                progress?.ReportProgress(new RunProgressSnapshot(
+                    DocumentWritingStage.StageName,
+                    Volatile.Read(ref completedSections),
+                    _plans.Count,
+                    $"{Title}: section {index + 1} of {_plans.Count} — {plan.Title}"));
+                var selected = facts.Where(plan.SelectFact).ToArray();
+                var bundle = BuildBundle(selected, plan, _runtime.Status.MaxInputTokens);
+                var skipLiveAi = Volatile.Read(ref consecutiveProviderFailures) >= 2
+                    || (_runtime.Provider is AiProviderRouter router && router.GetTelemetry() is { SucceededRequests: 0, FailedRequests: >= 2 });
+                if (!skipLiveAi && selected.Length > bundle.Facts.Count)
                 {
-                    var trimmedFacts = bundle.Facts.ToList();
-                    var trimmedClaims = overflowClaims.ToList();
-                    var candidate = bundle with { Claims = trimmedClaims };
-                    while (trimmedFacts.Count > 1 && EstimatePromptTokens(candidate, plan) > _runtime.Status.MaxInputTokens)
+                    var overflowClaims = await ChunkedContextSummarizer.SummarizeOverflowAsync(
+                        selected, bundle, _runtime, _projectId, _modelTag, cacheDirectory, _replayOnly, progress, cancellationToken)
+                        .ConfigureAwait(false);
+                    if (overflowClaims.Count > 0)
                     {
-                        trimmedFacts.RemoveAt(trimmedFacts.Count - 1);
-                        candidate = candidate with
+                        var trimmedFacts = bundle.Facts.ToList();
+                        var trimmedClaims = overflowClaims.ToList();
+                        var candidate = bundle with { Claims = trimmedClaims };
+                        while (trimmedFacts.Count > 1 && EstimatePromptTokens(candidate, plan) > _runtime.Status.MaxInputTokens)
                         {
-                            Facts = trimmedFacts,
-                            AllowedFactIds = trimmedFacts.Select(f => f.FactId).ToArray()
-                        };
+                            trimmedFacts.RemoveAt(trimmedFacts.Count - 1);
+                            candidate = candidate with
+                            {
+                                Facts = trimmedFacts,
+                                AllowedFactIds = trimmedFacts.Select(f => f.FactId).ToArray()
+                            };
+                        }
+                        while (trimmedClaims.Count > 0 && EstimatePromptTokens(candidate, plan) > _runtime.Status.MaxInputTokens)
+                        {
+                            trimmedClaims.RemoveAt(trimmedClaims.Count - 1);
+                            candidate = candidate with { Claims = trimmedClaims };
+                        }
+                        bundle = candidate;
                     }
-                    while (trimmedClaims.Count > 0 && EstimatePromptTokens(candidate, plan) > _runtime.Status.MaxInputTokens)
-                    {
-                        trimmedClaims.RemoveAt(trimmedClaims.Count - 1);
-                        candidate = candidate with { Claims = trimmedClaims };
-                    }
-                    bundle = candidate;
                 }
+                var cachePath = Path.Combine(cacheDirectory, CacheKey(plan, bundle) + ".json");
+                var result = skipLiveAi && !_replayOnly && !File.Exists(cachePath)
+                    ? new SectionRun(plan, bundle, "Fallback", "AI providers unavailable after repeated failures; deterministic facts used.", null, null, null, 0, selected)
+                    : await GenerateSectionAsync(plan, bundle, selected, cachePath, cancellationToken).ConfigureAwait(false);
+                if (result.Output is not null)
+                {
+                    Interlocked.Exchange(ref consecutiveProviderFailures, 0);
+                }
+                else if (!_replayOnly)
+                {
+                    Interlocked.Increment(ref consecutiveProviderFailures);
+                }
+                builtSections[index] = BuildSection(plan, bundle, selected, result);
+                sectionResults[index] = result;
+                Interlocked.Increment(ref completedSections);
             }
-            var cachePath = Path.Combine(cacheDirectory, CacheKey(plan, bundle) + ".json");
-            var result = skipLiveAi && !_replayOnly && !File.Exists(cachePath)
-                ? new SectionRun(plan, bundle, "Fallback", "AI providers unavailable after repeated failures; deterministic facts used.", null, null, null, 0, selected)
-                : await GenerateSectionAsync(plan, bundle, selected, cachePath, cancellationToken).ConfigureAwait(false);
-            if (result.Output is not null)
+            finally
             {
-                consecutiveProviderFailures = 0;
+                sectionGate.Release();
             }
-            else if (!_replayOnly)
-            {
-                consecutiveProviderFailures++;
-            }
-            sections.Add(BuildSection(plan, bundle, selected, result));
-            runs.Add(result);
-        }
+        }, cancellationToken)).ToArray();
+
+        await Task.WhenAll(sectionTasks).ConfigureAwait(false);
+        var sections = builtSections.ToList();
+        var runs = sectionResults.ToList();
 
         cancellationToken.ThrowIfCancellationRequested();
         if (_diagramArtifacts is not null)
@@ -296,33 +316,56 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
         else
         {
-            var prompt = BuildPrompt(plan, bundle);
-            try
+            if (_useWarmCache && File.Exists(cachePath))
             {
-                generation = await _runtime.Provider.GenerateAsync(new GenerationRequest(
-                    _projectId, bundle.BundleId, plan.SectionId, prompt, 4096, "AISectionOutput", _modelTag), cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-            catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException)
-            {
-                reason = "provider request failed";
+                try
+                {
+                    var entry = ContractJsonSerializer.Deserialize<SectionCacheEntry>(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
+                    var cachedValidation = Validate(entry.OutputJson, bundle, selected, out var cachedOutput);
+                    if (cachedOutput is not null && !cachedValidation.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
+                    {
+                        output = cachedOutput;
+                        validation = cachedValidation;
+                        generation = new GenerationResult(true, entry.OutputJson, null, null, entry.InputTokens, entry.OutputTokens, null, entry.Provider, entry.Model, "cached");
+                        source = CacheSource;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException)
+                {
+                    // Cache miss or corrupt entry: fall through to live generation.
+                }
             }
 
-            if (reason is null && (generation is null || !generation.Success || string.IsNullOrWhiteSpace(generation.OutputJson)))
-                reason = generation?.ErrorCode ?? "provider unavailable";
-            else if (reason is null && generation?.OutputJson is { } json)
+            if (output is null)
             {
-                validation = Validate(json, bundle, selected, out output);
-                if (output is null || validation.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid)) reason = "provider output was rejected";
-                else
+                var prompt = BuildPrompt(plan, bundle);
+                try
                 {
-                    var safeJson = SecretMasker.Mask(json);
-                    var entry = new SectionCacheEntry(generation.ProviderName, generation.ModelTag, generation.InputTokens, generation.OutputTokens, safeJson);
-                    await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
-                    if (!string.Equals(safeJson, json, StringComparison.Ordinal))
+                    generation = await _runtime.Provider.GenerateAsync(new GenerationRequest(
+                        _projectId, bundle.BundleId, plan.SectionId, prompt, 4096, "AISectionOutput", _modelTag), cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+                catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException)
+                {
+                    reason = "provider request failed";
+                }
+
+                if (reason is null && (generation is null || !generation.Success || string.IsNullOrWhiteSpace(generation.OutputJson)))
+                    reason = generation?.ErrorCode ?? "provider unavailable";
+                else if (reason is null && generation?.OutputJson is { } json)
+                {
+                    validation = Validate(json, bundle, selected, out output);
+                    if (output is null || validation.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid)) reason = "provider output was rejected";
+                    else
                     {
-                        output = ContractJsonSerializer.Deserialize<AISectionOutput>(safeJson);
-                        validation = Validate(safeJson, bundle, selected, out output);
+                        var safeJson = SecretMasker.Mask(json);
+                        var entry = new SectionCacheEntry(generation.ProviderName, generation.ModelTag, generation.InputTokens, generation.OutputTokens, safeJson);
+                        await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
+                        if (!string.Equals(safeJson, json, StringComparison.Ordinal))
+                        {
+                            output = ContractJsonSerializer.Deserialize<AISectionOutput>(safeJson);
+                            validation = Validate(safeJson, bundle, selected, out output);
+                        }
                     }
                 }
             }

@@ -91,6 +91,7 @@ public sealed partial class MainShellViewModel : ObservableObject
     [ObservableProperty]
     private string _screenSubtitle = string.Empty;
 
+
     [ObservableProperty]
     private NavigationItem? _selectedItem;
 
@@ -105,6 +106,118 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isMascotExpanded;
+
+    /// <summary>Window width used to pick the wide, medium or compact chrome.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCompactLayout))]
+    [NotifyPropertyChangedFor(nameof(IsWideChrome))]
+    private double _layoutWidth = 1440d;
+
+    /// <summary>Gets a value indicating whether the window is in the compact layout (below 960 px).</summary>
+    public bool IsCompactLayout => LayoutWidth < 960d;
+
+    /// <summary>Gets a value indicating whether the top bar can show every status pill (1280 px and wider).</summary>
+    public bool IsWideChrome => LayoutWidth >= 1280d;
+
+    /// <summary>Gets a value indicating whether the Inputs step is showing; its read-only badge sits in the page header.</summary>
+    public bool IsInputsScreen => SelectedItem?.Screen == AppScreen.Inputs;
+
+    /// <summary>Gets a value indicating whether the Documents screen is showing.</summary>
+    public bool IsDocumentsScreen => SelectedItem?.Screen == AppScreen.Documents;
+
+    /// <summary>
+    /// Records the current window width so the shell can adapt between wide, medium and compact.
+    /// </summary>
+    /// <param name="width">Window width in device-independent pixels.</param>
+    public void UpdateLayoutWidth(double width)
+    {
+        if (double.IsNaN(width) || width <= 0)
+        {
+            return;
+        }
+
+        LayoutWidth = width;
+    }
+
+    /// <summary>Gets a value indicating whether the Scout dock is shown.</summary>
+    public bool IsMascotVisible
+    {
+        get => Mascot.IsVisible;
+        set
+        {
+            if (Mascot.IsVisible == value)
+            {
+                return;
+            }
+
+            Mascot.IsVisible = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsMascotHidden));
+            if (!value)
+            {
+                IsMascotExpanded = false;
+            }
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether Scout is hidden; setting it to true hides the dock.</summary>
+    public bool IsMascotHidden
+    {
+        get => !IsMascotVisible;
+        set
+        {
+            if (value)
+            {
+                IsMascotVisible = false;
+            }
+        }
+    }
+
+    /// <summary>Gets the compact two-word status shown in the floating dock.</summary>
+    public string MascotStatusShort => Mascot.CurrentState switch
+    {
+        MascotState.Scanning => "Scanning...",
+        MascotState.Generating => "Generating...",
+        MascotState.Success => "All ready",
+        MascotState.Warning => "Needs attention",
+        _ => Inputs.CanRun ? "Ready to scan" : "Needs input"
+    };
+
+    /// <summary>Gets the contextual tip for the current step, unless the mascot has its own message.</summary>
+    public string MascotTip => Mascot.CurrentTooltip ?? SelectedItem?.Screen switch
+    {
+        AppScreen.AnalysisPlan => AnalysisPlan.MascotSummary,
+        AppScreen.LiveRun => "Stages update here as each one finishes. You can pause at any time.",
+        AppScreen.Documents => "Open a document to preview it, or export the pack when it looks right.",
+        AppScreen.Settings => "Choose a provider and where results are saved. Nothing is sent without consent.",
+        _ => Inputs.CanRun
+            ? "Inputs are valid. Continue to the analysis plan when you are ready."
+            : "Connect a database or scan a source folder to unlock the run."
+    };
+
+    /// <summary>Gets the label of the single contextual quick action in the Scout popover.</summary>
+    public string MascotActionText => Inputs.CanRun ? "Review analysis plan" : "Fix missing input";
+
+    /// <summary>Gets the project switcher label, falling back to "Projects" when none is open.</summary>
+    public string ProjectSwitcherLabel => string.IsNullOrWhiteSpace(Inputs.ProjectName)
+        ? "Projects"
+        : Inputs.ProjectName.Trim();
+
+    [RelayCommand]
+    private void ShowMascot() => IsMascotVisible = true;
+
+    [RelayCommand]
+    private void RunMascotAction()
+    {
+        if (Inputs.CanRun)
+        {
+            ShowAnalysisPlan();
+        }
+        else
+        {
+            GoToInputs();
+        }
+    }
 
     [RelayCommand]
     private void ToggleMascotExpanded()
@@ -166,6 +279,10 @@ public sealed partial class MainShellViewModel : ObservableObject
         LiveRun = liveRun;
         Documents = documents;
         Mascot = mascot;
+        if (mascot is INotifyPropertyChanged notifier)
+        {
+            notifier.PropertyChanged += OnMascotChanged;
+        }
         NavItems = new ObservableCollection<NavigationItem>
         {
             new(1, AppScreen.Inputs, "Inputs"),
@@ -179,8 +296,10 @@ public sealed partial class MainShellViewModel : ObservableObject
         Inputs.ContinueRequested += (_, _) => ShowAnalysisPlan();
         AnalysisPlan.RunRequested += (_, e) => _ = StartRunAsync(e.Request);
         Documents.ProjectOverviewRequested += (_, e) => _ = StartProjectOverviewAsync(e.Request);
+        Documents.AnalysisPlanRequested += (_, _) => SelectedItem = NavItems[1];
         AnalysisPlan.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
         liveRun.BackToInputsRequested += (_, _) => SelectedItem = NavItems[0];
+        liveRun.DocumentsRequested += (_, _) => SelectedItem = NavItems[3];
 
         SelectedItem = NavItems[0];
         UpdateStepStates();
@@ -299,7 +418,11 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     private async Task StartProjectOverviewAsync(RunRequest request)
     {
-        await StartRunAsync(request with { SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 } }).ConfigureAwait(true);
+        await StartRunAsync(request with
+        {
+            SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 },
+            SkipExtractionIfFactsExist = true
+        }).ConfigureAwait(true);
         SelectedItem = NavItems[3];
     }
 
@@ -351,6 +474,9 @@ public sealed partial class MainShellViewModel : ObservableObject
                 ScreenTitle = "Analysis plan";
                 ScreenSubtitle = "What the run will cover, based on the inputs that are valid now.";
                 CurrentContent = AnalysisPlan;
+                Mascot.SetState(
+                    AnalysisPlan.HasUsableInput ? MascotState.Idle : MascotState.Warning,
+                    AnalysisPlan.MascotSummary);
                 break;
             case AppScreen.LiveRun:
                 ScreenTitle = "Live run";
@@ -360,17 +486,87 @@ public sealed partial class MainShellViewModel : ObservableObject
             case AppScreen.Documents:
                 Documents.Refresh();
                 ScreenTitle = "Documents";
-                ScreenSubtitle = "Every document and diagram the pack can contain, and the documents you supply for it.";
+                ScreenSubtitle = "Every document and diagram the pack can contain, and the deliverables generated for this project.";
                 CurrentContent = Documents;
                 break;
             case AppScreen.Settings:
                 Inputs.LoadProviderModels();
                 ScreenTitle = "Settings";
-                ScreenSubtitle = "Choose how AppBrief uses providers and project data.";
-                CurrentContent = new SettingsPageViewModel(Inputs);
+                ScreenSubtitle = "Choose how AppBrief uses AI providers and handles project data.";
+                CurrentContent = new SettingsPageViewModel(Inputs, Mascot);
                 break;
             default:
                 break;
+        }
+
+        OnPropertyChanged(nameof(IsInputsScreen));
+        OnPropertyChanged(nameof(IsDocumentsScreen));
+        OnPropertyChanged(nameof(MascotTip));
+        if (value.Screen == AppScreen.Inputs)
+        {
+            UpdateScoutForInputs();
+        }
+
+        if (value.Screen != AppScreen.Inputs && Mascot.CurrentState == MascotState.Success)
+        {
+            Mascot.SetState(MascotState.Idle);
+        }
+    }
+
+    private void UpdateScoutForInputs()
+    {
+        if (LiveRun.RunState == AppRunState.Scanning)
+        {
+            return;
+        }
+
+        if (Inputs.IsScanning)
+        {
+            Mascot.SetState(MascotState.Scanning, "Scanning the source folder. Results appear as soon as it finishes.");
+            return;
+        }
+
+        if (Inputs.IsTestingConnection)
+        {
+            Mascot.SetState(MascotState.Scanning, "Testing the database connection.");
+            return;
+        }
+
+        if (Inputs.ConnectionFailed)
+        {
+            Mascot.SetState(MascotState.Warning, "The database connection failed. Check the server and sign-in details.");
+            OnPropertyChanged(nameof(MascotStatusShort));
+            OnPropertyChanged(nameof(MascotTip));
+            return;
+        }
+
+        if (Inputs.CanRun)
+        {
+            Mascot.SetState(MascotState.Success, "Inputs are valid. Ready for the analysis plan.");
+        }
+        else if (Mascot.CurrentState is MascotState.Success or MascotState.Warning)
+        {
+            Mascot.SetState(MascotState.Idle);
+        }
+
+        OnPropertyChanged(nameof(MascotStatusShort));
+        OnPropertyChanged(nameof(MascotTip));
+    }
+
+    private void OnMascotChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        _ = sender;
+
+        if (e.PropertyName is nameof(IMascotService.CurrentState) or nameof(IMascotService.CurrentTooltip))
+        {
+            OnPropertyChanged(nameof(MascotStatusShort));
+            OnPropertyChanged(nameof(MascotTip));
+        }
+
+        if (e.PropertyName is nameof(IMascotService.IsVisible))
+        {
+            OnPropertyChanged(nameof(IsMascotVisible));
+            OnPropertyChanged(nameof(IsMascotHidden));
         }
     }
 
@@ -381,11 +577,24 @@ public sealed partial class MainShellViewModel : ObservableObject
         if (e.PropertyName is nameof(InputsViewModel.CanRun) or nameof(InputsViewModel.HasScanResults))
         {
             UpdateStepStates();
+            OnPropertyChanged(nameof(MascotStatusShort));
+            OnPropertyChanged(nameof(MascotTip));
+            OnPropertyChanged(nameof(MascotActionText));
+        }
+
+        if (IsInputsScreen && e.PropertyName is nameof(InputsViewModel.IsScanning)
+            or nameof(InputsViewModel.IsTestingConnection)
+            or nameof(InputsViewModel.CanRun)
+            or nameof(InputsViewModel.ConnectionSucceeded)
+            or nameof(InputsViewModel.ConnectionFailed))
+        {
+            UpdateScoutForInputs();
         }
 
         if (e.PropertyName is nameof(InputsViewModel.ProjectName))
         {
             OnPropertyChanged(nameof(Breadcrumb));
+            OnPropertyChanged(nameof(ProjectSwitcherLabel));
         }
 
         if (e.PropertyName is nameof(InputsViewModel.AiSettingsMessage) &&

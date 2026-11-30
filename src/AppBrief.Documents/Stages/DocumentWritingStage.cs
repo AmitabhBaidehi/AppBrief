@@ -182,11 +182,6 @@ public sealed class DocumentWritingStage : IPipelineStage
                 }
 
                 _sink?.Publish(artifact);
-
-                if (isAiProducer)
-                {
-                    await Task.Delay(TimeSpan.FromMilliseconds(350), _timeProvider, cancellationToken).ConfigureAwait(false);
-                }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

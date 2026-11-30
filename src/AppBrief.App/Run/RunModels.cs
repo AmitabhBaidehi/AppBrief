@@ -15,13 +15,15 @@ namespace AppBrief.App.Run;
 /// <param name="Database">Database options, when a connection was tested.</param>
 /// <param name="DatabaseName">Database chosen for the run.</param>
 /// <param name="SelectedDocumentIds">Documents selected for this run; null preserves the all-supported default for existing callers.</param>
+/// <param name="SkipExtractionIfFactsExist">When true and the workspace already has extracted facts, skips L0-L2 extraction stages.</param>
 public sealed record RunRequest(
     string WorkspaceRoot,
     string ProjectName,
     string? SourceRoot,
     SqlConnectionOptions? Database,
     string? DatabaseName,
-    IReadOnlySet<int>? SelectedDocumentIds = null);
+    IReadOnlySet<int>? SelectedDocumentIds = null,
+    bool SkipExtractionIfFactsExist = false);
 
 /// <summary>
 /// Overall run state exposed for later UI features such as a status companion (hook only).
