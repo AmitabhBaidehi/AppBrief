@@ -288,11 +288,16 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                     queueRow.Status = "Completed";
                 }
 
-                var next = Queue.FirstOrDefault(row => row.IsQueued);
-                if (next is not null)
+                if (Queue.All(row => !row.IsGenerating))
                 {
-                    next.Status = "Generating";
+                    var next = Queue.FirstOrDefault(row => row.IsQueued);
+                    if (next is not null)
+                    {
+                        next.Status = "Generating";
+                    }
                 }
+
+                AddLog("Documents", LiveLogSeverity.Info, $"Completed {artifact.Title}.");
 
                 OnPropertyChanged(nameof(CompletedDocumentCount));
                 OnPropertyChanged(nameof(CompletedDocumentsText));
@@ -678,6 +683,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                 if (parts.Length == 2)
                 {
                     ActiveAiModelText = $"AI: {parts[0]} · {parts[1]}";
+                    AddLog("AI", LiveLogSeverity.Info, $"Waiting for {parts[0]} ({parts[1]})…");
                 }
             }
             else if (msg.StartsWith("FAILOVER:", StringComparison.Ordinal))
@@ -733,6 +739,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         }
         if (itemChanged && string.Equals(snapshot.StageName, DocumentWritingStage.StageName, StringComparison.Ordinal))
         {
+            MarkActiveAiQueueRow(snapshot.CurrentItem!);
             AddLog(row.Name, LiveLogSeverity.Info, snapshot.CurrentItem!);
         }
     }
@@ -823,6 +830,25 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                     : matches.Any(row => row.Status == StepStatus.Running)
                         ? "Running"
                         : "Queued";
+        }
+    }
+
+    private void MarkActiveAiQueueRow(string currentItem)
+    {
+        var activeNumber = currentItem.StartsWith("Reverse-engineered SRS", StringComparison.OrdinalIgnoreCase) ? 10
+            : currentItem.StartsWith("High-Level Design", StringComparison.OrdinalIgnoreCase) ? 11
+            : currentItem.StartsWith("Low-Level Design", StringComparison.OrdinalIgnoreCase) ? 12
+            : currentItem.StartsWith("Project Overview", StringComparison.OrdinalIgnoreCase) ? 16
+            : 0;
+
+        if (activeNumber == 0)
+        {
+            return;
+        }
+
+        foreach (var row in Queue.Where(r => r.Number == activeNumber && r.IsQueued))
+        {
+            row.Status = "Generating";
         }
     }
 
