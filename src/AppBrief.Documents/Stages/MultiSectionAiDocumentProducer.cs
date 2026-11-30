@@ -107,7 +107,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
             var selected = facts.Where(plan.SelectFact).ToArray();
             var bundle = BuildBundle(selected, plan, _runtime.Status.MaxInputTokens);
             var skipLiveAi = consecutiveProviderFailures >= 2
-                || (_runtime.Provider is AiProviderRouter router && router.GetTelemetry() is { SucceededRequests: 0, FailedRequests: >= 3 });
+                || (_runtime.Provider is AiProviderRouter router && router.GetTelemetry() is { SucceededRequests: 0, FailedRequests: >= 2 });
             if (!skipLiveAi && selected.Length > bundle.Facts.Count)
             {
                 var overflowClaims = await ChunkedContextSummarizer.SummarizeOverflowAsync(
@@ -219,9 +219,16 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         foreach (var (heading, graph) in candidates)
         {
             if (graph.Nodes.Count == 0) continue;
-            var artifact = await _diagramArtifacts.RenderAsync(graph, cancellationToken).ConfigureAwait(false);
-            elements.Add(new HeadingElement(heading, 2));
-            elements.Add(new DiagramImageElement(artifact, graph.Title));
+            try
+            {
+                var artifact = await _diagramArtifacts.RenderAsync(graph, cancellationToken).ConfigureAwait(false);
+                elements.Add(new HeadingElement(heading, 2));
+                elements.Add(new DiagramImageElement(artifact, graph.Title));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+            {
+                // Keep producing the document even if an individual diagram fails to render.
+            }
         }
 
         return elements.Count > 0 ? new DocumentSection("Architecture and Flow Diagrams", elements) : null;

@@ -314,6 +314,12 @@ public sealed class AiProviderRouter : ITextGenerationProvider
             return;
         }
 
+        if (IsRequestTooLarge(result))
+        {
+            _cooldownUntilUtc[CooldownKey(providerId, modelTag)] = now.AddSeconds(15);
+            return;
+        }
+
         if (IsProviderWideFailure(errorCode))
         {
             _providerCooldownUntilUtc[providerId] = now.AddSeconds(errorCode == "HTTP_429" ? 60 : 30);
@@ -334,6 +340,10 @@ public sealed class AiProviderRouter : ITextGenerationProvider
             || message.Contains("context length", StringComparison.OrdinalIgnoreCase)
             || message.Contains("maximum context", StringComparison.OrdinalIgnoreCase)
             || message.Contains("reduce your message", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("reduce the length", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("token limit", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("exceeds the maximum", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("max_tokens", StringComparison.OrdinalIgnoreCase)
             || message.Contains("tokens per minute", StringComparison.OrdinalIgnoreCase));
 
     private static string DescribeFailure(GenerationResult result)

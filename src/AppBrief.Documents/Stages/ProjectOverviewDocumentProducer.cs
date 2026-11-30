@@ -132,6 +132,11 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
             }
             else unavailableReason = "replay cache miss";
         }
+        else if (_runtime.Provider is AiProviderRouter router && router.GetTelemetry() is { SucceededRequests: 0, FailedRequests: >= 2 } && !File.Exists(cachePath))
+        {
+            source = "Fallback";
+            unavailableReason = "AI providers unavailable after repeated failures; deterministic facts used.";
+        }
         else
         {
             var prompt = BuildPrompt(bundle);
@@ -209,17 +214,31 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         var contextGraph = await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         if (contextGraph.Nodes.Count > 0)
         {
-            var artifact = await _diagramArtifacts.RenderAsync(contextGraph, cancellationToken).ConfigureAwait(false);
-            elements.Add(new HeadingElement("System Context", 2));
-            elements.Add(new DiagramImageElement(artifact, $"{_projectName} System Context"));
+            try
+            {
+                var artifact = await _diagramArtifacts.RenderAsync(contextGraph, cancellationToken).ConfigureAwait(false);
+                elements.Add(new HeadingElement("System Context", 2));
+                elements.Add(new DiagramImageElement(artifact, $"{_projectName} System Context"));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+            {
+                // Keep producing Project Overview even if a diagram fails to render.
+            }
         }
 
         var depGraph = await RecoveryDiagramBuilder.BuildComponentDependencyAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         if (depGraph.Nodes.Count > 0)
         {
-            var artifact = await _diagramArtifacts.RenderAsync(depGraph, cancellationToken).ConfigureAwait(false);
-            elements.Add(new HeadingElement("Component Dependencies", 2));
-            elements.Add(new DiagramImageElement(artifact, $"{_projectName} Component Dependency"));
+            try
+            {
+                var artifact = await _diagramArtifacts.RenderAsync(depGraph, cancellationToken).ConfigureAwait(false);
+                elements.Add(new HeadingElement("Component Dependencies", 2));
+                elements.Add(new DiagramImageElement(artifact, $"{_projectName} Component Dependency"));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+            {
+                // Keep producing Project Overview even if a diagram fails to render.
+            }
         }
 
         return elements.Count > 0 ? new DocumentSection("Architecture Diagrams", elements) : null;
