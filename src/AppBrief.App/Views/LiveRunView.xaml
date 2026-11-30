@@ -353,7 +353,8 @@
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  VirtualizingPanel.IsVirtualizing="True"
-                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.VirtualizationMode="Standard"
+                                 VirtualizingPanel.ScrollUnit="Pixel"
                                  Visibility="{Binding IsLogExpanded, Converter={StaticResource BooleanToVisibility}}"
                                  AutomationProperties.Name="Live activity log">
                             <ListBox.ItemContainerStyle>

@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using AppBrief.App.ViewModels;
 
 namespace AppBrief.App.Views;
@@ -12,6 +13,7 @@ namespace AppBrief.App.Views;
 public partial class LiveRunView : UserControl
 {
     private INotifyCollectionChanged? _observedLog;
+    private bool _autoScrollQueued;
 
     /// <summary>
     /// Initializes the view.
@@ -67,6 +69,7 @@ public partial class LiveRunView : UserControl
 
     private void UnhookLog()
     {
+        _autoScrollQueued = false;
         if (_observedLog is not null)
         {
             _observedLog.CollectionChanged -= OnLogChanged;
@@ -76,10 +79,28 @@ public partial class LiveRunView : UserControl
 
     private void OnLogChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (DataContext is LiveRunViewModel { IsAutoScrollEnabled: true } && LogScroll is { IsVisible: true } && LogScroll.Items.Count > 0)
+        if (e.Action != NotifyCollectionChangedAction.Add)
         {
-            LogScroll.ScrollIntoView(LogScroll.Items[^1]);
+            return;
         }
+
+        if (DataContext is not LiveRunViewModel { IsAutoScrollEnabled: true }
+            || LogScroll is not { IsVisible: true }
+            || _autoScrollQueued)
+        {
+            return;
+        }
+
+        _autoScrollQueued = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            _autoScrollQueued = false;
+            if (DataContext is LiveRunViewModel { IsAutoScrollEnabled: true }
+                && LogScroll is { IsVisible: true, Items.Count: > 0 })
+            {
+                LogScroll.ScrollIntoView(LogScroll.Items[^1]);
+            }
+        });
     }
 
     private void UpdateLayoutMode()
