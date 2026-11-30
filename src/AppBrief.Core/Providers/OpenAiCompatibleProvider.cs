@@ -105,7 +105,7 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
             {
                 await PaceAsync(cancellationToken).ConfigureAwait(false);
                 using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                attemptCts.CancelAfter(TimeSpan.FromSeconds(90));
+                attemptCts.CancelAfter(TimeSpan.FromSeconds(180));
                 using var message = CreateRequest(request, model, key, validationErrors);
                 using var response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, attemptCts.Token).ConfigureAwait(false);
                 if (IsTransient(response.StatusCode) && canRetry)

@@ -72,7 +72,7 @@ public sealed class OllamaProvider : ITextGenerationProvider
                     options = new { temperature = request.Temperature, num_predict = request.MaxOutputTokens, num_ctx = _profile.NumContext ?? Math.Clamp(Math.Max(_profile.MaxInputTokens, 4096) + request.MaxOutputTokens, 8192, 12288) }
                 };
                 using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                attemptCts.CancelAfter(TimeSpan.FromSeconds(180));
+                attemptCts.CancelAfter(TimeSpan.FromSeconds(480));
                 using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(_profile.BaseUrl.AbsoluteUri.TrimEnd('/') + "/api/chat", UriKind.Absolute))
                 {
                     Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")

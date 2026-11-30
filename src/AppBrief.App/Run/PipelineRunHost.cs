@@ -93,7 +93,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         _request = request;
         _cachedSourceRoot = null;
         _cachedCodeStages = null;
-        _skipExtractionForPlan = request.SkipExtractionIfFactsExist && HasExistingExtractedFacts(request.WorkspaceRoot);
+        _skipExtractionForPlan = request.SkipExtractionIfFactsExist && HasExistingExtractedFacts(request);
         var steps = new List<PlanStep>();
 
         if (!_skipExtractionForPlan && !string.IsNullOrWhiteSpace(request.SourceRoot))
@@ -500,11 +500,49 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         return _cachedCodeStages;
     }
 
-    private bool HasExistingExtractedFacts(string workspaceRoot)
+    private bool HasExistingExtractedFacts(RunRequest request)
     {
-        var layout = _workspace.OpenWorkspace(workspaceRoot);
-        return File.Exists(layout.FactStorePath)
-            && File.Exists(Path.Combine(layout.RootDirectory, "last-run-facts.json"));
+        var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
+        var snapshotPath = Path.Combine(layout.RootDirectory, "last-run-facts.json");
+        if (!File.Exists(layout.FactStorePath) || !File.Exists(snapshotPath))
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(request.SourceRoot) || !Directory.Exists(request.SourceRoot))
+        {
+            return true;
+        }
+
+        var snapshotUtc = File.GetLastWriteTimeUtc(snapshotPath);
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(request.SourceRoot, "*.*", SearchOption.AllDirectories))
+            {
+                var ext = Path.GetExtension(file);
+                if (ext.Equals(".cs", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".vb", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".vbproj", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".sln", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".slnx", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".aspx", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".cshtml", StringComparison.OrdinalIgnoreCase)
+                    || ext.Equals(".config", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (File.GetLastWriteTimeUtc(file) > snapshotUtc)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private static CodeStageSelection DetectCodeStages(string sourceRoot)

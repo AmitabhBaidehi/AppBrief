@@ -266,7 +266,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
             if (EstimateTokens(included, projectId, plan, maxInputTokens) > maxInputTokens)
             {
                 included.RemoveAt(included.Count - 1);
-                if (included.Count > 0 && ++consecutiveOverBudget >= 5)
+                if (included.Count > 0 && ++consecutiveOverBudget >= 20)
                 {
                     break;
                 }
