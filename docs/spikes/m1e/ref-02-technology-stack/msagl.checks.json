@@ -2,9 +2,9 @@
   "IsSuccess": true,
   "Findings": [],
   "Metrics": {
-    "EdgeCrossings": 12,
-    "TotalBends": 60,
+    "EdgeCrossings": 11,
+    "TotalBends": 62,
     "AspectRatio": 0.92,
-    "LayoutTimeMs": 1120.1285
+    "LayoutTimeMs": 245.1696
   }
 }

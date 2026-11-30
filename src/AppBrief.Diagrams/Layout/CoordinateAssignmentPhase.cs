@@ -15,7 +15,7 @@ public static class CoordinateAssignmentPhase
         double minNodeSpacing = 28.0,
         double layerSpacing = 55.0)
     {
-        double headerMarginY = 85.0; // Margin for Title and Caption
+        double headerMarginY = 100.0; // Margin for Title, Caption, and top routing gutter
         double marginX = 35.0;
 
         if (direction == DiagramDirection.TopToBottom)

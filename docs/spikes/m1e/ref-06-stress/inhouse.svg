@@ -1,4 +1,4 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="1921.00" height="972.00" viewBox="0 0 1921.00 972.00">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1921.00" height="987.00" viewBox="0 0 1921.00 987.00">
   <title>Complex Dependency and Cyclic Flow Stress Diagram</title>
   <desc>Stress evaluation diagram with 25 nodes including 8-edge fan-in and fan-out hubs.</desc>
   <defs>
@@ -10,172 +10,172 @@
   <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Complex Dependency and Cyclic Flow Stress Diagram</text>
   <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Stress test fixture evaluating cycles, multi-edge fan-in/fan-out, and 60+ character node titles.</text>
   <g id="shape_n_cyc_1" data-role="node" data-id="n_cyc_1">
-    <rect x="35.00" y="85.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoopController</text>
-    <text data-role="node-text" x="47.00" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="38.00" lengthAdjust="spacingAndGlyphs">Alpha</text>
+    <rect x="35.00" y="100.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoopController</text>
+    <text data-role="node-text" x="47.00" y="132.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="38.00" lengthAdjust="spacingAndGlyphs">Alpha</text>
   </g>
   <g id="shape_n_cyc_2" data-role="node" data-id="n_cyc_2">
-    <rect x="355.00" y="85.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="367.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoopController</text>
-    <text data-role="node-text" x="367.00" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="30.00" lengthAdjust="spacingAndGlyphs">Beta</text>
+    <rect x="355.00" y="100.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="367.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoopController</text>
+    <text data-role="node-text" x="367.00" y="132.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="30.00" lengthAdjust="spacingAndGlyphs">Beta</text>
   </g>
   <g id="shape_n_cyc_3" data-role="node" data-id="n_cyc_3">
-    <rect x="675.00" y="85.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="687.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoopController</text>
-    <text data-role="node-text" x="687.00" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="50.00" lengthAdjust="spacingAndGlyphs">Gamma</text>
+    <rect x="675.00" y="100.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="687.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">CyclicStateFeedbackLoopController</text>
+    <text data-role="node-text" x="687.00" y="132.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="50.00" lengthAdjust="spacingAndGlyphs">Gamma</text>
   </g>
   <g id="shape_n_mid_b" data-role="node" data-id="n_mid_b">
-    <rect x="1003.50" y="85.00" width="248.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="1015.50" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">MessageEnrichmentAndMetadata</text>
-    <text data-role="node-text" x="1015.50" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="127.00" lengthAdjust="spacingAndGlyphs">AttachmentService</text>
+    <rect x="1003.50" y="100.00" width="248.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="1015.50" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">MessageEnrichmentAndMetadata</text>
+    <text data-role="node-text" x="1015.50" y="132.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="127.00" lengthAdjust="spacingAndGlyphs">AttachmentService</text>
   </g>
   <g id="shape_n_hub_out" data-role="node" data-id="n_hub_out">
-    <rect x="1315.00" y="85.00" width="256.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="1327.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="228.00" lengthAdjust="spacingAndGlyphs">UnifiedDownstreamDispatchBroker</text>
-    <text data-role="node-text" x="1327.00" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="207.00" lengthAdjust="spacingAndGlyphs">DistributingProcessedMessages</text>
+    <rect x="1315.00" y="100.00" width="256.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="1327.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="228.00" lengthAdjust="spacingAndGlyphs">UnifiedDownstreamDispatchBroker</text>
+    <text data-role="node-text" x="1327.00" y="132.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="207.00" lengthAdjust="spacingAndGlyphs">DistributingProcessedMessages</text>
   </g>
   <g id="shape_n_dst_1" data-role="node" data-id="n_dst_1">
-    <rect x="1641.00" y="85.00" width="230.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="1653.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="202.00" lengthAdjust="spacingAndGlyphs">PersistentAuditArchiveStorage</text>
-    <text data-role="node-text" x="1653.00" y="117.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="101.00" lengthAdjust="spacingAndGlyphs">ContainerTable</text>
+    <rect x="1641.00" y="100.00" width="230.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="1653.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="202.00" lengthAdjust="spacingAndGlyphs">PersistentAuditArchiveStorage</text>
+    <text data-role="node-text" x="1653.00" y="132.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="101.00" lengthAdjust="spacingAndGlyphs">ContainerTable</text>
   </g>
   <g id="shape_n_iso" data-role="node" data-id="n_iso">
-    <rect x="46.00" y="169.00" width="243.00" height="56.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="58.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="215.00" lengthAdjust="spacingAndGlyphs">IsolatedStandaloneConfiguration</text>
-    <text data-role="node-text" x="58.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="89.00" lengthAdjust="spacingAndGlyphs">RegistryStore</text>
+    <rect x="46.00" y="184.00" width="243.00" height="56.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="58.00" y="200.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="215.00" lengthAdjust="spacingAndGlyphs">IsolatedStandaloneConfiguration</text>
+    <text data-role="node-text" x="58.00" y="216.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="89.00" lengthAdjust="spacingAndGlyphs">RegistryStore</text>
   </g>
   <g id="shape_n_hub_in" data-role="node" data-id="n_hub_in">
-    <rect x="367.00" y="169.00" width="241.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="379.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="213.00" lengthAdjust="spacingAndGlyphs">CentralizedEventDistributionHub</text>
-    <text data-role="node-text" x="379.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">ReceivingUpstreamNotifications</text>
+    <rect x="367.00" y="184.00" width="241.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="379.00" y="200.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="213.00" lengthAdjust="spacingAndGlyphs">CentralizedEventDistributionHub</text>
+    <text data-role="node-text" x="379.00" y="216.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">ReceivingUpstreamNotifications</text>
   </g>
   <g id="shape_n_mid_a" data-role="node" data-id="n_mid_a">
-    <rect x="689.00" y="169.00" width="237.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="701.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="209.00" lengthAdjust="spacingAndGlyphs">PayloadSanitizationAndSchema</text>
-    <text data-role="node-text" x="701.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">ValidationModule</text>
+    <rect x="689.00" y="184.00" width="237.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="701.00" y="200.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="209.00" lengthAdjust="spacingAndGlyphs">PayloadSanitizationAndSchema</text>
+    <text data-role="node-text" x="701.00" y="216.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">ValidationModule</text>
   </g>
   <g id="shape_n_mid_c" data-role="node" data-id="n_mid_c">
-    <rect x="995.00" y="169.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="1007.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">TransientDeadLetterQueueRecovery</text>
-    <text data-role="node-text" x="1007.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="64.00" lengthAdjust="spacingAndGlyphs">Processor</text>
+    <rect x="995.00" y="184.00" width="265.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="1007.00" y="200.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="237.00" lengthAdjust="spacingAndGlyphs">TransientDeadLetterQueueRecovery</text>
+    <text data-role="node-text" x="1007.00" y="216.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="64.00" lengthAdjust="spacingAndGlyphs">Processor</text>
   </g>
   <g id="shape_n_dst_2" data-role="node" data-id="n_dst_2">
-    <rect x="1636.00" y="169.00" width="240.00" height="56.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
-    <text data-role="node-text" x="1648.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">RealTimeNotificationWebsocket</text>
-    <text data-role="node-text" x="1648.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="110.00" lengthAdjust="spacingAndGlyphs">PushBroadcaster</text>
+    <rect x="1636.00" y="184.00" width="240.00" height="56.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="1648.00" y="200.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">RealTimeNotificationWebsocket</text>
+    <text data-role="node-text" x="1648.00" y="216.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="110.00" lengthAdjust="spacingAndGlyphs">PushBroadcaster</text>
   </g>
   <g id="shape_n_src_1" data-role="node" data-id="n_src_1">
-    <rect x="36.00" y="253.00" width="263.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="48.00" y="269.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="235.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestionChannel</text>
-    <text data-role="node-text" x="48.00" y="285.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="38.00" lengthAdjust="spacingAndGlyphs">Alpha</text>
+    <rect x="36.00" y="268.00" width="263.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="48.00" y="284.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="235.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestionChannel</text>
+    <text data-role="node-text" x="48.00" y="300.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="38.00" lengthAdjust="spacingAndGlyphs">Alpha</text>
   </g>
   <g id="shape_n_dst_3" data-role="node" data-id="n_dst_3">
-    <rect x="1629.50" y="253.00" width="253.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="1641.50" y="269.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="225.00" lengthAdjust="spacingAndGlyphs">PaymentSettlementClearingHouse</text>
-    <text data-role="node-text" x="1641.50" y="285.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">IntegrationEndpoint</text>
+    <rect x="1629.50" y="268.00" width="253.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="1641.50" y="284.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="225.00" lengthAdjust="spacingAndGlyphs">PaymentSettlementClearingHouse</text>
+    <text data-role="node-text" x="1641.50" y="300.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">IntegrationEndpoint</text>
   </g>
   <g id="shape_n_src_2" data-role="node" data-id="n_src_2">
-    <rect x="36.00" y="337.00" width="263.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="48.00" y="353.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="235.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestionChannel</text>
-    <text data-role="node-text" x="48.00" y="369.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="30.00" lengthAdjust="spacingAndGlyphs">Beta</text>
+    <rect x="36.00" y="352.00" width="263.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="48.00" y="368.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="235.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestionChannel</text>
+    <text data-role="node-text" x="48.00" y="384.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="30.00" lengthAdjust="spacingAndGlyphs">Beta</text>
   </g>
   <g id="shape_n_dst_4" data-role="node" data-id="n_dst_4">
-    <rect x="1645.50" y="337.00" width="221.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="1657.50" y="353.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="193.00" lengthAdjust="spacingAndGlyphs">WarehouseRoboticFulfillment</text>
-    <text data-role="node-text" x="1657.50" y="369.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="140.00" lengthAdjust="spacingAndGlyphs">InstructionDispatcher</text>
+    <rect x="1645.50" y="352.00" width="221.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="1657.50" y="368.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="193.00" lengthAdjust="spacingAndGlyphs">WarehouseRoboticFulfillment</text>
+    <text data-role="node-text" x="1657.50" y="384.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="140.00" lengthAdjust="spacingAndGlyphs">InstructionDispatcher</text>
   </g>
   <g id="shape_n_src_3" data-role="node" data-id="n_src_3">
-    <rect x="36.00" y="421.00" width="263.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="48.00" y="437.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="235.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestionChannel</text>
-    <text data-role="node-text" x="48.00" y="453.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="50.00" lengthAdjust="spacingAndGlyphs">Gamma</text>
+    <rect x="36.00" y="436.00" width="263.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="48.00" y="452.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="235.00" lengthAdjust="spacingAndGlyphs">ExternalTelemetryIngestionChannel</text>
+    <text data-role="node-text" x="48.00" y="468.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="50.00" lengthAdjust="spacingAndGlyphs">Gamma</text>
   </g>
   <g id="shape_n_dst_5" data-role="node" data-id="n_dst_5">
-    <rect x="1627.50" y="421.00" width="257.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="1639.50" y="437.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="229.00" lengthAdjust="spacingAndGlyphs">CustomerRelationshipManagement</text>
-    <text data-role="node-text" x="1639.50" y="453.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="112.00" lengthAdjust="spacingAndGlyphs">SyncTaskWorker</text>
+    <rect x="1627.50" y="436.00" width="257.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="1639.50" y="452.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="229.00" lengthAdjust="spacingAndGlyphs">CustomerRelationshipManagement</text>
+    <text data-role="node-text" x="1639.50" y="468.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="112.00" lengthAdjust="spacingAndGlyphs">SyncTaskWorker</text>
   </g>
   <g id="shape_n_src_4" data-role="node" data-id="n_src_4">
-    <rect x="58.00" y="505.00" width="219.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="70.00" y="521.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="191.00" lengthAdjust="spacingAndGlyphs">InternalDatabaseChangeData</text>
-    <text data-role="node-text" x="70.00" y="537.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="154.00" lengthAdjust="spacingAndGlyphs">CaptureListenerService</text>
+    <rect x="58.00" y="520.00" width="219.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="70.00" y="536.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="191.00" lengthAdjust="spacingAndGlyphs">InternalDatabaseChangeData</text>
+    <text data-role="node-text" x="70.00" y="552.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="154.00" lengthAdjust="spacingAndGlyphs">CaptureListenerService</text>
   </g>
   <g id="shape_n_dst_6" data-role="node" data-id="n_dst_6">
-    <rect x="1636.00" y="505.00" width="240.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="1648.00" y="521.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">MachineLearningFraudDetection</text>
-    <text data-role="node-text" x="1648.00" y="537.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">ScoringServicePipe</text>
+    <rect x="1636.00" y="520.00" width="240.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="1648.00" y="536.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="212.00" lengthAdjust="spacingAndGlyphs">MachineLearningFraudDetection</text>
+    <text data-role="node-text" x="1648.00" y="552.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">ScoringServicePipe</text>
   </g>
   <g id="shape_n_src_5" data-role="node" data-id="n_src_5">
-    <rect x="41.00" y="589.00" width="253.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="53.00" y="605.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="225.00" lengthAdjust="spacingAndGlyphs">ScheduledBatchReconciliationJob</text>
-    <text data-role="node-text" x="53.00" y="621.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="74.00" lengthAdjust="spacingAndGlyphs">TriggerUnit</text>
+    <rect x="41.00" y="604.00" width="253.00" height="56.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="53.00" y="620.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="225.00" lengthAdjust="spacingAndGlyphs">ScheduledBatchReconciliationJob</text>
+    <text data-role="node-text" x="53.00" y="636.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="74.00" lengthAdjust="spacingAndGlyphs">TriggerUnit</text>
   </g>
   <g id="shape_n_dst_7" data-role="node" data-id="n_dst_7">
-    <rect x="1645.00" y="589.00" width="222.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="1657.00" y="605.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="194.00" lengthAdjust="spacingAndGlyphs">OperationalMetricsDashboard</text>
-    <text data-role="node-text" x="1657.00" y="621.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="122.00" lengthAdjust="spacingAndGlyphs">AggregationCache</text>
+    <rect x="1645.00" y="604.00" width="222.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="1657.00" y="620.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="194.00" lengthAdjust="spacingAndGlyphs">OperationalMetricsDashboard</text>
+    <text data-role="node-text" x="1657.00" y="636.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="122.00" lengthAdjust="spacingAndGlyphs">AggregationCache</text>
   </g>
   <g id="shape_n_src_6" data-role="node" data-id="n_src_6">
-    <rect x="38.00" y="673.00" width="259.00" height="56.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
-    <text data-role="node-text" x="50.00" y="689.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="231.00" lengthAdjust="spacingAndGlyphs">UserInterfaceEventStreamProducer</text>
-    <text data-role="node-text" x="50.00" y="705.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">GatewayEndpoint</text>
+    <rect x="38.00" y="688.00" width="259.00" height="56.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="50.00" y="704.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="231.00" lengthAdjust="spacingAndGlyphs">UserInterfaceEventStreamProducer</text>
+    <text data-role="node-text" x="50.00" y="720.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="115.00" lengthAdjust="spacingAndGlyphs">GatewayEndpoint</text>
   </g>
   <g id="shape_n_dst_8" data-role="node" data-id="n_dst_8">
-    <rect x="1626.00" y="673.00" width="260.00" height="56.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="1638.00" y="689.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="232.00" lengthAdjust="spacingAndGlyphs">DisasterRecoverySecondaryCluster</text>
-    <text data-role="node-text" x="1638.00" y="705.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="106.00" lengthAdjust="spacingAndGlyphs">ReplicationFeed</text>
+    <rect x="1626.00" y="688.00" width="260.00" height="56.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="1638.00" y="704.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="232.00" lengthAdjust="spacingAndGlyphs">DisasterRecoverySecondaryCluster</text>
+    <text data-role="node-text" x="1638.00" y="720.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="106.00" lengthAdjust="spacingAndGlyphs">ReplicationFeed</text>
   </g>
   <g id="shape_n_src_7" data-role="node" data-id="n_src_7">
-    <rect x="60.00" y="757.00" width="215.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="72.00" y="773.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="187.00" lengthAdjust="spacingAndGlyphs">ThirdPartyWebhookCallback</text>
-    <text data-role="node-text" x="72.00" y="789.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">VerificationHandler</text>
+    <rect x="60.00" y="772.00" width="215.00" height="56.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="72.00" y="788.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="187.00" lengthAdjust="spacingAndGlyphs">ThirdPartyWebhookCallback</text>
+    <text data-role="node-text" x="72.00" y="804.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="128.00" lengthAdjust="spacingAndGlyphs">VerificationHandler</text>
   </g>
   <g id="shape_n_src_8" data-role="node" data-id="n_src_8">
-    <rect x="63.50" y="841.00" width="208.00" height="56.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="75.50" y="857.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="180.00" lengthAdjust="spacingAndGlyphs">EmergencySystemAlertAnd</text>
-    <text data-role="node-text" x="75.50" y="873.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="179.00" lengthAdjust="spacingAndGlyphs">DiagnosticsMonitorDaemon</text>
+    <rect x="63.50" y="856.00" width="208.00" height="56.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="75.50" y="872.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="180.00" lengthAdjust="spacingAndGlyphs">EmergencySystemAlertAnd</text>
+    <text data-role="node-text" x="75.50" y="888.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="179.00" lengthAdjust="spacingAndGlyphs">DiagnosticsMonitorDaemon</text>
   </g>
-  <path data-role="edge" data-from="n_cyc_1" data-to="n_cyc_2" d="M 300.00 111.00 L 355.00 111.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_cyc_2" data-to="n_cyc_3" d="M 620.00 133.00 L 636.00 133.00 L 636.00 111.00 L 675.00 111.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_cyc_3" data-to="n_cyc_1" d="M 675.00 133.00 L 655.00 133.00 L 655.00 71.00 L 316.00 71.00 L 316.00 133.00 L 300.00 133.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_in" data-to="n_mid_a" d="M 608.00 214.56 L 673.00 214.56 L 673.00 195.00 L 689.00 195.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_1" d="M 1571.00 113.75 L 1625.00 113.75 L 1625.00 122.00 L 1641.00 122.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_2" d="M 1385.00 141.00 L 1385.00 206.00 L 1636.00 206.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_3" d="M 1414.00 141.00 L 1414.00 290.00 L 1629.50 290.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_4" d="M 1443.00 141.00 L 1443.00 374.00 L 1645.50 374.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_5" d="M 1472.00 141.00 L 1472.00 157.00 L 1894.00 157.00 L 1894.00 413.00 L 1611.50 413.00 L 1611.50 458.00 L 1627.50 458.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_6" d="M 1501.00 141.00 L 1501.00 153.00 L 1897.00 153.00 L 1897.00 497.00 L 1620.00 497.00 L 1620.00 542.00 L 1636.00 542.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_7" d="M 1530.00 141.00 L 1530.00 157.00 L 1531.50 157.00 L 1531.50 626.00 L 1645.00 626.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_8" d="M 1545.40 141.00 L 1545.40 145.00 L 1629.00 145.00 L 1629.00 67.00 L 1901.00 67.00 L 1901.00 665.00 L 1610.00 665.00 L 1610.00 710.00 L 1626.00 710.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_b" d="M 926.00 206.00 L 964.75 206.00 L 964.75 111.00 L 1003.50 111.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_c" d="M 926.00 217.00 L 979.00 217.00 L 979.00 195.00 L 995.00 195.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_b" data-to="n_hub_out" d="M 1251.50 133.00 L 1299.00 133.00 L 1299.00 111.00 L 1315.00 111.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_mid_c" data-to="n_hub_in" d="M 1260.00 217.00 L 1276.00 217.00 L 1276.00 153.00 L 583.90 153.00 L 583.90 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_1" data-to="n_hub_in" d="M 299.00 290.00 L 315.00 290.00 L 315.00 290.50 L 351.00 290.50 L 351.00 195.00 L 367.00 195.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_2" data-to="n_hub_in" d="M 299.00 374.00 L 365.00 374.00 L 365.00 217.00 L 367.00 217.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_3" data-to="n_hub_in" d="M 299.00 458.00 L 315.00 458.00 L 315.00 149.00 L 349.00 149.00 L 349.00 157.00 L 391.10 157.00 L 391.10 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_4" data-to="n_hub_in" d="M 277.00 542.00 L 369.00 542.00 L 369.00 225.00 L 361.00 225.00 L 361.00 161.00 L 410.00 161.00 L 410.00 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_5" data-to="n_hub_in" d="M 294.00 626.00 L 373.00 626.00 L 373.00 226.56 L 357.00 226.56 L 357.00 165.00 L 407.10 165.00 L 407.10 157.00 L 441.00 157.00 L 441.00 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_6" data-to="n_hub_in" d="M 297.00 710.00 L 612.00 710.00 L 612.00 157.00 L 472.00 157.00 L 472.00 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_7" data-to="n_hub_in" d="M 275.00 794.00 L 291.00 794.00 L 291.00 747.00 L 23.00 747.00 L 23.00 157.00 L 503.00 157.00 L 503.00 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="n_src_8" data-to="n_hub_in" d="M 271.50 878.00 L 616.00 878.00 L 616.00 161.00 L 534.00 161.00 L 534.00 169.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_cyc_1" data-to="n_cyc_2" d="M 300.00 126.00 L 355.00 126.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_cyc_2" data-to="n_cyc_3" d="M 620.00 148.00 L 636.00 148.00 L 636.00 126.00 L 675.00 126.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_cyc_3" data-to="n_cyc_1" d="M 675.00 148.00 L 659.00 148.00 L 659.00 84.00 L 316.00 84.00 L 316.00 148.00 L 300.00 148.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_in" data-to="n_mid_a" d="M 608.00 229.56 L 673.00 229.56 L 673.00 210.00 L 689.00 210.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_1" d="M 1571.00 128.75 L 1625.00 128.75 L 1625.00 137.00 L 1641.00 137.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_2" d="M 1385.00 156.00 L 1385.00 221.00 L 1636.00 221.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_3" d="M 1414.00 156.00 L 1414.00 305.00 L 1629.50 305.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_4" d="M 1443.00 156.00 L 1443.00 389.00 L 1645.50 389.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_5" d="M 1472.00 156.00 L 1472.00 172.00 L 1894.00 172.00 L 1894.00 428.00 L 1611.50 428.00 L 1611.50 473.00 L 1627.50 473.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_6" d="M 1501.00 156.00 L 1501.00 168.00 L 1898.00 168.00 L 1898.00 512.00 L 1620.00 512.00 L 1620.00 557.00 L 1636.00 557.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_7" d="M 1530.00 156.00 L 1530.00 172.00 L 1531.50 172.00 L 1531.50 641.00 L 1645.00 641.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_hub_out" data-to="n_dst_8" d="M 1545.40 156.00 L 1545.40 172.00 L 1545.70 172.00 L 1545.70 725.00 L 1626.00 725.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_b" d="M 926.00 221.00 L 964.75 221.00 L 964.75 126.00 L 1003.50 126.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_a" data-to="n_mid_c" d="M 926.00 232.00 L 979.00 232.00 L 979.00 210.00 L 995.00 210.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_b" data-to="n_hub_out" d="M 1251.50 148.00 L 1299.00 148.00 L 1299.00 126.00 L 1315.00 126.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_mid_c" data-to="n_hub_in" d="M 1260.00 232.00 L 1276.00 232.00 L 1276.00 168.00 L 583.90 168.00 L 583.90 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_1" data-to="n_hub_in" d="M 299.00 305.00 L 315.00 305.00 L 315.00 305.50 L 351.00 305.50 L 351.00 210.00 L 367.00 210.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_2" data-to="n_hub_in" d="M 299.00 389.00 L 365.00 389.00 L 365.00 232.00 L 367.00 232.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_3" data-to="n_hub_in" d="M 299.00 473.00 L 315.00 473.00 L 315.00 164.00 L 349.00 164.00 L 349.00 172.00 L 391.10 172.00 L 391.10 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_4" data-to="n_hub_in" d="M 277.00 557.00 L 369.00 557.00 L 369.00 240.00 L 361.00 240.00 L 361.00 176.00 L 410.00 176.00 L 410.00 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_5" data-to="n_hub_in" d="M 294.00 641.00 L 373.00 641.00 L 373.00 241.56 L 357.00 241.56 L 357.00 180.00 L 407.10 180.00 L 407.10 172.00 L 441.00 172.00 L 441.00 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_6" data-to="n_hub_in" d="M 297.00 725.00 L 612.00 725.00 L 612.00 172.00 L 472.00 172.00 L 472.00 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_7" data-to="n_hub_in" d="M 275.00 809.00 L 291.00 809.00 L 291.00 762.00 L 23.00 762.00 L 23.00 172.00 L 503.00 172.00 L 503.00 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="n_src_8" data-to="n_hub_in" d="M 271.50 893.00 L 616.00 893.00 L 616.00 176.00 L 534.00 176.00 L 534.00 184.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
   <g id="shape_legend_Presentation" data-role="node" data-id="legend_Presentation">
-    <rect x="35.00" y="919.00" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
-    <text data-role="node-text" x="59.00" y="930.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>
+    <rect x="35.00" y="934.00" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="59.00" y="945.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>
   </g>
   <g id="shape_legend_BusinessAndServices" data-role="node" data-id="legend_BusinessAndServices">
-    <rect x="165.00" y="919.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="189.00" y="930.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
+    <rect x="165.00" y="934.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="189.00" y="945.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
   </g>
   <g id="shape_legend_Data" data-role="node" data-id="legend_Data">
-    <rect x="337.00" y="919.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="361.00" y="930.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+    <rect x="337.00" y="934.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="361.00" y="945.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
   </g>
   <g id="shape_legend_Integration" data-role="node" data-id="legend_Integration">
-    <rect x="422.00" y="919.00" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="446.00" y="930.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
+    <rect x="422.00" y="934.00" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="446.00" y="945.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
   </g>
   <g id="shape_legend_Infrastructure" data-role="node" data-id="legend_Infrastructure">
-    <rect x="541.00" y="919.00" width="122.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="565.00" y="930.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="78.00" lengthAdjust="spacingAndGlyphs">Infrastructure</text>
+    <rect x="541.00" y="934.00" width="122.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="565.00" y="945.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="78.00" lengthAdjust="spacingAndGlyphs">Infrastructure</text>
   </g>
 </svg>

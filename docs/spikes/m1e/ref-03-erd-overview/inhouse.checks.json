@@ -38,6 +38,24 @@
       "Message": "Connector \u0027sa_orders-\u003Esa_billing\u0027 sits on its own padded edge label \u00271:1\u0027."
     },
     {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN-PADDED",
+      "Severity": 0,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "Refunds Cycle"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 sits on its own padded edge label \u0027Refunds Cycle\u0027."
+    },
+    {
+      "CheckId": "CHK-12a-LABEL-TOUCH-OWN-PADDED",
+      "Severity": 0,
+      "ElementIds": [
+        "sa_orders-\u003Esa_customers",
+        "Refunds Cycle"
+      ],
+      "Message": "Connector \u0027sa_orders-\u003Esa_customers\u0027 sits on its own padded edge label \u0027Refunds Cycle\u0027."
+    },
+    {
       "CheckId": "CHK-13-SHARED-TRACK",
       "Severity": 1,
       "ElementIds": [
@@ -50,7 +68,7 @@
   "Metrics": {
     "EdgeCrossings": 3,
     "TotalBends": 34,
-    "AspectRatio": 1.71,
-    "LayoutTimeMs": 82.8634
+    "AspectRatio": 1.66,
+    "LayoutTimeMs": 37.8648
   }
 }

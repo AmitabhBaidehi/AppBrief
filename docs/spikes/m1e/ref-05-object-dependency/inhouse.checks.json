@@ -1,10 +1,20 @@
 ﻿{
-  "IsSuccess": true,
-  "Findings": [],
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "CHK-11-COLLINEAR-BORDER",
+      "Severity": 1,
+      "ElementIds": [
+        "sp_UpdateProductStock-\u003Et_Inventory",
+        "t_Inventory"
+      ],
+      "Message": "Connector \u0027sp_UpdateProductStock-\u003Et_Inventory\u0027 runs collinear along border of \u0027t_Inventory\u0027."
+    }
+  ],
   "Metrics": {
     "EdgeCrossings": 21,
-    "TotalBends": 63,
-    "AspectRatio": 1.45,
-    "LayoutTimeMs": 2211.2811
+    "TotalBends": 65,
+    "AspectRatio": 1.42,
+    "LayoutTimeMs": 667.3678
   }
 }

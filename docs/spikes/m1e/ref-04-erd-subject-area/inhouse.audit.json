@@ -1,5 +1,5 @@
 ﻿{
-  "IsSuccess": false,
+  "IsSuccess": true,
   "Findings": [
     {
       "CheckId": "A1a-LABEL-TOUCH-OWN-PADDED",
@@ -15,14 +15,6 @@
       "ElementIds": [
         "tbl_products-\u003Etbl_categories",
         "tbl_products-\u003Etbl_categories:N:1"
-      ]
-    },
-    {
-      "CheckId": "A1b-LABEL-TOUCH-OTHER",
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 collides with another edge label bounding box \u0027tbl_payments-\u003Etbl_orders:N:1\u0027 (edge-label).",
-      "ElementIds": [
-        "tbl_shipments-\u003Etbl_orders",
-        "tbl_payments-\u003Etbl_orders:N:1"
       ]
     }
   ],

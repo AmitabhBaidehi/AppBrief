@@ -430,9 +430,9 @@
     }
   ],
   "Metrics": {
-    "EdgeCrossings": 27,
-    "TotalBends": 76,
-    "AspectRatio": 1.98,
-    "LayoutTimeMs": 9458.499
+    "EdgeCrossings": 31,
+    "TotalBends": 72,
+    "AspectRatio": 1.95,
+    "LayoutTimeMs": 1768.2918
   }
 }

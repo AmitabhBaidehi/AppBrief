@@ -547,16 +547,6 @@
       "Message": "Connector \u0027tbl_products-\u003Etbl_categories\u0027 sits on its own padded edge label \u0027N:1\u0027."
     },
     {
-      "CheckId": "CHK-12b-LABEL-TOUCH-OTHER",
-      "Severity": 1,
-      "ElementIds": [
-        "tbl_shipments-\u003Etbl_orders",
-        "tbl_payments-\u003Etbl_orders",
-        "N:1"
-      ],
-      "Message": "Connector \u0027tbl_shipments-\u003Etbl_orders\u0027 touches edge label of \u0027tbl_payments-\u003Etbl_orders\u0027 \u0027N:1\u0027."
-    },
-    {
       "CheckId": "CHK-12a-LABEL-TOUCH-OWN-PADDED",
       "Severity": 0,
       "ElementIds": [
@@ -567,9 +557,9 @@
     }
   ],
   "Metrics": {
-    "EdgeCrossings": 8,
-    "TotalBends": 34,
-    "AspectRatio": 1.73,
-    "LayoutTimeMs": 159.1343
+    "EdgeCrossings": 6,
+    "TotalBends": 32,
+    "AspectRatio": 1.7,
+    "LayoutTimeMs": 84.6067
   }
 }

@@ -1,4 +1,4 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="1435.00" height="830.00" viewBox="0 0 1435.00 830.00">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1435.00" height="845.00" viewBox="0 0 1435.00 845.00">
   <title>Orders Subject Area ERD</title>
   <desc>Entity relationship diagram for orders domain with column types and primary keys.</desc>
   <defs>
@@ -10,134 +10,132 @@
   <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Orders Subject Area ERD</text>
   <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Detailed table schema, column definitions, and foreign key relations for Order domain.</text>
   <g id="shape_tbl_order_items" data-role="node" data-id="tbl_order_items">
-    <rect x="951.00" y="85.00" width="204.00" height="146.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="963.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="142.00" lengthAdjust="spacingAndGlyphs">OrderItems (Junction)</text>
-    <text data-role="node-text" x="965.00" y="121.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="176.00" lengthAdjust="spacingAndGlyphs">PK OrderItemId (bigint, not null)</text>
-    <text data-role="node-text" x="965.00" y="137.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
-    <text data-role="node-text" x="965.00" y="153.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">FK ProductId (int, not null)</text>
-    <text data-role="node-text" x="965.00" y="169.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="129.00" lengthAdjust="spacingAndGlyphs">   Quantity (int, not null)</text>
-    <text data-role="node-text" x="965.00" y="185.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="148.00" lengthAdjust="spacingAndGlyphs">   UnitPrice (decimal(18,2))</text>
-    <text data-role="node-text" x="965.00" y="201.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="140.00" lengthAdjust="spacingAndGlyphs">   Discount (decimal(5,2))</text>
+    <rect x="951.00" y="100.00" width="204.00" height="146.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="963.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="142.00" lengthAdjust="spacingAndGlyphs">OrderItems (Junction)</text>
+    <text data-role="node-text" x="965.00" y="136.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="176.00" lengthAdjust="spacingAndGlyphs">PK OrderItemId (bigint, not null)</text>
+    <text data-role="node-text" x="965.00" y="152.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text data-role="node-text" x="965.00" y="168.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">FK ProductId (int, not null)</text>
+    <text data-role="node-text" x="965.00" y="184.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="129.00" lengthAdjust="spacingAndGlyphs">   Quantity (int, not null)</text>
+    <text data-role="node-text" x="965.00" y="200.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="148.00" lengthAdjust="spacingAndGlyphs">   UnitPrice (decimal(18,2))</text>
+    <text data-role="node-text" x="965.00" y="216.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="140.00" lengthAdjust="spacingAndGlyphs">   Discount (decimal(5,2))</text>
   </g>
   <g id="shape_tbl_order_audit" data-role="node" data-id="tbl_order_audit">
-    <rect x="35.00" y="94.00" width="195.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="110.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="94.00" lengthAdjust="spacingAndGlyphs">OrderAuditLog</text>
-    <text data-role="node-text" x="49.00" y="130.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="147.00" lengthAdjust="spacingAndGlyphs">PK AuditId (bigint, not null)</text>
-    <text data-role="node-text" x="49.00" y="146.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
-    <text data-role="node-text" x="49.00" y="162.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">   ActionType (varchar(20))</text>
-    <text data-role="node-text" x="49.00" y="178.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="167.00" lengthAdjust="spacingAndGlyphs">   ChangedBy (nvarchar(100))</text>
-    <text data-role="node-text" x="49.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="140.00" lengthAdjust="spacingAndGlyphs">   ChangedAt (datetime2)</text>
+    <rect x="35.00" y="109.00" width="195.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="125.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="94.00" lengthAdjust="spacingAndGlyphs">OrderAuditLog</text>
+    <text data-role="node-text" x="49.00" y="145.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="147.00" lengthAdjust="spacingAndGlyphs">PK AuditId (bigint, not null)</text>
+    <text data-role="node-text" x="49.00" y="161.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text data-role="node-text" x="49.00" y="177.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">   ActionType (varchar(20))</text>
+    <text data-role="node-text" x="49.00" y="193.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="167.00" lengthAdjust="spacingAndGlyphs">   ChangedBy (nvarchar(100))</text>
+    <text data-role="node-text" x="49.00" y="209.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="140.00" lengthAdjust="spacingAndGlyphs">   ChangedAt (datetime2)</text>
   </g>
   <g id="shape_tbl_payments" data-role="node" data-id="tbl_payments">
-    <rect x="472.00" y="94.00" width="210.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="484.00" y="110.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="64.00" lengthAdjust="spacingAndGlyphs">Payments</text>
-    <text data-role="node-text" x="486.00" y="130.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="169.00" lengthAdjust="spacingAndGlyphs">PK PaymentId (bigint, not null)</text>
-    <text data-role="node-text" x="486.00" y="146.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
-    <text data-role="node-text" x="486.00" y="162.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="182.00" lengthAdjust="spacingAndGlyphs">   PaymentMethod (varchar(30))</text>
-    <text data-role="node-text" x="486.00" y="178.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="164.00" lengthAdjust="spacingAndGlyphs">   AmountPaid (decimal(18,2))</text>
-    <text data-role="node-text" x="486.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="175.00" lengthAdjust="spacingAndGlyphs">   PaymentStatus (varchar(20))</text>
+    <rect x="472.00" y="109.00" width="210.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="484.00" y="125.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="64.00" lengthAdjust="spacingAndGlyphs">Payments</text>
+    <text data-role="node-text" x="486.00" y="145.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="169.00" lengthAdjust="spacingAndGlyphs">PK PaymentId (bigint, not null)</text>
+    <text data-role="node-text" x="486.00" y="161.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text data-role="node-text" x="486.00" y="177.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="182.00" lengthAdjust="spacingAndGlyphs">   PaymentMethod (varchar(30))</text>
+    <text data-role="node-text" x="486.00" y="193.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="164.00" lengthAdjust="spacingAndGlyphs">   AmountPaid (decimal(18,2))</text>
+    <text data-role="node-text" x="486.00" y="209.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="175.00" lengthAdjust="spacingAndGlyphs">   PaymentStatus (varchar(20))</text>
   </g>
   <g id="shape_tbl_shipments" data-role="node" data-id="tbl_shipments">
-    <rect x="710.00" y="94.00" width="213.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="722.00" y="110.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="69.00" lengthAdjust="spacingAndGlyphs">Shipments</text>
-    <text data-role="node-text" x="724.00" y="130.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="172.00" lengthAdjust="spacingAndGlyphs">PK ShipmentId (bigint, not null)</text>
-    <text data-role="node-text" x="724.00" y="146.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
-    <text data-role="node-text" x="724.00" y="162.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="170.00" lengthAdjust="spacingAndGlyphs">   CarrierName (nvarchar(50))</text>
-    <text data-role="node-text" x="724.00" y="178.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="185.00" lengthAdjust="spacingAndGlyphs">   TrackingNumber (varchar(60))</text>
-    <text data-role="node-text" x="724.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">   ShippedDate (datetime2)</text>
+    <rect x="710.00" y="109.00" width="213.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="722.00" y="125.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="69.00" lengthAdjust="spacingAndGlyphs">Shipments</text>
+    <text data-role="node-text" x="724.00" y="145.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="172.00" lengthAdjust="spacingAndGlyphs">PK ShipmentId (bigint, not null)</text>
+    <text data-role="node-text" x="724.00" y="161.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text data-role="node-text" x="724.00" y="177.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="170.00" lengthAdjust="spacingAndGlyphs">   CarrierName (nvarchar(50))</text>
+    <text data-role="node-text" x="724.00" y="193.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="185.00" lengthAdjust="spacingAndGlyphs">   TrackingNumber (varchar(60))</text>
+    <text data-role="node-text" x="724.00" y="209.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">   ShippedDate (datetime2)</text>
   </g>
   <g id="shape_tbl_order_notes" data-role="node" data-id="tbl_order_notes">
-    <rect x="258.00" y="103.00" width="186.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="270.00" y="119.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="74.00" lengthAdjust="spacingAndGlyphs">OrderNotes</text>
-    <text data-role="node-text" x="272.00" y="139.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">PK NoteId (bigint, not null)</text>
-    <text data-role="node-text" x="272.00" y="155.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
-    <text data-role="node-text" x="272.00" y="171.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   NoteText (nvarchar(max))</text>
-    <text data-role="node-text" x="272.00" y="187.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="135.00" lengthAdjust="spacingAndGlyphs">   CreatedAt (datetime2)</text>
+    <rect x="258.00" y="118.00" width="186.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="270.00" y="134.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="74.00" lengthAdjust="spacingAndGlyphs">OrderNotes</text>
+    <text data-role="node-text" x="272.00" y="154.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">PK NoteId (bigint, not null)</text>
+    <text data-role="node-text" x="272.00" y="170.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">FK OrderId (bigint, not null)</text>
+    <text data-role="node-text" x="272.00" y="186.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   NoteText (nvarchar(max))</text>
+    <text data-role="node-text" x="272.00" y="202.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="135.00" lengthAdjust="spacingAndGlyphs">   CreatedAt (datetime2)</text>
   </g>
   <g id="shape_tbl_product_price_history" data-role="node" data-id="tbl_product_price_history">
-    <rect x="1183.00" y="103.00" width="217.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="1195.00" y="119.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="130.00" lengthAdjust="spacingAndGlyphs">ProductPriceHistory</text>
-    <text data-role="node-text" x="1197.00" y="139.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="189.00" lengthAdjust="spacingAndGlyphs">PK PriceHistoryId (bigint, not null)</text>
-    <text data-role="node-text" x="1197.00" y="155.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">FK ProductId (int, not null)</text>
-    <text data-role="node-text" x="1197.00" y="171.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="154.00" lengthAdjust="spacingAndGlyphs">   EffectiveDate (datetime2)</text>
-    <text data-role="node-text" x="1197.00" y="187.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="169.00" lengthAdjust="spacingAndGlyphs">   HistoricPrice (decimal(18,2))</text>
+    <rect x="1183.00" y="118.00" width="217.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="1195.00" y="134.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="130.00" lengthAdjust="spacingAndGlyphs">ProductPriceHistory</text>
+    <text data-role="node-text" x="1197.00" y="154.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="189.00" lengthAdjust="spacingAndGlyphs">PK PriceHistoryId (bigint, not null)</text>
+    <text data-role="node-text" x="1197.00" y="170.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">FK ProductId (int, not null)</text>
+    <text data-role="node-text" x="1197.00" y="186.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="154.00" lengthAdjust="spacingAndGlyphs">   EffectiveDate (datetime2)</text>
+    <text data-role="node-text" x="1197.00" y="202.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="169.00" lengthAdjust="spacingAndGlyphs">   HistoricPrice (decimal(18,2))</text>
   </g>
   <g id="shape_tbl_orders" data-role="node" data-id="tbl_orders">
-    <rect x="35.00" y="286.00" width="212.00" height="146.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="302.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="43.00" lengthAdjust="spacingAndGlyphs">Orders</text>
-    <text data-role="node-text" x="49.00" y="322.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="151.00" lengthAdjust="spacingAndGlyphs">PK OrderId (bigint, not null)</text>
-    <text data-role="node-text" x="49.00" y="338.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="156.00" lengthAdjust="spacingAndGlyphs">FK CustomerId (int, not null)</text>
-    <text data-role="node-text" x="49.00" y="354.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="167.00" lengthAdjust="spacingAndGlyphs">   OrderNumber (varchar(30))</text>
-    <text data-role="node-text" x="49.00" y="370.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="184.00" lengthAdjust="spacingAndGlyphs">   OrderDate (datetime2, not null)</text>
-    <text data-role="node-text" x="49.00" y="386.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="160.00" lengthAdjust="spacingAndGlyphs">   OrderStatusId (int, not null)</text>
-    <text data-role="node-text" x="49.00" y="402.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="168.00" lengthAdjust="spacingAndGlyphs">   TotalAmount (decimal(18,2))</text>
+    <rect x="35.00" y="301.00" width="212.00" height="146.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="317.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="43.00" lengthAdjust="spacingAndGlyphs">Orders</text>
+    <text data-role="node-text" x="49.00" y="337.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="151.00" lengthAdjust="spacingAndGlyphs">PK OrderId (bigint, not null)</text>
+    <text data-role="node-text" x="49.00" y="353.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="156.00" lengthAdjust="spacingAndGlyphs">FK CustomerId (int, not null)</text>
+    <text data-role="node-text" x="49.00" y="369.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="167.00" lengthAdjust="spacingAndGlyphs">   OrderNumber (varchar(30))</text>
+    <text data-role="node-text" x="49.00" y="385.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="184.00" lengthAdjust="spacingAndGlyphs">   OrderDate (datetime2, not null)</text>
+    <text data-role="node-text" x="49.00" y="401.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="160.00" lengthAdjust="spacingAndGlyphs">   OrderStatusId (int, not null)</text>
+    <text data-role="node-text" x="49.00" y="417.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="168.00" lengthAdjust="spacingAndGlyphs">   TotalAmount (decimal(18,2))</text>
   </g>
   <g id="shape_tbl_products" data-role="node" data-id="tbl_products">
-    <rect x="275.00" y="295.00" width="207.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="287.00" y="311.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="57.00" lengthAdjust="spacingAndGlyphs">Products</text>
-    <text data-role="node-text" x="289.00" y="331.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="146.00" lengthAdjust="spacingAndGlyphs">PK ProductId (int, not null)</text>
-    <text data-role="node-text" x="289.00" y="347.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">FK CategoryId (int, not null)</text>
-    <text data-role="node-text" x="289.00" y="363.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   Sku (varchar(40), not null)</text>
-    <text data-role="node-text" x="289.00" y="379.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="179.00" lengthAdjust="spacingAndGlyphs">   ProductName (nvarchar(150))</text>
-    <text data-role="node-text" x="289.00" y="395.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">   ListPrice (decimal(18,2))</text>
+    <rect x="275.00" y="310.00" width="207.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="287.00" y="326.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="57.00" lengthAdjust="spacingAndGlyphs">Products</text>
+    <text data-role="node-text" x="289.00" y="346.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="146.00" lengthAdjust="spacingAndGlyphs">PK ProductId (int, not null)</text>
+    <text data-role="node-text" x="289.00" y="362.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">FK CategoryId (int, not null)</text>
+    <text data-role="node-text" x="289.00" y="378.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   Sku (varchar(40), not null)</text>
+    <text data-role="node-text" x="289.00" y="394.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="179.00" lengthAdjust="spacingAndGlyphs">   ProductName (nvarchar(150))</text>
+    <text data-role="node-text" x="289.00" y="410.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="145.00" lengthAdjust="spacingAndGlyphs">   ListPrice (decimal(18,2))</text>
   </g>
   <g id="shape_tbl_customers" data-role="node" data-id="tbl_customers">
-    <rect x="35.00" y="487.00" width="225.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="503.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="70.00" lengthAdjust="spacingAndGlyphs">Customers</text>
-    <text data-role="node-text" x="49.00" y="523.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="157.00" lengthAdjust="spacingAndGlyphs">PK CustomerId (int, not null)</text>
-    <text data-role="node-text" x="49.00" y="539.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="197.00" lengthAdjust="spacingAndGlyphs">   CustomerNumber (nvarchar(20))</text>
-    <text data-role="node-text" x="49.00" y="555.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="190.00" lengthAdjust="spacingAndGlyphs">   CompanyName (nvarchar(100))</text>
-    <text data-role="node-text" x="49.00" y="571.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">   BillingAddressId (int, null)</text>
-    <text data-role="node-text" x="49.00" y="587.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="126.00" lengthAdjust="spacingAndGlyphs">   IsActive (bit, not null)</text>
+    <rect x="35.00" y="502.00" width="225.00" height="128.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="518.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="70.00" lengthAdjust="spacingAndGlyphs">Customers</text>
+    <text data-role="node-text" x="49.00" y="538.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="157.00" lengthAdjust="spacingAndGlyphs">PK CustomerId (int, not null)</text>
+    <text data-role="node-text" x="49.00" y="554.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="197.00" lengthAdjust="spacingAndGlyphs">   CustomerNumber (nvarchar(20))</text>
+    <text data-role="node-text" x="49.00" y="570.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="190.00" lengthAdjust="spacingAndGlyphs">   CompanyName (nvarchar(100))</text>
+    <text data-role="node-text" x="49.00" y="586.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="150.00" lengthAdjust="spacingAndGlyphs">   BillingAddressId (int, null)</text>
+    <text data-role="node-text" x="49.00" y="602.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="126.00" lengthAdjust="spacingAndGlyphs">   IsActive (bit, not null)</text>
   </g>
   <g id="shape_tbl_order_status" data-role="node" data-id="tbl_order_status">
-    <rect x="288.00" y="505.00" width="196.00" height="92.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="300.00" y="521.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="78.00" lengthAdjust="spacingAndGlyphs">OrderStatus</text>
-    <text data-role="node-text" x="302.00" y="541.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="137.00" lengthAdjust="spacingAndGlyphs">PK StatusId (int, not null)</text>
-    <text data-role="node-text" x="302.00" y="557.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   StatusName (varchar(30))</text>
-    <text data-role="node-text" x="302.00" y="573.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="168.00" lengthAdjust="spacingAndGlyphs">   Description (nvarchar(200))</text>
+    <rect x="288.00" y="520.00" width="196.00" height="92.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="300.00" y="536.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="78.00" lengthAdjust="spacingAndGlyphs">OrderStatus</text>
+    <text data-role="node-text" x="302.00" y="556.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="137.00" lengthAdjust="spacingAndGlyphs">PK StatusId (int, not null)</text>
+    <text data-role="node-text" x="302.00" y="572.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="158.00" lengthAdjust="spacingAndGlyphs">   StatusName (varchar(30))</text>
+    <text data-role="node-text" x="302.00" y="588.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="168.00" lengthAdjust="spacingAndGlyphs">   Description (nvarchar(200))</text>
   </g>
   <g id="shape_tbl_categories" data-role="node" data-id="tbl_categories">
-    <rect x="512.00" y="505.00" width="210.00" height="92.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="524.00" y="521.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="71.00" lengthAdjust="spacingAndGlyphs">Categories</text>
-    <text data-role="node-text" x="526.00" y="541.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="154.00" lengthAdjust="spacingAndGlyphs">PK CategoryId (int, not null)</text>
-    <text data-role="node-text" x="526.00" y="557.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="170.00" lengthAdjust="spacingAndGlyphs">FK ParentCategoryId (int, null)</text>
-    <text data-role="node-text" x="526.00" y="573.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="182.00" lengthAdjust="spacingAndGlyphs">   CategoryName (nvarchar(80))</text>
+    <rect x="512.00" y="520.00" width="210.00" height="92.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="524.00" y="536.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="71.00" lengthAdjust="spacingAndGlyphs">Categories</text>
+    <text data-role="node-text" x="526.00" y="556.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="154.00" lengthAdjust="spacingAndGlyphs">PK CategoryId (int, not null)</text>
+    <text data-role="node-text" x="526.00" y="572.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="170.00" lengthAdjust="spacingAndGlyphs">FK ParentCategoryId (int, null)</text>
+    <text data-role="node-text" x="526.00" y="588.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="182.00" lengthAdjust="spacingAndGlyphs">   CategoryName (nvarchar(80))</text>
   </g>
   <g id="shape_tbl_addresses" data-role="node" data-id="tbl_addresses">
-    <rect x="35.00" y="670.00" width="203.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="686.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="68.00" lengthAdjust="spacingAndGlyphs">Addresses</text>
-    <text data-role="node-text" x="49.00" y="706.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="147.00" lengthAdjust="spacingAndGlyphs">PK AddressId (int, not null)</text>
-    <text data-role="node-text" x="49.00" y="722.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="175.00" lengthAdjust="spacingAndGlyphs">   AddressLine1 (nvarchar(150))</text>
-    <text data-role="node-text" x="49.00" y="738.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="118.00" lengthAdjust="spacingAndGlyphs">   City (nvarchar(80))</text>
-    <text data-role="node-text" x="49.00" y="754.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">   PostalCode (varchar(20))</text>
+    <rect x="35.00" y="685.00" width="203.00" height="110.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="701.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="68.00" lengthAdjust="spacingAndGlyphs">Addresses</text>
+    <text data-role="node-text" x="49.00" y="721.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="147.00" lengthAdjust="spacingAndGlyphs">PK AddressId (int, not null)</text>
+    <text data-role="node-text" x="49.00" y="737.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="175.00" lengthAdjust="spacingAndGlyphs">   AddressLine1 (nvarchar(150))</text>
+    <text data-role="node-text" x="49.00" y="753.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="118.00" lengthAdjust="spacingAndGlyphs">   City (nvarchar(80))</text>
+    <text data-role="node-text" x="49.00" y="769.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#5F6B62" textLength="153.00" lengthAdjust="spacingAndGlyphs">   PostalCode (varchar(20))</text>
   </g>
-  <path data-role="edge" data-from="tbl_categories" data-to="tbl_categories" d="M 707.00 505.00 L 707.00 481.00 L 746.00 481.00 L 746.00 520.00 L 722.00 520.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_categories" data-to="tbl_categories" x="726.50" y="475.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="38.00" lengthAdjust="spacingAndGlyphs">Self 1:N</text>
-  <path data-role="edge" data-from="tbl_customers" data-to="tbl_addresses" d="M 237.50 615.00 L 237.50 631.00 L 245.75 631.00 L 245.75 734.00 L 238.00 734.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_customers" data-to="tbl_addresses" x="261.50" y="689.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_order_audit" data-to="tbl_orders" d="M 132.50 222.00 L 132.50 238.00 L 27.75 238.00 L 27.75 405.33 L 35.00 405.33" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_order_audit" data-to="tbl_orders" x="12.00" y="328.67" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_order_items" data-to="tbl_orders" d="M 971.40 231.00 L 971.40 247.00 L 263.00 247.00 L 263.00 330.67 L 247.00 330.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_order_items" data-to="tbl_orders" x="617.20" y="267.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_order_items" data-to="tbl_products" d="M 1134.60 231.00 L 1134.60 327.00 L 482.00 327.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_order_items" data-to="tbl_products" x="808.30" y="321.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_order_notes" data-to="tbl_orders" d="M 351.00 213.00 L 351.00 229.00 L 253.75 229.00 L 253.75 417.40 L 247.00 417.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <rect data-role="edge-label-pad" data-from="tbl_order_notes" data-to="tbl_orders" x="316.19" y="224.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
-  <text data-role="edge-label" data-from="tbl_order_notes" data-to="tbl_orders" x="326.69" y="234.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_orders" data-to="tbl_customers" d="M 56.20 432.00 L 56.20 448.00 L 25.00 448.00 L 25.00 519.00 L 35.00 519.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_orders" data-to="tbl_customers" x="9.25" y="490.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_orders" data-to="tbl_order_status" d="M 109.67 432.00 L 109.67 448.00 L 272.00 448.00 L 272.00 560.00 L 288.00 560.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_orders" data-to="tbl_order_status" x="190.83" y="468.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_payments" data-to="tbl_orders" d="M 577.00 222.00 L 577.00 243.00 L 257.00 243.00 L 257.00 364.00 L 263.00 364.00 L 263.00 386.67 L 247.00 386.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <rect data-role="edge-label-pad" data-from="tbl_payments" data-to="tbl_orders" x="486.50" y="228.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
-  <text data-role="edge-label" data-from="tbl_payments" data-to="tbl_orders" x="497.00" y="238.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_product_price_history" data-to="tbl_products" d="M 1291.50 213.00 L 1291.50 410.20 L 482.00 410.20" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="tbl_product_price_history" data-to="tbl_products" x="886.75" y="404.20" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_products" data-to="tbl_categories" d="M 378.50 423.00 L 378.50 439.00 L 496.00 439.00 L 496.00 560.00 L 512.00 560.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <rect data-role="edge-label-pad" data-from="tbl_products" data-to="tbl_categories" x="397.38" y="434.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
-  <text data-role="edge-label" data-from="tbl_products" data-to="tbl_categories" x="407.88" y="444.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
-  <path data-role="edge" data-from="tbl_shipments" data-to="tbl_orders" d="M 816.50 222.00 L 816.50 238.00 L 260.00 238.00 L 260.00 368.00 L 247.00 368.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <rect data-role="edge-label-pad" data-from="tbl_shipments" data-to="tbl_orders" x="388.62" y="223.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
-  <text data-role="edge-label" data-from="tbl_shipments" data-to="tbl_orders" x="399.12" y="233.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_categories" data-to="tbl_categories" d="M 707.00 520.00 L 707.00 496.00 L 746.00 496.00 L 746.00 535.00 L 722.00 535.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_categories" data-to="tbl_categories" x="726.50" y="490.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="38.00" lengthAdjust="spacingAndGlyphs">Self 1:N</text>
+  <path data-role="edge" data-from="tbl_customers" data-to="tbl_addresses" d="M 237.50 630.00 L 237.50 646.00 L 245.75 646.00 L 245.75 749.00 L 238.00 749.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_customers" data-to="tbl_addresses" x="261.50" y="704.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_order_audit" data-to="tbl_orders" d="M 132.50 237.00 L 132.50 253.00 L 25.00 253.00 L 25.00 420.33 L 35.00 420.33" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_order_audit" data-to="tbl_orders" x="9.25" y="343.67" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_order_items" data-to="tbl_orders" d="M 971.40 246.00 L 971.40 255.83 L 255.00 255.83 L 255.00 345.67 L 247.00 345.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_order_items" data-to="tbl_orders" x="613.20" y="275.83" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_order_items" data-to="tbl_products" d="M 1134.60 246.00 L 1134.60 342.00 L 482.00 342.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_order_items" data-to="tbl_products" x="808.30" y="336.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_order_notes" data-to="tbl_orders" d="M 351.00 228.00 L 351.00 244.00 L 259.00 244.00 L 259.00 432.40 L 247.00 432.40" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <rect data-role="edge-label-pad" data-from="tbl_order_notes" data-to="tbl_orders" x="317.50" y="239.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
+  <text data-role="edge-label" data-from="tbl_order_notes" data-to="tbl_orders" x="328.00" y="249.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_orders" data-to="tbl_customers" d="M 56.20 447.00 L 56.20 463.00 L 25.00 463.00 L 25.00 534.00 L 35.00 534.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_orders" data-to="tbl_customers" x="9.25" y="505.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_orders" data-to="tbl_order_status" d="M 109.67 447.00 L 109.67 463.00 L 272.00 463.00 L 272.00 575.00 L 288.00 575.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_orders" data-to="tbl_order_status" x="190.83" y="483.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_payments" data-to="tbl_orders" d="M 577.00 237.00 L 577.00 295.33 L 271.00 295.33 L 271.00 401.67 L 247.00 401.67" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_payments" data-to="tbl_orders" x="424.00" y="289.33" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_product_price_history" data-to="tbl_products" d="M 1291.50 228.00 L 1291.50 425.20 L 482.00 425.20" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_product_price_history" data-to="tbl_products" x="886.75" y="419.20" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_products" data-to="tbl_categories" d="M 378.50 438.00 L 378.50 454.00 L 496.00 454.00 L 496.00 575.00 L 512.00 575.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <rect data-role="edge-label-pad" data-from="tbl_products" data-to="tbl_categories" x="397.38" y="449.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
+  <text data-role="edge-label" data-from="tbl_products" data-to="tbl_categories" x="407.88" y="459.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
+  <path data-role="edge" data-from="tbl_shipments" data-to="tbl_orders" d="M 816.50 237.00 L 816.50 253.00 L 253.75 253.00 L 253.75 383.00 L 247.00 383.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="tbl_shipments" data-to="tbl_orders" x="535.12" y="273.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">N:1</text>
 </svg>

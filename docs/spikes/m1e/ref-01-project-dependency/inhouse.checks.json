@@ -3,8 +3,8 @@
   "Findings": [],
   "Metrics": {
     "EdgeCrossings": 14,
-    "TotalBends": 40,
-    "AspectRatio": 1.5,
-    "LayoutTimeMs": 1031.9121
+    "TotalBends": 42,
+    "AspectRatio": 1.46,
+    "LayoutTimeMs": 342.9486
   }
 }

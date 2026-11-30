@@ -176,8 +176,16 @@ public sealed class LayeredLayoutEngine : ILayoutEngine
             }
         }
 
+        var (titleW, _) = _measurer.MeasureText(graph.Title, _theme.TitleFontSizePt, isBold: true);
+        var (captionW, _) = string.IsNullOrWhiteSpace(graph.Caption)
+            ? (0.0, 0.0)
+            : _measurer.MeasureText(graph.Caption, _theme.CaptionFontSizePt, isBold: false);
+        double headerW = Math.Max(titleW, captionW) * 1.38;
+        double headerH = string.IsNullOrWhiteSpace(graph.Caption) ? 26.0 : 46.0;
+
         var obstacles = shapeBoxes.Values.ToList();
         var titleStrips = groupShapes?.Select(g => new RoutingBox(g.X, g.Y, g.Width, 32.0)).ToList() ?? new List<RoutingBox>();
+        titleStrips.Add(new RoutingBox(28.0, 20.0, headerW + 12.0, headerH));
 
         var routeResults = _router.Route(routeRequests, obstacles, titleStrips, totalW, totalH);
 
@@ -214,10 +222,10 @@ public sealed class LayeredLayoutEngine : ILayoutEngine
         // Legend generation (sized from measured text)
         var usedLayers = graph.Nodes.Select(n => n.Layer).Distinct().OrderBy(l => (int)l).ToList();
         var legendShapes = new List<SceneShape>();
+        double legendX = 35.0;
         if (usedLayers.Count > 1)
         {
             double legendY = totalH - 28.0;
-            double legendX = 35.0;
 
             foreach (var layer in usedLayers)
             {
@@ -255,6 +263,10 @@ public sealed class LayeredLayoutEngine : ILayoutEngine
             }
             totalH += 25.0;
         }
+
+        double minHeaderW = (Math.Max(titleW, captionW) * 1.38) + 90.0;
+        double minLegendW = legendShapes.Count > 0 ? legendX + 80.0 : 0.0;
+        totalW = Math.Max(totalW, Math.Max(minHeaderW, minLegendW));
 
         return new DiagramScene(
             graph.Title,

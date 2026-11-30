@@ -1,47 +1,6 @@
 ﻿{
-  "IsSuccess": false,
-  "Findings": [
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project Dependency Graph\u0027 (text).",
-      "ElementIds": [
-        "prj_ext_code-\u003Eprj_contracts",
-        "text:Project Dependency Graph"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project dependencies and build order across solution components.\u0027 (text).",
-      "ElementIds": [
-        "prj_ext_code-\u003Eprj_contracts",
-        "text:Project dependencies and build order across solution components."
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_ext_code-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project Dependency Graph\u0027 (text).",
-      "ElementIds": [
-        "prj_ext_code-\u003Eprj_contracts",
-        "text:Project Dependency Graph"
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project dependencies and build order across solution components.\u0027 (text).",
-      "ElementIds": [
-        "prj_ext_db-\u003Eprj_contracts",
-        "text:Project dependencies and build order across solution components."
-      ]
-    },
-    {
-      "CheckId": "A1c-NODE-TEXT-TOUCH",
-      "Message": "Connector \u0027prj_ext_db-\u003Eprj_contracts\u0027 collides with node text bounding box \u0027text:Project dependencies and build order across solution components.\u0027 (text).",
-      "ElementIds": [
-        "prj_ext_db-\u003Eprj_contracts",
-        "text:Project dependencies and build order across solution components."
-      ]
-    }
-  ],
-  "MaxDetourRatio": 1.648493543758967,
+  "IsSuccess": true,
+  "Findings": [],
+  "MaxDetourRatio": 1.6261740763932373,
   "TotalConnectors": 13
 }

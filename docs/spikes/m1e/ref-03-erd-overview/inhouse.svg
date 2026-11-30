@@ -1,4 +1,4 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="847.00" height="495.00" viewBox="0 0 847.00 495.00">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="847.00" height="510.00" viewBox="0 0 847.00 510.00">
   <title>Database ERD Overview</title>
   <desc>Entity-relationship domain overview showing cyclic and hierarchical dependencies.</desc>
   <defs>
@@ -10,74 +10,75 @@
   <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Database ERD Overview</text>
   <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Subject area clustering and primary relational connectivity across database domains.</text>
   <g id="shape_sa_auth" data-role="node" data-id="sa_auth">
-    <rect x="35.00" y="85.00" width="214.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="186.00" lengthAdjust="spacingAndGlyphs">Identity, Roles &amp; Permissions</text>
+    <rect x="35.00" y="100.00" width="214.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="186.00" lengthAdjust="spacingAndGlyphs">Identity, Roles &amp; Permissions</text>
   </g>
   <g id="shape_sa_customers" data-role="node" data-id="sa_customers">
-    <rect x="277.00" y="85.00" width="256.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="289.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="228.00" lengthAdjust="spacingAndGlyphs">Customer Management &amp; Accounts</text>
+    <rect x="277.00" y="100.00" width="256.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="289.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="228.00" lengthAdjust="spacingAndGlyphs">Customer Management &amp; Accounts</text>
   </g>
   <g id="shape_sa_integrations" data-role="node" data-id="sa_integrations">
-    <rect x="561.00" y="85.00" width="251.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="573.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="223.00" lengthAdjust="spacingAndGlyphs">External Partner Sync &amp; Webhooks</text>
+    <rect x="561.00" y="100.00" width="251.00" height="38.00" rx="8.00" ry="8.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="573.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="223.00" lengthAdjust="spacingAndGlyphs">External Partner Sync &amp; Webhooks</text>
   </g>
   <g id="shape_sa_audit" data-role="node" data-id="sa_audit">
-    <rect x="35.00" y="178.00" width="234.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="206.00" lengthAdjust="spacingAndGlyphs">System Audit &amp; Compliance Log</text>
+    <rect x="35.00" y="193.00" width="234.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="209.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="206.00" lengthAdjust="spacingAndGlyphs">System Audit &amp; Compliance Log</text>
   </g>
   <g id="shape_sa_orders" data-role="node" data-id="sa_orders">
-    <rect x="297.00" y="178.00" width="248.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="309.00" y="194.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">Sales Order Fulfillment &amp; Shipping</text>
+    <rect x="297.00" y="193.00" width="248.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="309.00" y="209.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">Sales Order Fulfillment &amp; Shipping</text>
   </g>
   <g id="shape_sa_billing" data-role="node" data-id="sa_billing">
-    <rect x="35.00" y="271.00" width="248.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="287.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">Invoicing &amp; Payment Transactions</text>
+    <rect x="35.00" y="286.00" width="248.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="302.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="220.00" lengthAdjust="spacingAndGlyphs">Invoicing &amp; Payment Transactions</text>
   </g>
   <g id="shape_sa_catalog" data-role="node" data-id="sa_catalog">
-    <rect x="311.00" y="271.00" width="228.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="323.00" y="287.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="200.00" lengthAdjust="spacingAndGlyphs">Product Catalog &amp; Pricing Tiers</text>
+    <rect x="311.00" y="286.00" width="228.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="323.00" y="302.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="200.00" lengthAdjust="spacingAndGlyphs">Product Catalog &amp; Pricing Tiers</text>
   </g>
   <g id="shape_sa_inventory" data-role="node" data-id="sa_inventory">
-    <rect x="535.00" y="364.00" width="219.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="547.00" y="380.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="191.00" lengthAdjust="spacingAndGlyphs">Warehouse Inventory &amp; Stock</text>
-    <text data-role="node-text" x="547.00" y="396.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="48.00" lengthAdjust="spacingAndGlyphs">Control</text>
+    <rect x="535.00" y="379.00" width="219.00" height="56.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="547.00" y="395.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="191.00" lengthAdjust="spacingAndGlyphs">Warehouse Inventory &amp; Stock</text>
+    <text data-role="node-text" x="547.00" y="411.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="48.00" lengthAdjust="spacingAndGlyphs">Control</text>
   </g>
   <g id="shape_sa_notifications" data-role="node" data-id="sa_notifications">
-    <rect x="35.00" y="373.00" width="210.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="389.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="182.00" lengthAdjust="spacingAndGlyphs">Notification Dispatch Queue</text>
+    <rect x="35.00" y="388.00" width="210.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="404.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="182.00" lengthAdjust="spacingAndGlyphs">Notification Dispatch Queue</text>
   </g>
   <g id="shape_sa_reports" data-role="node" data-id="sa_reports">
-    <rect x="273.00" y="373.00" width="234.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="285.00" y="389.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="206.00" lengthAdjust="spacingAndGlyphs">Analytics &amp; Reporting Data Mart</text>
+    <rect x="273.00" y="388.00" width="234.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="285.00" y="404.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="206.00" lengthAdjust="spacingAndGlyphs">Analytics &amp; Reporting Data Mart</text>
   </g>
-  <path data-role="edge" data-from="sa_auth" data-to="sa_audit" d="M 142.00 123.00 L 142.00 139.00 L 32.50 139.00 L 32.50 206.00 L 35.00 206.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_auth" data-to="sa_audit" x="87.25" y="159.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="26.00" lengthAdjust="spacingAndGlyphs">Logs</text>
-  <path data-role="edge" data-from="sa_billing" data-to="sa_notifications" d="M 159.00 309.00 L 159.00 325.00 L 258.00 325.00 L 258.00 401.00 L 245.00 401.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_billing" data-to="sa_notifications" x="208.50" y="345.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="30.00" lengthAdjust="spacingAndGlyphs">Emits</text>
-  <path data-role="edge" data-from="sa_billing" data-to="sa_reports" d="M 258.20 309.00 L 258.20 325.00 L 262.00 325.00 L 262.00 401.00 L 273.00 401.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_billing" data-to="sa_reports" x="284.25" y="370.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="32.00" lengthAdjust="spacingAndGlyphs">Feeds</text>
-  <path data-role="edge" data-from="sa_catalog" data-to="sa_inventory" d="M 516.20 309.00 L 516.20 325.00 L 519.00 325.00 L 519.00 390.00 L 535.00 390.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_catalog" data-to="sa_inventory" x="503.25" y="364.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="11.00" lengthAdjust="spacingAndGlyphs">1:1</text>
-  <path data-role="edge" data-from="sa_customers" data-to="sa_orders" d="M 302.60 123.00 L 302.60 139.00 L 291.80 139.00 L 291.80 206.00 L 297.00 206.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <rect data-role="edge-label-pad" data-from="sa_customers" data-to="sa_orders" x="289.40" y="134.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
-  <text data-role="edge-label" data-from="sa_customers" data-to="sa_orders" x="299.90" y="144.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">1:N</text>
-  <path data-role="edge" data-from="sa_integrations" data-to="sa_orders" d="M 812.00 113.00 L 822.00 113.00 L 822.00 162.00 L 520.20 162.00 L 520.20 178.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_integrations" data-to="sa_orders" x="671.10" y="156.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="57.00" lengthAdjust="spacingAndGlyphs">Webhooks</text>
-  <path data-role="edge" data-from="sa_orders" data-to="sa_billing" d="M 353.80 216.00 L 353.80 232.00 L 291.00 232.00 L 291.00 303.00 L 299.00 303.00 L 299.00 299.00 L 283.00 299.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <rect data-role="edge-label-pad" data-from="sa_orders" data-to="sa_billing" x="329.60" y="227.35" width="17.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
-  <text data-role="edge-label" data-from="sa_orders" data-to="sa_billing" x="338.10" y="237.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="11.00" lengthAdjust="spacingAndGlyphs">1:1</text>
-  <path data-role="edge" data-from="sa_orders" data-to="sa_catalog" d="M 398.60 216.00 L 398.60 265.50 L 295.00 265.50 L 295.00 299.00 L 311.00 299.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_orders" data-to="sa_catalog" x="346.80" y="259.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="21.00" lengthAdjust="spacingAndGlyphs">N:M</text>
-  <path data-role="edge" data-from="sa_orders" data-to="sa_customers" d="M 545.00 203.71 L 547.00 203.71 L 547.00 69.00 L 405.00 69.00 L 405.00 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_orders" data-to="sa_customers" x="476.00" y="63.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="76.00" lengthAdjust="spacingAndGlyphs">Refunds Cycle</text>
-  <path data-role="edge" data-from="sa_orders" data-to="sa_inventory" d="M 443.40 216.00 L 443.40 232.00 L 551.00 232.00 L 551.00 356.00 L 523.00 356.00 L 523.00 412.00 L 535.00 412.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <text data-role="edge-label" data-from="sa_orders" data-to="sa_inventory" x="586.25" y="301.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="49.00" lengthAdjust="spacingAndGlyphs">Allocates</text>
+  <path data-role="edge" data-from="sa_auth" data-to="sa_audit" d="M 142.00 138.00 L 142.00 154.00 L 32.50 154.00 L 32.50 221.00 L 35.00 221.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_auth" data-to="sa_audit" x="87.25" y="174.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="26.00" lengthAdjust="spacingAndGlyphs">Logs</text>
+  <path data-role="edge" data-from="sa_billing" data-to="sa_notifications" d="M 159.00 324.00 L 159.00 340.00 L 258.00 340.00 L 258.00 416.00 L 245.00 416.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_billing" data-to="sa_notifications" x="208.50" y="360.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="30.00" lengthAdjust="spacingAndGlyphs">Emits</text>
+  <path data-role="edge" data-from="sa_billing" data-to="sa_reports" d="M 258.20 324.00 L 258.20 340.00 L 262.00 340.00 L 262.00 416.00 L 273.00 416.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_billing" data-to="sa_reports" x="284.25" y="385.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="32.00" lengthAdjust="spacingAndGlyphs">Feeds</text>
+  <path data-role="edge" data-from="sa_catalog" data-to="sa_inventory" d="M 516.20 324.00 L 516.20 340.00 L 519.00 340.00 L 519.00 405.00 L 535.00 405.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_catalog" data-to="sa_inventory" x="503.25" y="379.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="11.00" lengthAdjust="spacingAndGlyphs">1:1</text>
+  <path data-role="edge" data-from="sa_customers" data-to="sa_orders" d="M 302.60 138.00 L 302.60 154.00 L 291.80 154.00 L 291.80 221.00 L 297.00 221.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <rect data-role="edge-label-pad" data-from="sa_customers" data-to="sa_orders" x="289.40" y="149.35" width="21.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
+  <text data-role="edge-label" data-from="sa_customers" data-to="sa_orders" x="299.90" y="159.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="15.00" lengthAdjust="spacingAndGlyphs">1:N</text>
+  <path data-role="edge" data-from="sa_integrations" data-to="sa_orders" d="M 812.00 128.00 L 822.00 128.00 L 822.00 177.00 L 520.20 177.00 L 520.20 193.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_integrations" data-to="sa_orders" x="671.10" y="171.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="57.00" lengthAdjust="spacingAndGlyphs">Webhooks</text>
+  <path data-role="edge" data-from="sa_orders" data-to="sa_billing" d="M 353.80 231.00 L 353.80 247.00 L 291.00 247.00 L 291.00 318.00 L 299.00 318.00 L 299.00 314.00 L 283.00 314.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <rect data-role="edge-label-pad" data-from="sa_orders" data-to="sa_billing" x="329.60" y="242.35" width="17.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
+  <text data-role="edge-label" data-from="sa_orders" data-to="sa_billing" x="338.10" y="252.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="11.00" lengthAdjust="spacingAndGlyphs">1:1</text>
+  <path data-role="edge" data-from="sa_orders" data-to="sa_catalog" d="M 398.60 231.00 L 398.60 280.50 L 295.00 280.50 L 295.00 314.00 L 311.00 314.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_orders" data-to="sa_catalog" x="346.80" y="274.50" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="21.00" lengthAdjust="spacingAndGlyphs">N:M</text>
+  <path data-role="edge" data-from="sa_orders" data-to="sa_customers" d="M 545.00 218.71 L 547.00 218.71 L 547.00 84.00 L 405.00 84.00 L 405.00 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <rect data-role="edge-label-pad" data-from="sa_orders" data-to="sa_customers" x="470.50" y="79.35" width="82.00" height="14.62" fill="#FFFDF8" stroke="none" rx="2.0" ry="2.0" />
+  <text data-role="edge-label" data-from="sa_orders" data-to="sa_customers" x="511.50" y="89.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="76.00" lengthAdjust="spacingAndGlyphs">Refunds Cycle</text>
+  <path data-role="edge" data-from="sa_orders" data-to="sa_inventory" d="M 443.40 231.00 L 443.40 247.00 L 551.00 247.00 L 551.00 371.00 L 523.00 371.00 L 523.00 427.00 L 535.00 427.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <text data-role="edge-label" data-from="sa_orders" data-to="sa_inventory" x="586.25" y="316.00" font-family="Inter, -apple-system, sans-serif" font-size="8.50pt" fill="#1C2B24" text-anchor="middle" textLength="49.00" lengthAdjust="spacingAndGlyphs">Allocates</text>
   <g id="shape_legend_Data" data-role="node" data-id="legend_Data">
-    <rect x="35.00" y="442.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="59.00" y="453.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+    <rect x="35.00" y="457.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="59.00" y="468.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
   </g>
   <g id="shape_legend_Integration" data-role="node" data-id="legend_Integration">
-    <rect x="120.00" y="442.00" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
-    <text data-role="node-text" x="144.00" y="453.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
+    <rect x="120.00" y="457.00" width="105.00" height="16.00" rx="4.00" ry="4.00" fill="#EBE5F5" stroke="#6B5B95" stroke-width="1.5" />
+    <text data-role="node-text" x="144.00" y="468.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="61.00" lengthAdjust="spacingAndGlyphs">Integration</text>
   </g>
 </svg>

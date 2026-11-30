@@ -1,4 +1,4 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="891.00" height="594.00" viewBox="0 0 891.00 594.00">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="891.00" height="609.00" viewBox="0 0 891.00 609.00">
   <title>Project Dependency Graph</title>
   <desc>Directed acyclic graph illustrating solution project dependency layers.</desc>
   <defs>
@@ -10,80 +10,80 @@
   <text x="32.00" y="40.00" font-family="Source Serif 4, Georgia, serif" font-size="15.00pt" font-weight="bold" fill="#12372A">Project Dependency Graph</text>
   <text x="32.00" y="60.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#5F6B62">Project dependencies and build order across solution components.</text>
   <g id="shape_prj_app" data-role="node" data-id="prj_app">
-    <rect x="88.00" y="85.00" width="115.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
-    <text data-role="node-text" x="100.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="87.00" lengthAdjust="spacingAndGlyphs">AppBrief.App</text>
+    <rect x="88.00" y="100.00" width="115.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="100.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="87.00" lengthAdjust="spacingAndGlyphs">AppBrief.App</text>
   </g>
   <g id="shape_prj_diagrams" data-role="node" data-id="prj_diagrams">
-    <rect x="317.00" y="85.00" width="150.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="329.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="122.00" lengthAdjust="spacingAndGlyphs">AppBrief.Diagrams</text>
+    <rect x="317.00" y="100.00" width="150.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="329.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="122.00" lengthAdjust="spacingAndGlyphs">AppBrief.Diagrams</text>
   </g>
   <g id="shape_prj_core" data-role="node" data-id="prj_core">
-    <rect x="528.00" y="85.00" width="120.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="540.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="92.00" lengthAdjust="spacingAndGlyphs">AppBrief.Core</text>
+    <rect x="528.00" y="100.00" width="120.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="540.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="92.00" lengthAdjust="spacingAndGlyphs">AppBrief.Core</text>
   </g>
   <g id="shape_prj_contracts" data-role="node" data-id="prj_contracts">
-    <rect x="703.00" y="85.00" width="153.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="715.00" y="101.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="125.00" lengthAdjust="spacingAndGlyphs">AppBrief.Contracts</text>
+    <rect x="703.00" y="100.00" width="153.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="715.00" y="116.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="125.00" lengthAdjust="spacingAndGlyphs">AppBrief.Contracts</text>
   </g>
   <g id="shape_prj_cli" data-role="node" data-id="prj_cli">
-    <rect x="90.50" y="151.00" width="110.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
-    <text data-role="node-text" x="102.50" y="167.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="79.00" lengthAdjust="spacingAndGlyphs">AppBrief.Cli</text>
+    <rect x="90.50" y="166.00" width="110.00" height="38.00" rx="8.00" ry="8.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="102.50" y="182.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="79.00" lengthAdjust="spacingAndGlyphs">AppBrief.Cli</text>
   </g>
   <g id="shape_prj_pipeline" data-role="node" data-id="prj_pipeline">
-    <rect x="321.50" y="151.00" width="141.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="333.50" y="167.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="113.00" lengthAdjust="spacingAndGlyphs">AppBrief.Pipeline</text>
+    <rect x="321.50" y="166.00" width="141.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="333.50" y="182.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="113.00" lengthAdjust="spacingAndGlyphs">AppBrief.Pipeline</text>
   </g>
   <g id="shape_prj_ext_code" data-role="node" data-id="prj_ext_code">
-    <rect x="48.50" y="217.00" width="194.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="60.50" y="233.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="166.00" lengthAdjust="spacingAndGlyphs">AppBrief.Extractors.Code</text>
+    <rect x="48.50" y="232.00" width="194.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="60.50" y="248.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="166.00" lengthAdjust="spacingAndGlyphs">AppBrief.Extractors.Code</text>
   </g>
   <g id="shape_prj_documents" data-role="node" data-id="prj_documents">
-    <rect x="311.00" y="217.00" width="162.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="323.00" y="233.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="134.00" lengthAdjust="spacingAndGlyphs">AppBrief.Documents</text>
+    <rect x="311.00" y="232.00" width="162.00" height="38.00" rx="8.00" ry="8.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="323.00" y="248.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="134.00" lengthAdjust="spacingAndGlyphs">AppBrief.Documents</text>
   </g>
   <g id="shape_prj_ext_db" data-role="node" data-id="prj_ext_db">
-    <rect x="35.00" y="283.00" width="221.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="47.00" y="299.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="193.00" lengthAdjust="spacingAndGlyphs">AppBrief.Extractors.Database</text>
+    <rect x="35.00" y="298.00" width="221.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="47.00" y="314.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="193.00" lengthAdjust="spacingAndGlyphs">AppBrief.Extractors.Database</text>
   </g>
   <g id="shape_prj_factstore" data-role="node" data-id="prj_factstore">
-    <rect x="69.00" y="349.00" width="153.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="81.00" y="365.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="125.00" lengthAdjust="spacingAndGlyphs">AppBrief.FactStore</text>
+    <rect x="69.00" y="364.00" width="153.00" height="38.00" rx="8.00" ry="8.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="81.00" y="380.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="125.00" lengthAdjust="spacingAndGlyphs">AppBrief.FactStore</text>
   </g>
   <g id="shape_prj_security" data-role="node" data-id="prj_security">
-    <rect x="73.50" y="415.00" width="144.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="85.50" y="431.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="116.00" lengthAdjust="spacingAndGlyphs">AppBrief.Security</text>
+    <rect x="73.50" y="430.00" width="144.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="85.50" y="446.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="116.00" lengthAdjust="spacingAndGlyphs">AppBrief.Security</text>
   </g>
   <g id="shape_prj_tests" data-role="node" data-id="prj_tests">
-    <rect x="83.00" y="481.00" width="125.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="95.00" y="497.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="97.00" lengthAdjust="spacingAndGlyphs">AppBrief.Tests</text>
+    <rect x="83.00" y="496.00" width="125.00" height="38.00" rx="8.00" ry="8.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="95.00" y="512.00" font-family="Inter, -apple-system, sans-serif" font-size="10.00pt" fill="#1C2B24" font-weight="bold" textLength="97.00" lengthAdjust="spacingAndGlyphs">AppBrief.Tests</text>
   </g>
-  <path data-role="edge" data-from="prj_app" data-to="prj_diagrams" d="M 203.00 105.00 L 219.00 105.00 L 219.00 71.00 L 392.00 71.00 L 392.00 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_app" data-to="prj_documents" d="M 203.00 110.00 L 219.00 110.00 L 219.00 201.00 L 392.00 201.00 L 392.00 217.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_cli" data-to="prj_pipeline" d="M 200.50 179.00 L 268.45 179.00 L 268.45 135.00 L 448.40 135.00 L 448.40 151.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_core" data-to="prj_contracts" d="M 648.00 103.75 L 687.00 103.75 L 687.00 113.00 L 703.00 113.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_diagrams" data-to="prj_contracts" d="M 467.00 105.00 L 483.00 105.00 L 483.00 49.00 L 822.50 49.00 L 822.50 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_documents" data-to="prj_contracts" d="M 473.00 237.00 L 864.00 237.00 L 864.00 69.00 L 840.70 69.00 L 840.70 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_ext_code" data-to="prj_contracts" d="M 242.50 245.00 L 258.50 245.00 L 258.50 205.00 L 72.50 205.00 L 72.50 45.00 L 779.50 45.00 L 779.50 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_ext_db" data-to="prj_contracts" d="M 256.00 311.00 L 272.00 311.00 L 272.00 53.00 L 801.00 53.00 L 801.00 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_factstore" data-to="prj_contracts" d="M 222.00 369.00 L 487.90 369.00 L 487.90 65.00 L 736.50 65.00 L 736.50 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_factstore" data-to="prj_core" d="M 222.00 374.00 L 520.00 374.00 L 520.00 73.00 L 540.00 73.00 L 540.00 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_pipeline" data-to="prj_contracts" d="M 462.50 169.75 L 478.50 169.75 L 478.50 61.00 L 758.00 61.00 L 758.00 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_pipeline" data-to="prj_core" d="M 462.50 173.50 L 493.25 173.50 L 493.25 69.00 L 636.00 69.00 L 636.00 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
-  <path data-role="edge" data-from="prj_security" data-to="prj_contracts" d="M 217.50 443.00 L 699.00 443.00 L 699.00 69.00 L 718.30 69.00 L 718.30 85.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_app" data-to="prj_diagrams" d="M 203.00 120.00 L 219.00 120.00 L 219.00 86.00 L 392.00 86.00 L 392.00 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_app" data-to="prj_documents" d="M 203.00 125.00 L 219.00 125.00 L 219.00 216.00 L 392.00 216.00 L 392.00 232.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_cli" data-to="prj_pipeline" d="M 200.50 194.00 L 268.45 194.00 L 268.45 150.00 L 448.40 150.00 L 448.40 166.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_core" data-to="prj_contracts" d="M 648.00 118.75 L 687.00 118.75 L 687.00 128.00 L 703.00 128.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_diagrams" data-to="prj_contracts" d="M 467.00 120.00 L 483.00 120.00 L 483.00 76.00 L 822.50 76.00 L 822.50 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_documents" data-to="prj_contracts" d="M 473.00 252.00 L 860.00 252.00 L 860.00 88.00 L 840.70 88.00 L 840.70 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_ext_code" data-to="prj_contracts" d="M 242.50 260.00 L 258.50 260.00 L 258.50 220.00 L 72.50 220.00 L 72.50 72.00 L 779.50 72.00 L 779.50 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_ext_db" data-to="prj_contracts" d="M 256.00 326.00 L 864.00 326.00 L 864.00 84.00 L 801.00 84.00 L 801.00 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_factstore" data-to="prj_contracts" d="M 222.00 384.00 L 238.00 384.00 L 238.00 354.00 L 20.00 354.00 L 20.00 68.00 L 736.50 68.00 L 736.50 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_factstore" data-to="prj_core" d="M 222.00 389.00 L 520.00 389.00 L 520.00 88.00 L 540.00 88.00 L 540.00 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_pipeline" data-to="prj_contracts" d="M 462.50 184.75 L 682.25 184.75 L 682.25 84.00 L 758.00 84.00 L 758.00 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_pipeline" data-to="prj_core" d="M 462.50 188.50 L 493.25 188.50 L 493.25 84.00 L 636.00 84.00 L 636.00 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path data-role="edge" data-from="prj_security" data-to="prj_contracts" d="M 217.50 458.00 L 699.00 458.00 L 699.00 88.00 L 718.30 88.00 L 718.30 100.00" stroke="#1C2B24" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
   <g id="shape_legend_Presentation" data-role="node" data-id="legend_Presentation">
-    <rect x="35.00" y="541.00" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
-    <text data-role="node-text" x="59.00" y="552.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>
+    <rect x="35.00" y="556.00" width="116.00" height="16.00" rx="4.00" ry="4.00" fill="#D8E6F3" stroke="#3C6E9E" stroke-width="1.5" />
+    <text data-role="node-text" x="59.00" y="567.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="72.00" lengthAdjust="spacingAndGlyphs">Presentation</text>
   </g>
   <g id="shape_legend_BusinessAndServices" data-role="node" data-id="legend_BusinessAndServices">
-    <rect x="165.00" y="541.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
-    <text data-role="node-text" x="189.00" y="552.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
+    <rect x="165.00" y="556.00" width="158.00" height="16.00" rx="4.00" ry="4.00" fill="#E4EDE0" stroke="#1F6B4A" stroke-width="1.5" />
+    <text data-role="node-text" x="189.00" y="567.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="114.00" lengthAdjust="spacingAndGlyphs">Business &amp; Services</text>
   </g>
   <g id="shape_legend_Data" data-role="node" data-id="legend_Data">
-    <rect x="337.00" y="541.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
-    <text data-role="node-text" x="361.00" y="552.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
+    <rect x="337.00" y="556.00" width="71.00" height="16.00" rx="4.00" ry="4.00" fill="#F3EBDD" stroke="#B7791F" stroke-width="1.5" />
+    <text data-role="node-text" x="361.00" y="567.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="27.00" lengthAdjust="spacingAndGlyphs">Data</text>
   </g>
   <g id="shape_legend_Infrastructure" data-role="node" data-id="legend_Infrastructure">
-    <rect x="422.00" y="541.00" width="122.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
-    <text data-role="node-text" x="446.00" y="552.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="78.00" lengthAdjust="spacingAndGlyphs">Infrastructure</text>
+    <rect x="422.00" y="556.00" width="122.00" height="16.00" rx="4.00" ry="4.00" fill="#EDEDED" stroke="#4A5568" stroke-width="1.5" />
+    <text data-role="node-text" x="446.00" y="567.00" font-family="Inter, -apple-system, sans-serif" font-size="9.00pt" fill="#1C2B24" textLength="78.00" lengthAdjust="spacingAndGlyphs">Infrastructure</text>
   </g>
 </svg>

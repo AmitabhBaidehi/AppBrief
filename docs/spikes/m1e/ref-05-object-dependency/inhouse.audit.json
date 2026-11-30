@@ -1,6 +1,15 @@
 ﻿{
-  "IsSuccess": true,
-  "Findings": [],
-  "MaxDetourRatio": 2.153409090909091,
+  "IsSuccess": false,
+  "Findings": [
+    {
+      "CheckId": "A3-COLLINEAR-BORDER",
+      "Message": "Connector \u0027sp_UpdateProductStock-\u003Et_Inventory\u0027 runs collinear along border of \u0027t_Inventory\u0027.",
+      "ElementIds": [
+        "sp_UpdateProductStock-\u003Et_Inventory",
+        "t_Inventory"
+      ]
+    }
+  ],
+  "MaxDetourRatio": 1.6408668730650156,
   "TotalConnectors": 23
 }
