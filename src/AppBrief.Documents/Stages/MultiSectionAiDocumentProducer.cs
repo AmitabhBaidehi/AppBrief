@@ -238,11 +238,23 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
     {
         var candidates = ContextPackBuilder.PrioritizeFacts(facts.Where(plan.SelectFact).ToArray());
         var included = new List<EvidenceFact>();
+        var consecutiveOverBudget = 0;
         foreach (var fact in candidates)
         {
             var evidence = ContextPackBuilder.ToEvidenceFact(fact);
             included.Add(evidence);
-            if (EstimateTokens(included, projectId, plan, maxInputTokens) > maxInputTokens) included.RemoveAt(included.Count - 1);
+            if (EstimateTokens(included, projectId, plan, maxInputTokens) > maxInputTokens)
+            {
+                included.RemoveAt(included.Count - 1);
+                if (included.Count > 0 && ++consecutiveOverBudget >= 5)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                consecutiveOverBudget = 0;
+            }
         }
         var bundleHash = ContextPackBuilder.ComputeCanonicalHash(plan.PromptTemplateId + "." + plan.PromptTemplateVersion, included);
         return new EvidenceBundle("bundle-" + bundleHash[..24], projectId, plan.TaskType, included, Array.Empty<EvidenceClaim>(),
@@ -307,8 +319,11 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
                     var safeJson = SecretMasker.Mask(json);
                     var entry = new SectionCacheEntry(generation.ProviderName, generation.ModelTag, generation.InputTokens, generation.OutputTokens, safeJson);
                     await File.WriteAllTextAsync(cachePath, ContractJsonSerializer.Serialize(entry), cancellationToken).ConfigureAwait(false);
-                    output = ContractJsonSerializer.Deserialize<AISectionOutput>(safeJson);
-                    validation = Validate(safeJson, bundle, selected, out output);
+                    if (!string.Equals(safeJson, json, StringComparison.Ordinal))
+                    {
+                        output = ContractJsonSerializer.Deserialize<AISectionOutput>(safeJson);
+                        validation = Validate(safeJson, bundle, selected, out output);
+                    }
                 }
             }
         }

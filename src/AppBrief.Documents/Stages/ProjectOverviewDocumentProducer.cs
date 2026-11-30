@@ -248,11 +248,23 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
     {
         var candidates = ContextPackBuilder.PrioritizeFacts(facts);
         var included = new List<EvidenceFact>();
+        var consecutiveOverBudget = 0;
         foreach (var fact in candidates)
         {
             var evidence = ContextPackBuilder.ToEvidenceFact(fact);
             included.Add(evidence);
-            if (EstimatePromptTokens(included, projectId, maxInputTokens, createdAt) > maxInputTokens) included.RemoveAt(included.Count - 1);
+            if (EstimatePromptTokens(included, projectId, maxInputTokens, createdAt) > maxInputTokens)
+            {
+                included.RemoveAt(included.Count - 1);
+                if (included.Count > 0 && ++consecutiveOverBudget >= 5)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                consecutiveOverBudget = 0;
+            }
         }
         var hash = ContextPackBuilder.ComputeCanonicalHash(PromptTemplateVersion, included);
         return new EvidenceBundle("bundle-" + hash[..24], projectId, "ProjectSummary", included, Array.Empty<EvidenceClaim>(),
