@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Globalization;
 using AppBrief.Contracts.Ai;
+using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Generation;
 using AppBrief.Contracts.Pipeline;
@@ -10,6 +11,8 @@ using AppBrief.Core.Contracts;
 using AppBrief.Core.Providers;
 using AppBrief.Core.Security;
 using AppBrief.Documents.Catalog;
+using AppBrief.Documents.Context;
+using AppBrief.Documents.Diagrams;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
 using AppBrief.Documents.Writers;
@@ -34,6 +37,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
     private readonly string _modelTag;
     private readonly bool _replayOnly;
     private readonly TimeProvider _timeProvider;
+    private readonly IDiagramArtifactService? _diagramArtifacts;
 
     public ProjectOverviewDocumentProducer(
         IFactStore factStore,
@@ -43,7 +47,8 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         ProviderRuntime runtime,
         string? modelTag = null,
         bool replayOnly = false,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IDiagramArtifactService? diagramArtifacts = null)
     {
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
         _projectName = projectName;
@@ -53,6 +58,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         _modelTag = modelTag ?? runtime.Status.ModelTag;
         _replayOnly = replayOnly;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _diagramArtifacts = diagramArtifacts;
     }
 
     public int DocumentNumber => 16;
@@ -66,10 +72,38 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
     {
         progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 0, 1, "Project Overview: section 1 of 1"));
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
-        var bundle = BuildBundle(facts, _projectId, _runtime.Status.MaxInputTokens, _timeProvider.GetUtcNow());
-        var key = ComputeCacheKey(_modelTag, bundle);
+        var now = _timeProvider.GetUtcNow();
+        var bundle = BuildBundle(facts, _projectId, _runtime.Status.MaxInputTokens, now);
         var cacheDirectory = Path.Combine(_workspaceRoot, "outputs", "ai-cache");
         Directory.CreateDirectory(cacheDirectory);
+        if (facts.Count > bundle.Facts.Count)
+        {
+            var overflowClaims = await ChunkedContextSummarizer.SummarizeOverflowAsync(
+                facts, bundle, _runtime, _projectId, _modelTag, cacheDirectory, _replayOnly, progress, cancellationToken)
+                .ConfigureAwait(false);
+            if (overflowClaims.Count > 0)
+            {
+                var trimmedFacts = bundle.Facts.ToList();
+                var trimmedClaims = overflowClaims.ToList();
+                var candidate = bundle with { Claims = trimmedClaims };
+                while (trimmedFacts.Count > 1 && EstimateBundleTokens(candidate) > _runtime.Status.MaxInputTokens)
+                {
+                    trimmedFacts.RemoveAt(trimmedFacts.Count - 1);
+                    candidate = candidate with
+                    {
+                        Facts = trimmedFacts,
+                        AllowedFactIds = trimmedFacts.Select(f => f.FactId).ToArray()
+                    };
+                }
+                while (trimmedClaims.Count > 0 && EstimateBundleTokens(candidate) > _runtime.Status.MaxInputTokens)
+                {
+                    trimmedClaims.RemoveAt(trimmedClaims.Count - 1);
+                    candidate = candidate with { Claims = trimmedClaims };
+                }
+                bundle = candidate;
+            }
+        }
+        var key = ComputeCacheKey(_modelTag, bundle);
         var cachePath = Path.Combine(cacheDirectory, key + ".json");
         var source = "Live";
         var cachedAt = _timeProvider.GetUtcNow();
@@ -101,7 +135,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         else
         {
             var prompt = BuildPrompt(bundle);
-            var request = new GenerationRequest(_projectId, bundle.BundleId, SectionId, prompt, 1400, "AISectionOutput", _modelTag);
+            var request = new GenerationRequest(_projectId, bundle.BundleId, SectionId, prompt, 4096, "AISectionOutput", _modelTag);
             try
             {
                 generation = await _runtime.Provider.GenerateAsync(request, cancellationToken).ConfigureAwait(false);
@@ -141,6 +175,14 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         }
         var generationElapsed = _timeProvider.GetElapsedTime(generationStarted).TotalSeconds;
         var document = BuildDocument(bundle, facts, output, generation, citationResult, source, cachedAt, unavailableReason, generationElapsed);
+        if (_diagramArtifacts is not null)
+        {
+            var diagramSection = await BuildArchitectureDiagramSectionAsync(cancellationToken).ConfigureAwait(false);
+            if (diagramSection is not null)
+            {
+                document = document with { Sections = document.Sections.Append(diagramSection).ToArray() };
+            }
+        }
         var wire = DocumentModelContractAdapter.ToContract(document, _projectId);
         var validation = new ContractSchemaValidator().Validate(ContractSchema.DocumentModel, wire);
         if (!validation.IsValid) throw new InvalidDataException("D01 DocumentModel did not satisfy its schema.");
@@ -149,24 +191,51 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         var path = Path.Combine(outputDirectory, fileName);
         await using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
             DocxDocumentWriter.Write(document, stream);
+        var mdPath = Path.ChangeExtension(path, ".md");
+        await using (var mdStream = new FileStream(mdPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            await MarkdownDocumentWriter.WriteAsync(document, mdStream, cancellationToken).ConfigureAwait(false);
+        var pdfPath = Path.ChangeExtension(path, ".pdf");
+        await using (var pdfStream = new FileStream(pdfPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            PdfDocumentWriter.Write(document, pdfStream);
         progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, "Project Overview: complete"));
         return new[] { path };
     }
 
+    private async Task<DocumentSection?> BuildArchitectureDiagramSectionAsync(CancellationToken cancellationToken)
+    {
+        if (_diagramArtifacts is null) return null;
+        var elements = new List<DocumentElement>();
+
+        var contextGraph = await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
+        if (contextGraph.Nodes.Count > 0)
+        {
+            var artifact = await _diagramArtifacts.RenderAsync(contextGraph, cancellationToken).ConfigureAwait(false);
+            elements.Add(new HeadingElement("System Context", 2));
+            elements.Add(new DiagramImageElement(artifact, $"{_projectName} System Context"));
+        }
+
+        var depGraph = await RecoveryDiagramBuilder.BuildComponentDependencyAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
+        if (depGraph.Nodes.Count > 0)
+        {
+            var artifact = await _diagramArtifacts.RenderAsync(depGraph, cancellationToken).ConfigureAwait(false);
+            elements.Add(new HeadingElement("Component Dependencies", 2));
+            elements.Add(new DiagramImageElement(artifact, $"{_projectName} Component Dependency"));
+        }
+
+        return elements.Count > 0 ? new DocumentSection("Architecture Diagrams", elements) : null;
+    }
+
     public static EvidenceBundle BuildBundle(IReadOnlyList<Fact> facts, string projectId, int maxInputTokens, DateTimeOffset createdAt)
     {
-        var candidates = facts.OrderBy(f => f.Type).ThenBy(f => f.Name, StringComparer.Ordinal).ThenBy(f => f.Id.Value, StringComparer.Ordinal).ToArray();
+        var candidates = ContextPackBuilder.PrioritizeFacts(facts);
         var included = new List<EvidenceFact>();
         foreach (var fact in candidates)
         {
-            var summary = SecretMasker.Mask(fact.Name + (string.IsNullOrWhiteSpace(fact.NaturalKey) ? "" : " — " + fact.NaturalKey));
-            var evidence = new EvidenceFact(fact.Id.Value, fact.Type.ToString(), SecretMasker.Mask(fact.Name), summary,
-                new[] { new EvidenceSourceReference("workspace-source", new EvidenceSourceLocation(fact.Location.FilePath, Heading: fact.Location.DatabaseObject ?? fact.Location.DocumentLocation)) });
+            var evidence = ContextPackBuilder.ToEvidenceFact(fact);
             included.Add(evidence);
             if (EstimatePromptTokens(included, projectId, maxInputTokens, createdAt) > maxInputTokens) included.RemoveAt(included.Count - 1);
         }
-        var canonical = string.Join("\n", included.Select(f => $"{f.FactId}|{f.FactType}|{f.Name}|{f.Summary}"));
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(PromptTemplateVersion + "\n" + canonical)));
+        var hash = ContextPackBuilder.ComputeCanonicalHash(PromptTemplateVersion, included);
         return new EvidenceBundle("bundle-" + hash[..24], projectId, "ProjectSummary", included, Array.Empty<EvidenceClaim>(),
             included.Select(f => f.FactId).ToArray(), Array.Empty<string>(), maxInputTokens, PromptTemplateVersion, createdAt);
     }
@@ -181,8 +250,11 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         return facts.OrderBy(f => f.Type).ThenBy(f => f.Name, StringComparer.Ordinal).ThenBy(f => f.Id.Value, StringComparer.Ordinal).ToList();
     }
 
+    private static int EstimateBundleTokens(EvidenceBundle bundle) =>
+        (Encoding.UTF8.GetByteCount(BuildPrompt(bundle)) + 3) / 4;
+
     private static string BuildPrompt(EvidenceBundle bundle) =>
-        $"You are writing a deterministic project overview. Use ONLY supplied facts. Cite FactIds from allowedFactIds. Classify each statement EvidenceBased, AIInference, or Unknown. Never invent IDs. Write 'Not found in analysed inputs' when evidence is absent. Return AISectionOutput JSON only. Prompt template: {PromptTemplateVersion}. Bundle: {ContractJsonSerializer.Serialize(bundle)}";
+        $"You are a principal software architect writing a comprehensive Project Overview. Synthesize clear, structured statements covering: (1) System Purpose & Executive Summary, (2) Layered Architecture & Technology Stack, (3) Core Modules, Entry Points & Workflows, (4) Database & Key Integrations, and (5) Security Posture, Risks & Open Items. Use ONLY supplied facts and claims. Cite FactIds from allowedFactIds. Classify each statement EvidenceBased, AIInference, or Unknown. Never invent IDs. Write 'Not found in analysed inputs' when evidence is absent. Return AISectionOutput JSON only. Prompt template: {PromptTemplateVersion}. Bundle: {ContractJsonSerializer.Serialize(bundle)}";
 
     private static int EstimatePromptTokens(IReadOnlyList<EvidenceFact> facts, string projectId, int maxInputTokens, DateTimeOffset createdAt)
     {

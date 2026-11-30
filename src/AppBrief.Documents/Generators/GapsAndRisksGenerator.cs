@@ -312,7 +312,7 @@ public sealed class GapsAndRisksGenerator
         var content = new List<DocumentElement>
         {
             new ParagraphElement(
-                "This document is deterministically aggregated from the persistent SQLite Coverage Ledger and Fact Store. "
+                "This document is deterministically aggregated from the extracted code and database evidence. "
                 + "Every gap cited maps to an exact file location, compiler symbol, or configuration key.",
                 DocumentElementConfidence.Confirmed),
             new ParagraphElement(

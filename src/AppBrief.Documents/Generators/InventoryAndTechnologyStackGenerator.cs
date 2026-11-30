@@ -118,7 +118,7 @@ public sealed class InventoryAndTechnologyStackGenerator
         {
             new ParagraphElement(
                 projects.Count == 0
-                    ? "No project facts are present in the Fact Store for this run."
+                    ? "No project facts were extracted from the analysed codebase for this run."
                     : $"The inventory identified {projects.Count.ToString(CultureInfo.InvariantCulture)} project(s) from the analysed solution and project files.",
                 projects.Count == 0 ? DocumentElementConfidence.Skipped : DocumentElementConfidence.Confirmed)
         };
@@ -368,7 +368,7 @@ public sealed class InventoryAndTechnologyStackGenerator
         var elements = new List<DocumentElement>
         {
             new ParagraphElement(
-                "Method: every statement in this document was produced deterministically by code from Fact Store facts. " +
+                "Method: every statement in this document was produced deterministically from the analysed codebase and configuration. " +
                 "No language model was involved and no data was invented.",
                 DocumentElementConfidence.Confirmed),
             new ParagraphElement(

@@ -25,7 +25,7 @@ public sealed class SqliteRunStateStore : IRunStateStore
 
         _connectionString = dbPathOrConnectionString.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase)
             ? dbPathOrConnectionString
-            : $"Data Source={Path.GetFullPath(dbPathOrConnectionString)}";
+            : $"Data Source={Path.GetFullPath(dbPathOrConnectionString)};Pooling=False";
     }
 
     /// <summary>
@@ -336,14 +336,18 @@ public sealed class SqliteRunStateStore : IRunStateStore
         return list;
     }
 
+    private int _disposed;
+
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         _connection?.Dispose();
         _connection = null;
     }
 
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         if (_connection != null)
         {
             await _connection.DisposeAsync().ConfigureAwait(false);

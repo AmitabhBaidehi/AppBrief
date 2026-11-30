@@ -82,7 +82,7 @@ public sealed class TraceabilityMatrixDocumentGenerator
             }, reqs.Concat(features).Select(f => f.Id.Value).ToList()),
             GeneratorHelpers.BuildMethodAndLimitationsSection(
                 3,
-                "Traceability links are built deterministically from Fact Store entities without supplied requirement/test documents.",
+                "Traceability links are built deterministically from extracted code, database, and supplied document entities.",
                 "Full conflict detection and drift comparison against supplied SRS/test/diagram files are completed in Phase 3.")
         };
 

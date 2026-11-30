@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using AppBrief.Contracts.Ai;
+using AppBrief.Contracts.Diagrams;
 using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Generation;
 using AppBrief.Contracts.Pipeline;
@@ -11,6 +12,7 @@ using AppBrief.Core.Providers;
 using AppBrief.Core.Security;
 using AppBrief.Documents.Catalog;
 using AppBrief.Documents.Context;
+using AppBrief.Documents.Diagrams;
 using AppBrief.Documents.Model;
 using AppBrief.Documents.Naming;
 using AppBrief.Documents.Validation;
@@ -38,6 +40,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
     private readonly bool _replayOnly;
     private readonly TimeProvider _timeProvider;
     private readonly IReadOnlyList<SectionPlan> _plans;
+    private readonly IDiagramArtifactService? _diagramArtifacts;
 
     public MultiSectionAiDocumentProducer(
         int documentNumber,
@@ -48,7 +51,8 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         ProviderRuntime runtime,
         string? modelTag = null,
         bool replayOnly = false,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IDiagramArtifactService? diagramArtifacts = null)
     {
         if (documentNumber is not (10 or 11 or 12)) throw new ArgumentOutOfRangeException(nameof(documentNumber));
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
@@ -59,6 +63,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         _modelTag = modelTag ?? runtime.Status.ModelTag;
         _replayOnly = replayOnly;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _diagramArtifacts = diagramArtifacts;
         DocumentNumber = documentNumber;
         _plans = RecoveryAiDocumentPlans.ForDocument(documentNumber);
         (Title, Requirement) = documentNumber switch
@@ -147,6 +152,14 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
 
         cancellationToken.ThrowIfCancellationRequested();
+        if (_diagramArtifacts is not null)
+        {
+            var diagramSection = await BuildDiagramsSectionAsync(cancellationToken).ConfigureAwait(false);
+            if (diagramSection is not null)
+            {
+                sections.Add(diagramSection);
+            }
+        }
         var model = BuildDocument(facts, sections, runs);
         var wire = DocumentModelContractAdapter.ToContract(model, _projectId);
         var schema = new ContractSchemaValidator().Validate(ContractSchema.DocumentModel, wire);
@@ -177,6 +190,41 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
         progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, _plans.Count, _plans.Count, $"{Title}: complete"));
         return new[] { path };
+    }
+
+    private async Task<DocumentSection?> BuildDiagramsSectionAsync(CancellationToken cancellationToken)
+    {
+        if (_diagramArtifacts is null) return null;
+        var candidates = new List<(string Heading, DiagramGraph Graph)>();
+
+        if (DocumentNumber == 10)
+        {
+            candidates.Add(("Feature Hierarchy", await Phase2DiagramBuilder.BuildFeatureTreeAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            candidates.Add(("Use Case Overview", await Phase2DiagramBuilder.BuildUseCaseDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+        }
+        else if (DocumentNumber == 11)
+        {
+            candidates.Add(("System Context", await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            candidates.Add(("Layered Architecture", await Phase2DiagramBuilder.BuildLayerDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            candidates.Add(("Container View", await Phase2DiagramBuilder.BuildContainerViewAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+        }
+        else if (DocumentNumber == 12)
+        {
+            candidates.Add(("Class Structure", await Phase2DiagramBuilder.BuildClassDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            candidates.Add(("Key Call Sequence", await Phase2DiagramBuilder.BuildSequenceDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            candidates.Add(("Business Rule Logic Flowchart", await Phase2DiagramBuilder.BuildLogicFlowchartAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+        }
+
+        var elements = new List<DocumentElement>();
+        foreach (var (heading, graph) in candidates)
+        {
+            if (graph.Nodes.Count == 0) continue;
+            var artifact = await _diagramArtifacts.RenderAsync(graph, cancellationToken).ConfigureAwait(false);
+            elements.Add(new HeadingElement(heading, 2));
+            elements.Add(new DiagramImageElement(artifact, graph.Title));
+        }
+
+        return elements.Count > 0 ? new DocumentSection("Architecture and Flow Diagrams", elements) : null;
     }
 
     public static EvidenceBundle BuildBundle(IReadOnlyList<Fact> facts, string projectId, SectionPlan plan, int maxInputTokens)

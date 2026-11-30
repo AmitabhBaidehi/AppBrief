@@ -339,7 +339,8 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 layout.RootDirectory,
                 runtime,
                 projectSettings.ProviderModelTag,
-                projectSettings.AiReplayOnly));
+                projectSettings.AiReplayOnly,
+                diagramArtifacts: _diagramArtifacts));
             foreach (var documentNumber in new[] { 10, 11, 12 })
             {
                 producers.Add(new MultiSectionAiDocumentProducer(
@@ -350,7 +351,8 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     layout.RootDirectory,
                     runtime,
                     projectSettings.ProviderModelTag,
-                    projectSettings.AiReplayOnly));
+                    projectSettings.AiReplayOnly,
+                    diagramArtifacts: _diagramArtifacts));
             }
         }
         if (request.SelectedDocumentIds is not null)
