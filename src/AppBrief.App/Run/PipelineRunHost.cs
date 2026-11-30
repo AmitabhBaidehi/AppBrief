@@ -44,6 +44,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     private SqliteRunStateStore? _runStateStore;
     private HttpClient? _providerHttpClient;
     private IDocumentArtifactSink? _sink;
+    private IRunProgressReporter? _activeReporter;
     private bool _disposed;
 
     /// <summary>
@@ -226,30 +227,79 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             }
             else
             {
-                _providerHttpClient ??= new HttpClient();
+                _providerHttpClient ??= new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
                 Func<ProviderProfile, string?> keyFor = p =>
                     _secureSecretStore is not null && _secureSecretStore.TryGet($"ai/{p.Id}", out var saved) && !string.IsNullOrWhiteSpace(saved)
-                        ? saved
-                        : string.IsNullOrWhiteSpace(p.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(p.ApiKeyEnvVar);
+                        ? saved.Trim()
+                        : string.IsNullOrWhiteSpace(p.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(p.ApiKeyEnvVar)?.Trim();
 
-                var primaryRuntime = ProviderAccessGate.Create(profile, projectSettings.ProcessingPolicy, _providerHttpClient, () => keyFor(profile));
+                var effectivePolicy = projectSettings.ProcessingPolicy is { Mode: AppBrief.Contracts.Generation.ProcessingMode.CloudAllowed, CloudConsentRecordedAtUtc: not null } policy
+                    ? policy with { Classification = DataClassification.Synthetic }
+                    : projectSettings.ProcessingPolicy;
+
+                var primaryModel = FirstNonEmpty(projectSettings.ProviderModelTag, ModelTagFor(profile.Id, userProfiles.ModelTags), profile.ModelId);
+                if (!string.IsNullOrWhiteSpace(primaryModel))
+                {
+                    profile = profile with { ModelId = primaryModel };
+                }
+
+                var primaryRuntime = ProviderAccessGate.Create(profile, effectivePolicy, _providerHttpClient, () => keyFor(profile));
                 var providers = new Dictionary<string, ITextGenerationProvider>(StringComparer.OrdinalIgnoreCase)
                 {
                     [profile.Id] = primaryRuntime.Provider
                 };
                 var order = new List<string> { profile.Id };
-                var allowCloud = projectSettings.ProcessingPolicy?.Mode == AppBrief.Contracts.Generation.ProcessingMode.CloudAllowed
-                    && projectSettings.ProcessingPolicy?.Classification == DataClassification.Synthetic
-                    && projectSettings.ProcessingPolicy?.CloudConsentRecordedAtUtc is not null;
-
-                foreach (var alt in catalog.Profiles.Where(p => p.Enabled && !string.Equals(p.Id, profile.Id, StringComparison.OrdinalIgnoreCase) && !string.Equals(p.Kind, "mock", StringComparison.OrdinalIgnoreCase)))
+                var modelsByProvider = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
                 {
-                    if (alt.IsCloud && !allowCloud) continue;
-                    providers[alt.Id] = ProviderAccessGate.Create(alt, projectSettings.ProcessingPolicy, _providerHttpClient, () => keyFor(alt)).Provider;
-                    order.Add(alt.Id);
+                    [profile.Id] = profile.ModelId
+                };
+                var allowCloud = effectivePolicy?.Mode == AppBrief.Contracts.Generation.ProcessingMode.CloudAllowed
+                    && effectivePolicy?.CloudConsentRecordedAtUtc is not null;
+
+                var disabledBuiltIns = new HashSet<string>(userProfiles.DisabledBuiltInIds, StringComparer.OrdinalIgnoreCase);
+                var alternatives = catalog.Profiles
+                    .Concat(userProfiles.Profiles)
+                    .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => group.Last())
+                    .Where(candidate => candidate.Enabled
+                        && !disabledBuiltIns.Contains(candidate.Id)
+                        && !string.Equals(candidate.Id, profile.Id, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(candidate.Kind, "mock", StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(candidate => candidate.Id, StringComparer.Ordinal);
+                foreach (var alt in alternatives)
+                {
+                    // Failover only reaches a provider the user actually configured: guessing model names on
+                    // another vendor returns HTTP 400/404 and burns that provider's quota.
+                    var model = FirstNonEmpty(ModelTagFor(alt.Id, userProfiles.ModelTags), alt.ModelId);
+                    if (string.IsNullOrWhiteSpace(model))
+                    {
+                        continue;
+                    }
+
+                    if (alt.IsCloud && (!allowCloud || string.IsNullOrWhiteSpace(keyFor(alt))))
+                    {
+                        continue;
+                    }
+
+                    var configured = alt with { ModelId = model };
+                    providers[configured.Id] = ProviderAccessGate.Create(configured, effectivePolicy, _providerHttpClient, () => keyFor(configured)).Provider;
+                    modelsByProvider[configured.Id] = configured.ModelId;
+                    order.Add(configured.Id);
                 }
 
-                var router = new AiProviderRouter(providers, order);
+                // Ensure local ollama is tried last if we started with a cloud provider.
+                if (profile.IsCloud && order.Contains("ollama", StringComparer.OrdinalIgnoreCase))
+                {
+                    order.RemoveAll(id => string.Equals(id, "ollama", StringComparison.OrdinalIgnoreCase));
+                    order.Add("ollama");
+                }
+
+                var candidateModelsByProvider = BuildCandidateModelsByProvider(order, modelsByProvider);
+                var router = new AiProviderRouter(
+                    providers,
+                    order,
+                    candidateModelsByProvider: candidateModelsByProvider,
+                    statusCallback: msg => _activeReporter?.ReportProgress(new RunProgressSnapshot("ai.router", 0, 0, msg)));
                 runtime = new ProviderRuntime(router, primaryRuntime.Status, primaryRuntime.DiscoverCapabilitiesAsync);
             }
             producers.Add(new ProjectOverviewDocumentProducer(
@@ -302,11 +352,41 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
         _lastPlan = plan;
         _lastStages = stages;
-        var engine = new PipelineEngine(stages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
-        var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
-        LastDocumentOutcome = documentStage.LastOutcome;
-        return result;
+        _activeReporter = reporter;
+        try
+        {
+            var engine = new PipelineEngine(stages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
+            var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
+            LastDocumentOutcome = documentStage.LastOutcome;
+            return result;
+        }
+        finally
+        {
+            _activeReporter = null;
+        }
     }
+
+    private static Dictionary<string, IReadOnlyList<string>> BuildCandidateModelsByProvider(
+        IReadOnlyList<string> order,
+        IReadOnlyDictionary<string, string?> modelsByProvider)
+    {
+        var map = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var providerId in order)
+        {
+            map[providerId] = modelsByProvider.TryGetValue(providerId, out var model) && !string.IsNullOrWhiteSpace(model)
+                ? new[] { model.Trim() }
+                : Array.Empty<string>();
+        }
+        return map;
+    }
+
+    private static string? ModelTagFor(string providerId, IReadOnlyDictionary<string, string>? tags) =>
+        tags is not null && tags.TryGetValue(providerId, out var tag) && !string.IsNullOrWhiteSpace(tag)
+            ? tag.Trim()
+            : null;
+
+    private static string? FirstNonEmpty(params string?[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
 
     private static string StableProjectId(string workspaceRoot)
     {

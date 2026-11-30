@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using AppBrief.Contracts.Generation;
+using AppBrief.Core.Security;
 
 namespace AppBrief.Core.Providers;
 
@@ -14,6 +15,10 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
     private readonly Func<string?> _apiKeyResolver;
     private readonly Func<GenerationRequest, string?, IReadOnlyList<string>> _schemaErrors;
     private readonly TimeSpan _retryDelay;
+    private readonly object _paceLock = new();
+    private DateTimeOffset _nextSendUtc = DateTimeOffset.MinValue;
+
+    private const int MaxErrorDetailLength = 300;
 
     public OpenAiCompatibleProvider(
         ProviderProfile profile,
@@ -52,7 +57,7 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
             return Failure("MODEL_REQUIRED", "Select a model for this provider profile.", model);
         }
 
-        var key = _apiKeyResolver();
+        var key = _apiKeyResolver()?.Trim();
         if (_profile.IsCloud && string.IsNullOrWhiteSpace(key))
         {
             return Failure("MISSING_API_KEY", "The configured API key environment variable is empty.", model);
@@ -92,41 +97,53 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
         IReadOnlyList<string> validationErrors,
         CancellationToken cancellationToken)
     {
-        for (var attempt = 0; attempt < 2; attempt++)
+        const int maxAttempts = 2;
+        for (var attempt = 0; attempt < maxAttempts; attempt++)
         {
+            var canRetry = attempt + 1 < maxAttempts;
             try
             {
+                await PaceAsync(cancellationToken).ConfigureAwait(false);
                 using var message = CreateRequest(request, model, key, validationErrors);
                 using var response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-                if (IsTransient(response.StatusCode) && attempt == 0)
+                if (IsTransient(response.StatusCode) && canRetry)
                 {
-                    await DelayForRetryAsync(response.Headers.RetryAfter, cancellationToken).ConfigureAwait(false);
+                    await DelayForRetryAsync(response.Headers.RetryAfter, attempt, response.StatusCode == HttpStatusCode.TooManyRequests, cancellationToken).ConfigureAwait(false);
                     continue;
                 }
 
                 if (!response.IsSuccessStatusCode)
                 {
                     var status = (int)response.StatusCode;
-                    return Failure($"HTTP_{status}", $"Provider request failed with HTTP {status}.", model);
+                    var detail = await ReadErrorDetailAsync(response, key, cancellationToken).ConfigureAwait(false);
+                    var description = string.IsNullOrEmpty(detail)
+                        ? $"Provider request failed with HTTP {status}."
+                        : $"Provider request failed with HTTP {status}: {detail}";
+                    return Failure($"HTTP_{status}", description, model);
                 }
 
                 return await ParseResponseAsync(response, _profile.Id, model, cancellationToken).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && attempt == 0)
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && canRetry)
             {
-                await DelayForRetryAsync(null, cancellationToken).ConfigureAwait(false);
+                await DelayForRetryAsync(null, attempt, isRateLimit: false, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                return Failure("TIMEOUT", "Provider request timed out after one retry.", model);
+                return Failure("TIMEOUT", "Provider request timed out after retries.", model);
             }
-            catch (HttpRequestException) when (attempt == 0)
+            catch (HttpRequestException) when (canRetry)
             {
-                await DelayForRetryAsync(null, cancellationToken).ConfigureAwait(false);
+                await DelayForRetryAsync(null, attempt, isRateLimit: false, cancellationToken).ConfigureAwait(false);
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
-                return Failure("NETWORK_ERROR", "Provider request failed after one retry.", model);
+                var detail = ex.InnerException?.Message ?? ex.Message;
+                if (!string.IsNullOrEmpty(key))
+                {
+                    detail = detail.Replace(key, "***", StringComparison.Ordinal);
+                }
+                return Failure("NETWORK_ERROR", $"Provider request failed after retries: {detail}", model);
             }
         }
 
@@ -154,6 +171,7 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
         {
             Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")
         };
+        message.Headers.UserAgent.ParseAdd("AppBrief/1.0");
         if (!string.IsNullOrWhiteSpace(key))
         {
             message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
@@ -175,7 +193,7 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
                 return Failure("INVALID_RESPONSE", "Provider response did not contain a text completion.", providerName, requestedModel);
             }
 
-            var outputJson = content.GetString();
+            var outputJson = ExtractJsonPayload(content.GetString());
             if (string.IsNullOrWhiteSpace(outputJson))
             {
                 return Failure("EMPTY_RESPONSE", "Provider returned an empty completion.", providerName, requestedModel);
@@ -198,11 +216,65 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
         }
     }
 
-    private async Task DelayForRetryAsync(RetryConditionHeaderValue? retryAfter, CancellationToken cancellationToken)
+    /// <summary>Reads the provider's own error text so rate limits and invalid models stay distinguishable in the log.</summary>
+    private static async Task<string> ReadErrorDetailAsync(HttpResponseMessage response, string? key, CancellationToken cancellationToken)
     {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                return string.Empty;
+            }
+
+            var detail = body.Trim();
+            if (detail.Length > MaxErrorDetailLength)
+            {
+                detail = detail[..MaxErrorDetailLength] + "…";
+            }
+
+            detail = SecretMasker.Mask(detail);
+            return string.IsNullOrEmpty(key) ? detail : detail.Replace(key, "***", StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException)
+        {
+            return string.Empty;
+        }
+    }
+
+    /// <summary>Spaces requests by the profile's requests-per-minute budget so a run cannot self-trigger HTTP 429.</summary>
+    private async Task PaceAsync(CancellationToken cancellationToken)
+    {
+        if (_profile.RequestsPerMinute is not > 0)
+        {
+            return;
+        }
+
+        var interval = TimeSpan.FromMinutes(1d / _profile.RequestsPerMinute.Value);
+        DateTimeOffset waitUntil;
+        lock (_paceLock)
+        {
+            var now = _timeProvider.GetUtcNow();
+            waitUntil = _nextSendUtc > now ? _nextSendUtc : now;
+            _nextSendUtc = waitUntil + interval;
+        }
+
+        var delay = waitUntil - _timeProvider.GetUtcNow();
+        if (delay > TimeSpan.Zero)
+        {
+            await Task.Delay(delay, _timeProvider, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task DelayForRetryAsync(RetryConditionHeaderValue? retryAfter, int attempt, bool isRateLimit, CancellationToken cancellationToken)
+    {
+        var multiplier = isRateLimit ? 20 : 10;
+        var backoff = _retryDelay >= TimeSpan.FromMilliseconds(50)
+            ? TimeSpan.FromMilliseconds(Math.Min(30_000, _retryDelay.TotalMilliseconds * multiplier * Math.Pow(2, attempt)))
+            : _retryDelay;
         var delay = retryAfter?.Delta ?? (retryAfter?.Date is { } date
             ? date - _timeProvider.GetUtcNow()
-            : _retryDelay);
+            : backoff);
         if (delay < TimeSpan.Zero)
         {
             delay = TimeSpan.Zero;
@@ -211,8 +283,53 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
         await Task.Delay(delay, _timeProvider, cancellationToken).ConfigureAwait(false);
     }
 
-    private string ResolveModel(GenerationRequest request) =>
-        !string.IsNullOrWhiteSpace(request.ModelTag) ? request.ModelTag : _profile.ModelId;
+    private string ResolveModel(GenerationRequest request)
+    {
+        var model = !string.IsNullOrWhiteSpace(request.ModelTag) ? request.ModelTag.Trim() : _profile.ModelId;
+        if (_profile.BaseUrl.Host.Contains("generativelanguage.googleapis.com", StringComparison.OrdinalIgnoreCase)
+            && model.StartsWith("models/", StringComparison.OrdinalIgnoreCase))
+        {
+            return model["models/".Length..];
+        }
+
+        return model;
+    }
+
+    private static string? ExtractJsonPayload(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return raw;
+        }
+
+        var trimmed = raw.Trim();
+        if (trimmed.StartsWith("```", StringComparison.Ordinal))
+        {
+            var firstNewline = trimmed.IndexOf('\n', StringComparison.Ordinal);
+            if (firstNewline >= 0)
+            {
+                trimmed = trimmed[(firstNewline + 1)..];
+            }
+            var closingFence = trimmed.LastIndexOf("```", StringComparison.Ordinal);
+            if (closingFence >= 0)
+            {
+                trimmed = trimmed[..closingFence];
+            }
+            trimmed = trimmed.Trim();
+        }
+
+        if (!trimmed.StartsWith('{'))
+        {
+            var start = trimmed.IndexOf('{', StringComparison.Ordinal);
+            var end = trimmed.LastIndexOf('}');
+            if (start >= 0 && end > start)
+            {
+                trimmed = trimmed[start..(end + 1)];
+            }
+        }
+
+        return trimmed;
+    }
 
     private static bool IsTransient(HttpStatusCode statusCode) =>
         statusCode == HttpStatusCode.TooManyRequests || (int)statusCode >= 500;

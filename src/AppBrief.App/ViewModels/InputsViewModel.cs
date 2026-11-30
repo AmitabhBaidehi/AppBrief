@@ -142,7 +142,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     };
     public IReadOnlyList<DataClassificationOption> DataClassifications { get; } = new[]
     {
-        new DataClassificationOption(DataClassification.Confidential, "Confidential"), new DataClassificationOption(DataClassification.Synthetic, "Synthetic")
+        new DataClassificationOption(DataClassification.Confidential, "Full — complete project facts"), new DataClassificationOption(DataClassification.Synthetic, "Redacted — synthetic facts only")
     };
 
     [ObservableProperty]
@@ -161,17 +161,16 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public ProviderProfile? SelectedProviderProfile => ProviderProfiles.FirstOrDefault(profile => string.Equals(profile.Id, ProviderProfileId, StringComparison.OrdinalIgnoreCase));
     public string CloudGateReason => ProcessingMode != ProcessingMode.CloudAllowed
         ? "Choose Cloud allowed mode to use a cloud provider."
-        : DataClassification != DataClassification.Synthetic ? "Choose Synthetic data to use a cloud provider."
         : !CloudConsentAccepted ? "Give consent to allow cloud processing."
-        : "Cloud processing is allowed for Synthetic data.";
+        : "Cloud processing is allowed.";
     public string CloudGateNotice => CanUseCloud ? string.Empty : CloudGateReason;
-    public bool CanUseCloud => ProcessingMode == ProcessingMode.CloudAllowed && DataClassification == DataClassification.Synthetic && CloudConsentAccepted;
+    public bool CanUseCloud => ProcessingMode == ProcessingMode.CloudAllowed && CloudConsentAccepted;
 
     partial void OnProcessingModeChanged(ProcessingMode value)
     {
         if (value == ProcessingMode.CloudAllowed && !CloudConsentAccepted && !_loadingAiSettings)
         {
-            AiSettingsMessage = "Select Synthetic data and allow cloud processing first.";
+            AiSettingsMessage = "Give consent to allow cloud processing first.";
             ProcessingMode = ProcessingMode.LocalOnly;
             return;
         }
@@ -193,11 +192,25 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             SelectedSettingsProfile = profile;
         }
         AvailableModels.Clear(); AvailableModelOptions.Clear();
-        AiSettingsMessage = string.Empty; ProviderConnectionSucceeded = false; ApiKeyInput = string.Empty;
+        SeedDefaultModelRecommendations(profile);
+        AiSettingsMessage = string.Empty; ProviderConnectionSucceeded = false;
+        ApiKeyInput = profile is { IsCloud: true } && _secureSecretStore?.TryGet($"ai/{profile.Id}", out var savedKey) == true && !string.IsNullOrWhiteSpace(savedKey)
+            ? savedKey
+            : string.Empty;
         OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(CanShowConnectionTest)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
     }
     partial void OnProviderModelTagChanged(string value)
     {
+        if (!string.IsNullOrEmpty(value))
+        {
+            var sepIndex = value.IndexOf("  ·  ", StringComparison.Ordinal);
+            if (sepIndex > 0)
+            {
+                ProviderModelTag = value[..sepIndex].Trim();
+                return;
+            }
+        }
+
         OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(IsModelRequired)); RefreshValidation(); SaveAiSettings();
         if (!_loadingAiSettings && !string.IsNullOrWhiteSpace(ProviderProfileId))
         {
@@ -227,7 +240,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public void SelectProviderProfile(ProviderProfile? profile)
     {
         if (profile is null) return;
-        if (profile.IsCloud && (ProcessingMode != ProcessingMode.CloudAllowed || DataClassification != DataClassification.Synthetic || !CloudConsentAccepted))
+        if (profile.IsCloud && (ProcessingMode != ProcessingMode.CloudAllowed || !CloudConsentAccepted))
         {
             AiSettingsMessage = CloudGateReason;
             return;
@@ -379,19 +392,20 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         var profile = SelectedProviderProfile;
         ProviderConnectionSucceeded = false;
         if (profile is null || !CanTestProvider) { AiSettingsMessage = profile?.IsCloud == true ? CloudGateReason : "Choose an enabled provider first."; return; }
-        var enteredKey = ApiKeyInput;
+        var enteredKey = ApiKeyInput?.Trim();
         var key = !string.IsNullOrWhiteSpace(enteredKey) ? enteredKey : _secureSecretStore?.TryGet($"ai/{profile.Id}", out var saved) == true && !string.IsNullOrWhiteSpace(saved)
-            ? saved : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar);
+            ? saved.Trim() : string.IsNullOrWhiteSpace(profile.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(profile.ApiKeyEnvVar)?.Trim();
         if (profile.IsCloud && string.IsNullOrWhiteSpace(key)) { AiSettingsMessage = "Enter an API key."; return; }
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(profile.BaseUrl.AbsoluteUri.TrimEnd('/') + (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "/api/tags" : "/models")));
+        request.Headers.UserAgent.ParseAdd("AppBrief/1.0");
         if (profile.IsCloud) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
         try
         {
             using var response = await _aiSettingsHttpClient.SendAsync(request, cancellationToken);
             if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden) { AiSettingsMessage = "Key rejected"; return; }
             if (response.StatusCode == HttpStatusCode.NotFound) { AiSettingsMessage = "Address not found"; return; }
-            if (response.StatusCode == HttpStatusCode.TooManyRequests) { AiSettingsMessage = "Limit reached"; return; }
-            if (!response.IsSuccessStatusCode) { AiSettingsMessage = "No network"; return; }
+            if (response.StatusCode == HttpStatusCode.TooManyRequests) { AiSettingsMessage = "Limit reached (HTTP 429)"; return; }
+            if (!response.IsSuccessStatusCode) { AiSettingsMessage = $"HTTP {(int)response.StatusCode} ({response.ReasonPhrase ?? response.StatusCode.ToString()})"; return; }
             using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
             var listName = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "models" : "data";
             var property = profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) ? "name" : "id";
@@ -399,7 +413,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 ? array.EnumerateArray().Select(item => ReadModel(item, property, profile.Kind)).Where(model => model is not null).Cast<ProviderModelOption>().DistinctBy(model => model.Id, StringComparer.Ordinal).ToArray()
                 : Array.Empty<ProviderModelOption>();
             AvailableModels.Clear(); AvailableModelOptions.Clear();
-            foreach (var model in models) { AvailableModels.Add(model.Id); AvailableModelOptions.Add(model); }
+            foreach (var model in DecorateAndOrderModels(profile, models)) { AvailableModels.Add(model.Id); AvailableModelOptions.Add(model); }
             if (!string.IsNullOrWhiteSpace(enteredKey) && profile.IsCloud && _secureSecretStore is not null)
             {
                 try
@@ -419,9 +433,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             ProviderConnectionSucceeded = true;
             AiSettingsMessage = $"Connected ({AvailableModels.Count} models)";
         }
-        catch (HttpRequestException) { AiSettingsMessage = "No network"; }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { AiSettingsMessage = "No network"; }
-        catch (JsonException) { AiSettingsMessage = "No network"; }
+        catch (HttpRequestException ex) { AiSettingsMessage = $"Network error: {ex.InnerException?.Message ?? ex.Message}"; }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { AiSettingsMessage = "Request timed out"; }
+        catch (JsonException) { AiSettingsMessage = "Invalid JSON response"; }
     }
 
     private static ProviderModelOption? ReadModel(JsonElement item, string property, string kind)
@@ -441,7 +455,124 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         return ProviderModelOption.Create(id, string.Join(" · ", new[] { owner, context }.Where(s => !string.IsNullOrWhiteSpace(s))));
     }
 
+    /// <summary>Gets the saved API key for the selected cloud provider, if one is stored securely.</summary>
+    public bool TryGetSavedApiKey(out string savedKey)
+    {
+        if (SelectedProviderProfile is { IsCloud: true } profile &&
+            _secureSecretStore?.TryGet($"ai/{profile.Id}", out var key) == true &&
+            !string.IsNullOrWhiteSpace(key))
+        {
+            savedKey = key;
+            return true;
+        }
+
+        savedKey = string.Empty;
+        return false;
+    }
+
     private static string? GetString(JsonElement item, string property) => item.TryGetProperty(property, out var element) && element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+
+    private void SeedDefaultModelRecommendations(ProviderProfile? profile)
+    {
+        if (profile is null)
+        {
+            return;
+        }
+
+        foreach (var model in GetRecommendedModelsForProvider(profile))
+        {
+            AvailableModels.Add(model.Id);
+            AvailableModelOptions.Add(model);
+        }
+    }
+
+    private static IReadOnlyList<ProviderModelOption> GetRecommendedModelsForProvider(ProviderProfile profile)
+    {
+        var id = profile.Id.ToUpperInvariant();
+        if (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) || id == "OLLAMA")
+        {
+            return new[]
+            {
+                ProviderModelOption.Create("qwen2.5-coder:14b", "★ Recommended for docs & diagrams · Offline"),
+                ProviderModelOption.Create("qwen2.5:14b", "★ Recommended for docs & diagrams · Offline"),
+                ProviderModelOption.Create("llama3.1:8b", "★ Recommended for docs & diagrams · Offline"),
+                ProviderModelOption.Create("deepseek-r1:14b", "★ Best for architecture reasoning · Offline"),
+                ProviderModelOption.Create("mistral:7b", "Fast offline summary · Offline")
+            };
+        }
+
+        return id switch
+        {
+            "GEMINI" => new[]
+            {
+                ProviderModelOption.Create("models/gemini-3.1-pro-preview", "★ Best for detailed docs & diagrams"),
+                ProviderModelOption.Create("models/gemini-3-flash-preview", "★ Recommended fast docs & diagrams"),
+                ProviderModelOption.Create("models/gemini-2.5-pro", "Legacy Pro")
+            },
+            "OPENAI" => new[]
+            {
+                ProviderModelOption.Create("gpt-4o", "★ Best for detailed docs & diagrams"),
+                ProviderModelOption.Create("gpt-4.1", "★ Recommended structured docs & diagrams"),
+                ProviderModelOption.Create("gpt-4.1-mini", "Fast cost-effective docs")
+            },
+            "GROQ" => new[]
+            {
+                ProviderModelOption.Create("llama-3.3-70b-versatile", "★ Best for docs & diagrams"),
+                ProviderModelOption.Create("qwen-2.5-32b", "★ Recommended structured docs & diagrams"),
+                ProviderModelOption.Create("deepseek-r1-distill-llama-70b", "Architecture reasoning")
+            },
+            _ => string.IsNullOrWhiteSpace(profile.ModelId)
+                ? Array.Empty<ProviderModelOption>()
+                : new[] { ProviderModelOption.Create(profile.ModelId, "★ Default profile model") }
+        };
+    }
+
+    private static IReadOnlyList<ProviderModelOption> DecorateAndOrderModels(ProviderProfile profile, IEnumerable<ProviderModelOption> models)
+    {
+        var recommended = GetRecommendedModelsForProvider(profile)
+            .Select(m => m.Id)
+            .ToArray();
+
+        return models
+            .Select(m =>
+            {
+                var isBest = IsRecommendedModel(profile, m.Id, recommended);
+                if (!isBest)
+                {
+                    return (Order: 1, Option: m);
+                }
+
+                var tag = "★ Best for docs & diagrams";
+                var details = string.IsNullOrWhiteSpace(m.Details) ? tag : $"{tag} · {m.Details}";
+                return (Order: 0, Option: ProviderModelOption.Create(m.Id, details));
+            })
+            .OrderBy(item => item.Order)
+            .ThenBy(item => item.Option.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(item => item.Option)
+            .ToArray();
+    }
+
+    private static bool IsRecommendedModel(ProviderProfile profile, string modelId, IReadOnlyList<string> curatedIds)
+    {
+        if (curatedIds.Any(id => string.Equals(id, modelId, StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        if (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase))
+        {
+            return modelId.StartsWith("qwen2.5", StringComparison.OrdinalIgnoreCase)
+                || modelId.StartsWith("llama3.1", StringComparison.OrdinalIgnoreCase)
+                || modelId.StartsWith("llama3.2", StringComparison.OrdinalIgnoreCase)
+                || modelId.StartsWith("deepseek-r1", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return modelId.Contains("gemini-3", StringComparison.OrdinalIgnoreCase)
+            || modelId.Contains("gemini-2.5", StringComparison.OrdinalIgnoreCase)
+            || modelId.StartsWith("gpt-4o", StringComparison.OrdinalIgnoreCase)
+            || modelId.StartsWith("gpt-4.1", StringComparison.OrdinalIgnoreCase)
+            || modelId.Contains("llama-3.3-70b", StringComparison.OrdinalIgnoreCase);
+    }
 
     partial void OnSelectedModelChanged(string? value) { if (!string.IsNullOrWhiteSpace(value)) ProviderModelTag = value; }
     partial void OnApiKeyInputChanged(string value) { if (value.Length == 0) OnPropertyChanged(nameof(ApiKeyInput)); }
@@ -608,6 +739,53 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             RecentServers.Add(item);
         }
 
+        _loadingAiSettings = true;
+        CloudConsentAccepted = stored.LastCloudConsentAccepted;
+        if (Enum.TryParse<DataClassification>(stored.LastDataClassification, ignoreCase: true, out var savedClassification))
+        {
+            DataClassification = savedClassification;
+        }
+
+        if (Enum.TryParse<ProcessingMode>(stored.LastProcessingMode, ignoreCase: true, out var savedProcessingMode))
+        {
+            ProcessingMode = savedProcessingMode;
+        }
+
+        if (CloudConsentAccepted)
+        {
+            _processingPolicy = _processingPolicy.GrantCloudAccess(_timeProvider, "Cloud processing is permitted for Synthetic project data.")
+                with { Mode = ProcessingMode, Classification = DataClassification };
+        }
+        else
+        {
+            _processingPolicy = _processingPolicy with { Mode = ProcessingMode, Classification = DataClassification };
+        }
+
+        if (!string.IsNullOrWhiteSpace(stored.LastProviderProfileId) &&
+            FindProfileIndex(stored.LastProviderProfileId) >= 0)
+        {
+            ProviderProfileId = stored.LastProviderProfileId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(stored.LastProviderModelTag))
+        {
+            ProviderModelTag = stored.LastProviderModelTag;
+        }
+
+        IsReplayOnly = stored.LastIsReplayOnly;
+        if (SelectedProviderProfile is { IsCloud: true } restoredCloud &&
+            _secureSecretStore?.TryGet($"ai/{restoredCloud.Id}", out var restoredKey) == true &&
+            !string.IsNullOrWhiteSpace(restoredKey))
+        {
+            ApiKeyInput = restoredKey;
+        }
+        if (AvailableModelOptions.Count == 0)
+        {
+            SeedDefaultModelRecommendations(SelectedProviderProfile);
+        }
+        _loadingAiSettings = false;
+        RefreshCloudOptions();
+
         RecentProjectFolders.CollectionChanged += OnRecentProjectFolderChanged;
         RecentSourceFolders.CollectionChanged += OnRecentSourceChanged;
         RecentServers.CollectionChanged += OnRecentServersChanged;
@@ -687,6 +865,16 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     public string FooterHint => CanRun
         ? "Ready when you are. Nothing is written to your code or database."
         : "Add a source folder or a database to continue.";
+
+    /// <summary>Gets the short readiness sentence shown beside the bottom action.</summary>
+    public string ReadinessText => CanRun
+        ? "Ready for analysis plan"
+        : "Add a source folder or database to continue";
+
+    /// <summary>Gets the compact source feedback strip: live scan status, then files, lines and frameworks.</summary>
+    public string SourceSummaryText => HasScanResults
+        ? $"{FilesCount:N0} files · {DescribeLines(LinesOfCode)} LOC · {TargetFrameworks}"
+        : ScanStatusText;
 
     /// <summary>Gets the one-line validation summary.</summary>
     public string ValidationSummary => Issues.Count == 0
@@ -795,6 +983,23 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Prompts the user to pick an existing project folder and opens it.
+    /// </summary>
+    [RelayCommand]
+    public void SwitchProject()
+    {
+        var recentProject = RecentProjectFolders.FirstOrDefault(Directory.Exists) ?? WorkspaceFolder;
+        var chosen = _folderPicker.PickFolder("Choose an existing AppBrief project folder", recentProject);
+        if (string.IsNullOrWhiteSpace(chosen))
+        {
+            return;
+        }
+
+        WorkspaceFolder = chosen;
+        OpenProject();
+    }
+
+    /// <summary>
     /// Opens an existing project (FR-INP-11).
     /// </summary>
     [RelayCommand]
@@ -821,6 +1026,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             var layout = _workspace.OpenWorkspace(WorkspaceFolder);
             var project = _workspace.ReadProjectFile(layout.RootDirectory);
 
+            WorkspaceFolder = layout.RootDirectory;
             ProjectName = project.ProjectName;
             ClientLabel = project.ClientLabel ?? string.Empty;
             _processingPolicy = project.ProcessingPolicy ?? ProjectProcessingPolicy.Default;
@@ -844,6 +1050,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             AuthMode = Enum.TryParse<SqlAuthMode>(project.DatabaseAuthMode, ignoreCase: true, out var savedAuthMode)
                 ? savedAuthMode
                 : SqlAuthMode.Windows;
+            TrustServerCertificate = project.DatabaseTrustServerCertificate;
             SelectedDatabase = project.DatabaseName;
             ConnectionSucceeded = false;
             ConnectionStatusText = string.IsNullOrWhiteSpace(Server)
@@ -867,6 +1074,12 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             HasProject = true;
             AutoSaveText = "Saved automatically";
             ProjectStatusText = $"✔ Opened {project.ProjectName} from {layout.RootDirectory}.";
+
+            if (!string.IsNullOrWhiteSpace(Server) &&
+                (AuthMode == SqlAuthMode.Windows || !string.IsNullOrWhiteSpace(Password)))
+            {
+                _ = TestConnectionAsync();
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
         {
@@ -962,6 +1175,32 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Fills the source folder from a recent-folder chip; the scan starts on the next tick.
+    /// </summary>
+    /// <param name="path">Recent source folder.</param>
+    [RelayCommand]
+    public void SelectRecentSourceFolder(string? path)
+    {
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            SourceRoot = path;
+        }
+    }
+
+    /// <summary>
+    /// Fills the server from a recent-server chip.
+    /// </summary>
+    /// <param name="server">Recent SQL Server name.</param>
+    [RelayCommand]
+    public void SelectRecentServer(string? server)
+    {
+        if (!string.IsNullOrWhiteSpace(server))
+        {
+            Server = server;
+        }
+    }
+
+    /// <summary>
     /// Tests the SQL Server connection (FR-INP-04, FR-INP-12).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanTestConnection))]
@@ -988,13 +1227,17 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             if (result.IsSuccess)
             {
                 ConnectionSucceeded = true;
+                var previousDb = SelectedDatabase;
                 Databases.Clear();
                 foreach (var name in result.AccessibleDatabases ?? Array.Empty<string>())
                 {
                     Databases.Add(name);
                 }
 
-                SelectedDatabase = Databases.Count > 0 ? Databases[0] : null;
+                SelectedDatabase = !string.IsNullOrWhiteSpace(previousDb)
+                    ? Databases.FirstOrDefault(db => string.Equals(db, previousDb, StringComparison.OrdinalIgnoreCase))
+                        ?? (Databases.Count > 0 ? Databases[0] : null)
+                    : (Databases.Count > 0 ? Databases[0] : null);
                 ConnectionStatusText = $"✔ Connected. {Databases.Count} databases found.";
                 RememberServer(Server);
                 SaveDatabaseCredential();
@@ -1053,7 +1296,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Adds files chosen with the picker (FR-INP-06).
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasProject))]
     public async Task AddSuppliedDocumentsAsync()
     {
         if (!HasProject)
@@ -1297,6 +1540,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasValidDatabaseInput));
         OnPropertyChanged(nameof(CanRun));
         OnPropertyChanged(nameof(FooterHint));
+        OnPropertyChanged(nameof(ReadinessText));
         OnPropertyChanged(nameof(CanScanSource));
         OnPropertyChanged(nameof(CanTestConnection));
         ScanSourceCommand.NotifyCanExecuteChanged();
@@ -1336,6 +1580,10 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         RefreshValidation();
         StartScanIfPossible();
     }
+
+    partial void OnHasScanResultsChanged(bool value) => OnPropertyChanged(nameof(SourceSummaryText));
+
+    partial void OnScanStatusTextChanged(string value) => OnPropertyChanged(nameof(SourceSummaryText));
 
     partial void OnServerChanged(string value)
     {
@@ -1480,7 +1728,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                 AiReplayOnly: IsReplayOnly,
                 DatabaseServer: string.IsNullOrWhiteSpace(Server) ? null : Server.Trim(),
                 DatabaseName: string.IsNullOrWhiteSpace(SelectedDatabase) ? null : SelectedDatabase.Trim(),
-                DatabaseAuthMode: AuthMode.ToString());
+                DatabaseAuthMode: AuthMode.ToString(),
+                DatabaseTrustServerCertificate: TrustServerCertificate);
 
             _workspace.SaveProjectFile(WorkspaceFolder, project);
             if (notifyUser)
@@ -1503,6 +1752,13 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ProcessingModeBadge));
         OnPropertyChanged(nameof(ProviderBadge));
         OnPropertyChanged(nameof(ReplayBadge));
+        _preferences.SetAiPreferences(
+            ProviderProfileId,
+            ProviderModelTag,
+            ProcessingMode.ToString(),
+            DataClassification.ToString(),
+            CloudConsentAccepted,
+            IsReplayOnly);
         if (HasProject) SaveProjectNow();
     }
 
@@ -1567,6 +1823,10 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
         return frameworks.Count == 0 ? "—" : string.Join(", ", frameworks);
     }
+
+    private static string DescribeLines(int lines) => lines >= 1000
+        ? (lines / 1000d).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + "k"
+        : lines.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
 
     private static bool IsReadable(string path)
     {
