@@ -197,7 +197,6 @@ public sealed class CouldAndExcelClosureTests
             Assert.That(File.Exists(xlsxPath), Is.True);
             using var wb = SpreadsheetDocument.Open(xlsxPath, false);
             Assert.That(wb.WorkbookPart?.WorksheetParts.Any(), Is.True);
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         }
         finally
         {
@@ -227,7 +226,6 @@ public sealed class CouldAndExcelClosureTests
             Assert.That(notifier.Calls[0].Title, Is.EqualTo("Analysis Complete").Or.EqualTo("Analysis Failed"));
 
             host.Dispose();
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         }
         finally
         {

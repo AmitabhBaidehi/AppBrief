@@ -115,7 +115,6 @@ public sealed class FullEndToEndWiringAndScaleTests
             }
             Assert.That(calls, Is.GreaterThanOrEqualTo(0));
             host.Dispose();
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         }
         finally
         {
@@ -228,7 +227,6 @@ public sealed class FullEndToEndWiringAndScaleTests
                 types++;
             }
             Assert.That(types, Is.EqualTo(projectCount * filesPerProject));
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         }
         finally
         {

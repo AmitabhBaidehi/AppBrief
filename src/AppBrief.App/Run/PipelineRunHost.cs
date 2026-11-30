@@ -238,7 +238,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             }
             else
             {
-                _providerHttpClient ??= new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
+                _providerHttpClient ??= new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
                 Func<ProviderProfile, string?> keyFor = p =>
                     _secureSecretStore is not null && _secureSecretStore.TryGet($"ai/{p.Id}", out var saved) && !string.IsNullOrWhiteSpace(saved)
                         ? saved.Trim()
