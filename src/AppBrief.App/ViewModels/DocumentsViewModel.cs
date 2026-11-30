@@ -32,6 +32,9 @@ public sealed partial class DocumentRow : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
+    [ObservableProperty]
+    private bool _isActive;
+
     /// <summary>
     /// Initializes a row.
     /// </summary>
@@ -71,6 +74,9 @@ public sealed partial class DocumentRow : ObservableObject
     /// <summary>Gets or sets a value indicating whether the document exists in the outputs folder.</summary>
     public bool Exists { get; set; }
 
+    /// <summary>Gets a value indicating whether this deliverable has been generated.</summary>
+    public bool IsGenerated => Exists;
+
     public string? FilePath { get; set; }
 
     /// <summary>Gets the optional recovery deliverable ID (e.g. D01, G01).</summary>
@@ -103,7 +109,14 @@ public sealed record DeliverablePlanRow(
     string Status,
     string Origin,
     int? CatalogDocumentNumber = null,
-    string? Reason = null);
+    string? Reason = null)
+{
+    /// <summary>Gets the badge shown on the deliverable card.</summary>
+    public string DisplayStatus => Status == "Generated" ? "Generated" : $"Planned · {Origin}";
+
+    /// <summary>Gets a value indicating whether the deliverable already exists.</summary>
+    public bool IsGenerated => Status == "Generated";
+}
 
 /// <summary>
 /// Loads the document model a row points at. The default implementation rebuilds it from the project's Fact Store,
@@ -154,6 +167,45 @@ public sealed partial class DocumentsViewModel : ObservableObject
     private int _selectedTabIndex;
 
     [ObservableProperty]
+    private string _documentSearch = string.Empty;
+
+    [ObservableProperty]
+    private string _scoutNote = "Ask me to summarize this document or highlight its top risks.";
+
+    /// <summary>Gets the six document packs with their deliverables.</summary>
+    public ObservableCollection<DocumentGroupNode> PackGroups { get; } = new();
+
+    /// <summary>Gets the packs after applying the search filter.</summary>
+    public ObservableCollection<DocumentGroupNode> VisibleTree { get; } = new();
+
+    /// <summary>Gets the catalog summary line shown under the search box.</summary>
+    public string PackSummary => $"{PackGroups.Sum(group => group.Rows.Count)} documents in {PackGroups.Count} packs";
+
+    /// <summary>Gets a value indicating whether a document is open in the viewer.</summary>
+    public bool HasOpenDocument => SelectedDocument is not null;
+
+    /// <summary>Gets a value indicating whether the Preview tab is active.</summary>
+    public bool IsPreviewTab
+    {
+        get => SelectedTabIndex == 0;
+        set { if (value) { SelectedTabIndex = 0; } }
+    }
+
+    /// <summary>Gets a value indicating whether the Sources tab is active.</summary>
+    public bool IsSourcesTab
+    {
+        get => SelectedTabIndex == 1;
+        set { if (value) { SelectedTabIndex = 1; } }
+    }
+
+    /// <summary>Gets a value indicating whether the Revision history tab is active.</summary>
+    public bool IsRevisionTab
+    {
+        get => SelectedTabIndex == 2;
+        set { if (value) { SelectedTabIndex = 2; } }
+    }
+
+    [ObservableProperty]
     private string _viewerTitle = string.Empty;
 
     [ObservableProperty]
@@ -196,8 +248,37 @@ public sealed partial class DocumentsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPreviewImage))]
     private string? _previewImagePath;
 
+    [ObservableProperty]
+    private System.Windows.Media.ImageSource? _previewImageSource;
+
     /// <summary>Gets a value indicating whether a diagram image is loaded in the preview pane.</summary>
     public bool HasPreviewImage => !string.IsNullOrEmpty(PreviewImagePath);
+
+    partial void OnPreviewImagePathChanged(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || !File.Exists(value))
+        {
+            PreviewImageSource = null;
+            return;
+        }
+
+        try
+        {
+            var bytes = File.ReadAllBytes(value);
+            using var stream = new MemoryStream(bytes);
+            var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            PreviewImageSource = bitmap;
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException)
+        {
+            PreviewImageSource = null;
+        }
+    }
 
     /// <summary>
     /// Initializes the Documents screen.
@@ -223,7 +304,49 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
     /// <summary>Raised when a document's production selection changes.</summary>
     public event EventHandler? SelectionChanged;
+
+    /// <summary>Raised when the user asks to go to the Analysis Plan screen.</summary>
+    public event EventHandler? AnalysisPlanRequested;
+
     public event EventHandler<RunRequestedEventArgs>? ProjectOverviewRequested;
+
+    /// <summary>Navigates to the Analysis Plan screen.</summary>
+    [RelayCommand]
+    public void GoToAnalysisPlan() => AnalysisPlanRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Produces a deterministic summary of the open document.</summary>
+    [RelayCommand]
+    public void SummarizeDocument()
+    {
+        var paragraphs = PreviewBlocks
+            .Where(block => !string.IsNullOrWhiteSpace(block.Text))
+            .Select(block => block.Text)
+            .Take(2)
+            .ToList();
+        ScoutNote = paragraphs.Count == 0
+            ? (HasOpenDocument ? "This document has no readable text yet. Run the analysis to produce it." : "Open a document and I can summarize it.")
+            : string.Join(" ", paragraphs);
+    }
+
+    /// <summary>Highlights the open questions and risks recorded for the open document.</summary>
+    [RelayCommand]
+    public void HighlightDocumentRisks()
+    {
+        var risks = CouldNotDetermine.Take(3).ToList();
+        ScoutNote = risks.Count == 0
+            ? "No open questions were recorded for this document."
+            : "Top risks: " + string.Join(" ", risks);
+    }
+
+    /// <summary>Gets the open document as plain text for copying.</summary>
+    public string BuildViewerText()
+    {
+        return string.Join(
+            Environment.NewLine + Environment.NewLine,
+            PreviewBlocks.Select(block => !string.IsNullOrWhiteSpace(block.Text)
+                ? block.Text
+                : string.Join(Environment.NewLine, block.RowTexts.Prepend(block.HeaderText).Where(line => !string.IsNullOrWhiteSpace(line)))));
+    }
 
     /// <summary>Reads the selected state for a catalog document.</summary>
     public bool IsDocumentSelected(int id) => Documents.FirstOrDefault(row => row.Number == id)?.IsSelected
@@ -279,6 +402,10 @@ public sealed partial class DocumentsViewModel : ObservableObject
                 {
                     var reason = visibleText[(markerIndex + marker.Length)..].Split(D01ReasonBreakMarkers, StringSplitOptions.None)[0].Trim(' ', '.', ';', '\r', '\n');
                     outcomes.Add(entry.Item2 + ": " + FormatProjectOverviewResult(false, false, string.IsNullOrWhiteSpace(reason) ? "provider unavailable" : reason));
+                    foreach (var ext in new[] { path, Path.ChangeExtension(path, ".md"), Path.ChangeExtension(path, ".pdf") })
+                    {
+                        try { if (File.Exists(ext)) File.Delete(ext); } catch (IOException) { }
+                    }
                 }
                 else outcomes.Add(entry.Item2 + ": " + FormatProjectOverviewResult(true, visibleText.Contains("Cached", StringComparison.Ordinal), null));
             }
@@ -294,7 +421,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
     public static string FormatProjectOverviewResult(bool usedAi, bool cached, string? reason) =>
         usedAi ? cached ? "Generated (AI, Cached)" : "Generated (AI, Live)"
         : reason?.Contains("replay cache", StringComparison.OrdinalIgnoreCase) == true
-            ? "No AI was called because saved results were not available. Turn off 'Use saved results only' in Settings to call the AI provider."
+            ? "No AI was called. Turn off 'Use saved results only' in Settings to call the AI provider."
             : $"Generated (no AI - {reason ?? "provider unavailable"})";
 
     private bool CanGenerateProjectOverview() => _inputs.HasProject;
@@ -334,7 +461,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
     /// <summary>
     /// Gets a value indicating whether the project has no written document and nothing is open in the viewer.
     /// </summary>
-    public bool ShowEmptyState => !HasPreview && !Tree.SelectMany(group => group.Rows).Any(row => row.Exists);
+    public bool ShowEmptyState => !HasPreview && SelectedDocument is null && !Tree.SelectMany(group => group.Rows).Any(row => row.Exists);
 
     /// <summary>
     /// Rebuilds the tree and marks which documents already exist in the outputs folder.
@@ -426,10 +553,10 @@ public sealed partial class DocumentsViewModel : ObservableObject
         foreach (var item in plan.PlannedDiagrams)
         {
             var mapping = RecoveryDeliverableMapping.Diagrams.Single(row => row.DeliverableId == item.DeliverableId);
-            var diagramFile = item.DeliverableId != "G01" && !string.IsNullOrEmpty(revisionFolder) && Directory.Exists(revisionFolder)
+            var diagramFile = !string.IsNullOrEmpty(revisionFolder) && Directory.Exists(revisionFolder)
                 ? Directory.EnumerateFiles(revisionFolder, $"{item.DeliverableId}-*.svg", SearchOption.TopDirectoryOnly).FirstOrDefault()
                 : null;
-            var exists = item.DeliverableId == "G01" ? produced.ContainsKey(2) : diagramFile is not null;
+            var exists = diagramFile is not null || (item.DeliverableId == "G01" && produced.ContainsKey(2));
             var status = exists
                 ? "Generated"
                 : hasCompletedOutputIndex
@@ -440,22 +567,43 @@ public sealed partial class DocumentsViewModel : ObservableObject
 
             DeliverablePlanRows.Add(new(item.DeliverableId, item.Name, status,
                 mapping.ExistingOutputReference is null ? "New" : "Existing",
-                mapping.DeliverableId == "G01" ? 2 : null,
+                diagramFile is null && mapping.DeliverableId == "G01" ? 2 : null,
                 status == "Skipped" ? "No diagram file was written in the completed run." : null));
 
-            var gRow = new DocumentRow(mapping.DeliverableId == "G01" ? 2 : 0, item.Name, item.Name, "P0")
+            var gRow = new DocumentRow(diagramFile is null && mapping.DeliverableId == "G01" ? 2 : 0, item.Name, item.Name, "P0")
             {
                 DisplayId = item.DeliverableId,
                 LiveStatusText = status,
                 IsReady = true,
                 Exists = exists,
-                FilePath = item.DeliverableId == "G01"
-                    ? (produced.TryGetValue(2, out var gFiles) && gFiles.Count > 0 ? gFiles[0] : null)
-                    : diagramFile,
+                FilePath = diagramFile ?? (item.DeliverableId == "G01" && produced.TryGetValue(2, out var gFiles) && gFiles.Count > 0 ? gFiles[0] : null),
                 IsSelectable = false,
                 IsSelected = false
             };
             diagramRows.Add(gRow);
+        }
+
+        foreach (var extraDiagram in new[] { ("G04", "Application Flow"), ("G05", "Data Flow (DFD)") })
+        {
+            var extraFile = !string.IsNullOrEmpty(revisionFolder) && Directory.Exists(revisionFolder)
+                ? Directory.EnumerateFiles(revisionFolder, $"{extraDiagram.Item1}-*.svg", SearchOption.TopDirectoryOnly).FirstOrDefault()
+                : null;
+            if (extraFile is not null || _inputs.HasValidCodeInput || _inputs.HasValidDatabaseInput)
+            {
+                var extraExists = extraFile is not null;
+                var extraStatus = extraExists ? "Generated" : "Ready";
+                DeliverablePlanRows.Add(new(extraDiagram.Item1, extraDiagram.Item2, extraStatus, "New", null, null));
+                diagramRows.Add(new DocumentRow(0, extraDiagram.Item2, extraDiagram.Item2, "P0")
+                {
+                    DisplayId = extraDiagram.Item1,
+                    LiveStatusText = extraStatus,
+                    IsReady = true,
+                    Exists = extraExists,
+                    FilePath = extraFile,
+                    IsSelectable = false,
+                    IsSelected = false
+                });
+            }
         }
 
         DeliverablePlanSummary = string.Join(" · ", DeliverablePlanRows
@@ -467,13 +615,82 @@ public sealed partial class DocumentsViewModel : ObservableObject
         Tree.Add(new DocumentGroupNode("Documents (D01–D10)", docRows));
         Tree.Add(new DocumentGroupNode("Diagrams (G01–G03)", diagramRows));
 
+        RebuildPackGroups(docRows.Concat(diagramRows).ToList());
+
         CatalogSummary =
             $"{docRows.Count} documents + {diagramRows.Count} diagrams ({docRows.Count + diagramRows.Count} deliverables). "
             + $"{docRows.Count(row => row.IsSelectable)} ready with current inputs.";
 
         RefreshTraceability(_inputs.WorkspaceFolder);
         OnPropertyChanged(nameof(ShowEmptyState));
+        ExportAllCommand.NotifyCanExecuteChanged();
 
+    }
+
+    private static readonly string[] PackOrder =
+    {
+        "Overview", "Foundation", "Data", "Requirements", "Architecture and Design", "Quality and Traceability"
+    };
+
+    private static string PackFor(string deliverableId) => deliverableId switch
+    {
+        "D01" => "Overview",
+        "D02" or "D07" or "D09" => "Foundation",
+        "D06" or "G01" => "Data",
+        "D03" or "D08" => "Requirements",
+        "D04" or "D05" or "G02" or "G03" => "Architecture and Design",
+        _ => "Quality and Traceability"
+    };
+
+    private void RebuildPackGroups(IReadOnlyList<DocumentRow> rows)
+    {
+        PackGroups.Clear();
+        foreach (var pack in PackOrder)
+        {
+            var packRows = rows
+                .Where(row => string.Equals(PackFor(row.DisplayId ?? string.Empty), pack, StringComparison.Ordinal))
+                .ToList();
+            if (packRows.Count > 0)
+            {
+                PackGroups.Add(new DocumentGroupNode(pack, packRows));
+            }
+        }
+
+        OnPropertyChanged(nameof(PackSummary));
+        RebuildVisibleTree();
+    }
+
+    private void RebuildVisibleTree()
+    {
+        var query = DocumentSearch.Trim();
+        VisibleTree.Clear();
+        foreach (var group in PackGroups)
+        {
+            var rows = query.Length == 0
+                ? group.Rows
+                : group.Rows.Where(row => row.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || (row.DisplayId ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (rows.Count > 0)
+            {
+                VisibleTree.Add(new DocumentGroupNode(group.Title, rows));
+            }
+        }
+    }
+
+    partial void OnDocumentSearchChanged(string value) => RebuildVisibleTree();
+
+    partial void OnSelectedTabIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsPreviewTab));
+        OnPropertyChanged(nameof(IsSourcesTab));
+        OnPropertyChanged(nameof(IsRevisionTab));
+    }
+
+    partial void OnSelectedDocumentChanged(DocumentRow? oldValue, DocumentRow? newValue)
+    {
+        if (oldValue is not null) oldValue.IsActive = false;
+        if (newValue is not null) newValue.IsActive = true;
+        OnPropertyChanged(nameof(HasOpenDocument));
     }
 
     private bool IsSupportedByInputs(int id) => DocumentGeneratorRegistry.RequirementFor(id) switch
@@ -542,23 +759,51 @@ public sealed partial class DocumentsViewModel : ObservableObject
             {
                 try
                 {
-                    var text = Path.GetExtension(path).ToUpperInvariant() switch
+                    var mdPath = Path.ChangeExtension(path, ".md");
+                    if (File.Exists(mdPath))
                     {
-                        ".DOCX" => ReadDocxVisibleText(path),
-                        ".MD" => await File.ReadAllTextAsync(path).ConfigureAwait(true),
-                        _ => string.Empty
-                    };
-                    text = MapLegacyVisibleId(text, row.Number);
-                    if (!string.IsNullOrWhiteSpace(text))
-                    {
-                        PreviewBlocks.Add(new PreviewBlock("paragraph", text));
-                        HasPreview = true;
-                        ViewerMeta = "Preview of the saved file. Source and revision details are shown when available.";
+                        var md = await File.ReadAllTextAsync(mdPath).ConfigureAwait(true);
+                        md = MapLegacyVisibleId(md, row.Number);
+                        var blocks = ParseMarkdownPreviewBlocks(md);
+                        if (blocks.Count > 0)
+                        {
+                            foreach (var block in blocks)
+                            {
+                                PreviewBlocks.Add(block);
+                            }
+                            HasPreview = true;
+                            ViewerMeta = "Preview of the generated Markdown document.";
+                        }
                     }
-                    else
+
+                    if (!HasPreview)
                     {
-                        FilePreviewMessage = "This file cannot be previewed here. Open it with the default app or open its folder.";
-                        ViewerMeta = FilePreviewMessage;
+                        var text = Path.GetExtension(path).ToUpperInvariant() switch
+                        {
+                            ".DOCX" => ReadDocxVisibleText(path),
+                            ".MD" => await File.ReadAllTextAsync(path).ConfigureAwait(true),
+                            _ => string.Empty
+                        };
+                        text = MapLegacyVisibleId(text, row.Number);
+                        if (!string.IsNullOrWhiteSpace(text))
+                        {
+                            foreach (var para in text.Split(ParagraphSeparators, StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                var trimmed = para.Trim();
+                                if (trimmed.Length > 0)
+                                {
+                                    var kind = trimmed.StartsWith('#') ? "heading" : "paragraph";
+                                    PreviewBlocks.Add(new PreviewBlock(kind, trimmed.TrimStart('#', ' ')));
+                                }
+                            }
+                            HasPreview = true;
+                            ViewerMeta = "Preview of the saved file. Source and revision details are shown when available.";
+                        }
+                        else
+                        {
+                            FilePreviewMessage = "This file cannot be previewed here. Open it with the default app or open its folder.";
+                            ViewerMeta = FilePreviewMessage;
+                        }
                     }
                 }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
@@ -1133,13 +1378,106 @@ public sealed partial class DocumentsViewModel : ObservableObject
         return string.Equals(legacyId, visibleId, StringComparison.Ordinal) ? text : text.Replace(legacyId, visibleId, StringComparison.OrdinalIgnoreCase);
     }
 
+    private static readonly string[] ParagraphSeparators = ["\r\n\r\n", "\n\n"];
+
+    private static List<PreviewBlock> ParseMarkdownPreviewBlocks(string markdown)
+    {
+        var blocks = new List<PreviewBlock>();
+        var lines = markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        var paragraphLines = new List<string>();
+        var tableLines = new List<string>();
+
+        void FlushParagraph()
+        {
+            if (paragraphLines.Count == 0) return;
+            var text = string.Join(" ", paragraphLines).Replace("**", string.Empty, StringComparison.Ordinal).Trim();
+            if (text.Length > 0)
+            {
+                blocks.Add(new PreviewBlock("paragraph", text));
+            }
+            paragraphLines.Clear();
+        }
+
+        void FlushTable()
+        {
+            if (tableLines.Count == 0) return;
+            var parsedRows = new List<IReadOnlyList<string>>();
+            foreach (var rawLine in tableLines)
+            {
+                var trimmed = rawLine.Trim().Trim('|');
+                var cells = trimmed.Split('|').Select(c => c.Replace("**", string.Empty, StringComparison.Ordinal).Trim()).ToList();
+                if (cells.All(c => c.Length == 0 || c.All(ch => ch == '-' || ch == ':' || ch == ' ')))
+                {
+                    continue;
+                }
+                parsedRows.Add(cells);
+            }
+            if (parsedRows.Count >= 1)
+            {
+                var headers = parsedRows[0];
+                var rows = parsedRows.Skip(1).ToList();
+                blocks.Add(new PreviewBlock("table", string.Empty, Headers: headers, Rows: rows));
+            }
+            tableLines.Clear();
+        }
+
+        foreach (var rawLine in lines)
+        {
+            var trimmed = rawLine.Trim();
+            if (trimmed.Length == 0)
+            {
+                FlushParagraph();
+                FlushTable();
+                continue;
+            }
+
+            if (trimmed.StartsWith('|') && trimmed.Contains('|', StringComparison.Ordinal))
+            {
+                FlushParagraph();
+                tableLines.Add(trimmed);
+                continue;
+            }
+
+            FlushTable();
+
+            if (trimmed.StartsWith('#'))
+            {
+                FlushParagraph();
+                var level = trimmed.TakeWhile(c => c == '#').Count();
+                var heading = trimmed[level..].Replace("**", string.Empty, StringComparison.Ordinal).Trim();
+                if (heading.Length > 0)
+                {
+                    blocks.Add(new PreviewBlock("heading", heading, Level: level));
+                }
+                continue;
+            }
+
+            if (trimmed.StartsWith("- ", StringComparison.Ordinal) || trimmed.StartsWith("* ", StringComparison.Ordinal))
+            {
+                FlushParagraph();
+                blocks.Add(new PreviewBlock("paragraph", "• " + trimmed[2..].Replace("**", string.Empty, StringComparison.Ordinal).Trim()));
+                continue;
+            }
+
+            paragraphLines.Add(trimmed);
+        }
+
+        FlushParagraph();
+        FlushTable();
+        return blocks;
+    }
+
     private static string ReadDocxVisibleText(string path)
     {
         using var archive = ZipFile.OpenRead(path);
         var document = archive.GetEntry("word/document.xml") ?? throw new InvalidDataException("The generated document is missing its content.");
         using var stream = document.Open();
         var xml = XDocument.Load(stream);
-        return string.Join(" ", xml.Descendants().Where(element => element.Name.LocalName == "t").Select(element => element.Value));
+        var paragraphs = xml.Descendants()
+            .Where(element => element.Name.LocalName == "p")
+            .Select(p => string.Concat(p.Descendants().Where(t => t.Name.LocalName == "t").Select(t => t.Value)).Trim())
+            .Where(p => p.Length > 0);
+        return string.Join("\n\n", paragraphs);
     }
 }
 
