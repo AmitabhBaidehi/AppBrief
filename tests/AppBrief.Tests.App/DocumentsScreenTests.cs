@@ -55,12 +55,12 @@ public sealed class DocumentsScreenTests
         var screen = new DocumentsViewModel(harness.ViewModel, new FakePreviewSource(SampleDocument()));
 
         Assert.That(screen.Tree.Select(group => group.Title).ToList(), Is.EqualTo(ExpectedGroupTitles));
-        Assert.That(screen.Tree[0].Rows.Count, Is.EqualTo(10));
+        Assert.That(screen.Tree[0].Rows.Count, Is.EqualTo(16));
         Assert.That(screen.Tree[1].Rows.Count, Is.EqualTo(3));
 
         var first = screen.Tree[0].Rows[0];
         Assert.That(first.Label, Is.EqualTo($"{first.DisplayId} - {first.Title}"));
-        Assert.That(screen.Tree[0].Rows.Select(row => row.Number).OrderBy(n => n).ToList(), Is.EqualTo(LegacyDocumentIds));
+        Assert.That(screen.Tree[0].Rows.Select(row => row.Number).OrderBy(n => n).ToList(), Is.EqualTo(Enumerable.Range(1, 16).ToList()));
     }
 
     [Test]

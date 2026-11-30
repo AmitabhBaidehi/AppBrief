@@ -207,14 +207,11 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             new ExporterDocumentProducer(5, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage),
             new ExporterDocumentProducer(15, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage)
         };
-        if (request.SelectedDocumentIds is not null)
+        foreach (var extraId in new[] { 6, 7, 8, 9, 13, 14 })
         {
-            foreach (var extraId in new[] { 6, 7, 8, 9, 13, 14 })
+            if (request.SelectedDocumentIds is null || request.SelectedDocumentIds.Contains(extraId))
             {
-                if (request.SelectedDocumentIds.Contains(extraId))
-                {
-                    producers.Add(new ExporterDocumentProducer(extraId, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage));
-                }
+                producers.Add(new ExporterDocumentProducer(extraId, factStore, ledger, request.ProjectName, null, TimeProvider.System, _entityCoverage));
             }
         }
         var selectedAiDocument = request.SelectedDocumentIds is null

@@ -52,6 +52,18 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     [ObservableProperty]
     private bool _isDarkMode;
 
+    partial void OnIsDarkModeChanged(bool value)
+    {
+        var resources = Application.Current?.Resources;
+        if (resources is null) return;
+        resources["CreamBackgroundBrush"] = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(value ? "#161B18" : "#FAF6EC"));
+        resources["PaperSurfaceBrush"] = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(value ? "#1E2521" : "#FFFDF8"));
+        resources["InkPrimaryBrush"] = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(value ? "#E8ECE9" : "#1C2B24"));
+    }
+
     [RelayCommand]
     private void ToggleDarkMode() => IsDarkMode = !IsDarkMode;
 

@@ -4,25 +4,76 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
              xmlns:views="clr-namespace:AppBrief.App.Views"
+             xmlns:controls="clr-namespace:AppBrief.App.Controls"
              xmlns:preview="clr-namespace:AppBrief.Documents.Preview;assembly=AppBrief.Documents"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              d:DataContext="{d:DesignInstance Type=vm:DocumentsViewModel}"
              mc:Ignorable="d"
              FontFamily="{StaticResource InterFont}"
+             SizeChanged="OnPageSizeChanged"
              AutomationProperties.Name="Documents screen">
     <UserControl.Resources>
+        <Style x:Key="PackRowButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AccentTintBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DeliverableCard" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="8,7" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <Style x:Key="PackHeaderToggle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Padding="0,5,0,4">
+                            <Grid>
+                                <TextBlock Text="{TemplateBinding Content}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock x:Name="Arrow" Text="▸" FontSize="10" HorizontalAlignment="Right"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Arrow" Property="Text" Value="▾" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DocTab" TargetType="RadioButton" BasedOn="{StaticResource SegmentedControl}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="12,5" />
+        </Style>
+
         <DataTemplate x:Key="CoverTemplate" DataType="{x:Type preview:PreviewBlock}">
             <StackPanel Margin="0,0,0,20">
-                <TextBlock Text="{Binding Text}" FontFamily="{StaticResource SerifFont}" FontSize="30"
+                <TextBlock Text="{Binding Text}" FontFamily="{StaticResource SerifFont}" FontSize="28"
                            FontWeight="SemiBold" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" />
                 <Border Height="2" Background="{StaticResource AccentBrush}" Margin="0,10,0,0" HorizontalAlignment="Left" Width="96" />
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="HeadingTemplate" DataType="{x:Type preview:PreviewBlock}">
-            <TextBlock Text="{Binding Text}" FontFamily="{StaticResource SerifFont}" FontSize="19" FontWeight="SemiBold"
-                       Foreground="{StaticResource InkBrush}" Margin="0,18,0,6" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Text}" FontFamily="{StaticResource SerifFont}" FontSize="18" FontWeight="SemiBold"
+                       Foreground="{StaticResource InkBrush}" Margin="0,16,0,6" TextWrapping="Wrap" />
         </DataTemplate>
 
         <DataTemplate x:Key="CaptionTemplate" DataType="{x:Type preview:PreviewBlock}">
@@ -43,8 +94,7 @@
                     <ItemsControl ItemsSource="{Binding RowTexts}" AlternationCount="2">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Band" Padding="8,5"
-                                        Background="{StaticResource CreamBrush}">
+                                <Border x:Name="Band" Padding="8,5" Background="{StaticResource CreamBrush}">
                                     <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
                                 </Border>
                                 <DataTemplate.Triggers>
@@ -77,47 +127,60 @@
                                             ParagraphTemplate="{StaticResource ParagraphTemplate}" />
     </UserControl.Resources>
 
-    <Grid>
+    <Grid MaxWidth="1600" HorizontalAlignment="Stretch">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="280" MinWidth="200" />
-            <ColumnDefinition Width="6" />
-            <ColumnDefinition Width="*" MinWidth="320" />
-            <ColumnDefinition Width="6" />
-            <ColumnDefinition Width="320" MinWidth="240" />
+            <ColumnDefinition x:Name="PacksColumn" Width="290" />
+            <ColumnDefinition x:Name="PacksGap" Width="16" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="DeliverablesGap" Width="16" />
+            <ColumnDefinition x:Name="DeliverablesColumn" Width="290" />
         </Grid.ColumnDefinitions>
 
-        <!-- Pack tree -->
-        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="12">
+        <!-- Scrim behind a slide-over pane -->
+        <Border x:Name="DrawerScrim" Grid.ColumnSpan="5" Background="#33000000" Visibility="Collapsed"
+                Panel.ZIndex="15" MouseLeftButtonDown="OnScrimClicked" />
+
+        <!-- Left: document packs -->
+        <Border x:Name="PacksPane" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="12" MinHeight="600">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Documents" Style="{StaticResource CardTitleText}" Margin="0,0,0,8" />
-                <TextBlock DockPanel.Dock="Top" Text="{Binding CatalogSummary}" Style="{StaticResource HelperText}"
-                           TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.Name="Document catalog summary" />
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Text="Document Packs" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
+                    <Button Content="Close" Style="{StaticResource LinkButton}" HorizontalAlignment="Right"
+                            x:Name="ClosePacksButton" Click="OnCloseDrawers" Visibility="Collapsed"
+                            AutomationProperties.Name="Close document packs" />
+                </Grid>
+                <TextBox DockPanel.Dock="Top" Text="{Binding DocumentSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource TextBoxInput}" Height="32" FontSize="12.5" Padding="8,0"
+                         controls:InputHint.Text="Search documents…"
+                         ToolTip="Filter by document name or code" Margin="0,0,0,4"
+                         AutomationProperties.Name="Search documents" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding PackSummary}" Style="{StaticResource HelperText}"
+                           Margin="0,2,0,8" AutomationProperties.Name="Pack summary" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                    <ItemsControl ItemsSource="{Binding Tree}" AutomationProperties.Name="Pack tree">
+                    <ItemsControl ItemsSource="{Binding VisibleTree}" AutomationProperties.Name="Document packs">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:DocumentGroupNode}">
-                                <StackPanel Margin="0,0,0,10">
-                                    <TextBlock Text="{Binding Title}" Style="{StaticResource HelperText}" FontWeight="SemiBold"
-                                               Margin="0,6,0,4" />
-                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                <StackPanel Margin="0,0,0,2">
+                                    <ToggleButton x:Name="GroupToggle" Style="{StaticResource PackHeaderToggle}"
+                                                  Content="{Binding Title}" IsChecked="True"
+                                                  AutomationProperties.Name="{Binding Title}" />
+                                    <ItemsControl ItemsSource="{Binding Rows}"
+                                                  Visibility="{Binding IsChecked, ElementName=GroupToggle, Converter={StaticResource BooleanToVisibility}}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type vm:DocumentRow}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                              IsEnabled="{Binding IsSelectable}"
-                                                              MinWidth="0" Margin="0,0,4,0"
-                                                              HorizontalAlignment="Left"
-                                                              VerticalAlignment="Center"
-                                                              AutomationProperties.Name="{Binding SelectionLabel}"
-                                                              ToolTip="Selected documents will be produced on the next run." />
-                                                <Button Grid.Column="1" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
-                                                        Padding="4,3" Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                <Button Style="{StaticResource PackRowButton}"
+                                                        Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
-                                                        AutomationProperties.Name="{Binding Label}"
-                                                        ToolTip="{Binding StatusText}">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                        Click="OnDocumentChosen"
+                                                        ToolTip="{Binding Title}"
+                                                        AutomationProperties.Name="{Binding Label}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0">
                                                             <Ellipse.Style>
                                                                 <Style TargetType="Ellipse">
                                                                     <Setter Property="Fill" Value="{StaticResource MutedBrush}" />
@@ -129,24 +192,31 @@
                                                                 </Style>
                                                             </Ellipse.Style>
                                                         </Ellipse>
-                                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}">
+                                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12.5"
+                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"
+                                                                   VerticalAlignment="Center">
                                                             <TextBlock.Style>
-                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{StaticResource TextLabelBrush}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding Exists}" Value="False">
-                                                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                                                            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource AccentTintTextBrush}" />
+                                                                            <Setter Property="FontWeight" Value="SemiBold" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
                                                             </TextBlock.Style>
                                                         </TextBlock>
-                                                        <Border Style="{StaticResource ChipSuccess}" Margin="6,0,0,0"
+                                                        <Border Grid.Column="2" Style="{StaticResource ChipSuccess}" Margin="6,0,0,0"
                                                                 Visibility="{Binding IsNew, Converter={StaticResource BooleanToVisibility}}">
-                                                            <TextBlock Text="New" Style="{StaticResource HelperText}" />
+                                                            <TextBlock Text="New" FontSize="10" FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource SuccessChipTextBrush}" />
                                                         </Border>
-                                                    </StackPanel>
+                                                    </Grid>
                                                 </Button>
-                                                </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -158,254 +228,273 @@
             </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                      Background="Transparent" AutomationProperties.Name="Resize the pack tree" />
-
-        <!-- Viewer -->
-        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+        <!-- Center: viewer -->
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16" MinHeight="600">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <!-- Toolbar -->
+                <Grid DockPanel.Dock="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="PacksButton" Content="Packs" Style="{StaticResource SecondaryButton}" Height="30"
+                                Margin="0,0,8,0" Click="OnTogglePacks" Visibility="Collapsed"
+                                AutomationProperties.Name="Show document packs" />
+                        <Border Background="{StaticResource NeutralChipBrush}" CornerRadius="8" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Content="Preview" GroupName="DocTabs" Style="{StaticResource DocTab}"
+                                             IsChecked="{Binding IsPreviewTab, Mode=TwoWay}" />
+                                <RadioButton Content="Sources" GroupName="DocTabs" Style="{StaticResource DocTab}"
+                                             IsChecked="{Binding IsSourcesTab, Mode=TwoWay}" />
+                                <RadioButton Content="Revision history" GroupName="DocTabs" Style="{StaticResource DocTab}"
+                                             IsChecked="{Binding IsRevisionTab, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="DeliverablesButton" Content="Deliverables" Style="{StaticResource SecondaryButton}" Height="30"
+                                Margin="0,0,8,0" Click="OnToggleDeliverables" Visibility="Collapsed"
+                                AutomationProperties.Name="Show deliverables" />
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding LockSelectedDocumentCommand}"
+                                Margin="0,0,10,0" ToolTip="Lock edited text so regeneration preserves it"
+                                AutomationProperties.Name="Lock edit">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="LockClosed16" FontSize="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Lock edit" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkButton}" Click="OnCopyMarkdown"
+                                ToolTip="Copy the document text" AutomationProperties.Name="Copy Markdown">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Copy16" FontSize="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Copy Markdown" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkButton}" Margin="10,0,0,0"
+                                Command="{Binding ExportMarkdownCommand}" ToolTip="Download as Markdown"
+                                AutomationProperties.Name="Download document">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ArrowDownload16" FontSize="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Download" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="FullscreenButton" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0"
+                                Margin="10,0,0,0" Click="OnToggleFullscreen"
+                                ToolTip="Expand the viewer" AutomationProperties.Name="Fullscreen">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ArrowMaximize16" FontSize="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Expand" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Document heading -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
                     <TextBlock Text="{Binding ViewerTitle}" FontFamily="{StaticResource SerifFont}" FontSize="22"
                                FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource InkBrush}" />
                     <TextBlock Text="{Binding ViewerMeta}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <TextBlock Text="{Binding FilePreviewMessage}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
                                 Visibility="{Binding HasSelectedFile, Converter={StaticResource BooleanToVisibility}}">
-                        <Button Content="Open file" Style="{StaticResource SecondaryButton}"
+                        <Button Content="Open file" Style="{StaticResource SecondaryButton}" Height="28"
                                 Command="{Binding OpenFileCommand}" AutomationProperties.Name="Open selected document file" />
-                        <Button Content="Open folder" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                        <Button Content="Open folder" Style="{StaticResource SecondaryButton}" Height="28" Margin="8,0,0,0"
                                 Command="{Binding OpenFolderCommand}" AutomationProperties.Name="Open selected document folder" />
                     </StackPanel>
                 </StackPanel>
 
-                <TabControl SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0">
-                    <TabControl.Resources>
-                        <Style TargetType="TabItem">
-                            <Setter Property="MinWidth" Value="0" />
-                            <Setter Property="Padding" Value="12,7" />
-                            <Setter Property="FontSize" Value="13" />
-                            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-                            <Setter Property="Cursor" Value="Hand" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="TabItem">
-                                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" Margin="0,0,4,0"
-                                                CornerRadius="8,8,0,0" BorderThickness="1,1,1,0" BorderBrush="Transparent" Background="Transparent">
-                                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentTintBrush}" />
-                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
-                                                <Setter Property="Foreground" Value="{StaticResource AccentTintTextBrush}" />
-                                                <Setter Property="FontWeight" Value="SemiBold" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </TabControl.Resources>
-                    <TabItem Header="Preview" AutomationProperties.Name="Preview tab">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                <!-- Empty state -->
+                <Grid Visibility="{Binding ShowEmptyState, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380">
+                        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource AccentTintBrush}"
+                                HorizontalAlignment="Center">
+                            <TextBlock Text="S" FontFamily="{StaticResource SerifFont}" FontSize="26" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentTintTextBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="No documents yet. Run the analysis to produce them." FontSize="14"
+                                   Foreground="{StaticResource TextBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0" />
+                        <TextBlock Text="Scout will show the generated pack here as soon as the run finishes."
+                                   Style="{StaticResource HelperText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,14" />
+                        <Button Content="Go to Analysis Plan" Style="{StaticResource LiftedPrimaryButton}"
+                                Command="{Binding GoToAnalysisPlanCommand}" HorizontalAlignment="Center"
+                                AutomationProperties.Name="Go to Analysis Plan" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Preview -->
+                <Grid Visibility="{Binding IsPreviewTab, Converter={StaticResource BooleanToVisibility}}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,0"
+                                    Visibility="{Binding HasPreviewImage, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock Text="Zoom" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                            <Slider x:Name="ZoomSlider" Minimum="0.5" Maximum="2" Value="1" Width="130" Margin="8,0,0,0"
+                                    VerticalAlignment="Center" AutomationProperties.Name="Diagram zoom" />
+                        </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,10,8,0">
                             <StackPanel>
-                                <TextBlock Text="{Binding EmptyStateText}" Style="{StaticResource HelperText}"
-                                           TextWrapping="Wrap" Margin="0,12,0,0"
-                                           Visibility="{Binding ShowEmptyState, Converter={StaticResource BooleanToVisibility}}"
-                                           AutomationProperties.Name="No documents yet" />
-                                <Image Source="{Binding PreviewImagePath}" Stretch="Uniform" MaxHeight="620" Margin="0,8,0,12"
+                                <Image Source="{Binding PreviewImageSource}" Stretch="Uniform" MaxHeight="620" Margin="0,0,0,12"
                                        Visibility="{Binding HasPreviewImage, Converter={StaticResource BooleanToVisibility}}"
-                                       AutomationProperties.Name="Diagram preview image" />
+                                       AutomationProperties.Name="Diagram preview image">
+                                    <Image.LayoutTransform>
+                                        <ScaleTransform ScaleX="{Binding Value, ElementName=ZoomSlider}" ScaleY="{Binding Value, ElementName=ZoomSlider}" />
+                                    </Image.LayoutTransform>
+                                </Image>
                                 <ItemsControl ItemsSource="{Binding PreviewBlocks}"
                                               ItemTemplateSelector="{StaticResource PreviewBlockSelector}"
                                               AutomationProperties.Name="Document preview" />
                             </StackPanel>
                         </ScrollViewer>
-                    </TabItem>
+                    </DockPanel>
+                </Grid>
 
-                    <TabItem Header="Sources" AutomationProperties.Name="Sources tab">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
-                            <ItemsControl ItemsSource="{Binding Sources}" AutomationProperties.Name="Section sources">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type preview:SourceFactRow}">
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                            <TextBlock Text="{Binding Section}" Style="{StaticResource BodyText}" Width="220" TextTrimming="CharacterEllipsis" />
+                <!-- Sources -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0"
+                              Visibility="{Binding IsSourcesTab, Converter={StaticResource BooleanToVisibility}}">
+                    <ItemsControl ItemsSource="{Binding Sources}" AutomationProperties.Name="Section sources">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type preview:SourceFactRow}">
+                                <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Section}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding FactId}" Style="{StaticResource HelperText}" />
                                         </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </TabItem>
+                                        <Button Grid.Column="1" Content="Copy citation" Style="{StaticResource LinkButton}"
+                                                Tag="{Binding FactId}" Click="OnCopyFact"
+                                                AutomationProperties.Name="Copy source citation" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
 
-                    <TabItem Header="Revision history" AutomationProperties.Name="Revision history tab">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
-                            <ItemsControl ItemsSource="{Binding RevisionBlocks}"
-                                          ItemTemplateSelector="{StaticResource PreviewBlockSelector}" />
-                        </ScrollViewer>
-                    </TabItem>
+                <!-- Revision history -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0"
+                              Visibility="{Binding IsRevisionTab, Converter={StaticResource BooleanToVisibility}}">
+                    <ItemsControl ItemsSource="{Binding RevisionBlocks}"
+                                  ItemTemplateSelector="{StaticResource PreviewBlockSelector}" />
+                </ScrollViewer>
 
-                    <TabItem Header="Traceability (RTM)" AutomationProperties.Name="Traceability matrix tab">
-                        <DockPanel Margin="0,12,0,0">
-                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <TextBlock Text="{Binding TraceabilitySummary}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Content="Export RTM CSV" Style="{StaticResource SecondaryButton}"
-                                            Command="{Binding ExportRtmCsvCommand}" AutomationProperties.Name="Export traceability matrix CSV" />
-                                    <Button Content="Export RTM Excel" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
-                                            Command="{Binding ExportRtmExcelCommand}" AutomationProperties.Name="Export traceability matrix Excel" />
-                                </StackPanel>
-                            </StackPanel>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,4,8,0">
-                                <ItemsControl ItemsSource="{Binding TraceabilityRows}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,5">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="100" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="140" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding ItemKind}" Style="{StaticResource HelperText}" FontWeight="SemiBold" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" Margin="6,0" />
-                                                    <TextBlock Grid.Column="2" Text="{Binding Status}" Style="{StaticResource HelperText}" HorizontalAlignment="Right" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </DockPanel>
-                    </TabItem>
-                </TabControl>
+                    </Grid>
+                <!-- Scout actions -->
+                <Border Grid.Row="1" Background="{StaticResource AppBackgroundBrush}" CornerRadius="10"
+                        Padding="10,8" Margin="0,10,0,0"
+                        Visibility="{Binding HasOpenDocument, Converter={StaticResource BooleanToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="26" Height="26" CornerRadius="13" Background="{StaticResource AccentTintBrush}" VerticalAlignment="Top">
+                            <TextBlock Text="S" FontFamily="{StaticResource SerifFont}" FontSize="12" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentTintTextBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding ScoutNote}" Style="{StaticResource HelperText}"
+                                   TextWrapping="Wrap" Margin="8,0,10,0" VerticalAlignment="Center"
+                                   AutomationProperties.Name="Scout suggestion" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Summarize" Style="{StaticResource SecondaryButton}" Height="26"
+                                    Command="{Binding SummarizeDocumentCommand}" AutomationProperties.Name="Summarize this document" />
+                            <Button Content="Top risks" Style="{StaticResource SecondaryButton}" Height="26" Margin="6,0,0,0"
+                                    Command="{Binding HighlightDocumentRisksCommand}" AutomationProperties.Name="Highlight top risks" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                </Grid>
             </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                      Background="Transparent" AutomationProperties.Name="Resize the quality panel" />
-
-        <!-- Quality panel -->
-        <ScrollViewer Grid.Column="4" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
-            <StackPanel>
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="Deliverables" Style="{StaticResource CardTitleText}" />
-                        <TextBlock Text="Documents and diagrams for this project." Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,6,0,4" />
-                        <TextBlock Text="{Binding DeliverablePlanSummary}" Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.Name="Deliverable status counts" />
-                        <Button Content="Generate AI documents" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding GenerateAiDocumentsCommand}" AutomationProperties.Name="Generate AI documents" />
-                        <TextBlock Text="{Binding ProjectOverviewResult}" Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,6,0,8" AutomationProperties.LiveSetting="Polite" />
-                        <ItemsControl ItemsSource="{Binding DeliverablePlanRows}" AutomationProperties.Name="Deliverable plan">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:DeliverablePlanRow}">
-                                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
-                                            Command="{Binding DataContext.OpenDeliverableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
-                                        <Grid Margin="0,3">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="38" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding DeliverableId}" Style="{StaticResource HelperText}" FontWeight="SemiBold" />
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
-                                                <TextBlock Style="{StaticResource HelperText}" TextWrapping="Wrap">
-                                                    <Run Text="{Binding Status}" /><Run Text=" · " /><Run Text="{Binding Origin}" />
-                                                </TextBlock>
-                                                <TextBlock Text="{Binding Reason}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="Quality" Style="{StaticResource CardTitleText}" />
-                        <TextBlock Text="Confidence mix of the open document." Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,6,0,8" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Confirmed" Style="{StaticResource BodyText}" />
-                            <TextBlock Grid.Column="1" Text="{Binding ConfirmedCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-                        </Grid>
-                        <Grid Margin="0,4,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Inferred" Style="{StaticResource BodyText}" />
-                            <TextBlock Grid.Column="1" Text="{Binding InferredCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-                        </Grid>
-                        <Grid Margin="0,4,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Needs review" Style="{StaticResource BodyText}" />
-                            <TextBlock Grid.Column="1" Text="{Binding NeedsReviewCount}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-                        </Grid>
-                        <TextBox Text="{Binding ReviewComment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="0,8,0,0" ToolTip="Optional review note" />
-                        <Button Content="Approve document" Style="{StaticResource SecondaryButton}" Margin="0,6,0,0"
-                                Command="{Binding ApproveSelectedCommand}" AutomationProperties.Name="Approve selected document" />
-                        <TextBlock Text="{Binding ReviewStatus}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Could not be determined" Style="{StaticResource CardTitleText}" />
-                        <TextBlock Text="Taken from Method and limitations in the open document." Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,6,0,8" />
-                        <ItemsControl ItemsSource="{Binding CouldNotDetermine}" AutomationProperties.Name="Could not be determined">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Export" Style="{StaticResource CardTitleText}" />
-                        <TextBlock Text="Export the open document or package generated files from its pack." Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,6,0,8" />
-                        <Button Content="Export DOCX" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding ExportDocxCommand}" AutomationProperties.Name="Export document as DOCX" />
-                        <Button Content="Export PDF" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding ExportPdfCommand}" Margin="0,6,0,0"
-                                AutomationProperties.Name="Export document as PDF" />
-                        <Button Content="Export Markdown" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding ExportMarkdownCommand}" Margin="0,6,0,0"
-                                AutomationProperties.Name="Export document as Markdown" />
-                        <Button Content="Export selected pack as ZIP" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding ExportSelectedPackCommand}" Margin="0,10,0,0"
-                                AutomationProperties.Name="Export selected pack as ZIP" />
-                        <Button Content="Export all generated documents as ZIP" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding ExportAllCommand}" Margin="0,6,0,0"
-                                AutomationProperties.Name="Export all generated documents as ZIP" />
-                        <Button Content="Cancel export" Style="{StaticResource SecondaryButton}"
-                                Command="{Binding CancelExportCommand}" Margin="0,6,0,0"
-                                Visibility="{Binding IsExporting, Converter={StaticResource BooleanToVisibility}}"
-                                AutomationProperties.Name="Cancel the current export" />
-                        <TextBlock Text="{Binding ExportStatus}" Style="{StaticResource HelperText}"
-                                   TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-        </ScrollViewer>
+        <!-- Right: deliverables -->
+        <Border x:Name="DeliverablesPane" Grid.Column="4" Style="{StaticResource CardStyle}" Padding="14" MinHeight="600">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <TextBlock Text="Deliverables" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource ChipNeutral}" HorizontalAlignment="Right">
+                        <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource NeutralChipTextBrush}">
+                            <Run Text="Planned: " /><Run Text="{Binding DeliverablePlanRows.Count, Mode=OneWay}" />
+                        </TextBlock>
+                    </Border>
+                </Grid>
+                <Button DockPanel.Dock="Top" Content="Generate AI documents" Style="{StaticResource LiftedPrimaryButton}"
+                        Command="{Binding GenerateAiDocumentsCommand}" HorizontalContentAlignment="Center"
+                        AutomationProperties.Name="Generate AI documents" />
+                <TextBlock DockPanel.Dock="Top" Text="Creates D01, D03, D04, and D05." Style="{StaticResource HelperText}"
+                           Margin="0,6,0,2" TextWrapping="Wrap" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding ProjectOverviewResult}" Style="{StaticResource HelperText}"
+                           TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding DeliverablePlanRows}" AutomationProperties.Name="Deliverable plan">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:DeliverablePlanRow}">
+                                <Button Style="{StaticResource DeliverableCard}"
+                                        Command="{Binding DataContext.OpenDeliverableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Click="OnDeliverableChosen"
+                                        ToolTip="{Binding Reason}"
+                                        AutomationProperties.Name="{Binding Name}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Background="{StaticResource AccentTintBrush}" CornerRadius="6" MinWidth="34" Padding="5,3"
+                                                VerticalAlignment="Center" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding DeliverableId}" FontSize="10" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"
+                                                       Foreground="{StaticResource AccentTintTextBrush}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" TextWrapping="Wrap"
+                                                   Margin="0,0,6,0"
+                                                   Foreground="{StaticResource TextLabelBrush}" VerticalAlignment="Center" />
+                                        <Border Grid.Column="2" CornerRadius="10" Padding="7,2" VerticalAlignment="Center" Margin="6,0,0,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{StaticResource NeutralChipBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsGenerated}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource SuccessChipBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding DisplayStatus}" FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource NeutralChipTextBrush}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource NeutralChipTextBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsGenerated}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
     </Grid>
 </UserControl>

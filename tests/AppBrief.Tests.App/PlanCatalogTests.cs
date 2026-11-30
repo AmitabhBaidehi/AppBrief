@@ -15,7 +15,7 @@ namespace AppBrief.Tests.App;
 public sealed class PlanCatalogTests
 {
     private static readonly string[] LayerCodes = { "L0", "L1", "L2", "L3", "L4" };
-    private static readonly int[] RegisteredDocuments = { 1, 2, 3, 4, 5, 10, 11, 12, 15, 16 };
+    private static readonly int[] RegisteredDocuments = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
 
     [Test]
     public void Catalog_HasSixteenDocumentsAndTwentyTwoDiagrams_InNumberOrder()
@@ -35,7 +35,7 @@ public sealed class PlanCatalogTests
         Assert.That(DocumentGeneratorRegistry.RequirementFor(4), Is.EqualTo(DocumentInputRequirement.SourceCode));
         Assert.That(DocumentGeneratorRegistry.RequirementFor(5), Is.EqualTo(DocumentInputRequirement.SourceCode));
         Assert.That(DocumentGeneratorRegistry.RequirementFor(15), Is.EqualTo(DocumentInputRequirement.None));
-        Assert.That(DocumentGeneratorRegistry.IsRegistered(6), Is.False);
+        Assert.That(DocumentGeneratorRegistry.IsRegistered(6), Is.True);
     }
 
     [Test]
@@ -49,7 +49,7 @@ public sealed class PlanCatalogTests
         Assert.That(Row(plan, 2).Status, Is.EqualTo("Needs database"));
         Assert.That(Row(plan, 3).Status, Is.EqualTo("Needs source code"));
         Assert.That(Row(plan, 16).Status, Is.EqualTo("Ready"));
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 2 ready of 10"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 2 ready of 16"));
     }
 
     [Test]
@@ -65,7 +65,7 @@ public sealed class PlanCatalogTests
         Assert.That(harness.ViewModel.HasValidCodeInput, Is.True);
         Assert.That(Row(plan, 1).Status, Is.EqualTo("Ready"));
         Assert.That(Row(plan, 1).WillBeProduced, Is.True);
-        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 9 ready of 10"));
+        Assert.That(plan.DocumentsTitle, Is.EqualTo("Documents - 15 ready of 16"));
     }
 
     [Test]
@@ -107,7 +107,7 @@ public sealed class PlanCatalogTests
 
         Assert.That(plan.HasSuppliedNote, Is.True);
         Assert.That(plan.SuppliedNote, Does.Contain("1 of your documents"));
-        Assert.That(plan.Documents.Count, Is.EqualTo(10));
+        Assert.That(plan.Documents.Count, Is.EqualTo(16));
     }
 
     private static PlanDocumentRow Row(AnalysisPlanViewModel plan, int number) =>

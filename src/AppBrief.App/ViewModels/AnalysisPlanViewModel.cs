@@ -432,6 +432,34 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
             Documents.Add(row);
         }
 
+        foreach (var catalogEntry in DeliverableCatalog.Documents.Where(d => d.Id is 6 or 7 or 8 or 9 or 13 or 14))
+        {
+            var id = catalogEntry.Id;
+            var registered = DocumentGeneratorRegistry.IsRegistered(id);
+            var status = DescribeDeliverableStatus(id, registered);
+            var selectable = registered && status == "Ready";
+            var selected = _documentSelection?.IsDocumentSelected(id) ?? selectable;
+            var row = new PlanDocumentRow(
+                id,
+                $"DOC-{id:00} · {catalogEntry.Title}",
+                "Architecture & Design",
+                catalogEntry.BuiltFrom,
+                status,
+                !registered,
+                false,
+                selectable,
+                selected);
+            row.PropertyChanged += (_, _) =>
+            {
+                _documentSelection?.SetDocumentSelected(row.Number, row.IsSelected);
+                OnPropertyChanged(nameof(CanRun));
+                OnPropertyChanged(nameof(SelectedDocumentCount));
+                OnPropertyChanged(nameof(EstimatedRunTimeText));
+                RunCommand.NotifyCanExecuteChanged();
+            };
+            Documents.Add(row);
+        }
+
         RebuildVisibleDocuments();
 
         Diagrams.Clear();

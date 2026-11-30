@@ -424,6 +424,16 @@ public sealed partial class DocumentsViewModel : ObservableObject
             ? "No AI was called. Turn off 'Use saved results only' in Settings to call the AI provider."
             : $"Generated (no AI - {reason ?? "provider unavailable"})";
 
+    [RelayCommand]
+    private async Task LockSelectedDocumentAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedDocument is null || string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder)) return;
+        var tools = new DocumentWorkspaceTools(_inputs.WorkspaceFolder, TimeProvider.System);
+        var text = string.Join("\n\n", PreviewBlocks.Select(b => b.Text).Where(t => !string.IsNullOrWhiteSpace(t)));
+        await tools.LockSectionEditAsync(SelectedDocument.DisplayId ?? $"DOC-{SelectedDocument.Number:00}", "Document", text, cancellationToken);
+        FilePreviewMessage = $"Locked '{SelectedDocument.Title}' against overwrite on regeneration.";
+    }
+
     private bool CanGenerateProjectOverview() => _inputs.HasProject;
 
     /// <summary>Gets every document in catalog order, regardless of pack.</summary>
@@ -547,6 +557,41 @@ public sealed partial class DocumentsViewModel : ObservableObject
             };
             row.IsNew = row.Exists && legacyId is int docNum5 && !_seenPreviously.Contains(docNum5);
             docRows.Add(row);
+        }
+
+        foreach (var catalogEntry in DeliverableCatalog.Documents.Where(d => d.Id is 6 or 7 or 8 or 9 or 13 or 14))
+        {
+            var id = catalogEntry.Id;
+            var registered = DocumentGeneratorRegistry.IsRegistered(id);
+            var supported = IsSupportedByInputs(id);
+            var status = hasCompletedOutputIndex
+                ? (produced.ContainsKey(id) ? "Generated" : "Skipped")
+                : !registered
+                    ? "Not available"
+                    : supported
+                        ? "Ready"
+                        : "Needs source code";
+            var extraRow = new DocumentRow(id, catalogEntry.Title, catalogEntry.Content, "P1")
+            {
+                DisplayId = $"DOC-{id:00}",
+                LiveStatusText = status,
+                IsReady = registered,
+                Exists = produced.ContainsKey(id),
+                FilePath = produced.TryGetValue(id, out var availableFiles) && availableFiles.Count > 0 ? availableFiles[0] : null,
+                IsSelectable = registered && supported,
+                IsSelected = registered && supported && !_excludedDocumentIds.Contains(id)
+            };
+            extraRow.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(DocumentRow.IsSelected))
+                {
+                    if (extraRow.IsSelected) _excludedDocumentIds.Remove(id);
+                    else _excludedDocumentIds.Add(id);
+                    SelectionChanged?.Invoke(this, EventArgs.Empty);
+                }
+            };
+            extraRow.IsNew = extraRow.Exists && !_seenPreviously.Contains(id);
+            docRows.Add(extraRow);
         }
 
         var diagramRows = new List<DocumentRow>();

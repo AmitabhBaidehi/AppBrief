@@ -6,6 +6,8 @@ using AppBrief.Core.Security;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
+using PdfSharp.Pdf.Content;
+using PdfSharp.Pdf.Content.Objects;
 using PdfSharp.Pdf.IO;
 
 namespace AppBrief.Documents.Ingestion;
@@ -225,8 +227,53 @@ public static class SuppliedDocumentParser
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         using var pdf = PdfReader.Open(stream, PdfDocumentOpenMode.Import);
+        var sections = new List<string>();
+        int scannedPages = 0;
+
+        foreach (var page in pdf.Pages)
+        {
+            var pageText = new StringBuilder();
+            var content = ContentReader.ReadContent(page);
+            ExtractPdfText(content, pageText);
+            var cleaned = SecretMasker.Mask(pageText.ToString().Trim());
+            if (cleaned.Length > 0)
+            {
+                sections.Add(cleaned);
+            }
+            else
+            {
+                scannedPages++;
+            }
+            if (sections.Count >= MaxSections) break;
+        }
+
         var title = SecretMasker.Mask(pdf.Info.Title ?? string.Empty);
         var summary = $"PDF document ({pdf.PageCount} pages)" + (string.IsNullOrWhiteSpace(title) ? "." : $": {title}");
-        return new ParsedSuppliedDocument(name, ext, true, summary, new[] { summary });
+        if (scannedPages > 0)
+        {
+            summary += $" ({scannedPages} scanned/image page(s) require OCR review — Low confidence).";
+        }
+        if (sections.Count == 0)
+        {
+            sections.Add(summary);
+        }
+        return new ParsedSuppliedDocument(name, ext, true, summary, sections);
+    }
+
+    private static void ExtractPdfText(CObject obj, StringBuilder sb)
+    {
+        switch (obj)
+        {
+            case CSequence seq:
+                foreach (var item in seq) ExtractPdfText(item, sb);
+                break;
+            case COperator op when op.OpCode.Name is "Tj" or "TJ" or "'" or "\"":
+                foreach (var operand in op.Operands) ExtractPdfText(operand, sb);
+                sb.Append(' ');
+                break;
+            case CString str:
+                sb.Append(str.Value);
+                break;
+        }
     }
 }
