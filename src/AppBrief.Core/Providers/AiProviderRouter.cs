@@ -150,12 +150,9 @@ public sealed class AiProviderRouter : ITextGenerationProvider
             var displayModel = string.IsNullOrWhiteSpace(modelTag) ? "default" : modelTag;
             _statusCallback?.Invoke($"ACTIVE:{providerId}|{displayModel}");
 
-            var basePrompt = request.Prompt.Contains("<<<UNTRUSTED_DATA", StringComparison.Ordinal)
-                ? request.Prompt
-                : Security.PromptSafetyFencing.FenceUntrustedData("context", request.Prompt);
             var effectiveRequest = string.IsNullOrWhiteSpace(modelTag)
-                ? request with { Prompt = basePrompt }
-                : request with { Prompt = basePrompt, ModelTag = modelTag };
+                ? request
+                : request with { ModelTag = modelTag };
 
             var res = await provider.GenerateAsync(effectiveRequest, cancellationToken).ConfigureAwait(false);
             if (res.Success && !string.IsNullOrWhiteSpace(res.OutputJson)
