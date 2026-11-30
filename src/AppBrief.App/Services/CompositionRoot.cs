@@ -59,6 +59,8 @@ public static class CompositionRoot
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IUiDispatcher, WpfDispatcher>();
         services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
+        services.AddSingleton<IUserNotificationService, WindowsToastNotificationService>();
+        services.AddSingleton<AppBrief.Core.Extensions.AnalyzerExtensionHost>();
         services.AddSingleton<PipelineRunHost>();
         services.AddSingleton<IRunHost>(provider => provider.GetRequiredService<PipelineRunHost>());
 

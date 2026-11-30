@@ -141,6 +141,26 @@ public sealed class DatabaseModuleParsingStage : IWorkUnitStage
 
         // Record parsed references as relationships
         var relationships = new List<Relationship>();
+        var lineageEdges = Parsing.ColumnLineageExtractor.Extract(definition, schema);
+        foreach (var edge in lineageEdges)
+        {
+            var lineageKey = $"{_databaseName}:{edge.TargetObject}";
+            var lineageTargetId = EntityIdGenerator.Compute("Table", lineageKey);
+            var targetFact = await _factStore.GetFactByIdAsync(lineageTargetId, cancellationToken).ConfigureAwait(false);
+            if (targetFact is not null)
+            {
+                relationships.Add(new Relationship(
+                    SourceId: fact.Id,
+                    TargetId: lineageTargetId,
+                    RelationshipType: "ColumnLineage",
+                    MetadataJson: System.Text.Json.JsonSerializer.Serialize(edge),
+                    Kind: FactKind.Extracted,
+                    Confidence: Confidence.Confirmed,
+                    ExtractionMethod: "ColumnLineageExtractor",
+                    RunVersion: fact.RunVersion,
+                    Location: fact.Location));
+            }
+        }
         foreach (var r in parseResult.References)
         {
             if (r.ObjectName != null)

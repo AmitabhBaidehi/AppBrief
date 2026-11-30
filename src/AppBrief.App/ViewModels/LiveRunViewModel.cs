@@ -20,6 +20,70 @@ namespace AppBrief.App.ViewModels;
 /// <summary>
 /// Live run screen: overall progress, stage list, counters, log and the run outcome (FR-PRG-01 to FR-PRG-06).
 /// </summary>
+public sealed partial class RunQueueRow : ObservableObject
+{
+    public RunQueueRow(int number, string title)
+    {
+        Number = number;
+        Title = title;
+    }
+
+    public int Number { get; }
+
+    public string Title { get; }
+
+    [ObservableProperty]
+    private string _status = "Queued";
+
+    public bool IsQueued => Status == "Queued";
+
+    public bool IsGenerating => Status == "Generating";
+
+    public bool IsCompleted => Status == "Completed";
+
+    public bool IsSkipped => Status is "Skipped" or "Error";
+
+    public string StatusLabel => Status;
+
+    partial void OnStatusChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsQueued));
+        OnPropertyChanged(nameof(IsGenerating));
+        OnPropertyChanged(nameof(IsCompleted));
+        OnPropertyChanged(nameof(IsSkipped));
+        OnPropertyChanged(nameof(StatusLabel));
+    }
+}
+
+/// <summary>
+/// One of the four micro-pipeline phases shown above the workspace.
+/// </summary>
+public sealed partial class MicroStageRow : ObservableObject
+{
+    public MicroStageRow(int number, string label)
+    {
+        Number = number;
+        Label = label;
+    }
+
+    public int Number { get; }
+
+    public string Label { get; }
+
+    [ObservableProperty]
+    private string _state = "Queued";
+
+    public bool IsActive => State == "Running";
+
+    public bool IsComplete => State == "Done";
+
+    partial void OnStateChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsActive));
+        OnPropertyChanged(nameof(IsComplete));
+    }
+}
+
 public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressReporter, IDocumentArtifactSink, IDisposable
 {
     /// <summary>Maximum number of log lines kept in memory.</summary>
@@ -34,6 +98,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
     private readonly IConfirmationService _confirmation;
     private readonly IMascotService _mascot;
     private readonly bool _ownsMascot;
+    private readonly IUserNotificationService? _notificationService;
     private readonly ConcurrentQueue<RunProgressSnapshot> _pending = new();
     private readonly object _drainGate = new();
     private readonly Dictionary<string, LiveStageRow> _rowsByStage = new(StringComparer.Ordinal);
@@ -98,6 +163,54 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
     [ObservableProperty]
     private bool _hasArtifacts;
 
+    [ObservableProperty]
+    private bool _isLogExpanded = true;
+
+    [ObservableProperty]
+    private bool _isAutoScrollEnabled = true;
+
+    /// <summary>Gets the document generation queue for the started run.</summary>
+    public ObservableCollection<RunQueueRow> Queue { get; } = new();
+
+    /// <summary>Gets the four micro-pipeline phases.</summary>
+    public ObservableCollection<MicroStageRow> MicroStages { get; } = new()
+    {
+        new MicroStageRow(1, "Scanning Code"),
+        new MicroStageRow(2, "Inspecting Database"),
+        new MicroStageRow(3, "Building Architecture Graph"),
+        new MicroStageRow(4, "Generating Documents")
+    };
+
+    /// <summary>Gets the number of documents generated in this run.</summary>
+    public int CompletedDocumentCount => Queue.Count(row => row.IsCompleted);
+
+    /// <summary>Gets the completion summary line.</summary>
+    public string CompletionSummary => $"Completed in {ElapsedText} · {CompletedDocumentsText}";
+
+    /// <summary>Gets the generated document count with correct plural wording.</summary>
+    public string CompletedDocumentsText => $"{CompletedDocumentCount} document{(CompletedDocumentCount == 1 ? string.Empty : "s")} generated";
+
+    /// <summary>Gets a value indicating whether the "All" severity filter is active.</summary>
+    public bool IsAllSeverity
+    {
+        get => SelectedSeverityFilter == "All";
+        set { if (value) { SelectedSeverityFilter = "All"; } }
+    }
+
+    /// <summary>Gets a value indicating whether the "Info" severity filter is active.</summary>
+    public bool IsInfoSeverity
+    {
+        get => SelectedSeverityFilter == "Info";
+        set { if (value) { SelectedSeverityFilter = "Info"; } }
+    }
+
+    /// <summary>Gets a value indicating whether the "Warnings" severity filter is active.</summary>
+    public bool IsWarningSeverity
+    {
+        get => SelectedSeverityFilter == "Warning";
+        set { if (value) { SelectedSeverityFilter = "Warning"; } }
+    }
+
     /// <summary>
     /// Initializes the Live run view model.
     /// </summary>
@@ -110,7 +223,8 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         IUiDispatcher dispatcher,
         IConfirmationService confirmation,
         TimeProvider? timeProvider = null,
-        IMascotService? mascot = null)
+        IMascotService? mascot = null,
+        IUserNotificationService? notificationService = null)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
@@ -118,10 +232,18 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         _timeProvider = timeProvider ?? TimeProvider.System;
         _ownsMascot = mascot is null;
         _mascot = mascot ?? new MascotService();
+        _notificationService = notificationService;
     }
 
     /// <summary>Raised when the user leaves the screen for Inputs.</summary>
     public event EventHandler? BackToInputsRequested;
+
+    /// <summary>Raised when the user opens the Documents screen after a run.</summary>
+    public event EventHandler? DocumentsRequested;
+
+    /// <summary>Opens the Documents screen.</summary>
+    [RelayCommand]
+    public void OpenDocuments() => DocumentsRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Gets the stage rows.</summary>
     public ObservableCollection<LiveStageRow> Stages { get; } = new();
@@ -159,6 +281,22 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
                 HasArtifacts = true;
                 OnPropertyChanged(nameof(ReadyDocuments));
+
+                var queueRow = Queue.FirstOrDefault(row => row.Number == artifact.DocumentNumber);
+                if (queueRow is not null)
+                {
+                    queueRow.Status = "Completed";
+                }
+
+                var next = Queue.FirstOrDefault(row => row.IsQueued);
+                if (next is not null)
+                {
+                    next.Status = "Generating";
+                }
+
+                OnPropertyChanged(nameof(CompletedDocumentCount));
+                OnPropertyChanged(nameof(CompletedDocumentsText));
+                OnPropertyChanged(nameof(CompletionSummary));
             }
         });
     }
@@ -171,6 +309,9 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     /// <summary>Gets the number of engine events received.</summary>
     public long EventsReceived => Interlocked.Read(ref _eventsReceived);
+
+    [ObservableProperty]
+    private string _activeAiModelText = "Deterministic";
 
     /// <summary>Gets the number of UI batches applied.</summary>
     public long UiUpdates => Interlocked.Read(ref _uiUpdates);
@@ -249,6 +390,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         try
         {
             _plan = _host.CreatePlan(request);
+            BuildQueue(request);
             BuildStageRows(_plan);
             HeaderState = RunHeaderState.Running;
             AddLog("Run", LiveLogSeverity.Info, $"Started {Stages.Count} stages.");
@@ -272,6 +414,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             _mascot.SetState(MascotState.Warning, "The run could not complete. Review the run details.");
             CompletionMessage = $"The analysis stopped: {SecretMasker.Mask(ex.Message)} What it affects: no further results are produced. What to do: check the log and start again.";
             AddLog("Run", LiveLogSeverity.Error, ex.Message);
+            _notificationService?.NotifyRunCompleted("Analysis Failed", CompletionMessage, isError: true);
         }
         finally
         {
@@ -407,14 +550,22 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     partial void OnSelectedStageFilterChanged(string? value) => RebuildVisibleLog();
 
-    partial void OnSelectedSeverityFilterChanged(string? value) => RebuildVisibleLog();
 
     partial void OnHeaderStateChanged(RunHeaderState value)
     {
         OnPropertyChanged(nameof(HeaderIsFailed));
         OnPropertyChanged(nameof(HeaderLabel));
         OnPropertyChanged(nameof(HeaderGlyph));
+        OnPropertyChanged(nameof(IsFinished));
         RaiseCommandStates();
+    }
+
+    partial void OnSelectedSeverityFilterChanged(string? value)
+    {
+        OnPropertyChanged(nameof(IsAllSeverity));
+        OnPropertyChanged(nameof(IsInfoSeverity));
+        OnPropertyChanged(nameof(IsWarningSeverity));
+        RebuildVisibleLog();
     }
 
     partial void OnIsBusyChanged(bool value) => RaiseCommandStates();
@@ -493,17 +644,45 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             CompletionMessage = "Finished. Every stage completed.";
         }
 
+        FinishQueue();
+        UpdateMicroStages();
         OverallProgress = 100;
         ProgressText = "100%";
         EtaText = "Done";
         ElapsedText = FormatDuration(_timeProvider.GetUtcNow() - _startedAt);
         CurrentItem = "Finished";
         AddLog("Run", LiveLogSeverity.Info, CompletionMessage);
+        _notificationService?.NotifyRunCompleted(
+            failed ? "Analysis Failed" : "Analysis Complete",
+            CompletionMessage,
+            isError: failed);
         RaiseCommandStates();
     }
 
     private void ApplySnapshot(RunProgressSnapshot snapshot)
     {
+        if (string.Equals(snapshot.StageName, "ai.router", StringComparison.Ordinal))
+        {
+            var msg = snapshot.CurrentItem ?? string.Empty;
+            if (msg.StartsWith("ACTIVE:", StringComparison.Ordinal))
+            {
+                var parts = msg["ACTIVE:".Length..].Split('|', 2);
+                if (parts.Length == 2)
+                {
+                    ActiveAiModelText = $"AI: {parts[0]} · {parts[1]}";
+                }
+            }
+            else if (msg.StartsWith("FAILOVER:", StringComparison.Ordinal))
+            {
+                var parts = msg["FAILOVER:".Length..].Split('|', 3);
+                if (parts.Length == 3)
+                {
+                    AddLog("AI Router", LiveLogSeverity.Warning, $"{parts[0]}/{parts[1]} failed ({parts[2]}); switching to next available model/provider.");
+                }
+            }
+            return;
+        }
+
         if (!_rowsByStage.TryGetValue(snapshot.StageName, out var row))
         {
             return;
@@ -522,7 +701,10 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
             var message = reportedTotal > 0
                 ? $"Preparing documentation: {reportedCompleted} of {reportedTotal} reported units complete."
                 : "Preparing documentation from the completed analysis.";
-            _mascot.SetState(MascotState.Generating, message);
+            var current = string.IsNullOrWhiteSpace(snapshot.CurrentItem)
+                ? message
+                : $"Generating: {snapshot.CurrentItem} ({reportedCompleted} of {reportedTotal} reported units complete).";
+            _mascot.SetState(MascotState.Generating, current);
         }
         else
         {
@@ -539,6 +721,8 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     private void UpdateAggregates()
     {
+        UpdateMicroStages();
+
         var completed = _stageProgress.Values.Sum(value => value.Completed);
         var total = _stageProgress.Values.Sum(value => Math.Max(value.Total, value.Completed));
 
@@ -583,9 +767,68 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         }
     }
 
+    private void BuildQueue(RunRequest request)
+    {
+        Queue.Clear();
+        foreach (var id in request.SelectedDocumentIds ?? Enumerable.Empty<int>())
+        {
+            var entry = DeliverableCatalog.Documents.FirstOrDefault(document => document.Id == id);
+            Queue.Add(new RunQueueRow(id, entry?.Title ?? $"Document {id}"));
+        }
+
+        if (Queue.Count > 0)
+        {
+            Queue[0].Status = "Generating";
+        }
+
+        OnPropertyChanged(nameof(CompletedDocumentCount));
+        OnPropertyChanged(nameof(CompletedDocumentsText));
+        OnPropertyChanged(nameof(CompletionSummary));
+    }
+
+    private void UpdateMicroStages()
+    {
+        foreach (var phase in MicroStages)
+        {
+            var matches = Stages.Where(row => phase.Number switch
+            {
+                1 => row.Name.Contains("code", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("scan", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("inventory", StringComparison.OrdinalIgnoreCase),
+                2 => row.Name.Contains("database", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("schema", StringComparison.OrdinalIgnoreCase),
+                3 => row.Name.Contains("diagram", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("graph", StringComparison.OrdinalIgnoreCase),
+                _ => row.Name.Contains("document", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("write", StringComparison.OrdinalIgnoreCase)
+            }).ToList();
+
+            phase.State = matches.Count == 0
+                ? "Queued"
+                : matches.All(row => row.Status == StepStatus.Done)
+                    ? "Done"
+                    : matches.Any(row => row.Status == StepStatus.Running)
+                        ? "Running"
+                        : "Queued";
+        }
+    }
+
+    private void FinishQueue()
+    {
+        foreach (var row in Queue.Where(row => row.IsQueued || row.IsGenerating))
+        {
+            var produced = ReadyDocuments.Any(document => document.DocumentNumber == row.Number);
+            row.Status = produced ? "Completed" : "Skipped";
+        }
+
+        OnPropertyChanged(nameof(CompletedDocumentCount));
+        OnPropertyChanged(nameof(CompletedDocumentsText));
+        OnPropertyChanged(nameof(CompletionSummary));
+    }
+
     private void Reset()
     {
         Stages.Clear();
+        Queue.Clear();
+        foreach (var phase in MicroStages)
+        {
+            phase.State = "Queued";
+        }
         _rowsByStage.Clear();
         _rowsByStep.Clear();
         _stageProgress.Clear();

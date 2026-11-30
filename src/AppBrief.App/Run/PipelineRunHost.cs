@@ -32,6 +32,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
     private readonly IWorkspaceService _workspace;
     private readonly ISecureSecretStore? _secureSecretStore;
+    private readonly AppBrief.Core.Extensions.AnalyzerExtensionHost? _extensionHost;
     private readonly IDiagramArtifactService? _diagramArtifacts;
     private readonly Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? _providerRuntimeFactory;
     private readonly SemaphoreSlim _initLock = new(1, 1);
@@ -56,12 +57,14 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         IWorkspaceService workspace,
         IDiagramArtifactService? diagramArtifacts = null,
         Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? providerRuntimeFactory = null,
-        ISecureSecretStore? secureSecretStore = null)
+        ISecureSecretStore? secureSecretStore = null,
+        AppBrief.Core.Extensions.AnalyzerExtensionHost? extensionHost = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _secureSecretStore = secureSecretStore;
         _diagramArtifacts = diagramArtifacts;
         _providerRuntimeFactory = providerRuntimeFactory;
+        _extensionHost = extensionHost;
     }
 
     /// <summary>Gets what the document stage did in the last run.</summary>
@@ -388,6 +391,24 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             var engine = new PipelineEngine(stages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
             var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
             LastDocumentOutcome = documentStage.LastOutcome;
+
+            if (_extensionHost is not null && !string.IsNullOrWhiteSpace(request.SourceRoot))
+            {
+                var extOutcomes = await _extensionHost.ExecuteAllAsync(
+                    request.SourceRoot,
+                    request.ProjectName,
+                    plan.RunId.Value,
+                    cancellationToken).ConfigureAwait(false);
+                var extFacts = extOutcomes
+                    .Where(o => o.Succeeded && o.Facts.Count > 0)
+                    .SelectMany(o => o.Facts)
+                    .Select(f => (f, (IEnumerable<Relationship>?)null))
+                    .ToList();
+                if (extFacts.Count > 0)
+                {
+                    await factStore.SaveBatchAsync(extFacts, cancellationToken).ConfigureAwait(false);
+                }
+            }
 
             var currentFacts = await CollectCurrentFactsAsync(factStore, cancellationToken).ConfigureAwait(false);
             var comparison = AppBrief.Core.Analysis.RunComparisonService.Compare(baselineFacts, currentFacts);

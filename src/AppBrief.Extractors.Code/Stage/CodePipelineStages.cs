@@ -369,17 +369,18 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
         if (filesToParse.Count == 0 && Directory.Exists(projDir))
         {
             // Direct discovery fallback
-            var csFiles = Directory.EnumerateFiles(projDir, "*.cs", SearchOption.AllDirectories)
+            var codeFiles = Directory.EnumerateFiles(projDir, "*.*", SearchOption.AllDirectories)
+                .Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".vb", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(f => f, StringComparer.Ordinal);
 
-            foreach (var cs in csFiles)
+            foreach (var codeFile in codeFiles)
             {
-                var rel = Path.GetRelativePath(_sourceRoot, cs).Replace('\\', '/');
-                filesToParse.Add((rel, cs, ""));
+                var rel = Path.GetRelativePath(_sourceRoot, codeFile).Replace('\\', '/');
+                filesToParse.Add((rel, codeFile, ""));
             }
         }
 
-        // 3. Parallel extraction of C# files (FR-COD-01, NFR-PRF-02)
+        // 3. Parallel extraction of C# and VB.NET files (FR-COD-01, FR-COD-19, NFR-PRF-02)
         var extractionResults = new System.Collections.Concurrent.ConcurrentBag<FileExtractionResult>();
         var semanticInputs = new System.Collections.Concurrent.ConcurrentBag<(string RelativePath, string SourceText)>();
         var parallelOptions = new ParallelOptions
@@ -393,8 +394,14 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
             if (!File.Exists(file.fullPath)) return;
 
             var text = await File.ReadAllTextAsync(file.fullPath, ct).ConfigureAwait(false);
-            semanticInputs.Add((file.relativePath, text));
-            var result = CSharpSyntaxExtractor.ExtractFile(file.fullPath, file.relativePath, projectName, text, ct);
+            var isVb = file.relativePath.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
+            if (!isVb)
+            {
+                semanticInputs.Add((file.relativePath, text));
+            }
+            var result = isVb
+                ? VbNetSyntaxExtractor.ExtractFile(file.fullPath, file.relativePath, projectName, text, ct)
+                : CSharpSyntaxExtractor.ExtractFile(file.fullPath, file.relativePath, projectName, text, ct);
             extractionResults.Add(result);
         }).ConfigureAwait(false);
 

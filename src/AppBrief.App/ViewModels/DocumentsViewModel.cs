@@ -1158,6 +1158,18 @@ public sealed partial class DocumentsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task ExportCatalogExcelAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder) || SelectedDocument is null)
+        {
+            ExportStatus = "Open a project and select a document first.";
+            return;
+        }
+
+        await ExportRtmExcelAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
     private async Task ApproveSelectedAsync(CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder) || SelectedDocument is null)

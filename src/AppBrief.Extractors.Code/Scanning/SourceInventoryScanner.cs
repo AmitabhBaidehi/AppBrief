@@ -69,7 +69,8 @@ public static class SourceInventoryScanner
                     continue;
                 }
 
-                if (fi.Extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase))
+                if (fi.Extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
+                    || fi.Extension.Equals(".vbproj", StringComparison.OrdinalIgnoreCase))
                 {
                     projectFiles.Add(relFilePath);
                     continue;
@@ -88,8 +89,9 @@ public static class SourceInventoryScanner
                 }
                 if (isExcludedSuffix) continue;
 
-                // Included C# files
-                if (fi.Extension.Equals(".cs", StringComparison.OrdinalIgnoreCase))
+                // Included C# and VB.NET files
+                if (fi.Extension.Equals(".cs", StringComparison.OrdinalIgnoreCase)
+                    || fi.Extension.Equals(".vb", StringComparison.OrdinalIgnoreCase))
                 {
                     var lines = 0;
                     byte[] bytes;
@@ -108,7 +110,8 @@ public static class SourceInventoryScanner
 
                     // Determine owning project directory
                     var projName = GetOwningProjectName(relFilePath);
-                    var isDesigner = fi.Name.EndsWith(".designer.cs", StringComparison.OrdinalIgnoreCase);
+                    var isDesigner = fi.Name.EndsWith(".designer.cs", StringComparison.OrdinalIgnoreCase)
+                        || fi.Name.EndsWith(".designer.vb", StringComparison.OrdinalIgnoreCase);
 
                     includedFiles.Add(new DiscoveredFile(relFilePath, projName, lines, hash, isDesigner));
                 }
