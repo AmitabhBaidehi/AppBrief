@@ -101,7 +101,8 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
                 $"{Title}: section {index + 1} of {_plans.Count} — {plan.Title}"));
             var selected = facts.Where(plan.SelectFact).ToArray();
             var bundle = BuildBundle(selected, plan, _runtime.Status.MaxInputTokens);
-            var skipLiveAi = consecutiveProviderFailures >= 2;
+            var skipLiveAi = consecutiveProviderFailures >= 2
+                || (_runtime.Provider is AiProviderRouter router && router.GetTelemetry() is { SucceededRequests: 0, FailedRequests: >= 3 });
             if (!skipLiveAi && selected.Length > bundle.Facts.Count)
             {
                 var overflowClaims = await ChunkedContextSummarizer.SummarizeOverflowAsync(

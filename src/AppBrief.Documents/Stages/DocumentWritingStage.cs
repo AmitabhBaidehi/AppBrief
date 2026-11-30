@@ -152,6 +152,7 @@ public sealed class DocumentWritingStage : IPipelineStage
 
         Directory.CreateDirectory(_outputDirectory);
 
+        using var aiGate = new SemaphoreSlim(1, 1);
         var tasks = writeable.Select(producer => Task.Run(async () =>
         {
             if (cancellationToken.IsCancellationRequested)
@@ -159,8 +160,17 @@ public sealed class DocumentWritingStage : IPipelineStage
                 return;
             }
 
+            var isAiProducer = producer.DocumentNumber is 1 or 16
+                || producer.GetType().Name.Contains("Ai", StringComparison.Ordinal);
+            var acquiredGate = false;
             try
             {
+                if (isAiProducer)
+                {
+                    await aiGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+                    acquiredGate = true;
+                }
+
                 var paths = producer is IProgressDocumentProducer progressProducer
                     ? await progressProducer.ProduceAsync(_outputDirectory, progress, cancellationToken).ConfigureAwait(false)
                     : await producer.ProduceAsync(_outputDirectory, cancellationToken).ConfigureAwait(false);
@@ -172,6 +182,11 @@ public sealed class DocumentWritingStage : IPipelineStage
                 }
 
                 _sink?.Publish(artifact);
+
+                if (isAiProducer)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(350), _timeProvider, cancellationToken).ConfigureAwait(false);
+                }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -179,6 +194,7 @@ public sealed class DocumentWritingStage : IPipelineStage
             }
             catch (Exception ex) when (IsRecoverable(ex))
             {
+                progress.ReportProgress(new RunProgressSnapshot(Name, 0, 1, $"Could not write {producer.Title}: {ex.Message}"));
                 lock (producedGate)
                 {
                     failed.Add(new DocumentFailure(
@@ -186,6 +202,13 @@ public sealed class DocumentWritingStage : IPipelineStage
                         producer.Title,
                         $"The document could not be written: {ex.Message}",
                         "Open the log, then run the analysis again."));
+                }
+            }
+            finally
+            {
+                if (acquiredGate)
+                {
+                    aiGate.Release();
                 }
             }
         }, cancellationToken)).ToList();

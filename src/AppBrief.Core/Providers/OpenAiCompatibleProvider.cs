@@ -188,12 +188,27 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
             using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
             var root = document.RootElement;
             if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0 ||
-                !choices[0].TryGetProperty("message", out var message) || !message.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.String)
+                !choices[0].TryGetProperty("message", out var message))
             {
                 return Failure("INVALID_RESPONSE", "Provider response did not contain a text completion.", providerName, requestedModel);
             }
 
-            var outputJson = ExtractJsonPayload(content.GetString());
+            string? rawText = null;
+            if (message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(content.GetString()))
+            {
+                rawText = content.GetString();
+            }
+            else if (message.TryGetProperty("reasoning_content", out var reasoning) && reasoning.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(reasoning.GetString()))
+            {
+                rawText = reasoning.GetString();
+            }
+
+            if (string.IsNullOrWhiteSpace(rawText))
+            {
+                return Failure("INVALID_RESPONSE", "Provider response did not contain a text completion.", providerName, requestedModel);
+            }
+
+            var outputJson = ExtractJsonPayload(rawText);
             if (string.IsNullOrWhiteSpace(outputJson))
             {
                 return Failure("EMPTY_RESPONSE", "Provider returned an empty completion.", providerName, requestedModel);
