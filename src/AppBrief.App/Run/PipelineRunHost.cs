@@ -362,9 +362,24 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         _activeReporter = reporter;
         try
         {
+            var startedAt = TimeProvider.System.GetUtcNow();
             var engine = new PipelineEngine(stages, new PipelineEngineOptions(RunStateStore: _runStateStore, WorkspaceRoot: layout.RootDirectory));
             var result = await engine.ExecuteAsync(plan, reporter, pauseToken, cancellationToken).ConfigureAwait(false);
             LastDocumentOutcome = documentStage.LastOutcome;
+
+            var durationSeconds = Math.Max(0, (TimeProvider.System.GetUtcNow() - startedAt).TotalSeconds);
+            var tools = new Services.DocumentWorkspaceTools(layout.RootDirectory, TimeProvider.System);
+            var outcomeLabel = result.Status.ToString();
+            await tools.RecordRunHistoryAsync(
+                new Services.RunHistoryEntry(plan.RunId.Value, startedAt, durationSeconds, outcomeLabel, 100.0),
+                cancellationToken).ConfigureAwait(false);
+            await tools.RecordAuditEntryAsync(
+                Environment.UserName,
+                "PipelineRun",
+                request.ProjectName,
+                outcomeLabel,
+                cancellationToken).ConfigureAwait(false);
+
             return result;
         }
         finally

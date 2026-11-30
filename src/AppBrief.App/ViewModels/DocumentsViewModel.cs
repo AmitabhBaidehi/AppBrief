@@ -424,6 +424,55 @@ public sealed partial class DocumentsViewModel : ObservableObject
             ? "No AI was called. Turn off 'Use saved results only' in Settings to call the AI provider."
             : $"Generated (no AI - {reason ?? "provider unavailable"})";
 
+    [ObservableProperty]
+    private string _workspaceSearchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _reviewCommentDraft = string.Empty;
+
+    public ObservableCollection<FactInspectionResult> FactSearchResults { get; } = new();
+    public ObservableCollection<SectionReviewComment> ReviewComments { get; } = new();
+
+    [RelayCommand]
+    private async Task SearchWorkspaceAsync(CancellationToken cancellationToken)
+    {
+        FactSearchResults.Clear();
+        if (string.IsNullOrWhiteSpace(WorkspaceSearchQuery) || string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder))
+        {
+            return;
+        }
+
+        var factStorePath = Path.Combine(_inputs.WorkspaceFolder, "facts.db");
+        if (!File.Exists(factStorePath))
+        {
+            return;
+        }
+
+        await using var store = new AppBrief.FactStore.Storage.SqliteFactStore(factStorePath);
+        await store.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        var matches = await DocumentWorkspaceTools.SearchFactsAsync(store, WorkspaceSearchQuery, cancellationToken).ConfigureAwait(false);
+        foreach (var match in matches)
+        {
+            FactSearchResults.Add(match);
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddReviewCommentAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedDocument is null || string.IsNullOrWhiteSpace(ReviewCommentDraft) || string.IsNullOrWhiteSpace(_inputs.WorkspaceFolder))
+        {
+            return;
+        }
+
+        var tools = new DocumentWorkspaceTools(_inputs.WorkspaceFolder, TimeProvider.System);
+        var docId = SelectedDocument.DisplayId ?? $"DOC-{SelectedDocument.Number:00}";
+        var comment = await tools.AddReviewCommentAsync(docId, "Document", Environment.UserName, ReviewCommentDraft, cancellationToken);
+        ReviewComments.Add(comment);
+        ReviewCommentDraft = string.Empty;
+        FilePreviewMessage = $"Added review comment to '{SelectedDocument.Title}'.";
+    }
+
     [RelayCommand]
     private async Task LockSelectedDocumentAsync(CancellationToken cancellationToken)
     {
