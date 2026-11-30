@@ -18,6 +18,20 @@ public sealed class SqlServerCatalogDataSource : ICatalogDataSource
         _gateway = gateway ?? new ReadOnlyQueryGateway();
     }
 
+    public async ValueTask<string> ReadSchemaWatermarkAsync(CancellationToken cancellationToken = default)
+    {
+        await using var conn = new SqlConnection(_options.BuildConnectionString());
+        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        using var reader = await _gateway.ExecuteRegisteredReaderAsync(conn, "GetSchemaWatermark", Math.Min(_options.CommandTimeoutSeconds, 5), cancellationToken).ConfigureAwait(false);
+        if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var count = reader.GetInt32(0);
+            var maxModify = await reader.IsDBNullAsync(1, cancellationToken).ConfigureAwait(false) ? string.Empty : reader.GetString(1);
+            return $"{_options.Server}|{_options.Database}|{count}|{maxModify}";
+        }
+        return $"{_options.Server}|{_options.Database}|0|";
+    }
+
     public async ValueTask<DatabaseCatalogSnapshot> LoadCatalogSnapshotAsync(
         bool includePartitionStats = false,
         CancellationToken cancellationToken = default)

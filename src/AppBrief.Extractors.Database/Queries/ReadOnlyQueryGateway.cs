@@ -118,6 +118,9 @@ public sealed class ReadOnlyQueryGateway
             case "GetDependencies":
                 cmd.CommandText = RegisteredSqlStatements.GetDependencies;
                 break;
+            case "GetSchemaWatermark":
+                cmd.CommandText = RegisteredSqlStatements.GetSchemaWatermark;
+                break;
             default:
                 throw new KeyNotFoundException($"Query ID '{queryId}' is not registered.");
         }
@@ -360,4 +363,10 @@ JOIN sys.objects o_from ON d.referencing_id = o_from.object_id
 JOIN sys.schemas s_from ON o_from.schema_id = s_from.schema_id
 WHERE o_from.is_ms_shipped = 0
 ORDER BY s_from.name, o_from.name, d.referenced_entity_name;";
+
+    public const string GetSchemaWatermark = @"SELECT
+    COUNT(*) AS ObjectCount,
+    ISNULL(CONVERT(varchar(33), MAX(modify_date), 127), '') AS MaxModifyDate
+FROM sys.objects
+WHERE is_ms_shipped = 0;";
 }

@@ -443,6 +443,20 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 }),
                 cancellationToken).ConfigureAwait(false);
             await SaveFactSnapshotAsync(baselineSnapshotPath, currentFacts, cancellationToken).ConfigureAwait(false);
+            if (!skipExtraction && request.Database is not null)
+            {
+                try
+                {
+                    using var watermarkCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    watermarkCts.CancelAfter(TimeSpan.FromSeconds(5));
+                    var watermark = await new SqlServerCatalogDataSource(request.Database).ReadSchemaWatermarkAsync(watermarkCts.Token).ConfigureAwait(false);
+                    await File.WriteAllTextAsync(Path.Combine(layout.RootDirectory, "last-db-watermark.txt"), watermark, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+                {
+                    // Do not fail a completed run if watermark persistence fails.
+                }
+            }
 
             var durationSeconds = Math.Max(0, (TimeProvider.System.GetUtcNow() - startedAt).TotalSeconds);
             var tools = new Services.DocumentWorkspaceTools(layout.RootDirectory, TimeProvider.System);
@@ -510,16 +524,37 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
     private bool HasExistingExtractedFacts(RunRequest request)
     {
-        if (request.Database is not null)
-        {
-            return false;
-        }
-
         var layout = _workspace.OpenWorkspace(request.WorkspaceRoot);
         var snapshotPath = Path.Combine(layout.RootDirectory, "last-run-facts.json");
         if (!File.Exists(layout.FactStorePath) || !File.Exists(snapshotPath))
         {
             return false;
+        }
+
+        if (request.Database is not null)
+        {
+            var dbWatermarkPath = Path.Combine(layout.RootDirectory, "last-db-watermark.txt");
+            if (!File.Exists(dbWatermarkPath))
+            {
+                return false;
+            }
+
+            try
+            {
+                var savedWatermark = File.ReadAllText(dbWatermarkPath).Trim();
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+                var liveWatermark = Task.Run(
+                    () => new SqlServerCatalogDataSource(request.Database).ReadSchemaWatermarkAsync(cts.Token).AsTask(),
+                    cts.Token).GetAwaiter().GetResult();
+                if (!string.Equals(savedWatermark, liveWatermark, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                return false;
+            }
         }
 
         if (string.IsNullOrWhiteSpace(request.SourceRoot) || !Directory.Exists(request.SourceRoot))

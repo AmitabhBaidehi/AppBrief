@@ -7,7 +7,8 @@
     "apiKeyEnvVar": "GEMINI_API_KEY",
     "isCloud": true,
     "comment": "Default base URL; Not verified against live service.",
-    "maxInputTokens": 8000
+    "maxInputTokens": 8000,
+    "requestsPerMinute": 30
   },
   {
     "id": "groq",
@@ -17,7 +18,8 @@
     "apiKeyEnvVar": "GROQ_API_KEY",
     "isCloud": true,
     "comment": "Default base URL; Not verified against live service.",
-    "maxInputTokens": 8000
+    "maxInputTokens": 8000,
+    "requestsPerMinute": 30
   },
   {
     "id": "openrouter",
@@ -27,7 +29,8 @@
     "apiKeyEnvVar": "OPENROUTER_API_KEY",
     "isCloud": true,
     "comment": "Default base URL; Not verified against live service.",
-    "maxInputTokens": 8000
+    "maxInputTokens": 8000,
+    "requestsPerMinute": 45
   },
   {
     "id": "nvidia",
@@ -37,7 +40,8 @@
     "apiKeyEnvVar": "NVIDIA_API_KEY",
     "isCloud": true,
     "comment": "Default base URL; Not verified against live service.",
-    "maxInputTokens": 8000
+    "maxInputTokens": 8000,
+    "requestsPerMinute": 45
   },
   {
     "id": "ollama",
