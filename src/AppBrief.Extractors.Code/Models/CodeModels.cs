@@ -145,6 +145,38 @@ public sealed record DiscoveredMethodCall(
     string RelativeFilePath,
     int CallLine);
 
+public sealed record DiscoveredBusinessRule(
+    string Kind,
+    string ConditionExpression,
+    string Outcome,
+    string ContainingType,
+    string ContainingMember,
+    string RelativeFilePath,
+    int LineNumber);
+
+public sealed record DiscoveredRoleRule(
+    string Kind,
+    string RoleOrPolicy,
+    string TargetType,
+    string? TargetMember,
+    string RelativeFilePath,
+    int LineNumber);
+
+public sealed record DiscoveredExternalIntegration(
+    string Kind,
+    string Target,
+    string ContainingType,
+    string ContainingMember,
+    string RelativeFilePath,
+    int LineNumber);
+
+public sealed record DiscoveredMvpBinding(
+    string PresenterType,
+    string ViewInterface,
+    string? ViewType,
+    string RelativeFilePath,
+    int LineNumber);
+
 public sealed record FileExtractionResult(
     string RelativeFilePath,
     string OwningProject,
@@ -155,4 +187,8 @@ public sealed record FileExtractionResult(
     IReadOnlyList<string> ErrorMessages,
     IReadOnlyList<DiscoveredDataAccess>? DataAccessUsages = null,
     IReadOnlyList<DiscoveredEntryPoint>? EntryPoints = null,
-    IReadOnlyList<DiscoveredMethodCall>? MethodCalls = null);
+    IReadOnlyList<DiscoveredMethodCall>? MethodCalls = null,
+    IReadOnlyList<DiscoveredBusinessRule>? BusinessRules = null,
+    IReadOnlyList<DiscoveredRoleRule>? RoleRules = null,
+    IReadOnlyList<DiscoveredExternalIntegration>? ExternalIntegrations = null,
+    IReadOnlyList<DiscoveredMvpBinding>? MvpBindings = null);

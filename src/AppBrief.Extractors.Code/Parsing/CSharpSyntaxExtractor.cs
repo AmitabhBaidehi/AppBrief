@@ -49,10 +49,15 @@ public static class CSharpSyntaxExtractor
         var dataAccess = new List<DiscoveredDataAccess>();
         var entryPoints = new List<DiscoveredEntryPoint>();
         var methodCalls = new List<DiscoveredMethodCall>();
+        var businessRules = new List<DiscoveredBusinessRule>();
+        var roleRules = new List<DiscoveredRoleRule>();
+        var externalIntegrations = new List<DiscoveredExternalIntegration>();
+        var mvpBindings = new List<DiscoveredMvpBinding>();
 
         // Traverse root nodes
         TraverseCompilationUnit(root, relativeFilePath, owningProject, types, reflectionPatterns, cancellationToken);
         ExtractDataAccessAndEntryPoints(root, relativeFilePath, dataAccess, entryPoints, methodCalls);
+        L2CodePatternsExtractor.Extract(root, relativeFilePath, businessRules, roleRules, externalIntegrations, mvpBindings);
 
         // Sort ordinally for determinism
         types.Sort((a, b) => string.Compare(a.TypeFqn, b.TypeFqn, StringComparison.Ordinal));
@@ -79,7 +84,11 @@ public static class CSharpSyntaxExtractor
             errorMessages,
             dataAccess,
             entryPoints,
-            methodCalls);
+            methodCalls,
+            businessRules,
+            roleRules,
+            externalIntegrations,
+            mvpBindings);
     }
 
     private static void TraverseCompilationUnit(

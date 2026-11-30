@@ -31,7 +31,11 @@ public sealed record PlanStageItem(string Name, string Layer, string Detail, boo
 /// </summary>
 /// <param name="Label">Tile label.</param>
 /// <param name="Value">Tile value.</param>
-public sealed record PlanStatItem(string Label, string Value);
+public sealed record PlanStatItem(string Label, string Value)
+{
+    /// <summary>Gets the Segoe MDL2 glyph shown on the tile.</summary>
+    public string Icon { get; init; } = "\uE8A5";
+}
 
 /// <summary>
 /// One document row on the plan screen, with a status derived from reality (FR-GEN-02).
@@ -74,6 +78,18 @@ public sealed partial class PlanDocumentRow : ObservableObject
 
     /// <summary>Gets a value indicating whether a registered document is missing its input.</summary>
     public bool NeedsInput => Status.StartsWith("Needs", StringComparison.Ordinal);
+
+    /// <summary>Gets a value indicating whether the row can be produced now.</summary>
+    public bool IsReady => WillBeProduced;
+
+    /// <summary>Gets a value indicating whether the row needs source code.</summary>
+    public bool IsMissingCode => Status == "Needs source code";
+
+    /// <summary>Gets a value indicating whether the row needs a database.</summary>
+    public bool IsMissingDatabase => Status == "Needs database";
+
+    /// <summary>Gets the display status, using "Later release" for unavailable generators.</summary>
+    public string StatusLabel => IsLater ? "Later release" : Status;
 }
 
 /// <summary>
@@ -107,6 +123,93 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
 
     [ObservableProperty]
     private string _runMessage = "Nothing has run yet.";
+
+    [ObservableProperty]
+    private string _documentSearch = string.Empty;
+
+    [ObservableProperty]
+    private string _documentFilter = "All";
+
+    /// <summary>Gets the documents matching the current search and filter.</summary>
+    public ObservableCollection<PlanDocumentRow> VisibleDocuments { get; } = new();
+
+    /// <summary>Gets a value indicating whether any usable input exists.</summary>
+    public bool HasUsableInput => _inputs.HasValidCodeInput || _inputs.HasValidDatabaseInput;
+
+    /// <summary>Gets the readiness banner title.</summary>
+    public string ReadinessTitle => HasUsableInput ? "Inputs verified" : "No input is usable yet";
+
+    /// <summary>Gets the readiness banner detail.</summary>
+    public string ReadinessMessage => HasUsableInput
+        ? "Ready to generate selected documents."
+        : "Add a readable source folder or test a database connection on the Inputs screen to unlock the plan.";
+
+    /// <summary>Gets the live documents summary pill.</summary>
+    public string DocumentSummary
+    {
+        get
+        {
+            var ready = Documents.Count(row => row.IsReady);
+            var later = Documents.Count(row => row.IsLater);
+            return $"{ready} ready now · {later} in later releases";
+        }
+    }
+
+    /// <summary>Gets the number of documents selected for this run.</summary>
+    public int SelectedDocumentCount => Documents.Count(row => row.IsSelected && row.IsSelectable);
+
+    /// <summary>Gets the estimated run time for the current selection.</summary>
+    public string EstimatedRunTimeText => SelectedDocumentCount == 0
+        ? "No time estimate"
+        : $"≈ {Math.Max(1, (int)Math.Ceiling(SelectedDocumentCount * 0.5))} min";
+
+    /// <summary>Gets the Scout summary for the current plan.</summary>
+    public string MascotSummary
+    {
+        get
+        {
+            var unlocked = Documents.Count(row => row.IsReady);
+            if (!HasUsableInput)
+            {
+                return "No documents are unlocked yet. Add a source folder or a database on Inputs.";
+            }
+
+            if (_inputs.HasValidCodeInput && !_inputs.HasValidDatabaseInput)
+            {
+                return $"{unlocked} documents are unlocked from code. Add a database to unlock the data documents.";
+            }
+
+            return $"{unlocked} documents are unlocked with the current inputs.";
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the "All" filter is active.</summary>
+    public bool IsAllFilter
+    {
+        get => DocumentFilter == "All";
+        set { if (value) { DocumentFilter = "All"; } }
+    }
+
+    /// <summary>Gets a value indicating whether the "Ready" filter is active.</summary>
+    public bool IsReadyFilter
+    {
+        get => DocumentFilter == "Ready";
+        set { if (value) { DocumentFilter = "Ready"; } }
+    }
+
+    /// <summary>Gets a value indicating whether the "Needs Input" filter is active.</summary>
+    public bool IsNeedsInputFilter
+    {
+        get => DocumentFilter == "Needs Input";
+        set { if (value) { DocumentFilter = "Needs Input"; } }
+    }
+
+    /// <summary>Gets a value indicating whether the "Later Release" filter is active.</summary>
+    public bool IsLaterFilter
+    {
+        get => DocumentFilter == "Later Release";
+        set { if (value) { DocumentFilter = "Later Release"; } }
+    }
 
     /// <summary>
     /// Initializes the plan view model.
@@ -180,11 +283,38 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     [RelayCommand]
     public void BackToInputs() => BackToInputsRequested?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>
+    /// Shortcut from a "Needs source code" / "Needs database" badge back to the Inputs page.
+    /// </summary>
+    [RelayCommand]
+    public void OpenInputs() => BackToInputsRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Selects every document that is ready to produce.</summary>
+    [RelayCommand]
+    public void SelectAllReady()
+    {
+        foreach (var row in Documents.Where(row => row.IsSelectable))
+        {
+            row.IsSelected = true;
+        }
+    }
+
     /// <summary>Raised when the user starts an analysis.</summary>
     public event EventHandler<RunRequestedEventArgs>? RunRequested;
 
     /// <summary>Gets a value indicating whether a run could start.</summary>
-    public bool CanRun => _inputs.CanRun && (_documentSelection?.SelectedDocumentIds.Count ?? Documents.Count(row => row.IsSelected)) > 0;
+    public bool CanRun
+    {
+        get
+        {
+            if (!_inputs.CanRun) return false;
+            if (_documentSelection is not null) return _documentSelection.SelectedDocumentIds.Count > 0;
+            lock (_refreshSync)
+            {
+                return Documents.Any(row => row.IsSelected);
+            }
+        }
+    }
 
     /// <summary>Gets a value indicating whether the validation area should be shown.</summary>
     public bool HasIssues => _inputs.Issues.Count > 0;
@@ -221,10 +351,10 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         Stages.Add(new PlanStageItem("Writing documents", "L3", "Writes every document whose inputs are valid.", documentReason is null, documentReason));
 
         Stats.Clear();
-        Stats.Add(new PlanStatItem("Projects", _inputs.HasScanResults ? _inputs.ProjectsCount.ToString(CultureInfo.InvariantCulture) : "—"));
-        Stats.Add(new PlanStatItem("Files", _inputs.HasScanResults ? _inputs.FilesCount.ToString("N0", CultureInfo.InvariantCulture) : "—"));
-        Stats.Add(new PlanStatItem("Lines of code", _inputs.HasScanResults ? _inputs.LinesOfCode.ToString("N0", CultureInfo.InvariantCulture) : "—"));
-        Stats.Add(new PlanStatItem("Databases", _inputs.HasValidDatabaseInput ? "1" : "—"));
+        Stats.Add(new PlanStatItem("Projects", _inputs.HasScanResults ? _inputs.ProjectsCount.ToString(CultureInfo.InvariantCulture) : "—") { Icon = "\uE8B7" });
+        Stats.Add(new PlanStatItem("Files", _inputs.HasScanResults ? _inputs.FilesCount.ToString("N0", CultureInfo.InvariantCulture) : "—") { Icon = "\uE8A5" });
+        Stats.Add(new PlanStatItem("Lines of code", _inputs.HasScanResults ? _inputs.LinesOfCode.ToString("N0", CultureInfo.InvariantCulture) : "—") { Icon = "\uE943" });
+        Stats.Add(new PlanStatItem("Databases", _inputs.HasValidDatabaseInput ? "1" : "—") { Icon = "\uE8F1" });
 
         RefreshCatalog();
 
@@ -232,6 +362,10 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
         OnPropertyChanged(nameof(CanRun));
         OnPropertyChanged(nameof(HasIssues));
         OnPropertyChanged(nameof(Issues));
+        OnPropertyChanged(nameof(HasUsableInput));
+        OnPropertyChanged(nameof(ReadinessTitle));
+        OnPropertyChanged(nameof(ReadinessMessage));
+        OnPropertyChanged(nameof(MascotSummary));
         RunCommand.NotifyCanExecuteChanged();
     }
 
@@ -277,7 +411,7 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
             var row = new PlanDocumentRow(
                 legacyId ?? 0,
                 $"{item.DeliverableId} · {item.Name}",
-                "Deliverables",
+                DescribePack(item.DeliverableId),
                 catalogEntry?.BuiltFrom ?? "Code, database",
                 status,
                 !registered,
@@ -291,10 +425,14 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
                     _documentSelection?.SetDocumentSelected(row.Number, row.IsSelected);
                 }
                 OnPropertyChanged(nameof(CanRun));
+                OnPropertyChanged(nameof(SelectedDocumentCount));
+                OnPropertyChanged(nameof(EstimatedRunTimeText));
                 RunCommand.NotifyCanExecuteChanged();
             };
             Documents.Add(row);
         }
+
+        RebuildVisibleDocuments();
 
         Diagrams.Clear();
         foreach (var diagram in plan.PlannedDiagrams)
@@ -323,10 +461,64 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
             "Test the connection and choose a database on the Inputs screen."));
 
         OnPropertyChanged(nameof(DocumentsTitle));
+        OnPropertyChanged(nameof(DocumentSummary));
+        OnPropertyChanged(nameof(SelectedDocumentCount));
+        OnPropertyChanged(nameof(EstimatedRunTimeText));
         OnPropertyChanged(nameof(DiagramsNote));
         OnPropertyChanged(nameof(HasSuppliedNote));
         OnPropertyChanged(nameof(SuppliedNote));
     }
+
+    partial void OnDocumentSearchChanged(string value) => RebuildVisibleDocuments();
+
+    partial void OnDocumentFilterChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsAllFilter));
+        OnPropertyChanged(nameof(IsReadyFilter));
+        OnPropertyChanged(nameof(IsNeedsInputFilter));
+        OnPropertyChanged(nameof(IsLaterFilter));
+        RebuildVisibleDocuments();
+    }
+
+    private void RebuildVisibleDocuments()
+    {
+        VisibleDocuments.Clear();
+        var search = DocumentSearch.Trim();
+        foreach (var row in Documents.Where(row => MatchesFilter(row) && MatchesSearch(row, search)))
+        {
+            VisibleDocuments.Add(row);
+        }
+    }
+
+    private bool MatchesFilter(PlanDocumentRow row) => DocumentFilter switch
+    {
+        "Ready" => row.IsReady,
+        "Needs Input" => row.NeedsInput,
+        "Later Release" => row.IsLater,
+        _ => true
+    };
+
+    private static bool MatchesSearch(PlanDocumentRow row, string search)
+    {
+        if (search.Length == 0)
+        {
+            return true;
+        }
+
+        return row.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || row.Pack.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || row.BuiltFrom.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || row.StatusLabel.Contains(search, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string DescribePack(string deliverableId) => deliverableId switch
+    {
+        "D01" or "D02" or "D03" => "Foundation",
+        "D04" or "D05" or "D06" => "Data",
+        "D07" or "D08" => "Requirements",
+        "D10" => "Quality & Traceability",
+        _ => "Architecture & Design"
+    };
 
     private string DescribeDeliverableStatus(int? legacyId, bool registered)
     {
@@ -380,5 +572,6 @@ public sealed partial class AnalysisPlanViewModel : ObservableObject
     {
         _ = sender;
         Refresh();
+        OnPropertyChanged(nameof(MascotSummary));
     }
 }

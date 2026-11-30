@@ -643,6 +643,86 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
                     JsonSerializer.Serialize(ep, JsonOptions));
                 batch.Add((epFact, null));
             }
+
+            foreach (var rule in res.BusinessRules ?? Array.Empty<DiscoveredBusinessRule>())
+            {
+                var ruleKey = $"{projectName}:rule:{rule.RelativeFilePath}:{rule.LineNumber}:{rule.ContainingMember}";
+                var ruleId = EntityIdGenerator.Compute(EntityType.Rule, ruleKey);
+                var ruleLoc = new SourceLocation(FilePath: rule.RelativeFilePath, LineNumber: rule.LineNumber);
+                var ruleFact = new Fact(
+                    ruleId,
+                    EntityType.Rule,
+                    ruleKey,
+                    $"{rule.Kind}: {rule.ConditionExpression} -> {rule.Outcome}",
+                    FactKind.Extracted,
+                    Confidence.Inferred,
+                    ruleLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(rule, JsonOptions));
+                batch.Add((ruleFact, null));
+            }
+
+            foreach (var role in res.RoleRules ?? Array.Empty<DiscoveredRoleRule>())
+            {
+                var roleKey = $"{projectName}:role:{role.RelativeFilePath}:{role.LineNumber}:{role.RoleOrPolicy}";
+                var roleId = EntityIdGenerator.Compute(EntityType.Role, roleKey);
+                var roleLoc = new SourceLocation(FilePath: role.RelativeFilePath, LineNumber: role.LineNumber);
+                var roleFact = new Fact(
+                    roleId,
+                    EntityType.Role,
+                    roleKey,
+                    $"{role.Kind}: {role.RoleOrPolicy}",
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    roleLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(role, JsonOptions));
+                batch.Add((roleFact, null));
+            }
+
+            foreach (var ext in res.ExternalIntegrations ?? Array.Empty<DiscoveredExternalIntegration>())
+            {
+                var extKey = $"{projectName}:ext:{ext.RelativeFilePath}:{ext.LineNumber}:{ext.Kind}:{ext.Target}";
+                var extId = EntityIdGenerator.Compute(EntityType.Integration, extKey);
+                var extLoc = new SourceLocation(FilePath: ext.RelativeFilePath, LineNumber: ext.LineNumber);
+                var extFact = new Fact(
+                    extId,
+                    EntityType.Integration,
+                    extKey,
+                    $"{ext.Kind}:{ext.Target}",
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    extLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(ext, JsonOptions));
+                batch.Add((extFact, null));
+            }
+
+            foreach (var mvp in res.MvpBindings ?? Array.Empty<DiscoveredMvpBinding>())
+            {
+                var mvpKey = $"{projectName}:mvp:{mvp.RelativeFilePath}:{mvp.LineNumber}:{mvp.PresenterType}:{mvp.ViewInterface}";
+                var mvpId = EntityIdGenerator.Compute(EntityType.Module, mvpKey);
+                var mvpLoc = new SourceLocation(FilePath: mvp.RelativeFilePath, LineNumber: mvp.LineNumber);
+                var mvpFact = new Fact(
+                    mvpId,
+                    EntityType.Module,
+                    mvpKey,
+                    $"MVP:{mvp.PresenterType}<->{mvp.ViewInterface}",
+                    FactKind.Extracted,
+                    Confidence.Confirmed,
+                    mvpLoc,
+                    "Roslyn",
+                    _runVersion,
+                    res.Sha256Hash,
+                    JsonSerializer.Serialize(mvp, JsonOptions));
+                batch.Add((mvpFact, null));
+            }
         }
 
         // 5. Emit method call-graph relationships (FR-COD-11) after all project members are indexed
