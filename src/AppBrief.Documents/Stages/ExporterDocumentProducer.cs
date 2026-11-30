@@ -47,9 +47,9 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
         IEntityCoverageLedger? mentionLedger = null,
         IDiagramArtifactService? diagramArtifacts = null)
     {
-        if (documentNumber is not (1 or 2 or 3 or 4 or 5 or 15))
+        if (documentNumber is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 14 or 15))
         {
-            throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, "Only documents 1, 2, 3, 4, 5, and 15 have generators in this release.");
+            throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, "Unsupported deterministic document number.");
         }
 
         _factStore = factStore ?? throw new ArgumentNullException(nameof(factStore));
@@ -69,6 +69,11 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
             3 => CodeStructureGenerator.DocumentTitle,
             4 => InterfacesAndIntegrationsGenerator.DocumentTitle,
             5 => RolesAndSecurityGenerator.DocumentTitle,
+            6 => FeatureCatalogGenerator.DocumentTitle,
+            7 => BusinessRulesCatalogGenerator.DocumentTitle,
+            8 => DataFlowAndCrudGenerator.DocumentTitle,
+            9 => BusinessProcessFlowsGenerator.DocumentTitle,
+            14 => TraceabilityMatrixDocumentGenerator.DocumentTitle,
             15 => GapsAndRisksGenerator.DocumentTitle,
             _ => throw new ArgumentOutOfRangeException(nameof(documentNumber), documentNumber, null)
         };
@@ -158,6 +163,26 @@ public sealed class ExporterDocumentProducer : IDocumentProducer
                     .ConfigureAwait(false);
             case 5:
                 return await new RolesAndSecurityGenerator(_factStore, _coverageLedger, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 6:
+                return await new FeatureCatalogGenerator(_factStore, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 7:
+                return await new BusinessRulesCatalogGenerator(_factStore, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 8:
+                return await new DataFlowAndCrudGenerator(_factStore, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 9:
+                return await new BusinessProcessFlowsGenerator(_factStore, _timeProvider)
+                    .BuildDocumentAsync(_projectName, Revision, cancellationToken)
+                    .ConfigureAwait(false);
+            case 14:
+                return await new TraceabilityMatrixDocumentGenerator(_factStore, _timeProvider)
                     .BuildDocumentAsync(_projectName, Revision, cancellationToken)
                     .ConfigureAwait(false);
             case 15:
