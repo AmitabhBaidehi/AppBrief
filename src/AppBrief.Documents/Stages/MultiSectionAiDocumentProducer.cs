@@ -42,6 +42,8 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
     private readonly TimeProvider _timeProvider;
     private readonly IReadOnlyList<SectionPlan> _plans;
     private readonly IDiagramArtifactService? _diagramArtifacts;
+    private readonly double[] _sectionSeconds;
+    private readonly object _sectionLock = new();
 
     public MultiSectionAiDocumentProducer(
         int documentNumber,
@@ -69,6 +71,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         _diagramArtifacts = diagramArtifacts;
         DocumentNumber = documentNumber;
         _plans = RecoveryAiDocumentPlans.ForDocument(documentNumber);
+        _sectionSeconds = new double[_plans.Count];
         (Title, Requirement) = documentNumber switch
         {
             10 => ("Reverse-engineered SRS", DocumentInputRequirement.SourceCode),
@@ -164,7 +167,11 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
                 }
                 builtSections[index] = BuildSection(plan, bundle, selected, result);
                 sectionResults[index] = result;
-                Interlocked.Increment(ref completedSections);
+                lock (_sectionLock)
+                {
+                    _sectionSeconds[index] = Math.Max(0, result.ElapsedSeconds);
+                }
+                ReportSectionOutcome(progress, result, Interlocked.Increment(ref completedSections));
             }
             finally
             {
@@ -175,6 +182,13 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         await Task.WhenAll(sectionTasks).ConfigureAwait(false);
         var sections = builtSections.ToList();
         var runs = sectionResults.ToList();
+        var liveSections = runs.Count(run => run.Source is "Live");
+        var cachedSections = runs.Count(run => run.Source == CacheSource);
+        progress?.ReportProgress(new RunProgressSnapshot(
+            DocumentWritingStage.StageName,
+            _plans.Count,
+            _plans.Count,
+            $"{Title}: all {_plans.Count} sections finished ({liveSections} live, {cachedSections} cached, {_plans.Count - liveSections - cachedSections} facts-only fallback) — assembling the document"));
 
         cancellationToken.ThrowIfCancellationRequested();
         if (_diagramArtifacts is not null)
@@ -215,6 +229,42 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
         progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, _plans.Count, _plans.Count, $"{Title}: complete"));
         return new[] { path };
+    }
+
+    private void ReportSectionOutcome(IRunProgressReporter? progress, SectionRun run, int done)
+    {
+        if (progress is null)
+        {
+            return;
+        }
+
+        var state = run.Source == "Fallback"
+            ? $"facts-only fallback: {run.UnavailableReason ?? "AI unavailable"}"
+            : $"{run.Source} in {run.ElapsedSeconds.ToString("N1", CultureInfo.InvariantCulture)}s";
+        progress.ReportProgress(new RunProgressSnapshot(
+            DocumentWritingStage.StageName,
+            Math.Min(done, _plans.Count),
+            _plans.Count,
+            $"{Title}: {Math.Min(done, _plans.Count)} of {_plans.Count} sections done — {run.Plan.Title} ({state}){DescribeRemaining(done)}"));
+    }
+
+    private string DescribeRemaining(int done)
+    {
+        double[] measured;
+        lock (_sectionLock)
+        {
+            measured = _sectionSeconds.Where(value => value > 0).ToArray();
+        }
+
+        if (measured.Length == 0 || done >= _plans.Count)
+        {
+            return string.Empty;
+        }
+
+        var remaining = TimeSpan.FromSeconds(Math.Ceiling(measured.Average() * (_plans.Count - done)));
+        return remaining.TotalMinutes >= 1
+            ? $" — about {(int)remaining.TotalMinutes}m {remaining.Seconds}s left"
+            : $" — about {Math.Ceiling(remaining.TotalSeconds)}s left";
     }
 
     private async Task<DocumentSection?> BuildDiagramsSectionAsync(CancellationToken cancellationToken)

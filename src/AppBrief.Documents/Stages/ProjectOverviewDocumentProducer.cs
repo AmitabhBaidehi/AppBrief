@@ -74,6 +74,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
     public async ValueTask<IReadOnlyList<string>> ProduceAsync(string outputDirectory, IRunProgressReporter? progress, CancellationToken cancellationToken)
     {
         progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 0, 1, "Project Overview: section 1 of 1"));
+        var started = _timeProvider.GetTimestamp();
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
         var now = _timeProvider.GetUtcNow();
         var bundle = BuildBundle(facts, _projectId, _runtime.Status.MaxInputTokens, now);
@@ -111,6 +112,14 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         var source = "Live";
         var cachedAt = _timeProvider.GetUtcNow();
         var generationStarted = _timeProvider.GetTimestamp();
+        if (!_replayOnly && !File.Exists(cachePath))
+        {
+            progress?.ReportProgress(new RunProgressSnapshot(
+                DocumentWritingStage.StageName,
+                0,
+                1,
+                $"Project Overview: writing the executive summary with AI ({_modelTag}); this can take a few minutes"));
+        }
         AISectionOutput? output = null;
         GenerationResult? generation = null;
         CitationValidationResult? citationResult = null;
@@ -231,7 +240,11 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         var pdfPath = Path.ChangeExtension(path, ".pdf");
         await using (var pdfStream = new FileStream(pdfPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
             PdfDocumentWriter.Write(document, pdfStream);
-        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, "Project Overview: complete"));
+        var outcomeSeconds = _timeProvider.GetElapsedTime(started).TotalSeconds.ToString("N1", CultureInfo.InvariantCulture);
+        var outcome = unavailableReason is null
+            ? $"{source} in {outcomeSeconds}s"
+            : $"facts-only fallback: {SecretMasker.Mask(unavailableReason)}";
+        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, $"Project Overview: complete ({outcome})"));
         return new[] { path };
     }
 

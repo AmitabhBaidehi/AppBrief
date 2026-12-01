@@ -157,8 +157,10 @@ public sealed class DocumentWritingStage : IPipelineStage
         Directory.CreateDirectory(_outputDirectory);
 
         using var aiGate = new SemaphoreSlim(_maxConcurrentAiProducers, _maxConcurrentAiProducers);
-        var tasks = writeable.Select(producer => Task.Run(async () =>
+        var documents = new DocumentProgressAggregator(progress, writeable.Count);
+        var tasks = writeable.Select((producer, index) => Task.Run(async () =>
         {
+            var reporter = documents.ForProducer(index);
             if (cancellationToken.IsCancellationRequested)
             {
                 return;
@@ -176,7 +178,7 @@ public sealed class DocumentWritingStage : IPipelineStage
                 }
 
                 var paths = producer is IProgressDocumentProducer progressProducer
-                    ? await progressProducer.ProduceAsync(_outputDirectory, progress, cancellationToken).ConfigureAwait(false)
+                    ? await progressProducer.ProduceAsync(_outputDirectory, reporter, cancellationToken).ConfigureAwait(false)
                     : await producer.ProduceAsync(_outputDirectory, cancellationToken).ConfigureAwait(false);
                 var artifact = new DocumentArtifact(producer.DocumentNumber, producer.Title, paths, _timeProvider.GetUtcNow());
 
@@ -186,6 +188,7 @@ public sealed class DocumentWritingStage : IPipelineStage
                 }
 
                 _sink?.Publish(artifact);
+                documents.MarkDone(index);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -193,7 +196,7 @@ public sealed class DocumentWritingStage : IPipelineStage
             }
             catch (Exception ex) when (IsRecoverable(ex))
             {
-                progress.ReportProgress(new RunProgressSnapshot(Name, 0, 1, $"Could not write {producer.Title}: {ex.Message}"));
+                documents.MarkDone(index, $"Could not write {producer.Title}: {ex.Message}");
                 lock (producedGate)
                 {
                     failed.Add(new DocumentFailure(

@@ -98,14 +98,16 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
         CancellationToken cancellationToken)
     {
         const int maxAttempts = 2;
+        const int AttemptTimeoutSeconds = 180;
         for (var attempt = 0; attempt < maxAttempts; attempt++)
         {
             var canRetry = attempt + 1 < maxAttempts;
+            var attemptStarted = _timeProvider.GetTimestamp();
             try
             {
                 await PaceAsync(cancellationToken).ConfigureAwait(false);
                 using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                attemptCts.CancelAfter(TimeSpan.FromSeconds(180));
+                attemptCts.CancelAfter(TimeSpan.FromSeconds(AttemptTimeoutSeconds));
                 using var message = CreateRequest(request, model, key, validationErrors);
                 using var response = await _httpClient.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, attemptCts.Token).ConfigureAwait(false);
                 if (IsTransient(response.StatusCode) && canRetry)
@@ -128,6 +130,14 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && canRetry)
             {
+                // A cancellation well before the attempt budget is a transient stall and is worth one
+                // retry. When the attempt burned the whole budget the provider is simply too slow for
+                // the section, and retrying only doubles the wait (6+ minutes) for the same outcome.
+                if (_timeProvider.GetElapsedTime(attemptStarted).TotalSeconds >= AttemptTimeoutSeconds * 0.9)
+                {
+                    return Failure("TIMEOUT", $"Provider request timed out after {AttemptTimeoutSeconds}s; it is not retried because the provider is too slow for this section.", model);
+                }
+
                 await DelayForRetryAsync(null, attempt, isRateLimit: false, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

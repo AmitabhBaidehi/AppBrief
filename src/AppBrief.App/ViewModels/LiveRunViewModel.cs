@@ -712,12 +712,19 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         var reportedCompleted = Math.Min(snapshot.CompletedUnits, reportedTotal);
         if (string.Equals(snapshot.StageName, DocumentWritingStage.StageName, StringComparison.Ordinal))
         {
+            var percentText = reportedTotal > 0
+                ? Math.Clamp(reportedCompleted * 100 / reportedTotal, 0, 100).ToString(CultureInfo.InvariantCulture) + "%"
+                : null;
             var message = reportedTotal > 0
-                ? $"Preparing documentation: {reportedCompleted} of {reportedTotal} reported units complete."
+                ? percentText is null
+                    ? $"Preparing documentation: {reportedCompleted} of {reportedTotal} reported units complete."
+                    : $"Preparing documentation: {percentText} — {reportedCompleted} of {reportedTotal} reported units complete."
                 : "Preparing documentation from the completed analysis.";
             var current = string.IsNullOrWhiteSpace(snapshot.CurrentItem)
                 ? message
-                : $"Generating: {snapshot.CurrentItem} ({reportedCompleted} of {reportedTotal} reported units complete).";
+                : percentText is null
+                    ? $"Generating: {snapshot.CurrentItem} ({reportedCompleted} of {reportedTotal} reported units complete)."
+                    : $"Generating: {snapshot.CurrentItem} ({reportedCompleted} of {reportedTotal} reported units complete — {percentText}).";
             _mascot.SetState(MascotState.Generating, current);
         }
         else
@@ -731,7 +738,10 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         var itemChanged = !string.IsNullOrWhiteSpace(snapshot.CurrentItem)
             && !string.Equals(row.CurrentItem, snapshot.CurrentItem, StringComparison.Ordinal);
         row.CurrentItem = string.IsNullOrWhiteSpace(snapshot.CurrentItem) ? row.CurrentItem : snapshot.CurrentItem;
-        _stageProgress[snapshot.StageName] = (snapshot.CompletedUnits, snapshot.TotalUnits);
+        if (reportedTotal > 0)
+        {
+            _stageProgress[snapshot.StageName] = (reportedCompleted, reportedTotal);
+        }
         CurrentItem = row.CurrentItem;
         if (!string.IsNullOrWhiteSpace(row.CurrentItem))
         {

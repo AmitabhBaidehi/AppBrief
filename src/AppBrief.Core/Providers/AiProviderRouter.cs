@@ -320,6 +320,15 @@ public sealed class AiProviderRouter : ITextGenerationProvider
             return;
         }
 
+        if (errorCode == "TIMEOUT")
+        {
+            // A provider that times out on one section times out on the next one too; bench the
+            // whole provider instead of paying another full timeout for every remaining section.
+            _providerCooldownUntilUtc[providerId] = now.AddMinutes(10);
+            _cooldownUntilUtc[CooldownKey(providerId, modelTag)] = now.AddMinutes(10);
+            return;
+        }
+
         if (IsProviderWideFailure(errorCode))
         {
             _providerCooldownUntilUtc[providerId] = now.AddSeconds(errorCode == "HTTP_429" ? 60 : 30);
