@@ -1,5 +1,13 @@
 # Progress Log
 
+## Milestone m37 — Step 3: D04 golden checklist, 12-page/300KB hard budgets, and ITM_Tracker golden test
+- **Changes**:
+  - Updated `DocumentPageBudgets.D04MaxPdfPages = 12` and added `D04MaxMarkdownBytes = 307_200`.
+  - Added `docs/golden/D04-golden.md` with hard budgets and the 15-section / R1–R8 golden checklist.
+  - Added `D04GoldenScaleTests` (`tests/AppBrief.Tests.App/D04GoldenScaleTests.cs`) and SQL script table/procedure fallback in `HldBlueprintBuilder`.
+- **Verification**:
+  - `D04GoldenScaleTests` on `E:\Projects\ITM_Tracker`: 1 passed, 0 failed; D04 PDF = 12 pages (`<= 12`), MD = 20,196 B (`<= 307,200`), 15/15 sections, 18 Business Capabilities, 18 Data domains, R1–R8 all YES.
+
 ## Milestone m37 — Step 2: Curated 15-section HLD blueprint, capability map, and R1-R8 risk catalogue
 - **Changes**:
   - Added `resources/capability-map.json` (copied to output via `AppBrief.Documents.csproj`).

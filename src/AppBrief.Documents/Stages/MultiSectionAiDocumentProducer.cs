@@ -349,22 +349,17 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
 
     private static string? ResolveSourceRootFromWorkspace(string workspaceRoot)
     {
-        var projectJson = Path.Combine(workspaceRoot, "project.json");
+        var projectJson = Path.Combine(workspaceRoot, AppBrief.Core.Workspace.WorkspaceService.ProjectFileName);
         if (!File.Exists(projectJson)) return null;
         try
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(projectJson));
-            if (doc.RootElement.TryGetProperty("InputPaths", out var arr) && arr.ValueKind == System.Text.Json.JsonValueKind.Array)
-            {
-                foreach (var item in arr.EnumerateArray())
-                {
-                    var p = item.GetString();
-                    if (!string.IsNullOrWhiteSpace(p) && Directory.Exists(p)) return p;
-                }
-            }
+            var project = new AppBrief.Core.Workspace.WorkspaceService().ReadProjectFile(workspaceRoot);
+            return project.InputPaths?.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && Directory.Exists(p));
         }
-        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException) { }
-        return null;
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            return null;
+        }
     }
 
     private void ReportSectionOutcome(IRunProgressReporter? progress, SectionRun run, int done)

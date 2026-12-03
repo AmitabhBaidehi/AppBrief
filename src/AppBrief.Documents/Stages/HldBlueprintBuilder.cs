@@ -28,6 +28,8 @@ public static partial class HldBlueprintBuilder
     private static readonly string[] RiskHeaders = ["Finding", "Why it matters", "Recommended action"];
     private static readonly string[] SourceRefHeaders = ["Item", "Kind", "Location"];
     private static readonly string[] PieSummaryHeaders = ["Domain", "Tables"];
+    private static readonly Regex SqlTableRegex = new(@"CREATE\s+TABLE\s+(?:\[?[A-Za-z0-9_]+\]?\.)?\[?([A-Za-z0-9_]+)\]?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+    private static readonly Regex SqlProcRegex = new(@"CREATE\s+(?:OR\s+ALTER\s+)?PROC(?:EDURE)?\s+(?:\[?[A-Za-z0-9_]+\]?\.)?\[?([A-Za-z0-9_]+)\]?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public static IReadOnlyList<HldSectionBlueprint> CreateBlueprint() => new[]
     {
@@ -81,6 +83,8 @@ public static partial class HldBlueprintBuilder
         var projects = ctx.Facts.Where(f => f.Type == EntityType.Project).Select(f => f.Name).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n).ToArray();
         var tables = ctx.Facts.Count(f => f.Type == EntityType.Table);
         var procs = ctx.Facts.Count(f => f.Type == EntityType.Procedure);
+        if (tables == 0) tables = ExtractSqlObjectNames(ctx.SourceRoot, SqlTableRegex).Count;
+        if (procs == 0) procs = ExtractSqlObjectNames(ctx.SourceRoot, SqlProcRegex).Count;
         var pages = ctx.Facts.Count(f => f.Type == EntityType.Page);
         var types = ctx.Facts.Count(f => f.Type == EntityType.Type);
 
@@ -117,11 +121,13 @@ public static partial class HldBlueprintBuilder
         }
         var tables = ctx.Facts.Count(f => f.Type == EntityType.Table);
         var procs = ctx.Facts.Count(f => f.Type == EntityType.Procedure);
+        if (tables == 0) tables = ExtractSqlObjectNames(ctx.SourceRoot, SqlTableRegex).Count;
+        if (procs == 0) procs = ExtractSqlObjectNames(ctx.SourceRoot, SqlProcRegex).Count;
 
         var rows = new[]
         {
             Row("Projects", projects.ToString(CultureInfo.InvariantCulture), "Solution / .csproj inventory"),
-            Row("C# source files (with facts)", csFiles.ToString(CultureInfo.InvariantCulture), "Roslyn syntax extraction (excl. obj/bin/PackageTmp)"),
+            Row("C# source files (with facts)", csFiles.ToString(CultureInfo.InvariantCulture), "Roslyn syntax extraction (build/temp folders excluded)"),
             Row("ASPX / Web pages", aspxPages.ToString(CultureInfo.InvariantCulture), "WebForms / MVC page inventory"),
             Row("SQL scripts", sqlFiles.ToString(CultureInfo.InvariantCulture), "Database script files"),
             Row("Tables", tables.ToString(CultureInfo.InvariantCulture), "Script-derived, not proof of live DB"),
@@ -421,9 +427,15 @@ public static partial class HldBlueprintBuilder
 
     private static ValueTask<DocumentSection> BuildDataArchitectureAsync(HldBuildContext ctx)
     {
-        var tables = ctx.Facts.Where(f => f.Type == EntityType.Table).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        var domains = tables
-            .GroupBy(ClassifyTableDomain, StringComparer.OrdinalIgnoreCase)
+        var tableNames = ctx.Facts.Where(f => f.Type == EntityType.Table).Select(f => f.Name).ToList();
+        if (tableNames.Count == 0)
+        {
+            tableNames = ExtractSqlObjectNames(ctx.SourceRoot, SqlTableRegex).ToList();
+        }
+        tableNames.Sort(StringComparer.OrdinalIgnoreCase);
+
+        var domains = tableNames
+            .GroupBy(ClassifyTableDomainName, StringComparer.OrdinalIgnoreCase)
             .OrderByDescending(g => g.Count())
             .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -438,7 +450,7 @@ public static partial class HldBlueprintBuilder
             var rows = domains.Select(g => new TableRow(new[]
             {
                 new TableCell(g.Key),
-                new TableCell(string.Join(", ", g.Select(t => t.Name).Take(4))),
+                new TableCell(string.Join(", ", g.Take(4))),
                 new TableCell(g.Count().ToString(CultureInfo.InvariantCulture))
             })).ToArray();
             elements.Add(ctx.BuildCappedTable("9. Data Architecture", DataDomainHeaders, rows, "Data domains"));
@@ -685,9 +697,9 @@ public static partial class HldBlueprintBuilder
         return "Library / UI";
     }
 
-    private static string ClassifyTableDomain(Fact table)
+    private static string ClassifyTableDomainName(string tableName)
     {
-        var name = table.Name;
+        var name = tableName;
         var dot = name.IndexOf('.', StringComparison.Ordinal);
         if (dot >= 0) name = name[(dot + 1)..];
 
@@ -724,6 +736,26 @@ public static partial class HldBlueprintBuilder
         return !string.IsNullOrWhiteSpace(rule.Location.FilePath)
             ? Path.GetFileNameWithoutExtension(rule.Location.FilePath)
             : "Workflow";
+    }
+
+    private static HashSet<string> ExtractSqlObjectNames(string? sourceRoot, Regex pattern)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(sourceRoot) || !Directory.Exists(sourceRoot)) return names;
+        foreach (var sql in Directory.EnumerateFiles(sourceRoot, "*.sql", SearchOption.AllDirectories))
+        {
+            if (FactReadFilter.IsIgnoredArtifactPath(sql)) continue;
+            try
+            {
+                foreach (Match m in pattern.Matches(File.ReadAllText(sql)))
+                {
+                    var name = m.Groups[1].Value.Trim();
+                    if (!string.IsNullOrWhiteSpace(name)) names.Add(name);
+                }
+            }
+            catch (IOException) { }
+        }
+        return names;
     }
 
     private static int CountSourceFiles(string? sourceRoot, string ext)
