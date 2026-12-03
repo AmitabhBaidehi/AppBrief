@@ -24,6 +24,7 @@ namespace AppBrief.Tests.App;
 public sealed class D04D05DiagramRenderVerificationTests
 {
     private const string ItmSamplePath = @"E:\Projects\ITM_Tracker";
+    private static readonly char[] WordSeparators = [' ', '\r', '\n'];
 
     [Test]
     public async Task GenerateD04AndD05_OnScaleFixtureOrItm_AllDiagramsFitAndStayAbove7Pt()
@@ -83,17 +84,45 @@ public sealed class D04D05DiagramRenderVerificationTests
                 Assert.That(pdf.PageCount, Is.LessThanOrEqualTo(maxPages), $"D{(docNum == 11 ? "04" : "05")} PDF exceeded page budget.");
 
                 var mdBytes = new FileInfo(mdPath).Length;
-                await TestContext.Out.WriteLineAsync($"D{(docNum == 11 ? "04" : "05")} MD size: {mdBytes:N0} bytes").ConfigureAwait(false);
+                var docxBytes = new FileInfo(docxPath).Length;
+                var pdfBytes = new FileInfo(pdfPath).Length;
+                var docLabel = docNum == 11 ? "D04" : "D05";
+                await TestContext.Out.WriteLineAsync($"{docLabel} sizes — MD: {mdBytes:N0} B, DOCX: {docxBytes:N0} B, PDF: {pdfBytes:N0} B").ConfigureAwait(false);
                 Assert.That(mdBytes, Is.LessThan(1_500_000), "Markdown output must be < 1.5 MB.");
                 var mdText = await File.ReadAllTextAsync(mdPath).ConfigureAwait(false);
                 Assert.That(mdText, Does.Not.Contain("data:image"));
                 Assert.That(mdText, Does.Not.Contain("<img"));
+
+                var mermaidMatches = System.Text.RegularExpressions.Regex.Matches(mdText, @"```mermaid\r?\n([\s\S]*?)\r?\n```");
+                var byType = mermaidMatches.Select(m => m.Groups[1].Value.TrimStart().Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "unknown")
+                    .GroupBy(k => k)
+                    .Select(g => $"{g.Key}={g.Count()}");
+                await TestContext.Out.WriteLineAsync($"{docLabel} Mermaid blocks ({mermaidMatches.Count}): {string.Join(", ", byType)}").ConfigureAwait(false);
+                if (docNum == 12 && mermaidMatches.Count > 0)
+                {
+                    await TestContext.Out.WriteLineAsync("--- Sample Mermaid Block ---").ConfigureAwait(false);
+                    await TestContext.Out.WriteLineAsync(mermaidMatches[0].Value).ConfigureAwait(false);
+                    await TestContext.Out.WriteLineAsync("--- End Sample Mermaid Block ---").ConfigureAwait(false);
+                }
+                if (docNum == 12)
+                {
+                    var brIdx = mdText.IndexOf("## Business rules", StringComparison.OrdinalIgnoreCase);
+                    if (brIdx >= 0)
+                    {
+                        var brLines = mdText[brIdx..].Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.StartsWith("| ", StringComparison.Ordinal)).Take(15);
+                        await TestContext.Out.WriteLineAsync("--- D05 Business rules (first 15 lines) ---").ConfigureAwait(false);
+                        foreach (var bl in brLines) await TestContext.Out.WriteLineAsync(bl).ConfigureAwait(false);
+                        await TestContext.Out.WriteLineAsync("--- End D05 Business rules ---").ConfigureAwait(false);
+                    }
+                }
 
                 using var docx = WordprocessingDocument.Open(docxPath, false);
                 var body = docx.MainDocumentPart!.Document.Body!;
                 var legendText = ExtractLegendText(body);
                 await TestContext.Out.WriteLineAsync($"  Legend: {legendText}").ConfigureAwait(false);
 
+                var maxTableWidthIn = 0.0;
+                var landscapeTables = new List<string>();
                 foreach (var table in body.Elements<Table>())
                 {
                     var layout = table.GetFirstChild<TableProperties>()?.GetFirstChild<TableLayout>();
@@ -101,10 +130,17 @@ public sealed class D04D05DiagramRenderVerificationTests
                     {
                         var cols = table.GetFirstChild<TableGrid>()?.Elements<GridColumn>().ToArray() ?? Array.Empty<GridColumn>();
                         var wIn = cols.Sum(c => int.Parse(c.Width!.Value!, CultureInfo.InvariantCulture)) / (double)DocumentPageBudgets.DxaPerInch;
+                        if (wIn > maxTableWidthIn) maxTableWidthIn = wIn;
                         var limitIn = cols.Length > 4 ? DocumentPageBudgets.LandscapeContentWidthInches : DocumentPageBudgets.PortraitContentWidthInches;
                         Assert.That(wIn, Is.LessThanOrEqualTo(limitIn + 0.01));
+                        if (cols.Length > 4)
+                        {
+                            var headers = string.Join(" | ", table.Elements<TableRow>().FirstOrDefault()?.Elements<TableCell>().Select(c => c.InnerText) ?? Array.Empty<string>());
+                            landscapeTables.Add($"{cols.Length} cols ({headers})");
+                        }
                     }
                 }
+                await TestContext.Out.WriteLineAsync($"{docLabel} max table width: {maxTableWidthIn:F2}in; landscape tables: {(landscapeTables.Count == 0 ? "none" : string.Join("; ", landscapeTables))}").ConfigureAwait(false);
 
                 var extents = body.Descendants<DW.Extent>().ToArray();
                 if (docNum == 11)

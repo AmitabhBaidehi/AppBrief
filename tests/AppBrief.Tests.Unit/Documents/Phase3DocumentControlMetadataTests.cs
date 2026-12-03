@@ -97,7 +97,7 @@ public sealed class Phase3DocumentControlMetadataTests
             Assert.That(populated[2].Elements.OfType<TableElement>().First().Rows, Has.Count.EqualTo(1));
 
             Assert.That(empty, Has.Count.EqualTo(3));
-            Assert.That(empty.All(s => s.Elements.OfType<ClassifiedParagraphElement>().Any(p => p.Text == "Not found in analysed inputs.")), Is.True);
+            Assert.That(empty.All(s => s.Elements.OfType<ParagraphElement>().Any(p => p.Text == "Not found in analysed inputs.")), Is.True);
         });
     }
 

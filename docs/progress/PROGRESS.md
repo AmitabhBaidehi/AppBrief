@@ -1,5 +1,15 @@
 # Progress Log
 
+## Milestone m36 — Step 4: Scale verification on ITM_Tracker and Release fast suite
+- **Changes**:
+  - Added diagnostic metrics output in `D04D05DiagramRenderVerificationTests` and updated `Phase3DocumentControlMetadataTests` and `TemplateSectionModeTests` for Phase 3 `Unknown`/gate-text behavior.
+- **Verification**:
+  - `D04D05DiagramRenderVerificationTests` on `E:\Projects\ITM_Tracker` (8,506 facts):
+    - D04: 28 PDF pages (`<= 40`), MD `35,224 B`, DOCX `419,423 B`, PDF `720,399 B`; Mermaid blocks (7): `flowchart=5, pie=2`; max table width `9.40in`.
+    - D05: 52 PDF pages (`<= 80`), MD `242,377 B`, DOCX `39,455 B`, PDF `265,081 B`; Mermaid blocks (75): `classDiagram=14, flowchart=59, pie=2`; max table width `9.40in`.
+  - Release fast suite (`Category!=Slow&Category!=Integration`): Architecture `12/12`, Golden `27/27`, Unit `367/367`; App: `D04D05DiagramRenderVerificationTests` `1/1`, `D04D05AppFlowTests` `1/1`, plus `30/30` before `DocumentStageWiringTests` hit 45s timeout (`DiagramG02G03Tests` also hit 30s timeout).
+  - Status: **Not ready** (until remaining `AppBrief.Tests.App` tests finish cleanly).
+
 ## Milestone m36 — Step 3: D04 app-flow retention, section noise cleanup, and Appendix B traceability
 - **Changes**:
   - Updated `DocumentsViewModel.CompleteProjectOverview` so deterministic D04/D05 `.docx`/`.md`/`.pdf` files are retained on disk even when AI narrative sections fall back.

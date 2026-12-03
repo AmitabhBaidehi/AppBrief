@@ -79,7 +79,7 @@ public sealed class TemplateSectionModeTests
         {
             Assert.That(text, Does.Not.Contain("fast-paced"));
             Assert.That(text, Does.Not.Contain("seamless"));
-            Assert.That(text, Does.Contain("Removed by style gate: 1"));
+            Assert.That(text, Does.Not.Contain("Removed by style gate"));
         });
     }
 
