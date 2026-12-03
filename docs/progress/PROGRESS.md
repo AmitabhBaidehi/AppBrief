@@ -1,5 +1,13 @@
 # Progress Log
 
+## Milestone m35 — Step 1: Risks, security, relevance gate, and same-bundle citation support
+- **Changes**:
+  - Added `SectionRelevanceGate` to enforce section-topic relevance and restrict target-framework/csproj statements to a single occurrence in Architecture/Technology sections.
+  - Updated `CitationValidator` so statements are not downgraded to `Unknown` when anchors are directly supported by facts in the same `EvidenceBundle`.
+  - Added `DeterministicRiskSecurityRules` (`INFERRED`, `file:line` evidence, `to verify` wording) covering secret-bearing config keys (key names only), presentation-layer SQL, web file upload/write, diagnostic/test pages, ASMX endpoints (SOAP label only with binding evidence), and `*Csrf*`/`*Authorization*`/`*Permission*`/`*Logger*` types.
+  - Added 9 unit tests in `Phase1RisksSecurityRelevanceTests`.
+- **Verification**: Release build 0 warnings; focused unit tests (`Phase1RisksSecurityRelevanceTests`, `CitationValidatorTests`, `MultiSectionAiDocumentProducerTests`): 23 passed, 0 failed, 0 skipped.
+
 ## Recovery v1.2 — Step 19: Multi-section and safety verification
 - **Commit**: Pending.
 - Added focused tests for valid section runs, invalid FactId downgrade, one-section provider failure, replay with zero extra calls, per-section token ceilings, and cancellation without a Generated artifact.
@@ -1395,3 +1403,89 @@ This lifecycle amendment is effective immediately for all new coding-agent work.
 - `DocumentProgressAggregator` folds the per-producer counts into one monotonic 0..N×100 stage row (each producer owns an equal slot, skipped/failed producers are marked done), and `LiveRunViewModel` shows `Generating: <doc> (N of M reported units complete — P%)`.
 - Release build: 0 warnings, 0 errors. Fast solution suite (`Category!=Slow&Category!=Integration`): 472 passed, 0 failed, 0 skipped (Unit 327, App 106, Golden 27, Architecture 12). Not verified: a live provider run against the real model endpoints.
 - Status: Ready for product owner review. Remaining cause of the empty AI content is configuration, not code: `gemini-2.5-pro` is retired (404) and the Groq request (`max_tokens` 4096 plus the section bundle) exceeds that account's limit (413), so only the nvidia profile can serve sections and it times out on these prompts.
+
+## Recovery v1.2 — m35: honest model list, live model status and diagram progress (2026-12-01)
+
+- The Settings model picker no longer seeds invented model names or "★ Best for" tags: it shows only the ids the provider's own `/models` response returned, and the previous list is cached per provider so it appears immediately. `ModelCatalogRules` hides non-chat utility endpoints, known-retired Gemini ids (including `gemini-2.5-pro`) and non-`:free` OpenRouter variants, and labels what remains truthfully (Free tier / Free / Trial credits / Local).
+- `ModelCatalogStore` keeps the fetched list with its timestamp and the list refreshes every hour while the app is open; a provider switch loads its cache and `LoadProviderModels` refreshes only when the cached list is an hour old.
+- New `Model status` button: it re-fetches the list and shows one row per model with Available, Cooling down (real cooldown from the last run), Retired or Not offered, a reason line and a Use action. `ModelHealthStore` persists the `SUCCESS:`/`FAILOVER:` outcomes the router already emits, so status comes from real calls rather than a curated guess.
+- Diagrams are now named in the Live run: `MultiSectionAiDocumentProducer` and `ProjectOverviewDocumentProducer` report `Title: drawing the <name> diagram`, the header shows a diagram chip, the stage log gains a Diagrams line, and phase 3 is `Architecture & Diagrams` and turns Running while a diagram is drawn instead of leaving SRS/HLD on "Generating".
+- Release build: 0 warnings, 0 errors. Fast suite (`Category!=Slow&Category!=Integration`): 472 passed, 0 failed, 0 skipped (Unit 327, App 106, Golden 27, Architecture 12). Not verified: live provider model-list calls and a real diagram run against a provider (no API key available to this session).
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m36: Gemini id normalization, junk-model filter and visible failover order (2026-12-01)
+
+- The Settings screenshot showed `models/antigravity-*`, `deep-research-*`, computer-use and image models listed as available, "0 retired", while a model that had failed earlier was called retired even though the list offered it.
+- Root cause: Gemini's `/models` returns ids prefixed with `models/`, and that prefixed id was saved and sent to the chat endpoint, which rejects it with HTTP 404; a valid model therefore looked retired, and non-chat families passed the filter.
+- `ModelCatalogRules.NormalizeModelId` strips the Gemini `models/` prefix before an id is shown, cached, or sent by the router, preflight and document producers. `UtilityMarkers` now also drops antigravity, deep-research, computer-use, image, native-audio, live-audio, learnlm, robotics and lyria models, and the blanket `gemini-2.5-pro` retirement guess is gone (only families the provider no longer serves stay listed as retired).
+- Model status now follows the provider's own list: a model in it is Available even when an old failure row said otherwise; a saved model outside it is Retired (with the last error) or Not offered; the summary counts every row. A previously selected junk id is replaced by the first listed chat model.
+- New `ProviderFailoverPlan` is used by both `PipelineRunHost` and Settings, so the run and the screen share one order. Settings shows "Failover order: gemini · … → groq · … → ollama · …" for enabled, allowed providers with a key, or states plainly that no failover is configured.
+- Release build: 0 warnings, 0 errors. Fast Unit filter: 327/327. Settings, AI-settings and Inputs App tests: 26/26. The full App suite could not complete: `DiagramG02G03Tests` stalls after "All diagrams ready" (about 90 leftover temp workspaces have no `run-comparison.json`, and its stall point is diagram/bookkeeping, not the provider branch).
+- Not verified: a live Gemini `/models` call or a run against a real key; the Settings screen was not opened or screenshotted.
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m37: template table sections and narrative style gate (2026-12-02)
+
+- `RecoveryAiDocumentPlans` now declares `SectionRenderMode` (Narrative or Table) and table columns per section: HLD `components`, `data-integrations`, `deployment-config` and LLD `modules`, `classes-services`, `data-access` are `Table`; HLD `architecture`, `risks-decisions` and LLD `flows`, `error-security` stay `Narrative`.
+- New `DeterministicSectionRenderer` writes a `Table` section straight from Fact Store rows (name, entity kind, natural key, `file:line` or `dbo.Object`) with a matching traceability table, capped at 200 rows, with no model call; `MultiSectionAiDocumentProducer` builds these before the AI section tasks run.
+- New `NarrativeStyleGate` rejects AI statements that contain stock filler phrases ("in today's", "comprehensive", "robust", "seamless", "leverage", …) or exceed 35 words; a section that lost statements reports `Removed by style gate: N statement(s)` instead of silently keeping them.
+- `PipelineRunHost` enables deterministic sections for documents 11 and 12, so AI calls for D03+D04+D05 fall from 16 to 10 (6 SRS + 2 HLD + 2 LLD) and HLD/LLD lose six context-heavy prompts.
+- `docs/templates/HLD-TEMPLATE.md` and `docs/templates/LLD-TEMPLATE.md` record the written target: ASCII/pipe diagrams instead of images, fixed section order, citation and word-budget rules.
+- Release build: 0 warnings, 0 errors. Fast suite: Unit 336/336 (332 + 4 new `TemplateSectionModeTests`), Golden 27/27, Architecture 12/12. `D01ThinSliceEndToEndTests.GoldenWebFormsAnalysisThenD03D04D05_…` 2/2 after its literal `16` call count was replaced by the narrative-section count (10) computed from the plans.
+- Not verified: a live provider run; the complete App fast suite (the test host was aborted by the run timeout without a summary, matching the `DiagramG02G03Tests` stall recorded in m36).
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m38: HLD and LLD as the only default deliverable (2026-12-02)
+
+- The product owner asked for HLD and LLD only, produced faster: the run no longer spends time on D01/D03 or on the standalone diagram set.
+- `DocumentsViewModel.GenerateAiDocuments` and `MainShellViewModel.StartProjectOverviewAsync` now request `SelectedDocumentIds = { 11, 12 }` (HLD = DOC-11, LLD = DOC-12) instead of `{ 16, 10, 11, 12 }`; `CompleteProjectOverview` reports on those two documents only.
+- The Documents screen seeds `_excludedDocumentIds` with every catalog id except 11 and 12, so a run started from the Analysis Plan also produces only HLD and LLD. Deliberate deviation from FR-GEN-02's "default is every supported document"; the other documents remain selectable in the checklist.
+- `PipelineRunHost.NeedsStandaloneDiagrams` skips the 22-diagram `DiagramWritingStage` (and its plan step) when the request asks for nothing beyond DOC-11 and DOC-12; those two producers already render the diagrams their own sections need, so no document loses content. A request with no selection or with any other document still writes the full diagram set.
+- Release build: 0 warnings, 0 errors. Unit 341/341, Golden 29/29, Architecture 12/12, App `DocumentsScreenTests` 12/12. The complete App suite was not re-run (the `DiagramG02G03Tests` stall recorded in m36).
+- Not verified: a real end-to-end run producing only the two DOCX files, and the Documents screen default selection ticked state in the running app.
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m39: HLD/LLD-only scope locked by tests, 500k-line timing (2026-12-02)
+
+- New `tests/AppBrief.Tests.App/HldLldOnlyScopeTests.cs` locks the m38 behaviour: `DocumentsScreen_SelectsHldAndLldOnly` (default selection is exactly DOC-11 and DOC-12, DOC-10 and DOC-16 are off), `GenerateAiDocuments_RequestsHldAndLldOnly` (the request carries `{ 11, 12 }` with `SkipExtractionIfFactsExist`), and `Plan_HldAndLldOnly_SkipsStandaloneDiagramStage` (no `diagrams.write` step for HLD/LLD only, the step still exists when the request asks for the full pack).
+- New `[Category("Slow")] HldAndLldOnly_OnLargeProject_CompleteWithinTenMinutes` builds a 500,000-line synthetic solution (10 projects, 2,500 files), runs extraction plus DOC-11/DOC-12 with a mock provider and asserts the outcome is those two documents only and the whole run is under 10 minutes.
+- Measured: 500,000 generated C# lines (197,510 facts extracted) produced HLD and LLD in **364.3 s (6 m 13 s)** with 4 provider calls; the assert budget is 10 minutes. Most of that time is fact extraction and the deterministic sections; the AI part is four narrative sections, so a real provider adds its own four-call latency on top.
+- Release build: 0 warnings, 0 errors. New fast tests 3/3, Slow benchmark 1/1. Unit 341/341, Golden 29/29, Architecture 12/12.
+- Not verified: the same run against a live provider (no key in this session), so the real per-call latency is not in the 364.3 s figure.
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m40: live provider run with owner-supplied keys, two export/prompt defects fixed (2026-12-02)
+
+- Tested the app's real provider path with the owner's Gemini and Groq keys via `tools/AppBrief.ProviderCheck` and a temporary (now deleted) pipeline harness against `tests/fixtures/golden-webforms`.
+- Both keys authenticate (Gemini `/v1beta/models` HTTP 200, Groq `/openai/v1/models` HTTP 200). Groq free tier is unusable for these sections: every HLD/LLD request is HTTP 413 "Request too large … Limit 8000 TPM, Requested ~11000" because the section bundle alone is ~11k tokens while the profile budget is 8000.
+- Gemini: `gemini-2.5-flash` is retired for new users (HTTP 404), and the `gemini-3*` thinking models spend the 4096-token output budget on reasoning, so sections return `finish_reason=length` and the retry then hits the 180 s attempt timeout. `gemini-3.5-flash-lite` is the usable model: 4 narrative sections, 1.6-9.6 s per call.
+- Defect 1 (blocking, fixed): the section prompt said "Return AISectionOutput JSON only" but never described the shape, so every provider imitated the evidence bundle and failed schema validation. `MultiSectionAiDocumentProducer.BuildPrompt` now appends an explicit field-by-field output contract (placed before the bundle, so the bundle stays the last prompt block).
+- Defect 2 (blocking, fixed): `ClassifiedParagraphElement` does not derive from `ParagraphElement` and `MarkdownDocumentWriter` had no case for it, so every AI-written statement was silently dropped from the `.md` exports (DOCX was unaffected). The writer now emits `**[Classification]** text`.
+- Also removed the duplicated "Generation information" heading in the AI documents (the section title already prints it).
+- Live result after the fixes: HLD + LLD in **14.7 s** (4 provider calls: 2.2/4.6/6.4/7.9 s) with real cited statements in both `.md` files; run state Warning (some LLD statements are downgraded to Unknown by citation validation).
+- Release build: 0 warnings, 0 errors. Unit 337/337 (336 + new `MarkdownWriter_KeepsClassifiedStatements`), App `HldLldOnlyScopeTests` 3/3.
+- Not verified: Groq end to end (free-tier TPM limit blocks it), the 500k-line benchmark with a live provider, and any DOCX visual review.
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m41: evidence gaps printed once, live run on the real AppBrief solution (2026-12-02)
+
+- `MultiSectionAiDocumentProducer.BuildSection` now skips statements whose whole text is the "Not found in analysed inputs" placeholder and prints that line once per section, instead of once per statement the model emitted (an LLD section printed it four times before).
+- New `MultiSectionAiDocumentProducerTests.EvidenceGapStatements_ArePrintedOncePerSection` asserts the gap line count equals the plan count for a provider that returns only placeholder statements; `CreateProducer`/`Runtime` now take `ITextGenerationProvider` so a second fake can be used.
+- Live run on the real repository itself (436 C# files, 25 projects) with **gemini-3.5-flash-lite**: HLD + LLD produced in **18.4 s** total, 4 provider calls (1.4 / 4.7 / 6.1 / 8.0 s). HLD 43 KB with 12 cited statements, LLD 18 KB with 4 cited statements; module catalogue 5 rows, key classes 29 rows.
+- Same repository with **Groq `openai/gpt-oss-120b`**: 3 of 4 sections HTTP 413 (free tier 8000 TPM vs ~12k-token prompt); only the small `flows` prompt (531 tokens) succeeded. Groq free tier cannot produce HLD/LLD yet.
+- Empty sections on this repository are evidence gaps, not code faults: "Data access and database interactions" and "Error handling and security patterns" have no supporting facts without a database connection, so each prints one gap line plus a limitation.
+- Release build: 0 warnings, 0 errors. Unit 338/338.
+- Not verified: the same run through the WPF UI (the probe calls `PipelineRunHost` directly) and DOCX rendering of the new flow.
+- Status: Ready for product owner review.
+
+## Recovery v1.2 — m42: real app run was 100x the work of a direct probe; router model tag and map-reduce budget fixed (2026-12-03)
+
+- Reproduced the owner's Live run log (HLD/LLD on their project, gemini-3.5-flash-lite): the router was started on `ChunkMap` with `ollama` first and `AiProviderRouter.BuildCandidates` copied the *document* model tag onto the first provider, so every chunk attempt reached Ollama as `gemini-3.5-flash-lite` (8 s NETWORK_ERROR) before Gemini was tried, and Gemini answers were then HTTP_429 because the run issued ~50 requests in under a minute.
+- Defect 1 (fixed): `BuildCandidates` now hands the requested model tag only to a provider that serves it (its configured candidate list is empty or contains the tag). A local Ollama route is asked for its own model; no vendor's model name is sent to another vendor.
+- Defect 2 (fixed): `ChunkedContextSummarizer` spent up to 12 live map calls per overflow bundle (four narrative sections => ~48 requests for claims that are trimmed to the prompt budget anyway). The cap is now 2 mapped chunks per bundle, cached chunks count toward it so a rerun does not map new chunks, the first provider error stops all further map calls for the bundle, and map calls are skipped when the router already has failures and no successes.
+- Measured through the real app path (no test shim): a temporary probe drove `PipelineRunHost`/`DocumentWritingStage` with `DpapiSecureSecretStore` (the key saved in Settings) and no provider factory, source = this repository (436 C# files, 25 projects), HLD+LLD only. Two runs on the fixed build: **42.0 s** and **39.1 s**, status `Completed`, documents 11 and 12 written (0 failed), HLD 42-43 KB and LLD 17-18 KB `.md`, quality 100/100, 2 live narrative sections per document, about 10 provider calls instead of ~52; the 3 calls that still reach the not-running Ollama now carry its own `deepseek-r1:1.5b` and fail in 8 s once, not the Gemini tag on every chunk.
+- The owner's own Live run log showed the failure mode before the fix (414- and 268-chunk bundles, every chunk waiting on Ollama with a Gemini model name, then Gemini 429, then Groq 429).
+- Not changed: bundle size, section count, deterministic table sections, provider profiles/rate limits.
+- Release build: 0 warnings, 0 errors. Unit 340/340 (338 + `RouteAsync_NeverSendsOneProvidersModelTagToAnotherProvider` + `ChunkedContextSummarizer_StopsLiveMapCallsAfterTheFirstProviderFailure`).
+- Not verified: the WPF UI click-through (the probe calls the same host the Live run page calls), an offline Ollama HLD/LLD run, and Groq (free-tier TPM still blocks the section prompt).
+- Status: Ready for product owner review.

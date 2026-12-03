@@ -114,8 +114,13 @@ public sealed class CitationValidator : ICitationValidator
             }
 
             var anchors = ExtractAnchors(statement.Text);
+            var hasValidBundleCitation = validFactIds.Count + validClaimCount > 0;
             var anchorMismatch = structurallyValid && anchors.Any(anchor =>
-                !validFactIds.Any(factId => ContainsAnchor(factStore[factId].SearchText, anchor)));
+                !validFactIds.Any(factId => ContainsAnchor(factStore[factId].SearchText, anchor))
+                && !(hasValidBundleCitation && bundle.Facts.Any(bundleFact =>
+                    ContainsAnchor(bundleFact.Summary, anchor)
+                    || (factStore.TryGetValue(bundleFact.FactId, out var bundleRecord)
+                        && ContainsAnchor(bundleRecord.SearchText, anchor)))));
 
             if (anchorMismatch)
             {
