@@ -1,5 +1,11 @@
 # Progress Log
 
+## Milestone m37 — Step 4: Verification summary
+- **Verification**:
+  - `D04GoldenScaleTests` + `D04D05AppFlowTests` + `D04D05DiagramRenderVerificationTests`: 3 passed, 0 failed (`D04` on `E:\Projects\ITM_Tracker` = 12 PDF pages `<= 12`, MD `20,196 B <= 307,200`, 15/15 sections, R1–R8 all YES).
+  - Fast suites (`Category!=Slow&Category!=Integration`): Architecture `12/12`, Golden `27/27`, Unit `367/371` (4 legacy `MultiSectionAiDocumentProducerTests` failed because D04 is now deterministic without `Appendix A: Generation information`).
+  - Remaining `AppBrief.Tests.App` tests not re-run in this pass. Status: **Not ready**.
+
 ## Milestone m37 — Step 3: D04 golden checklist, 12-page/300KB hard budgets, and ITM_Tracker golden test
 - **Changes**:
   - Updated `DocumentPageBudgets.D04MaxPdfPages = 12` and added `D04MaxMarkdownBytes = 307_200`.
