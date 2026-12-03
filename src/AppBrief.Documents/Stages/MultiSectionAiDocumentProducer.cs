@@ -331,9 +331,17 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
         else if (DocumentNumber == 12)
         {
-            candidates.Add(("Class Structure", await Phase2DiagramBuilder.BuildClassDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            var classPages = await Phase2DiagramBuilder.BuildClassDiagramPagesAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
+            foreach (var page in classPages)
+            {
+                candidates.Add((page.Title, page));
+            }
             candidates.Add(("Key Call Sequence", await Phase2DiagramBuilder.BuildSequenceDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
-            candidates.Add(("Business Rule Logic Flowchart", await Phase2DiagramBuilder.BuildLogicFlowchartAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            var flowPages = await Phase2DiagramBuilder.BuildLogicFlowchartPagesAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
+            foreach (var page in flowPages)
+            {
+                candidates.Add((page.Title, page));
+            }
         }
 
         var elements = new List<DocumentElement>();

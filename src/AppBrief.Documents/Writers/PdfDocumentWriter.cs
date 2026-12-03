@@ -247,7 +247,11 @@ public static class PdfDocumentWriter
                 var imageParagraph = body.AddParagraph();
                 var image = imageParagraph.AddImage(imagePath);
                 image.LockAspectRatio = true;
-                image.Width = Unit.FromCentimeter(body.PageSetup.Orientation == Orientation.Landscape ? 24.0 : 17.0);
+                var (fitWIn, fitHIn) = DocxDocumentWriter.ComputeFittedSizeInches(diagram.Artifact.Width, diagram.Artifact.Height);
+                var maxPdfWIn = body.PageSetup.Orientation == Orientation.Landscape ? 9.4 : 6.45;
+                var pdfScale = Math.Min(1.0, maxPdfWIn / Math.Max(0.01, fitWIn));
+                image.Width = Unit.FromInch(fitWIn * pdfScale);
+                image.Height = Unit.FromInch(fitHIn * pdfScale);
                 imageParagraph.Format.KeepTogether = true;
                 body.AddParagraph($"Diagram description: {diagram.Artifact.AltText}", "Caption");
                 break;

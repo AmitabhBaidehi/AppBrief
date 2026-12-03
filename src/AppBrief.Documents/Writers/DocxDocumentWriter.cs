@@ -364,10 +364,10 @@ public static class DocxDocumentWriter
         }
 
         var relationshipId = mainPart.GetIdOfPart(imagePart);
-        const long maxWidthEmu = 5_900_000;
-        var aspectRatio = artifact.Height / artifact.Width;
-        var widthEmu = maxWidthEmu;
-        var heightEmu = (long)Math.Round(maxWidthEmu * aspectRatio);
+        var (widthIn, heightIn) = ComputeFittedSizeInches(artifact.Width, artifact.Height);
+        const long emusPerInch = 914_400;
+        var widthEmu = (long)Math.Round(widthIn * emusPerInch);
+        var heightEmu = (long)Math.Round(heightIn * emusPerInch);
         var drawing = new Drawing(
             new DW.Inline(
                 new DW.Extent { Cx = widthEmu, Cy = heightEmu },
@@ -391,6 +391,22 @@ public static class DocxDocumentWriter
                     { Uri = "http://schemas.openxmlformats.org/drawingml/2006/picture" })));
 
         return new Paragraph(new Run(drawing));
+    }
+
+    /// <summary>Fits diagram pixel dimensions (at 96 DPI) inside the 6.45in x 8.5in printable page box.</summary>
+    public static (double WidthInches, double HeightInches) ComputeFittedSizeInches(double widthPx, double heightPx)
+    {
+        const double maxWidthInches = 6.45;
+        const double maxHeightInches = 8.5;
+        if (widthPx <= 0 || heightPx <= 0)
+        {
+            return (maxWidthInches, maxHeightInches);
+        }
+
+        var naturalWidthIn = widthPx / 96.0;
+        var naturalHeightIn = heightPx / 96.0;
+        var scale = Math.Min(1.0, Math.Min(maxWidthInches / naturalWidthIn, maxHeightInches / naturalHeightIn));
+        return (naturalWidthIn * scale, naturalHeightIn * scale);
     }
 
     private static Table CreateTable(TableElement tbl)

@@ -1,5 +1,14 @@
 # Progress Log
 
+## Milestone m35 — Step 2: Diagram page-fit, splitting, and model accuracy
+- **Changes**:
+  - Added `DocxDocumentWriter.ComputeFittedSizeInches` (max 6.45in x 8.5in) and updated both `DocxDocumentWriter` and `PdfDocumentWriter` to clamp diagram dimensions to the printable page box.
+  - Updated `Phase2DiagramBuilder.BuildContainerViewAsync` to deduplicate containers (SQL DB, SMTP/Mail, File Share, ChatBot Service) and show call counts on edges.
+  - Updated `Phase2DiagramBuilder.BuildLayerDiagramAsync` to hide 0-type layers, use real project-reference edges, and add a distinct `presentation -> data (direct SQL)` edge when present.
+  - Added `BuildClassDiagramPagesAsync` (row wrapping via `LayoutMode.Bands` groups, `(1/N)` pagination, `DTO Catalogue` title when no members/edges exist) and `BuildLogicFlowchartPagesAsync` (split per rule group, `Yes`/`No` branches, use-case/method caption), wired into `MultiSectionAiDocumentProducer.BuildDiagramsSectionAsync`.
+  - Added 5 unit tests in `Phase2DiagramModelTests`.
+- **Verification**: Release build 0 warnings; `Phase2DiagramModelTests`: 5 passed, 0 failed, 0 skipped.
+
 ## Milestone m35 — Step 1: Risks, security, relevance gate, and same-bundle citation support
 - **Changes**:
   - Added `SectionRelevanceGate` to enforce section-topic relevance and restrict target-framework/csproj statements to a single occurrence in Architecture/Technology sections.
