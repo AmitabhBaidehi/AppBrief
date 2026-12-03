@@ -31,7 +31,8 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         { "Section", "Source", "Statements checked", "Accepted", "Downgraded", "Rejected", "Input tokens", "Output tokens", "Elapsed seconds" };
     private static readonly IReadOnlyList<string> SectionValidationHeaders = new[]
         { "Statements checked", "Accepted", "Downgraded / rejected", "Bundle hash", "Template version" };
-    private static readonly IReadOnlyList<string> TraceabilityHeaders = new[] { "Statement / Fact ID", "Fact ID", "Source location" };
+    private static readonly IReadOnlyList<string> TraceabilityHeaders = new[] { "Fact ID", "Statements", "Source location" };
+    private static readonly IReadOnlyList<string> SecurityErrorTableHeaders = new[] { "Type", "Role", "Location" };
     private static readonly IReadOnlyList<string> MetadataHeaders = new[] { "Field", "Value" };
     private static readonly IReadOnlyList<string> PieSummaryHeaders = new[] { "Category", "Count" };
     private readonly IFactStore _factStore;
@@ -692,19 +693,37 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         if (run.UnavailableReason is not null)
             elements.Add(new ParagraphElement("AI section unavailable: " + SecretMasker.Mask(run.UnavailableReason), DocumentElementConfidence.Skipped));
 
-        var traceRows = new List<TableRow>();
+        var openQuestionsFromUnknown = new List<string>();
         var deterministicFindings = DeterministicRiskSecurityRules.Evaluate(plan.SectionId, selected);
         if (run.Output is null)
         {
-            if (bundle.Facts.Count == 0 && deterministicFindings.Count == 0)
-                elements.Add(new ClassifiedParagraphElement("Not found in analysed inputs.", "Unknown"));
-            foreach (var fact in bundle.Facts)
+            if (plan.SectionId.Equals("flows", StringComparison.OrdinalIgnoreCase))
             {
-                elements.Add(new ClassifiedParagraphElement($"{fact.FactType}: {fact.Summary}", "Extracted"));
-                var source = FormatSourceLocation(selected.FirstOrDefault(item => item.Id.Value == fact.FactId));
-                traceRows.Add(TraceRow(fact.FactId, "Extracted", source));
+                var flowRules = selected.Where(f => f.Type == EntityType.Rule).Take(50).ToArray();
+                if (flowRules.Length == 0)
+                {
+                    elements.Add(new ParagraphElement("No flow facts found in analysed inputs", DocumentElementConfidence.Skipped));
+                }
+                else
+                {
+                    foreach (var rule in flowRules)
+                    {
+                        var summary = ContextPackBuilder.ToEvidenceFact(rule).Summary;
+                        var loc = FormatSourceLocation(rule);
+                        elements.Add(new ClassifiedParagraphElement($"{summary} ({loc})", "Extracted"));
+                    }
+                }
             }
-            AppendDeterministicFindings(deterministicFindings, selected, elements, traceRows);
+            else
+            {
+                if (bundle.Facts.Count == 0 && deterministicFindings.Count == 0)
+                    openQuestionsFromUnknown.Add("No supporting facts were found in analysed inputs for this section.");
+                foreach (var fact in bundle.Facts)
+                {
+                    elements.Add(new ClassifiedParagraphElement($"{fact.FactType}: {fact.Summary}", "Extracted"));
+                }
+            }
+            AppendDeterministicFindings(deterministicFindings, selected, elements);
         }
         else
         {
@@ -721,29 +740,19 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
                     continue;
                 }
 
-                var ids = statement.FactIds.Where(bundle.AllowedFactIds.Contains).ToArray();
                 var downgraded = run.Validation?.Issues.Any(issue => issue.StatementId == statement.StatementId) == true || statement.ReviewRequired;
                 var classification = downgraded ? "Unknown" : statement.Classification;
+                if (classification.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+                {
+                    openQuestionsFromUnknown.Add(SecretMasker.Mask(statement.Text));
+                    continue;
+                }
                 elements.Add(new ClassifiedParagraphElement(SecretMasker.Mask(statement.Text), classification, ToContractClassification(classification)));
                 renderedStatements++;
-                foreach (var id in ids)
-                    traceRows.Add(TraceRow(statement.StatementId, id, FormatSourceLocation(selected.FirstOrDefault(item => item.Id.Value == id))));
             }
-            AppendDeterministicFindings(deterministicFindings, selected, elements, traceRows);
-            if (renderedStatements == 0 && deterministicFindings.Count == 0)
-                elements.Add(new ClassifiedParagraphElement(EvidenceGapText, "Unknown"));
-            if (styleIssues.Count > 0)
-            {
-                elements.Add(new ParagraphElement(
-                    $"Removed by style gate: {styleIssues.Count} statement(s) (filler phrase or over {NarrativeStyleGate.MaxStatementWords} words).",
-                    DocumentElementConfidence.Inferred));
-            }
-            if (relevanceIssues.Count > 0)
-            {
-                elements.Add(new ParagraphElement(
-                    $"Removed by relevance gate: {relevanceIssues.Count} statement(s) (off-topic or duplicate target-framework).",
-                    DocumentElementConfidence.Inferred));
-            }
+            AppendDeterministicFindings(deterministicFindings, selected, elements);
+            if (renderedStatements == 0 && deterministicFindings.Count == 0 && openQuestionsFromUnknown.Count == 0)
+                openQuestionsFromUnknown.Add(EvidenceGapText);
         }
 
         elements.Add(new HeadingElement("Validation summary", 2));
@@ -757,11 +766,11 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
                 Cell(bundle.BundleId),
                 Cell(plan.PromptTemplateId + "." + plan.PromptTemplateVersion)
             }) }, "Section validation", DocumentElementConfidence.Confirmed));
-        elements.Add(new HeadingElement("Traceability", 2));
-        elements.Add(new TableElement(TraceabilityHeaders, traceRows, "Section traceability", DocumentElementConfidence.Confirmed));
         elements.Add(new HeadingElement("Open questions / limitations", 2));
         if (run.UnavailableReason is not null)
             elements.Add(new ParagraphElement("This section contains deterministic extracted facts only.", DocumentElementConfidence.Confirmed));
+        foreach (var item in openQuestionsFromUnknown.Distinct(StringComparer.Ordinal).Take(25))
+            elements.Add(new ParagraphElement("Open question: " + item, DocumentElementConfidence.Inferred));
         if (run.Output is not null)
         {
             foreach (var item in run.Output.OpenQuestions) elements.Add(new ParagraphElement("Open question: " + SecretMasker.Mask(item), DocumentElementConfidence.Inferred));
@@ -807,7 +816,14 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         var combinedSections = DocumentNumber == 11
             ? sections.Concat(HldDeterministicSectionsBuilder.Build(facts))
             : sections;
-        var allSections = combinedSections.Concat(new[] { new DocumentSection("Appendix A: Generation information", header) }).ToArray();
+        var traceabilityAppendix = BuildTraceabilityAppendix(facts, runs);
+        var allSections = combinedSections
+            .Concat(new[]
+            {
+                new DocumentSection("Appendix A: Generation information", header),
+                traceabilityAppendix
+            })
+            .ToArray();
         var documentId = DocumentNumber switch { 10 => "D03", 11 => "D04", 12 => "D05", _ => throw new InvalidOperationException("Unsupported AI document number.") };
         var displayProjectName = ResolveDisplayProjectName(_projectName, facts);
         var metadata = new DocumentMetadata(Title, displayProjectName, documentId, "1.0", now, Status: "Draft");
@@ -870,19 +886,97 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         return facts.OrderBy(fact => fact.Type).ThenBy(fact => fact.Name, StringComparer.Ordinal).ThenBy(fact => fact.Id.Value, StringComparer.Ordinal).ToList();
     }
 
+    private static DocumentSection BuildTraceabilityAppendix(IReadOnlyList<Fact> facts, IReadOnlyList<SectionRun> runs)
+    {
+        var factById = facts.ToDictionary(f => f.Id.Value, StringComparer.Ordinal);
+        var countsByFactId = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        foreach (var run in runs)
+        {
+            if (run.Output is not null)
+            {
+                foreach (var statement in run.Output.Statements)
+                {
+                    foreach (var factId in statement.FactIds.Where(run.Bundle.AllowedFactIds.Contains).Distinct(StringComparer.Ordinal))
+                    {
+                        countsByFactId[factId] = countsByFactId.TryGetValue(factId, out var c) ? c + 1 : 1;
+                    }
+                }
+            }
+            else
+            {
+                foreach (var fact in run.Bundle.Facts)
+                {
+                    countsByFactId[fact.FactId] = countsByFactId.TryGetValue(fact.FactId, out var c) ? c + 1 : 1;
+                }
+            }
+        }
+
+        var rows = countsByFactId
+            .OrderBy(kvp => kvp.Key, StringComparer.Ordinal)
+            .Take(200)
+            .Select(kvp =>
+            {
+                factById.TryGetValue(kvp.Key, out var fact);
+                return new TableRow(new[]
+                {
+                    Cell(kvp.Key),
+                    Cell(kvp.Value.ToString(CultureInfo.InvariantCulture)),
+                    Cell(FormatSourceLocation(fact))
+                });
+            })
+            .ToArray();
+
+        var elements = new List<DocumentElement>();
+        if (rows.Length == 0)
+        {
+            elements.Add(new ParagraphElement("No traceability links recorded.", DocumentElementConfidence.Skipped));
+        }
+        else
+        {
+            elements.Add(new TableElement(TraceabilityHeaders, rows, "Document traceability (collapsed by Fact ID)", DocumentElementConfidence.Confirmed));
+        }
+
+        return new DocumentSection("Appendix B: Traceability", elements);
+    }
+
     private static void AppendDeterministicFindings(
         IReadOnlyList<DeterministicFinding> findings,
         IReadOnlyList<Fact> selected,
-        List<DocumentElement> elements,
-        List<TableRow> traceRows)
+        List<DocumentElement> elements)
     {
+        var securityTypeRows = new List<TableRow>();
+        var factById = selected.ToDictionary(f => f.Id.Value, StringComparer.Ordinal);
+
         foreach (var finding in findings)
         {
-            elements.Add(new ClassifiedParagraphElement(SecretMasker.Mask(finding.Text), "INFERRED", "AIInference"));
-            foreach (var factId in finding.FactIds)
+            if (finding.RuleId.Equals("security-error-type", StringComparison.Ordinal))
             {
-                traceRows.Add(TraceRow(finding.RuleId, factId, FormatSourceLocation(selected.FirstOrDefault(item => item.Id.Value == factId))));
+                foreach (var factId in finding.FactIds)
+                {
+                    if (factById.TryGetValue(factId, out var fact))
+                    {
+                        securityTypeRows.Add(new TableRow(new[]
+                        {
+                            Cell(SecretMasker.Mask(fact.Name)),
+                            Cell(DeterministicRiskSecurityRules.InferSecurityErrorRole(fact.Name)),
+                            Cell(FormatSourceLocation(fact))
+                        }));
+                    }
+                }
+                continue;
             }
+
+            elements.Add(new ClassifiedParagraphElement(SecretMasker.Mask(finding.Text), "INFERRED", "AIInference"));
+        }
+
+        if (securityTypeRows.Count > 0)
+        {
+            elements.Add(new TableElement(
+                SecurityErrorTableHeaders,
+                securityTypeRows,
+                "Security and error-handling pattern types",
+                DocumentElementConfidence.Inferred));
         }
     }
 

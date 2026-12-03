@@ -16,7 +16,6 @@ public static class DeterministicSectionRenderer
     public const int MaxRows = 200;
 
     private static readonly IReadOnlyList<string> DefaultColumns = Array.AsReadOnly(new[] { "Entity", "Kind", "Identifier", "Source" });
-    private static readonly IReadOnlyList<string> TraceabilityHeaders = Array.AsReadOnly(new[] { "Fact ID", "Entity type", "Source location" });
 
     /// <summary>Builds one table section for the supplied plan and its selected facts.</summary>
     /// <param name="plan">Section plan whose columns and title are used.</param>
@@ -35,7 +34,7 @@ public static class DeterministicSectionRenderer
         var elements = new List<DocumentElement>();
         if (ordered.Length == 0)
         {
-            elements.Add(new ClassifiedParagraphElement("Not found in analysed inputs.", "Unknown"));
+            elements.Add(new ParagraphElement("Not found in analysed inputs.", DocumentElementConfidence.Skipped));
         }
         else
         {
@@ -64,20 +63,6 @@ public static class DeterministicSectionRenderer
                     DocumentElementConfidence.Confirmed));
             }
         }
-
-        elements.Add(new HeadingElement("Traceability", 2));
-        elements.Add(new TableElement(
-            TraceabilityHeaders,
-            ordered.Take(MaxRows)
-                .Select(fact => new TableRow(new[]
-                {
-                    new TableCell(fact.Id.Value),
-                    new TableCell(fact.Type.ToString()),
-                    new TableCell(DescribeLocation(fact))
-                }))
-                .ToArray(),
-            "Section traceability",
-            DocumentElementConfidence.Confirmed));
 
         return new DocumentSection(plan.Title, elements, ordered.Select(fact => fact.Id.Value).ToArray());
     }

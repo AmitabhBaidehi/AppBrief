@@ -1,5 +1,15 @@
 # Progress Log
 
+## Milestone m36 — Step 3: D04 app-flow retention, section noise cleanup, and Appendix B traceability
+- **Changes**:
+  - Updated `DocumentsViewModel.CompleteProjectOverview` so deterministic D04/D05 `.docx`/`.md`/`.pdf` files are retained on disk even when AI narrative sections fall back.
+  - Updated `DeterministicRiskSecurityRules` to exclude DTOs/enums/`*Dto`/`*Enum`, ignore `*.designer.cs` and `Type` facts for file-upload rules, require explicit `ServiceOperation` facts for ASMX endpoints, and infer security/error-handling roles for a single `Type | Role | Location` table.
+  - Updated `MultiSectionAiDocumentProducer` and `DeterministicSectionRenderer` to source `Key flows` from `Rule`/flow facts (`No flow facts found in analysed inputs` when absent), move `Unknown` statements to `Open questions / limitations`, remove gate-removal notices from document bodies, and collapse per-section traceability into one `Appendix B: Traceability` (`Fact ID | Statements | Source location`).
+  - Added `Phase3NoiseCleanupTests` (2 unit tests) and `D04D05AppFlowTests` (1 app test); updated `MultiSectionAiDocumentProducerTests`.
+- **Verification**:
+  - Focused unit tests (`Phase3NoiseCleanupTests`, `Phase1RisksSecurityRelevanceTests`, `MultiSectionAiDocumentProducerTests`): 20 passed, 0 failed.
+  - `D04D05AppFlowTests`: 1 passed, 0 failed.
+
 ## Milestone m36 — Step 2: DOCX/PDF page budgets, fixed table fit, and landscape wide tables
 - **Changes**:
   - Added `DocumentPageBudgets` (`D04MaxPdfPages = 40`, `D05MaxPdfPages = 80`, `PortraitContentWidthInches = 6.45`, `LandscapeContentWidthInches = 9.40`, `MaxTableCellChars = 120`, `MaxMarkdownTableColumns = 4`, `MaxMarkdownTableRowChars = 300`) plus proportional column width and relative location helpers.

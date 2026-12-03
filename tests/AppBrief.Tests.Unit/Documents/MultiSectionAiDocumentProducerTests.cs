@@ -60,7 +60,8 @@ public sealed class MultiSectionAiDocumentProducerTests
         var producer = CreateProducer(10, store, root, provider);
         var path = (await producer.ProduceAsync(Path.Combine(root, "fake"), CancellationToken.None))[0];
         var text = ReadDocxText(path);
-        Assert.That(text, Does.Contain("[Unknown] Evidence for ui-requirements."));
+        Assert.That(text, Does.Contain("Open question: Evidence for ui-requirements."));
+        Assert.That(text, Does.Not.Contain("[Unknown] Evidence for ui-requirements."));
         Assert.That(text, Does.Contain("[EvidenceBased] Evidence for service-requirements."));
     }
 

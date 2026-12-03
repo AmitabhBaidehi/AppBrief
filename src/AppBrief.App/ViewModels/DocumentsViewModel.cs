@@ -414,10 +414,6 @@ public sealed partial class DocumentsViewModel : ObservableObject
                 {
                     var reason = visibleText[(markerIndex + marker.Length)..].Split(D01ReasonBreakMarkers, StringSplitOptions.None)[0].Trim(' ', '.', ';', '\r', '\n');
                     outcomes.Add(entry.Item2 + ": " + FormatProjectOverviewResult(false, false, string.IsNullOrWhiteSpace(reason) ? "provider unavailable" : reason));
-                    foreach (var ext in new[] { path, Path.ChangeExtension(path, ".md"), Path.ChangeExtension(path, ".pdf") })
-                    {
-                        try { if (File.Exists(ext)) File.Delete(ext); } catch (IOException) { }
-                    }
                 }
                 else outcomes.Add(entry.Item2 + ": " + FormatProjectOverviewResult(true, visibleText.Contains("Cached", StringComparison.Ordinal), null));
             }

@@ -39,7 +39,7 @@ public static class HldDeterministicSectionsBuilder
 
         if (items.Length == 0)
         {
-            elements.Add(new ClassifiedParagraphElement(MissingText, "Unknown"));
+            elements.Add(new ParagraphElement(MissingText, DocumentElementConfidence.Skipped));
             return new DocumentSection("Modules by namespace and folder", elements, factIds);
         }
 
@@ -86,7 +86,7 @@ public static class HldDeterministicSectionsBuilder
 
         if (matches.Length == 0)
         {
-            elements.Add(new ClassifiedParagraphElement(MissingText, "Unknown"));
+            elements.Add(new ParagraphElement(MissingText, DocumentElementConfidence.Skipped));
             return new DocumentSection("Roles and permissions summary", elements, factIds);
         }
 
@@ -120,7 +120,7 @@ public static class HldDeterministicSectionsBuilder
 
         if (roles.Length == 0)
         {
-            elements.Add(new ClassifiedParagraphElement(MissingText, "Unknown"));
+            elements.Add(new ParagraphElement(MissingText, DocumentElementConfidence.Skipped));
             return new DocumentSection("Actors", elements, factIds);
         }
 

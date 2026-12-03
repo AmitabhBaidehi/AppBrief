@@ -27,7 +27,7 @@ public static class DeterministicRiskSecurityRules
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex UploadOrFileWritePattern = new(
-        @"(FileUpload|SaveAs|PostedFile|HttpPostedFile|File\.Write|File\.Create|FileStream|StreamWriter|WriteAllBytes|WriteAllText|Upload)",
+        @"(FileUpload|SaveAs|HttpPostedFile|File\.WriteAllBytes|File\.WriteAllText|File\.WriteAllLines)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex DiagPagePattern = new(
@@ -130,7 +130,8 @@ public static class DeterministicRiskSecurityRules
     private static void AddWebUploadFinding(Fact[] facts, List<DeterministicFinding> findings)
     {
         var matches = facts
-            .Where(f => f.Type is EntityType.Integration or EntityType.Member or EntityType.Type or EntityType.Rule or EntityType.Page
+            .Where(f => f.Type is EntityType.Integration or EntityType.Member or EntityType.Rule or EntityType.Page
+                && !(f.Location.FilePath?.EndsWith(".designer.cs", StringComparison.OrdinalIgnoreCase) ?? false)
                 && IsWebProjectFact(f)
                 && (UploadOrFileWritePattern.IsMatch(f.Name)
                     || UploadOrFileWritePattern.IsMatch(f.NaturalKey)
@@ -199,7 +200,9 @@ public static class DeterministicRiskSecurityRules
     private static void AddSecurityErrorTypesFinding(Fact[] facts, List<DeterministicFinding> findings)
     {
         var matches = facts
-            .Where(f => f.Type == EntityType.Type && SecurityErrorTypePattern.IsMatch(f.Name))
+            .Where(f => f.Type == EntityType.Type
+                && !IsExcludedDtoOrEnumType(f)
+                && SecurityErrorTypePattern.IsMatch(f.Name))
             .ToArray();
 
         foreach (var match in matches)
@@ -213,23 +216,54 @@ public static class DeterministicRiskSecurityRules
         }
     }
 
-    private static bool IsAsmxEndpointFact(Fact fact)
+    /// <summary>Returns true if a Type fact is a DTO or enum that should be excluded from security/error-handling patterns.</summary>
+    public static bool IsExcludedDtoOrEnumType(Fact fact)
     {
-        var hasAsmxMarker = (!string.IsNullOrWhiteSpace(fact.Location.FilePath) && fact.Location.FilePath.Contains(".asmx", StringComparison.OrdinalIgnoreCase))
-            || fact.Name.Contains(".asmx", StringComparison.OrdinalIgnoreCase)
-            || fact.NaturalKey.Contains(".asmx", StringComparison.OrdinalIgnoreCase)
-            || (fact.DisplayDataJson?.Contains(".asmx", StringComparison.OrdinalIgnoreCase) ?? false)
-            || (fact.DisplayDataJson?.Contains("WebService", StringComparison.OrdinalIgnoreCase) ?? false);
-        if (hasAsmxMarker)
+        var name = fact.Name ?? string.Empty;
+        if (name.EndsWith("Dto", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith("Enum", StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
 
-        return fact.Type == EntityType.ServiceOperation
-            && (fact.ExtractionMethod.Contains("WebService", StringComparison.OrdinalIgnoreCase)
-                || SoapEvidencePattern.IsMatch(fact.Name)
-                || SoapEvidencePattern.IsMatch(fact.NaturalKey)
-                || (fact.DisplayDataJson is not null && SoapEvidencePattern.IsMatch(fact.DisplayDataJson)));
+        if (!string.IsNullOrWhiteSpace(fact.DisplayDataJson)
+            && (fact.DisplayDataJson.Contains("\"Kind\":\"Enum\"", StringComparison.OrdinalIgnoreCase)
+                || fact.DisplayDataJson.Contains("\"TypeKind\":\"Enum\"", StringComparison.OrdinalIgnoreCase)
+                || fact.DisplayDataJson.Contains("\"IsDto\":true", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Infers a concise security/error-handling role label for a pattern type.</summary>
+    public static string InferSecurityErrorRole(string typeName)
+    {
+        if (typeName.Contains("Csrf", StringComparison.OrdinalIgnoreCase)) return "CSRF Protection";
+        if (typeName.Contains("Authorization", StringComparison.OrdinalIgnoreCase)) return "Authorization";
+        if (typeName.Contains("Permission", StringComparison.OrdinalIgnoreCase)) return "Permissions";
+        if (typeName.Contains("Logger", StringComparison.OrdinalIgnoreCase)) return "Logging / Error Handling";
+        return "Security / Error Handling";
+    }
+
+    private static bool IsAsmxEndpointFact(Fact fact)
+    {
+        if (fact.Type != EntityType.ServiceOperation)
+        {
+            return false;
+        }
+
+        var hasAsmxMarker = (!string.IsNullOrWhiteSpace(fact.Location.FilePath) && fact.Location.FilePath.Contains(".asmx", StringComparison.OrdinalIgnoreCase))
+            || fact.Name.Contains(".asmx", StringComparison.OrdinalIgnoreCase)
+            || fact.NaturalKey.Contains(".asmx", StringComparison.OrdinalIgnoreCase)
+            || (fact.DisplayDataJson?.Contains(".asmx", StringComparison.OrdinalIgnoreCase) ?? false)
+            || (fact.DisplayDataJson?.Contains("WebService", StringComparison.OrdinalIgnoreCase) ?? false)
+            || fact.ExtractionMethod.Contains("WebService", StringComparison.OrdinalIgnoreCase)
+            || SoapEvidencePattern.IsMatch(fact.Name)
+            || SoapEvidencePattern.IsMatch(fact.NaturalKey)
+            || (fact.DisplayDataJson is not null && SoapEvidencePattern.IsMatch(fact.DisplayDataJson));
+        return hasAsmxMarker;
     }
 
     private static bool IsConfigFile(string? filePath) =>
