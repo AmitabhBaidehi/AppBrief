@@ -1,5 +1,11 @@
 # Progress Log
 
+## Milestone m35 — Step 4: D04/D05 diagram render & full suite verification
+- **Changes**:
+  - Updated `DocxDocumentWriter` Confidence & Provenance Legend tag labels to plain names (`CONFIRMED`, `EvidenceBased`, `Unknown`, `INFERRED`) so they do not collide with `[EvidenceBased]` statement assertions.
+  - Added `D04D05DiagramRenderVerificationTests` verifying D04 (11 PDF pages; diagrams `6.45in x 4.00in`, `6.05in x 3.19in`, `6.45in x 6.64in`) and D05 (9 PDF pages; diagrams `6.45in x 1.87in`, `6.45in x 2.70in`).
+- **Verification**: Release build 0 warnings; fast suite (`Category!=Slow&Category!=Integration`): Golden 27 + Unit 357 + Architecture 12 + App 110 = 506 passed, 0 failed, 0 skipped (488 baseline + 18 new = 506). Not verified on ITM sample or `Category=Slow/Integration` tests.
+
 ## Milestone m35 — Step 3: Document control, legend, ToC updateFields, appendix, and HLD sections
 - **Changes**:
   - Moved "Generation information" to `Appendix A: Generation information` at the end of `MultiSectionAiDocumentProducer`.

@@ -236,10 +236,10 @@ public static class DocxDocumentWriter
             LegendHeaders,
             new[]
             {
-                new Model.TableRow(new[] { new Model.TableCell("[CONFIRMED]"), new Model.TableCell("Directly extracted from analysed source code, configuration, or database schema with deterministic provenance.") }),
-                new Model.TableRow(new[] { new Model.TableCell("[EvidenceBased]"), new Model.TableCell("Synthesized from cited Fact Store evidence and verified against the section's evidence bundle.") }),
-                new Model.TableRow(new[] { new Model.TableCell("[Unknown]"), new Model.TableCell("Evidence is missing, incomplete, or could not be verified against the cited bundle; requires human confirmation.") }),
-                new Model.TableRow(new[] { new Model.TableCell("[INFERRED]"), new Model.TableCell("Deterministically inferred from observed patterns or heuristics with source file:line evidence; requires verification.") })
+                new Model.TableRow(new[] { new Model.TableCell("CONFIRMED"), new Model.TableCell("Directly extracted from analysed source code, configuration, or database schema with deterministic provenance.") }),
+                new Model.TableRow(new[] { new Model.TableCell("EvidenceBased"), new Model.TableCell("Synthesized from cited Fact Store evidence and verified against the section's evidence bundle.") }),
+                new Model.TableRow(new[] { new Model.TableCell("Unknown"), new Model.TableCell("Evidence is missing, incomplete, or could not be verified against the cited bundle; requires human confirmation.") }),
+                new Model.TableRow(new[] { new Model.TableCell("INFERRED"), new Model.TableCell("Deterministically inferred from observed patterns or heuristics with source file:line evidence; requires verification.") })
             })));
         body.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "240" })));
     }

@@ -43,10 +43,10 @@ public sealed class Phase3DocumentControlMetadataTests
             Assert.That(text, Does.Contain("Distribution"));
             Assert.That(text, Does.Contain("Revision History"));
             Assert.That(text, Does.Contain("To be filled"));
-            Assert.That(text, Does.Contain("[CONFIRMED]"));
-            Assert.That(text, Does.Contain("[EvidenceBased]"));
-            Assert.That(text, Does.Contain("[Unknown]"));
-            Assert.That(text, Does.Contain("[INFERRED]"));
+            Assert.That(text, Does.Contain("CONFIRMED"));
+            Assert.That(text, Does.Contain("EvidenceBased"));
+            Assert.That(text, Does.Contain("Unknown"));
+            Assert.That(text, Does.Contain("INFERRED"));
             Assert.That(text, Does.Contain("Project: Review; detected system: ITM"));
             Assert.That(text, Does.Not.Contain("Project: Project:"));
             Assert.That(text.IndexOf("Architecture overview", StringComparison.Ordinal), Is.LessThan(text.IndexOf("Appendix A: Generation information", StringComparison.Ordinal)));
