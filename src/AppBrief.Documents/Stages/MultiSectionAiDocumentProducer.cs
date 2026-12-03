@@ -355,9 +355,12 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
                 $"{Title}: drawing the {heading} diagram"));
             try
             {
-                var artifact = await _diagramArtifacts.RenderAsync(graph, cancellationToken).ConfigureAwait(false);
-                elements.Add(new HeadingElement(heading, 2));
-                elements.Add(new DiagramImageElement(artifact, graph.Title));
+                var renderedPages = await RenderWithPageFitSplitAsync(heading, graph, cancellationToken).ConfigureAwait(false);
+                foreach (var (pageHeading, artifact, caption) in renderedPages)
+                {
+                    elements.Add(new HeadingElement(pageHeading, 2));
+                    elements.Add(new DiagramImageElement(artifact, caption));
+                }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
             {
@@ -366,6 +369,67 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
 
         return elements.Count > 0 ? new DocumentSection("Architecture and Flow Diagrams", elements) : null;
+    }
+
+    private async Task<IReadOnlyList<(string Heading, DiagramImageArtifact Artifact, string Caption)>> RenderWithPageFitSplitAsync(
+        string heading,
+        DiagramGraph graph,
+        CancellationToken cancellationToken)
+    {
+        var initial = await _diagramArtifacts!.RenderAsync(graph, cancellationToken).ConfigureAwait(false);
+        var minBaseFontPt = graph.Edges.Count > 0 ? 8.5 : 10.0;
+        var scale = ComputePageFitScale(initial.Width, initial.Height);
+        if (minBaseFontPt * scale >= 7.0 || graph.Nodes.Count <= 2)
+        {
+            return new[] { (heading, initial, graph.Title) };
+        }
+
+        var parts = SplitGraphToReadableParts(graph);
+        var rendered = new List<(string Heading, DiagramImageArtifact Artifact, string Caption)>(parts.Count);
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var part = parts[i];
+            var artifact = await _diagramArtifacts.RenderAsync(part, cancellationToken).ConfigureAwait(false);
+            var suffix = parts.Count > 1 ? $" ({i + 1}/{parts.Count})" : string.Empty;
+            var partHeading = heading.EndsWith(')') ? heading : heading + suffix;
+            rendered.Add((partHeading, artifact, part.Title));
+        }
+        return rendered;
+    }
+
+    private static double ComputePageFitScale(double widthPx, double heightPx)
+    {
+        if (widthPx <= 0 || heightPx <= 0) return 1.0;
+        var (fitW, fitH) = DocxDocumentWriter.ComputeFittedSizeInches(widthPx, heightPx);
+        return Math.Min(fitW / (widthPx / 96.0), fitH / (heightPx / 96.0));
+    }
+
+    private static IReadOnlyList<DiagramGraph> SplitGraphToReadableParts(DiagramGraph graph)
+    {
+        const int maxNodesPerPart = 6;
+        var chunks = graph.Nodes.Chunk(maxNodesPerPart).ToArray();
+        if (chunks.Length <= 1) return new[] { graph };
+
+        var parts = new List<DiagramGraph>(chunks.Length);
+        for (var i = 0; i < chunks.Length; i++)
+        {
+            var chunkNodes = chunks[i];
+            var nodeIds = chunkNodes.Select(n => n.Id).ToHashSet();
+            var groupIds = chunkNodes.Select(n => n.GroupId).Where(g => g is not null).ToHashSet(StringComparer.Ordinal);
+            var chunkGroups = graph.Groups.Where(g => groupIds.Contains(g.Id)).ToArray();
+            var chunkEdges = graph.Edges.Where(e => nodeIds.Contains(e.SourceId) && nodeIds.Contains(e.TargetId)).ToArray();
+            var suffix = $" ({i + 1}/{chunks.Length})";
+            parts.Add(graph with
+            {
+                Title = graph.Title + suffix,
+                Caption = graph.Caption + suffix,
+                AltText = graph.AltText + suffix,
+                Nodes = chunkNodes,
+                Edges = chunkEdges,
+                Groups = chunkGroups
+            });
+        }
+        return parts;
     }
 
     public static EvidenceBundle BuildBundle(IReadOnlyList<Fact> facts, string projectId, SectionPlan plan, int maxInputTokens)

@@ -1,5 +1,14 @@
 # Progress Log
 
+## Milestone m35 — Step 5: ITM_Tracker scale verification, <7pt auto-split, and validator negative tests
+- **Changes**:
+  - Added `RenderWithPageFitSplitAsync` / `SplitGraphToReadableParts` in `MultiSectionAiDocumentProducer` so any diagram whose page-fit scale would drop effective font size below 7pt is split into `(1/N)` parts instead of shrinking below 7pt.
+  - Added negative validator safety tests in `Phase1RisksSecurityRelevanceTests`: `CitationValidator_RejectsAndDowngrades_WhenAnchorHasNoSupportingFactInBundle` and `CitationValidator_RejectsAndDowngradesOutOfBundle_WhenCitingFactFromDifferentBundle`.
+  - Extended `D04D05DiagramRenderVerificationTests` to run on `E:\Projects\ITM_Tracker` (8,506 facts; synthetic fallback if absent), verifying legend text and all rendered diagram sizes (`<= 6.45in x 8.5in`, effective font `>= 7pt`).
+- **Verification**:
+  - `E:\Projects\ITM_Tracker`: D04 = 18 PDF pages (System Context split 1/2 & 2/2: `6.45x4.61in`, `6.45x3.67in`; Layer: `6.45x6.95in`; Container split 1/2 & 2/2: `6.45x8.15in`, `6.45x5.22in`); D05 = 1,269 PDF pages (28 class/DTO groups split into `(1/2)` and 431 rule groups split into `(1/2)`/`(1/3)`, all `<= 6.45in x 4.77in`).
+  - Release suite (`Category!=Slow&Category!=Integration`): Unit 359, Golden 27, Architecture 12, App (`D04D05DiagramRenderVerificationTests`) 1/1; 0 failed, 0 skipped.
+
 ## Milestone m35 — Step 4: D04/D05 diagram render & full suite verification
 - **Changes**:
   - Updated `DocxDocumentWriter` Confidence & Provenance Legend tag labels to plain names (`CONFIRMED`, `EvidenceBased`, `Unknown`, `INFERRED`) so they do not collide with `[EvidenceBased]` statement assertions.

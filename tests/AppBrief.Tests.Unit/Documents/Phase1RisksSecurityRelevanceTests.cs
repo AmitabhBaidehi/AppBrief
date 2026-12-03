@@ -15,6 +15,7 @@ public sealed class Phase1RisksSecurityRelevanceTests
     private static readonly string[] Fact1Array = ["F1"];
     private static readonly string[] Fact2Array = ["F2"];
     private static readonly string[] Fact1CapArray = ["FACT-1"];
+    private static readonly string[] OtherBundleFactArray = ["FACT-OTHER-BUNDLE"];
     private static readonly string[] BundleFactIds = ["FACT-1", "FACT-2", "FACT-3"];
     private static readonly string[] ExpectedSt2 = ["ST-2"];
     private static readonly string[] ExpectedSt1St2 = ["ST-1", "ST-2"];
@@ -102,6 +103,95 @@ public sealed class Phase1RisksSecurityRelevanceTests
             Assert.That(result.AcceptedStatementCount, Is.EqualTo(1));
             Assert.That(output.Statements[0].Classification, Is.EqualTo("EvidenceBased"));
             Assert.That(output.Statements[0].ReviewRequired, Is.False);
+        });
+    }
+
+    [Test]
+    public void CitationValidator_RejectsAndDowngrades_WhenAnchorHasNoSupportingFactInBundle()
+    {
+        var f1 = new EvidenceFact("FACT-1", "Project", "ITM.Business", "ITM.Business project (.csproj)", Array.Empty<EvidenceSourceReference>());
+        var bundle = new EvidenceBundle(
+            "bundle-1",
+            "proj-1",
+            "Architecture",
+            new[] { f1 },
+            Array.Empty<EvidenceClaim>(),
+            Fact1CapArray,
+            Array.Empty<string>(),
+            4000,
+            "Hld.architecture.v2",
+            DateTimeOffset.UnixEpoch);
+
+        var factStore = new Dictionary<string, GenFactRecord>(StringComparer.Ordinal)
+        {
+            ["FACT-1"] = new("FACT-1", "Project", "ITM.Business", "ITM.Business")
+        };
+
+        var output = new AISectionOutput(
+            "bundle-1",
+            "architecture",
+            "Architecture overview",
+            new List<AISectionStatement>
+            {
+                new("ST-1", "The solution integrates with `UnrelatedGhostService`.", "EvidenceBased", Fact1CapArray, Array.Empty<string>(), 0.9, false)
+            },
+            new List<string>(),
+            new List<string>());
+
+        var validator = new CitationValidator(new ContractSchemaValidator());
+        var result = validator.Validate(output, bundle, factStore, new Dictionary<string, ClaimRecord>());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.IsValid, Is.False);
+            Assert.That(result.Issues.Any(i => i.Code == CitationIssueCodes.AnchorMismatch), Is.True);
+            Assert.That(output.Statements[0].Classification, Is.EqualTo("Unknown"));
+            Assert.That(output.Statements[0].ReviewRequired, Is.True);
+        });
+    }
+
+    [Test]
+    public void CitationValidator_RejectsAndDowngradesOutOfBundle_WhenCitingFactFromDifferentBundle()
+    {
+        var f1 = new EvidenceFact("FACT-1", "Project", "ITM.Business", "ITM.Business project (.csproj)", Array.Empty<EvidenceSourceReference>());
+        var bundle = new EvidenceBundle(
+            "bundle-1",
+            "proj-1",
+            "Architecture",
+            new[] { f1 },
+            Array.Empty<EvidenceClaim>(),
+            Fact1CapArray,
+            Array.Empty<string>(),
+            4000,
+            "Hld.architecture.v2",
+            DateTimeOffset.UnixEpoch);
+
+        var factStore = new Dictionary<string, GenFactRecord>(StringComparer.Ordinal)
+        {
+            ["FACT-1"] = new("FACT-1", "Project", "ITM.Business", "ITM.Business"),
+            ["FACT-OTHER-BUNDLE"] = new("FACT-OTHER-BUNDLE", "ServiceOperation", "ChatBotService.Ask", "ChatBotService.Ask")
+        };
+
+        var output = new AISectionOutput(
+            "bundle-1",
+            "architecture",
+            "Architecture overview",
+            new List<AISectionStatement>
+            {
+                new("ST-1", "The system exposes `ChatBotService.Ask`.", "EvidenceBased", OtherBundleFactArray, Array.Empty<string>(), 0.9, false)
+            },
+            new List<string>(),
+            new List<string>());
+
+        var validator = new CitationValidator(new ContractSchemaValidator());
+        var result = validator.Validate(output, bundle, factStore, new Dictionary<string, ClaimRecord>());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.IsValid, Is.False);
+            Assert.That(result.Issues.Any(i => i.Code == CitationIssueCodes.OutOfBundle), Is.True);
+            Assert.That(output.Statements[0].Classification, Is.EqualTo("Unknown"));
+            Assert.That(output.Statements[0].ReviewRequired, Is.True);
         });
     }
 

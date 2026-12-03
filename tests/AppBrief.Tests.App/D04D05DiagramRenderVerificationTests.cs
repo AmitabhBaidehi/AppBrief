@@ -1,12 +1,17 @@
 using System.IO;
+using AppBrief.App.Run;
 using AppBrief.App.Services;
+using AppBrief.App.ViewModels;
 using AppBrief.Contracts.Ai;
 using AppBrief.Contracts.Facts;
 using AppBrief.Contracts.Generation;
+using AppBrief.Contracts.Pipeline;
 using AppBrief.Core.Providers;
+using AppBrief.Core.Workspace;
 using AppBrief.Documents.Stages;
 using AppBrief.FactStore.Storage;
 using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
 using NUnit.Framework;
 using PdfSharp.Pdf.IO;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
@@ -16,30 +21,45 @@ namespace AppBrief.Tests.App;
 [TestFixture]
 public sealed class D04D05DiagramRenderVerificationTests
 {
+    private const string ItmSamplePath = @"E:\Projects\ITM_Tracker";
+
     [Test]
-    public async Task GenerateD04AndD05_WithRenderedDiagrams_AllDiagramsFitPageBoxAndReportSizes()
+    public async Task GenerateD04AndD05_OnScaleFixtureOrItm_AllDiagramsFitAndStayAbove7Pt()
     {
-        var root = Path.Combine(Path.GetTempPath(), "AppBrief-D04D05-Verify-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "AppBrief-D04D05-Scale-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
-            await using var store = new SqliteFactStore(Path.Combine(root, "facts.db"));
+            string dbPath;
+            string sourceLabel;
+            if (Directory.Exists(ItmSamplePath))
+            {
+                sourceLabel = ItmSamplePath;
+                var ws = new WorkspaceService();
+                var layout = ws.CreateWorkspace(root, "ITM_Tracker", null, new[] { ItmSamplePath });
+                using var host = new PipelineRunHost(workspace: ws, diagramArtifacts: new DiagramArtifactService());
+                using var vm = new LiveRunViewModel(host, new ImmediateDispatcher(), new AutoConfirm(), TimeProvider.System);
+                await vm.StartAsync(new RunRequest(root, "ITM_Tracker", ItmSamplePath, null, null)).ConfigureAwait(false);
+                dbPath = layout.FactStorePath;
+            }
+            else
+            {
+                sourceLabel = "synthetic-scale-fixture";
+                dbPath = Path.Combine(root, "facts.db");
+                await PopulateSyntheticScaleStoreAsync(dbPath).ConfigureAwait(false);
+            }
+
+            await using var store = new SqliteFactStore(dbPath);
             await store.InitializeAsync();
-
-            var web = MakeFact(EntityType.Project, "ITM.Web", "ITM.Web", "ITM.Web/ITM.Web.csproj");
-            var biz = MakeFact(EntityType.Project, "ITM.Business", "ITM.Business", "ITM.Business/ITM.Business.csproj");
-            await store.SaveFactAsync(biz);
-            await store.SaveFactAsync(web, new[] { new Relationship(web.Id, biz.Id, "References") });
-
-            await store.SaveFactAsync(MakeFact(EntityType.Role, "Admin", "Admin", "ITM.Web/Web.config"));
-            await store.SaveFactAsync(MakeFact(EntityType.Table, "dbo.Orders", "Orders", "db"));
-            await store.SaveFactAsync(MakeFact(EntityType.Integration, "ITM.Web:data:Default.aspx.cs:12:Orders", "SqlCommand:SELECT", "ITM.Web/Default.aspx.cs"));
-            await store.SaveFactAsync(MakeFact(EntityType.Integration, "ITM.Web:ext:Mail.cs:10:Mail:SmtpClient", "Mail:SmtpClient", "ITM.Web/Mail.cs"));
-            await store.SaveFactAsync(MakeFact(EntityType.Integration, "ITM.Web:ext:Notify.cs:20:Mail:SmtpClient", "Mail:SmtpClient", "ITM.Web/Notify.cs"));
-            await store.SaveFactAsync(MakeFact(EntityType.ServiceOperation, "ChatBotService.asmx:Ask", "ChatBotService.Ask", "ITM.Web/ChatBotService.asmx.cs"));
-            await store.SaveFactAsync(MakeFact(EntityType.Type, "ITM.Web.CsrfGuard", "CsrfGuard", "ITM.Web/CsrfGuard.cs"));
-            await store.SaveFactAsync(MakeFact(EntityType.Type, "ITM.Business.AuthorizationService", "AuthorizationService", "ITM.Business/AuthorizationService.cs"));
-            await store.SaveFactAsync(MakeFact(EntityType.Rule, "ITM:rule:Order.cs:10:SubmitOrder", "If: amount > 0 -> AcceptOrder", "ITM.Business/Order.cs"));
+            var totalFacts = 0;
+            foreach (var t in Enum.GetValues<EntityType>())
+            {
+                await foreach (var _ in store.QueryByTypeAsync(t, CancellationToken.None))
+                {
+                    totalFacts++;
+                }
+            }
+            await TestContext.Out.WriteLineAsync($"Scale source: {sourceLabel} (total facts: {totalFacts})").ConfigureAwait(false);
 
             var runtime = new ProviderRuntime(
                 new NullProvider(),
@@ -49,7 +69,7 @@ public sealed class D04D05DiagramRenderVerificationTests
 
             foreach (var docNum in new[] { 11, 12 })
             {
-                var producer = new MultiSectionAiDocumentProducer(docNum, store, "SampleReview", "proj-1", root, runtime, diagramArtifacts: artifacts);
+                var producer = new MultiSectionAiDocumentProducer(docNum, store, "ITM_Review", "proj-itm", root, runtime, diagramArtifacts: artifacts);
                 var paths = await producer.ProduceAsync(outDir, CancellationToken.None);
                 var docxPath = paths[0];
                 var pdfPath = Path.ChangeExtension(docxPath, ".pdf");
@@ -58,14 +78,19 @@ public sealed class D04D05DiagramRenderVerificationTests
                 await TestContext.Out.WriteLineAsync($"D{(docNum == 11 ? "04" : "05")} PDF pages: {pdf.PageCount}").ConfigureAwait(false);
 
                 using var docx = WordprocessingDocument.Open(docxPath, false);
-                var extents = docx.MainDocumentPart!.Document.Body!.Descendants<DW.Extent>().ToArray();
+                var body = docx.MainDocumentPart!.Document.Body!;
+                var legendText = ExtractLegendText(body);
+                await TestContext.Out.WriteLineAsync($"  Legend: {legendText}").ConfigureAwait(false);
+
+                var extents = body.Descendants<DW.Extent>().ToArray();
                 Assert.That(extents, Is.Not.Empty);
                 foreach (var ext in extents)
                 {
                     var wIn = (ext.Cx?.Value ?? 0) / 914400.0;
                     var hIn = (ext.Cy?.Value ?? 0) / 914400.0;
                     var props = ext.Parent?.Descendants<DW.DocProperties>().FirstOrDefault();
-                    await TestContext.Out.WriteLineAsync($"  Diagram '{props?.Description ?? props?.Name}': {wIn:F2}in x {hIn:F2}in").ConfigureAwait(false);
+                    var desc = props?.Description?.Value ?? props?.Name?.Value ?? "Diagram";
+                    await TestContext.Out.WriteLineAsync($"  Diagram '{desc}': {wIn:F2}in x {hIn:F2}in").ConfigureAwait(false);
                     Assert.That(wIn, Is.LessThanOrEqualTo(6.46));
                     Assert.That(hIn, Is.LessThanOrEqualTo(8.51));
                 }
@@ -75,6 +100,35 @@ public sealed class D04D05DiagramRenderVerificationTests
         {
             try { Directory.Delete(root, true); } catch (IOException) { }
         }
+    }
+
+    private static string ExtractLegendText(Body body)
+    {
+        var tables = body.Elements<Table>().ToArray();
+        var legendTable = tables.FirstOrDefault(t => t.InnerText.Contains("CONFIRMED", StringComparison.Ordinal) && t.InnerText.Contains("EvidenceBased", StringComparison.Ordinal));
+        return legendTable is null
+            ? "MISSING"
+            : string.Join(" | ", legendTable.Elements<TableRow>().Skip(1).Select(r =>
+                string.Join(": ", r.Elements<TableCell>().Select(c => c.InnerText))));
+    }
+
+    private static async Task PopulateSyntheticScaleStoreAsync(string dbPath)
+    {
+        await using var store = new SqliteFactStore(dbPath);
+        await store.InitializeAsync();
+        var batch = new List<(Fact, IEnumerable<Relationship>?)>();
+        var pNames = new[] { "ITM.Web", "ITM.Business", "ITM.Data", "ITM.Common" };
+        var pFacts = pNames.Select(n => MakeFact(EntityType.Project, n, n, $"{n}/{n}.csproj")).ToArray();
+        foreach (var p in pFacts) batch.Add((p, null));
+        for (var i = 0; i < 330; i++) batch.Add((MakeFact(EntityType.Type, $"ITM.Models.Type{i:D3}", $"Type{i:D3}", $"ITM.Business/Type{i:D3}.cs"), null));
+        for (var i = 0; i < 57; i++) batch.Add((MakeFact(EntityType.Table, $"dbo.Table{i:D2}", $"Table{i:D2}", "db"), null));
+        for (var i = 0; i < 140; i++) batch.Add((MakeFact(EntityType.Procedure, $"dbo.Proc{i:D3}", $"Proc{i:D3}", "db"), null));
+        batch.Add((MakeFact(EntityType.View, "dbo.View01", "View01", "db"), null));
+        for (var i = 0; i < 105; i++) batch.Add((MakeFact(EntityType.Integration, $"ITM.Web:data:Page{i}.aspx.cs:10:Table{i % 57}", "SqlCommand:SELECT", $"ITM.Web/Page{i}.aspx.cs"), null));
+        batch.Add((MakeFact(EntityType.Integration, "ITM.Web:ext:A.cs:10:Mail:SmtpClient", "Mail:SmtpClient", "ITM.Web/A.cs"), null));
+        batch.Add((MakeFact(EntityType.Integration, "ITM.Web:ext:B.cs:20:Mail:SmtpClient", "Mail:SmtpClient", "ITM.Web/B.cs"), null));
+        for (var i = 0; i < 5360; i++) batch.Add((MakeFact(EntityType.Member, $"ITM.Business.Type{i % 330:D3}.M{i}", $"M{i}", $"ITM.Business/Type{i % 330:D3}.cs"), null));
+        foreach (var (f, r) in batch) await store.SaveFactAsync(f, r).ConfigureAwait(false);
     }
 
     private static Fact MakeFact(EntityType type, string key, string name, string filePath) =>
@@ -95,5 +149,16 @@ public sealed class D04D05DiagramRenderVerificationTests
         public ProviderCapabilities GetCapabilities() => new(false, true, true, 4000, 1000, "none", "deterministic-only");
         public Task<GenerationResult> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken) =>
             Task.FromResult(new GenerationResult(false, null, "NO_PROVIDER_AVAILABLE", "No AI provider in deterministic verification.", null, null, null, "none", "deterministic-only"));
+    }
+
+    private sealed class ImmediateDispatcher : IUiDispatcher
+    {
+        public void Invoke(Action action) => action();
+    }
+
+    private sealed class AutoConfirm : IConfirmationService
+    {
+        public bool Confirm(string title, string message) => true;
+        public Task<bool> ConfirmAsync(string title, string message, CancellationToken cancellationToken = default) => Task.FromResult(true);
     }
 }
