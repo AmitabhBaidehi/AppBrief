@@ -791,12 +791,19 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
         // Persist resolved receiver-typed call chains, procedure calls, and table touches
         var resolvedGraph = Understanding.CallChainResolver.ResolveFromSourceRoot(_sourceRoot);
         var resolvedRels = new List<Relationship>();
+        var batchFactIds = batch.Select(b => b.Fact.Id).ToHashSet();
+        var seenRelKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var edge in resolvedGraph.CallEdges)
         {
             if (memberIdsByShortKey.TryGetValue($"{edge.CallerType}.{edge.CallerMethod}", out var callers)
                 && memberIdsByShortKey.TryGetValue($"{edge.TargetType}.{edge.TargetMethod}", out var targets)
-                && callers.Count > 0 && targets.Count > 0)
+                && callers.Count > 0 && targets.Count > 0
+                && batchFactIds.Contains(callers[0]) && batchFactIds.Contains(targets[0])
+                && callers[0] != targets[0])
             {
+                var key = $"{callers[0].Value}->{targets[0].Value}:Calls";
+                if (!seenRelKeys.Add(key)) continue;
                 var loc = new SourceLocation(FilePath: edge.RelativeFilePath, LineNumber: edge.LineNumber);
                 resolvedRels.Add(new Relationship(
                     callers[0], targets[0], "Calls", "ReceiverResolved", FactKind.Extracted, Confidence.Confirmed,
@@ -805,10 +812,17 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
         }
         foreach (var pe in resolvedGraph.ProcedureEdges)
         {
-            if (memberIdsByShortKey.TryGetValue($"{pe.CallerType}.{pe.CallerMethod}", out var callers) && callers.Count > 0)
+            if (memberIdsByShortKey.TryGetValue($"{pe.CallerType}.{pe.CallerMethod}", out var callers)
+                && callers.Count > 0 && batchFactIds.Contains(callers[0]))
             {
                 var procId = EntityIdGenerator.Compute(EntityType.Procedure, pe.ProcedureName);
                 var loc = new SourceLocation(FilePath: pe.RelativeFilePath, LineNumber: pe.LineNumber);
+                if (batchFactIds.Add(procId))
+                {
+                    batch.Add((new Fact(procId, EntityType.Procedure, pe.ProcedureName, pe.ProcedureName, FactKind.Extracted, Confidence.Inferred, loc, "CallChainResolver", _runVersion, string.Empty), null));
+                }
+                var key = $"{callers[0].Value}->{procId.Value}:ExecutesProcedure";
+                if (!seenRelKeys.Add(key)) continue;
                 resolvedRels.Add(new Relationship(
                     callers[0], procId, "ExecutesProcedure", null, FactKind.Extracted, Confidence.Confirmed,
                     "CallChainResolver", _runVersion, string.Empty, loc));
@@ -819,6 +833,16 @@ public sealed class CSharpExtractorStage : IWorkUnitStage
             var procId = EntityIdGenerator.Compute(EntityType.Procedure, pt.ProcedureName);
             var tblId = EntityIdGenerator.Compute(EntityType.Table, pt.TableName);
             var loc = new SourceLocation(FilePath: pt.RelativeFilePath, LineNumber: pt.LineNumber);
+            if (batchFactIds.Add(procId))
+            {
+                batch.Add((new Fact(procId, EntityType.Procedure, pt.ProcedureName, pt.ProcedureName, FactKind.Extracted, Confidence.Inferred, loc, "CallChainResolver", _runVersion, string.Empty), null));
+            }
+            if (batchFactIds.Add(tblId))
+            {
+                batch.Add((new Fact(tblId, EntityType.Table, pt.TableName, pt.TableName, FactKind.Extracted, Confidence.Inferred, loc, "CallChainResolver", _runVersion, string.Empty), null));
+            }
+            var key = $"{procId.Value}->{tblId.Value}:TouchesTable";
+            if (!seenRelKeys.Add(key)) continue;
             resolvedRels.Add(new Relationship(
                 procId, tblId, "TouchesTable", null, FactKind.Extracted, Confidence.Confirmed,
                 "CallChainResolver", _runVersion, string.Empty, loc));

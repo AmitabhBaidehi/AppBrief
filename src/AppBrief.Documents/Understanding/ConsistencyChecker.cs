@@ -164,7 +164,7 @@ public static class ConsistencyChecker
         List<ConsistencyFinding> findings)
     {
         var defined = new HashSet<string>(
-            facts.Where(f => f.Type == EntityType.Procedure).Select(f => NormalizeProc(f.Name)),
+            facts.Where(f => f.Type == EntityType.Procedure && f.Confidence == Confidence.Confirmed).Select(f => NormalizeProc(f.Name)),
             StringComparer.OrdinalIgnoreCase);
         foreach (var (_, text) in sqlFiles)
         {

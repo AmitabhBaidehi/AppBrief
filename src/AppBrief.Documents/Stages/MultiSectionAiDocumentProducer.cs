@@ -103,9 +103,9 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
 
-        if (DocumentNumber == 11)
+        if (DocumentNumber is 11 or 12)
         {
-            return await ProduceCuratedHldAsync(outputDirectory, facts, progress, cancellationToken).ConfigureAwait(false);
+            return await ProduceCuratedBlueprintAsync(outputDirectory, facts, progress, cancellationToken).ConfigureAwait(false);
         }
 
         var sectionResults = new SectionRun[_plans.Count];
@@ -285,25 +285,22 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         return new[] { path };
     }
 
-    private async ValueTask<IReadOnlyList<string>> ProduceCuratedHldAsync(
+    private async ValueTask<IReadOnlyList<string>> ProduceCuratedBlueprintAsync(
         string outputDirectory,
         IReadOnlyList<Fact> facts,
         IRunProgressReporter? progress,
         CancellationToken cancellationToken)
     {
         var sourceRoot = ResolveSourceRootFromWorkspace(_workspaceRoot);
-        var (hldSections, hldCtx) = await HldBlueprintBuilder.BuildAsync(
-            _projectName,
-            sourceRoot,
-            facts,
-            _factStore,
-            _diagramArtifacts,
-            cancellationToken).ConfigureAwait(false);
+        var (sections, ctx) = DocumentNumber == 11
+            ? await HldBlueprintBuilder.BuildAsync(_projectName, sourceRoot, facts, _factStore, _diagramArtifacts, cancellationToken).ConfigureAwait(false)
+            : await LldBlueprintBuilder.BuildAsync(_projectName, sourceRoot, facts, _factStore, _diagramArtifacts, cancellationToken).ConfigureAwait(false);
 
         var now = _timeProvider.GetUtcNow();
         var displayProjectName = ResolveDisplayProjectName(_projectName, facts);
-        var metadata = new DocumentMetadata(Title, displayProjectName, "D04", "1.0", now, Status: "Draft");
-        var model = new DocumentModel(metadata, hldSections);
+        var docId = DocumentNumber == 11 ? "D04" : "D05";
+        var metadata = new DocumentMetadata(Title, displayProjectName, docId, "1.0", now, Status: "Draft");
+        var model = new DocumentModel(metadata, sections);
 
         var wire = DocumentModelContractAdapter.ToContract(model, _projectId);
         var schema = new ContractSchemaValidator().Validate(ContractSchema.DocumentModel, wire);
@@ -334,7 +331,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
             cancellationToken.ThrowIfCancellationRequested();
             File.Move(tempPdfPath, pdfPath, true);
 
-            await hldCtx.ExportOverflowFilesAsync(outputDirectory, Path.GetFileNameWithoutExtension(fileName), cancellationToken).ConfigureAwait(false);
+            await ctx.ExportOverflowFilesAsync(outputDirectory, Path.GetFileNameWithoutExtension(fileName), cancellationToken).ConfigureAwait(false);
         }
         finally
         {

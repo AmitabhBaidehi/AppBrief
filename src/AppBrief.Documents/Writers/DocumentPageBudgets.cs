@@ -11,7 +11,8 @@ public static class DocumentPageBudgets
 {
     public const int D04MaxPdfPages = 12;
     public const int D04MaxMarkdownBytes = 307_200; // 300 KB
-    public const int D05MaxPdfPages = 80;
+    public const int D05MaxPdfPages = 18;
+    public const int D05MaxMarkdownBytes = 307_200; // 300 KB
     public const double PortraitContentWidthInches = 6.45;
     public const double LandscapeContentWidthInches = 9.40;
     public const int DxaPerInch = 1440;

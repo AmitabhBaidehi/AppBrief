@@ -249,7 +249,7 @@ public static partial class HldRiskCatalogue
     private static void EvaluateR5MissingStoredProcedures(IReadOnlyList<Fact> facts, IReadOnlyList<(string FullPath, string RelPath)> files, List<HldRiskItem> risks)
     {
         var defined = new HashSet<string>(
-            facts.Where(f => f.Type == EntityType.Procedure).Select(f => NormalizeProcName(f.Name)),
+            facts.Where(f => f.Type == EntityType.Procedure && f.Confidence == Confidence.Confirmed).Select(f => NormalizeProcName(f.Name)),
             StringComparer.OrdinalIgnoreCase);
 
         foreach (var (full, _) in files.Where(f => f.FullPath.EndsWith(".sql", StringComparison.OrdinalIgnoreCase)))
