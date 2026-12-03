@@ -582,12 +582,25 @@ public static partial class HldBlueprintBuilder
     private static ValueTask<DocumentSection> BuildArchitectureRisksAsync(HldBuildContext ctx)
     {
         var risks = HldRiskCatalogue.Evaluate(ctx.Facts, ctx.SourceRoot);
+        var consistency = Understanding.ConsistencyChecker.Evaluate(ctx.Facts, ctx.SourceRoot);
+
         var rows = risks.Select(r => new TableRow(new[]
         {
             new TableCell(r.Finding),
             new TableCell(r.WhyItMatters),
             new TableCell(r.RecommendedAction)
-        })).ToArray();
+        }))
+        .Concat(consistency
+            .Where(c => !c.RuleId.Equals("CONS-AUTH", StringComparison.Ordinal)
+                && !c.RuleId.Equals("CONS-SESSION", StringComparison.Ordinal)
+                && !c.RuleId.Equals("CONS-PROCS", StringComparison.Ordinal))
+            .Select(c => new TableRow(new[]
+            {
+                new TableCell($"[{c.RuleId} {c.Severity}] {c.Finding}"),
+                new TableCell($"Inconsistency between {c.LeftEvidence} and {c.RightEvidence}."),
+                new TableCell(c.RecommendedAction)
+            })))
+        .ToArray();
 
         var elements = new List<DocumentElement>();
         if (rows.Length == 0)
