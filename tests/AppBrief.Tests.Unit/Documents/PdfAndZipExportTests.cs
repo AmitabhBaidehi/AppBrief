@@ -102,7 +102,8 @@ public sealed class PdfAndZipExportTests
         await MarkdownDocumentWriter.WriteAsync(model, markdown);
         var markdownText = Encoding.UTF8.GetString(markdown.ToArray());
         Assert.That(markdownText, Does.Contain("ERD overview"));
-        Assert.That(markdownText, Does.Contain("data:image/svg+xml;base64,"));
+        Assert.That(markdownText, Does.Not.Contain("data:image"));
+        Assert.That(markdownText, Does.Not.Contain("<img"));
     }
 
     private static readonly string[] SampleHeaders = { "Column A", "Column B" };

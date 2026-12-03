@@ -89,7 +89,11 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
             {
                 var trimmedFacts = bundle.Facts.ToList();
                 var trimmedClaims = overflowClaims.ToList();
-                var candidate = bundle with { Claims = trimmedClaims };
+                var candidate = bundle with
+                {
+                    Claims = trimmedClaims,
+                    AllowedClaimIds = trimmedClaims.Select(c => c.ClaimId).ToArray()
+                };
                 while (trimmedFacts.Count > 1 && EstimateBundleTokens(candidate) > _runtime.Status.MaxInputTokens)
                 {
                     trimmedFacts.RemoveAt(trimmedFacts.Count - 1);
@@ -102,7 +106,11 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
                 while (trimmedClaims.Count > 0 && EstimateBundleTokens(candidate) > _runtime.Status.MaxInputTokens)
                 {
                     trimmedClaims.RemoveAt(trimmedClaims.Count - 1);
-                    candidate = candidate with { Claims = trimmedClaims };
+                    candidate = candidate with
+                    {
+                        Claims = trimmedClaims,
+                        AllowedClaimIds = trimmedClaims.Select(c => c.ClaimId).ToArray()
+                    };
                 }
                 bundle = candidate;
             }
@@ -158,7 +166,8 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
                     var entry = ContractJsonSerializer.Deserialize<CacheEntry>(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
                     var citations = new CitationValidator(new ContractSchemaValidator());
                     var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
-                    var valid = citations.ValidateJson(entry.OutputJson, bundle, records, new Dictionary<string, ClaimRecord>(), out var normalized);
+                    var claims = bundle.Claims.ToDictionary(c => c.ClaimId, c => new ClaimRecord(c.ClaimId, SecretMasker.Mask(c.Text)), StringComparer.Ordinal);
+                    var valid = citations.ValidateJson(entry.OutputJson, bundle, records, claims, out var normalized);
                     if (normalized is not null && !valid.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
                     {
                         output = normalized;
@@ -191,12 +200,17 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
                     unavailableReason = "provider request failed";
                 }
                 if (unavailableReason is null && (generation is null || !generation.Success || string.IsNullOrWhiteSpace(generation.OutputJson)))
-                    unavailableReason = generation?.ErrorCode ?? "provider unavailable";
+                    unavailableReason = generation is null
+                        ? "provider unavailable"
+                        : string.IsNullOrWhiteSpace(generation.ErrorMessage)
+                            ? (generation.ErrorCode ?? "provider unavailable")
+                            : $"{generation.ErrorCode ?? "ERROR"}: {generation.ErrorMessage}";
                 else if (unavailableReason is null && generation is not null)
                 {
                     var citations = new CitationValidator(new ContractSchemaValidator());
                     var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
-                    var valid = citations.ValidateJson(generation.OutputJson!, bundle, records, new Dictionary<string, ClaimRecord>(), out var normalized);
+                    var claims = bundle.Claims.ToDictionary(c => c.ClaimId, c => new ClaimRecord(c.ClaimId, SecretMasker.Mask(c.Text)), StringComparer.Ordinal);
+                    var valid = citations.ValidateJson(generation.OutputJson!, bundle, records, claims, out var normalized);
                     citationResult = valid;
                     if (normalized is null || valid.Issues.Any(issue => issue.Code == CitationIssueCodes.SchemaInvalid))
                         unavailableReason = "provider output was rejected";
@@ -214,13 +228,14 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         if (output is not null && citationResult is null)
         {
             var records = facts.ToDictionary(f => f.Id.Value, f => new AppBrief.Contracts.Generation.FactRecord(f.Id.Value, f.Type.ToString(), SecretMasker.Mask(f.Name), SecretMasker.Mask(f.Name + " " + f.NaturalKey + " " + (f.DisplayDataJson ?? ""))), StringComparer.Ordinal);
-            citationResult = new CitationValidator(new ContractSchemaValidator()).Validate(output, bundle, records, new Dictionary<string, ClaimRecord>());
+            var claims = bundle.Claims.ToDictionary(c => c.ClaimId, c => new ClaimRecord(c.ClaimId, SecretMasker.Mask(c.Text)), StringComparer.Ordinal);
+            citationResult = new CitationValidator(new ContractSchemaValidator()).Validate(output, bundle, records, claims);
         }
         var generationElapsed = _timeProvider.GetElapsedTime(generationStarted).TotalSeconds;
         var document = BuildDocument(bundle, facts, output, generation, citationResult, source, cachedAt, unavailableReason, generationElapsed);
         if (_diagramArtifacts is not null)
         {
-            var diagramSection = await BuildArchitectureDiagramSectionAsync(cancellationToken).ConfigureAwait(false);
+            var diagramSection = await BuildArchitectureDiagramSectionAsync(progress, cancellationToken).ConfigureAwait(false);
             if (diagramSection is not null)
             {
                 document = document with { Sections = document.Sections.Append(diagramSection).ToArray() };
@@ -232,14 +247,34 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         Directory.CreateDirectory(outputDirectory);
         var fileName = DocumentFileNaming.GenerateFileName(_projectName, Title, document.Metadata.CreatedAtUtc, "1.0", "docx");
         var path = Path.Combine(outputDirectory, fileName);
-        await using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-            DocxDocumentWriter.Write(document, stream);
         var mdPath = Path.ChangeExtension(path, ".md");
-        await using (var mdStream = new FileStream(mdPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-            await MarkdownDocumentWriter.WriteAsync(document, mdStream, cancellationToken).ConfigureAwait(false);
         var pdfPath = Path.ChangeExtension(path, ".pdf");
-        await using (var pdfStream = new FileStream(pdfPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-            PdfDocumentWriter.Write(document, pdfStream);
+        var tempDocx = path + ".tmp";
+        var tempMd = mdPath + ".tmp";
+        var tempPdf = pdfPath + ".tmp";
+        try
+        {
+            await using (var stream = new FileStream(tempDocx, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                DocxDocumentWriter.Write(document, stream);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(tempDocx, path, true);
+
+            await using (var mdStream = new FileStream(tempMd, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                await MarkdownDocumentWriter.WriteAsync(document, mdStream, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(tempMd, mdPath, true);
+
+            await using (var pdfStream = new FileStream(tempPdf, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                PdfDocumentWriter.Write(document, pdfStream);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(tempPdf, pdfPath, true);
+        }
+        finally
+        {
+            if (File.Exists(tempDocx)) File.Delete(tempDocx);
+            if (File.Exists(tempMd)) File.Delete(tempMd);
+            if (File.Exists(tempPdf)) File.Delete(tempPdf);
+        }
         var outcomeSeconds = _timeProvider.GetElapsedTime(started).TotalSeconds.ToString("N1", CultureInfo.InvariantCulture);
         var outcome = unavailableReason is null
             ? $"{source} in {outcomeSeconds}s"
@@ -248,11 +283,12 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         return new[] { path };
     }
 
-    private async Task<DocumentSection?> BuildArchitectureDiagramSectionAsync(CancellationToken cancellationToken)
+    private async Task<DocumentSection?> BuildArchitectureDiagramSectionAsync(IRunProgressReporter? progress, CancellationToken cancellationToken)
     {
         if (_diagramArtifacts is null) return null;
         var elements = new List<DocumentElement>();
 
+        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, "Project Overview: drawing the System Context diagram"));
         var contextGraph = await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         if (contextGraph.Nodes.Count > 0)
         {
@@ -268,6 +304,7 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
             }
         }
 
+        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, "Project Overview: drawing the Component Dependencies diagram"));
         var depGraph = await RecoveryDiagramBuilder.BuildComponentDependencyAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
         if (depGraph.Nodes.Count > 0)
         {
@@ -421,7 +458,13 @@ public sealed class ProjectOverviewDocumentProducer : IDocumentProducer, IProgre
         return new DocumentModel(metadata, new[] { new DocumentSection("Project Overview", elements, bundle.Facts.Select(f => f.FactId).ToArray()) });
     }
 
-    private static string ComputeCacheKey(string model, EvidenceBundle bundle) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(PromptTemplateVersion + "|" + model + "|" + bundle.BundleId + "|" + SectionId)));
+    private static string ComputeCacheKey(string model, EvidenceBundle bundle)
+    {
+        var claimsFingerprint = bundle.Claims.Count == 0
+            ? "noclaims"
+            : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("|", bundle.Claims.Select(c => $"{c.ClaimId}:{c.Status}:{c.Text}")))))[..16];
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{PromptTemplateVersion}|{model}|{bundle.BundleId}|{claimsFingerprint}|{bundle.MaxInputTokens}|{SectionId}")));
+    }
     private static TableRow Row(string a, string b) => new(new[] { Cell(a), Cell(SecretMasker.Mask(b)) });
     private static TableCell Cell(string value) => new(SecretMasker.Mask(value));
     private sealed record CacheEntry(string Provider, string Model, DateTimeOffset Timestamp, int? InputTokens, int? OutputTokens, string Source, string OutputJson);

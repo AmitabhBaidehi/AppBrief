@@ -10,6 +10,7 @@ using AppBrief.Contracts.Pipeline;
 using AppBrief.Contracts.Workspace;
 using AppBrief.Contracts.Generation;
 using AppBrief.Contracts.Security;
+using AppBrief.App.Services;
 using AppBrief.Core.Providers;
 using AppBrief.Documents.Stages;
 using AppBrief.Extractors.Code.Stage;
@@ -34,6 +35,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
     private readonly ISecureSecretStore? _secureSecretStore;
     private readonly AppBrief.Core.Extensions.AnalyzerExtensionHost? _extensionHost;
     private readonly IDiagramArtifactService? _diagramArtifacts;
+    private readonly ModelHealthStore? _modelHealthStore;
     private readonly Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? _providerRuntimeFactory;
     private readonly SemaphoreSlim _initLock = new(1, 1);
 
@@ -61,11 +63,13 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
         IDiagramArtifactService? diagramArtifacts = null,
         Func<ProviderProfile, ProjectProcessingPolicy?, ProviderRuntime>? providerRuntimeFactory = null,
         ISecureSecretStore? secureSecretStore = null,
-        AppBrief.Core.Extensions.AnalyzerExtensionHost? extensionHost = null)
+        AppBrief.Core.Extensions.AnalyzerExtensionHost? extensionHost = null,
+        ModelHealthStore? modelHealthStore = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _secureSecretStore = secureSecretStore;
         _diagramArtifacts = diagramArtifacts;
+        _modelHealthStore = modelHealthStore;
         _providerRuntimeFactory = providerRuntimeFactory;
         _extensionHost = extensionHost;
     }
@@ -143,7 +147,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             new StageId(DocumentWritingStage.StageName),
             PipelineLayer.L3Writing,
             steps.Select(step => step.Id).ToList()));
-        if (!_skipExtractionForPlan && _diagramArtifacts is not null)
+        if (!_skipExtractionForPlan && _diagramArtifacts is not null && NeedsStandaloneDiagrams(request))
         {
             steps.Add(new PlanStep(
                 new StepId("diagrams.write"),
@@ -245,6 +249,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 maxConcurrentAiProducers = 2;
             }
             ProviderRuntime runtime;
+            var documentModelTag = ModelCatalogRules.NormalizeModelId(profile.Id, projectSettings.ProviderModelTag);
             if (_providerRuntimeFactory is not null)
             {
                 runtime = _providerRuntimeFactory(profile, projectSettings.ProcessingPolicy);
@@ -261,7 +266,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     ? policy with { Classification = DataClassification.Synthetic }
                     : projectSettings.ProcessingPolicy;
 
-                var primaryModel = FirstNonEmpty(projectSettings.ProviderModelTag, ModelTagFor(profile.Id, userProfiles.ModelTags), profile.ModelId);
+                var primaryModel = ModelCatalogRules.NormalizeModelId(profile.Id, FirstNonEmpty(projectSettings.ProviderModelTag, ModelTagFor(profile.Id, userProfiles.ModelTags), profile.ModelId));
                 if (!string.IsNullOrWhiteSpace(primaryModel))
                 {
                     profile = profile with { ModelId = primaryModel };
@@ -281,20 +286,16 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     && effectivePolicy?.CloudConsentRecordedAtUtc is not null;
 
                 var disabledBuiltIns = new HashSet<string>(userProfiles.DisabledBuiltInIds, StringComparer.OrdinalIgnoreCase);
-                var alternatives = catalog.Profiles
-                    .Concat(userProfiles.Profiles)
-                    .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
-                    .Select(group => group.Last())
-                    .Where(candidate => candidate.Enabled
-                        && !disabledBuiltIns.Contains(candidate.Id)
-                        && !string.Equals(candidate.Id, profile.Id, StringComparison.OrdinalIgnoreCase)
-                        && !string.Equals(candidate.Kind, "mock", StringComparison.OrdinalIgnoreCase))
-                    .OrderBy(candidate => candidate.Id, StringComparer.Ordinal);
+                var alternatives = ProviderFailoverPlan.Order(
+                    profile,
+                    catalog.Profiles.Concat(userProfiles.Profiles),
+                    disabledBuiltIns,
+                    userProfiles.ModelTags);
                 foreach (var alt in alternatives)
                 {
                     // Failover only reaches a provider the user actually configured: guessing model names on
                     // another vendor returns HTTP 400/404 and burns that provider's quota.
-                    var model = FirstNonEmpty(ModelTagFor(alt.Id, userProfiles.ModelTags), alt.ModelId);
+                    var model = alt.ModelId;
                     if (string.IsNullOrWhiteSpace(model))
                     {
                         continue;
@@ -319,19 +320,31 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 }
 
                 var candidateModelsByProvider = BuildCandidateModelsByProvider(order, modelsByProvider);
+                var taskRoutes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+                if (order.Contains("ollama", StringComparer.OrdinalIgnoreCase) && order.Count > 1)
+                {
+                    var mapOrder = new List<string> { "ollama" };
+                    mapOrder.AddRange(order.Where(id => !string.Equals(id, "ollama", StringComparison.OrdinalIgnoreCase)));
+                    taskRoutes["ChunkMap"] = mapOrder;
+                }
                 var router = new AiProviderRouter(
                     providers,
                     order,
+                    taskRoutes: taskRoutes,
                     maxParallelism: 4,
                     candidateModelsByProvider: candidateModelsByProvider,
-                    statusCallback: msg => _activeReporter?.ReportProgress(new RunProgressSnapshot("ai.router", 0, 0, msg)));
+                    statusCallback: msg =>
+                    {
+                        _modelHealthStore?.RecordRouterStatus(msg);
+                        _activeReporter?.ReportProgress(new RunProgressSnapshot("ai.router", 0, 0, msg));
+                    });
                 runtime = new ProviderRuntime(router, primaryRuntime.Status, primaryRuntime.DiscoverCapabilitiesAsync);
             }
             if (_providerRuntimeFactory is null && !projectSettings.AiReplayOnly && runtime.Provider.GetCapabilities().SupportsJsonMode)
             {
                 try
                 {
-                    var preflight = await ProviderPreflightChecker.CheckAsync(runtime.Provider, projectSettings.ProviderModelTag, cancellationToken).ConfigureAwait(false);
+                    var preflight = await ProviderPreflightChecker.CheckAsync(runtime.Provider, documentModelTag, cancellationToken).ConfigureAwait(false);
                     if (!preflight.Passed)
                     {
                         reporter.ReportProgress(new RunProgressSnapshot("ai.preflight", 1, 1, $"AI check warning ({preflight.ProviderName}): {preflight.FailureReason}"));
@@ -352,7 +365,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                 StableProjectId(layout.RootDirectory),
                 layout.RootDirectory,
                 runtime,
-                projectSettings.ProviderModelTag,
+                documentModelTag,
                 projectSettings.AiReplayOnly,
                 diagramArtifacts: _diagramArtifacts,
                 useWarmCache: true));
@@ -365,10 +378,11 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
                     StableProjectId(layout.RootDirectory),
                     layout.RootDirectory,
                     runtime,
-                    projectSettings.ProviderModelTag,
+                    documentModelTag,
                     projectSettings.AiReplayOnly,
                     diagramArtifacts: _diagramArtifacts,
-                    useWarmCache: true));
+                    useWarmCache: true,
+                    deterministicSections: documentNumber is 11 or 12));
             }
         }
         if (request.SelectedDocumentIds is not null)
@@ -390,7 +404,7 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
             TimeProvider.System,
             maxConcurrentAiProducers);
         stages.Add(documentStage);
-        if (!skipExtraction && _diagramArtifacts is not null)
+        if (!skipExtraction && _diagramArtifacts is not null && NeedsStandaloneDiagrams(request))
         {
             stages.Add(new DiagramWritingStage(
                 readCachedFactStore,
@@ -501,6 +515,13 @@ public sealed class PipelineRunHost : IRunHost, IDisposable
 
     private static string? FirstNonEmpty(params string?[] values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
+
+    /// <summary>
+    /// Standalone diagram files are only written when the run asks for more than the HLD (DOC-11)
+    /// and LLD (DOC-12); those two documents render their own diagram sections.
+    /// </summary>
+    private static bool NeedsStandaloneDiagrams(RunRequest request) =>
+        request.SelectedDocumentIds is null || request.SelectedDocumentIds.Any(id => id is not (11 or 12));
 
     private static string StableProjectId(string workspaceRoot)
     {

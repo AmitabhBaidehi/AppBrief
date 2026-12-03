@@ -232,6 +232,15 @@ public static class PdfDocumentWriter
                 para.Format.SpaceAfter = 5;
                 break;
 
+            case ClassifiedParagraphElement cp:
+                var cpara = body.AddParagraph($"[{cp.Classification}] {cp.Text}");
+                cpara.Format.SpaceAfter = 5;
+                break;
+
+            case MermaidDiagramElement:
+                // Mermaid diagrams are Markdown-native; PDF uses tables or rasterized architecture diagrams.
+                break;
+
             case PageBreakElement:
                 body.AddPageBreak();
                 break;

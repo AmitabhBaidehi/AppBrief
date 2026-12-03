@@ -15,6 +15,7 @@ public sealed class SqliteRunStateStore : IRunStateStore
 {
     private readonly string _connectionString;
     private readonly TimeProvider _timeProvider;
+    private readonly SemaphoreSlim _gate = new(1, 1);
     private SqliteConnection? _connection;
     private bool _initialized;
 
@@ -32,6 +33,21 @@ public sealed class SqliteRunStateStore : IRunStateStore
     /// Initializes SQLite connection, sets crash-safe PRAGMAs, and executes MigrationRunner.
     /// </summary>
     public async ValueTask InitializeAsync(CancellationToken cancellationToken = default)
+    {
+        if (_initialized) return;
+
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async ValueTask EnsureInitializedUnlockedAsync(CancellationToken cancellationToken)
     {
         if (_initialized) return;
 
@@ -54,21 +70,13 @@ public sealed class SqliteRunStateStore : IRunStateStore
         _initialized = true;
     }
 
-    private async ValueTask EnsureInitializedAsync(CancellationToken cancellationToken)
-    {
-        if (!_initialized)
-        {
-            await InitializeAsync(cancellationToken).ConfigureAwait(false);
-        }
-    }
-
     public async ValueTask<IWorkspaceRunLock?> TryAcquireWorkspaceLockAsync(
         RunId runId,
         string workspaceRoot,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workspaceRoot);
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
+        await InitializeAsync(cancellationToken).ConfigureAwait(false);
 
         var fullWorkspace = Path.GetFullPath(workspaceRoot);
         var lockFilePath = Path.Combine(fullWorkspace, ".run.lock");
@@ -105,52 +113,68 @@ public sealed class SqliteRunStateStore : IRunStateStore
     public async ValueTask SaveRunAsync(PersistedRun run, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(run);
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        const string sql = """
-            INSERT INTO runs (id, plan_hash, plan_json, status, created_at, updated_at)
-            VALUES (@id, @planHash, @planJson, @status, @createdAt, @updatedAt)
-            ON CONFLICT(id) DO UPDATE SET
-                plan_hash = excluded.plan_hash,
-                plan_json = excluded.plan_json,
-                status = excluded.status,
-                updated_at = excluded.updated_at;
-            """;
+            const string sql = """
+                INSERT INTO runs (id, plan_hash, plan_json, status, created_at, updated_at)
+                VALUES (@id, @planHash, @planJson, @status, @createdAt, @updatedAt)
+                ON CONFLICT(id) DO UPDATE SET
+                    plan_hash = excluded.plan_hash,
+                    plan_json = excluded.plan_json,
+                    status = excluded.status,
+                    updated_at = excluded.updated_at;
+                """;
 
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@id", run.RunId.Value);
-        cmd.Parameters.AddWithValue("@planHash", run.PlanHash);
-        cmd.Parameters.AddWithValue("@planJson", run.SerializedPlanJson);
-        cmd.Parameters.AddWithValue("@status", run.Status.ToString());
-        cmd.Parameters.AddWithValue("@createdAt", run.CreatedAtUtc.ToString("O", CultureInfo.InvariantCulture));
-        cmd.Parameters.AddWithValue("@updatedAt", run.UpdatedAtUtc.ToString("O", CultureInfo.InvariantCulture));
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@id", run.RunId.Value);
+            cmd.Parameters.AddWithValue("@planHash", run.PlanHash);
+            cmd.Parameters.AddWithValue("@planJson", run.SerializedPlanJson);
+            cmd.Parameters.AddWithValue("@status", run.Status.ToString());
+            cmd.Parameters.AddWithValue("@createdAt", run.CreatedAtUtc.ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("@updatedAt", run.UpdatedAtUtc.ToString("O", CultureInfo.InvariantCulture));
 
-        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask<PersistedRun?> GetRunAsync(RunId runId, CancellationToken cancellationToken = default)
     {
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
-
-        const string sql = "SELECT id, plan_hash, plan_json, status, created_at, updated_at FROM runs WHERE id = @id;";
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@id", runId.Value);
-
-        using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            return null;
-        }
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        return new PersistedRun(
-            new RunId(reader.GetString(0)),
-            reader.GetString(1),
-            reader.GetString(2),
-            Enum.Parse<RunStatus>(reader.GetString(3)),
-            DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
-            DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture));
+            const string sql = "SELECT id, plan_hash, plan_json, status, created_at, updated_at FROM runs WHERE id = @id;";
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@id", runId.Value);
+
+            using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                return null;
+            }
+
+            return new PersistedRun(
+                new RunId(reader.GetString(0)),
+                reader.GetString(1),
+                reader.GetString(2),
+                Enum.Parse<RunStatus>(reader.GetString(3)),
+                DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture));
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask<IReadOnlyList<PersistedRun>> GetRunsByStatusAsync(
@@ -158,114 +182,146 @@ public sealed class SqliteRunStateStore : IRunStateStore
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(statuses);
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
-
         var statusSet = statuses.ToHashSet();
         if (statusSet.Count == 0) return Array.Empty<PersistedRun>();
 
-        const string sql = "SELECT id, plan_hash, plan_json, status, created_at, updated_at FROM runs ORDER BY updated_at DESC, id ASC;";
-
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-
-        var results = new List<PersistedRun>();
-        using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            var statusStr = reader.GetString(3);
-            if (Enum.TryParse<RunStatus>(statusStr, out var status) && statusSet.Contains(status))
-            {
-                results.Add(new PersistedRun(
-                    new RunId(reader.GetString(0)),
-                    reader.GetString(1),
-                    reader.GetString(2),
-                    status,
-                    DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
-                    DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture)));
-            }
-        }
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        return results;
+            const string sql = "SELECT id, plan_hash, plan_json, status, created_at, updated_at FROM runs ORDER BY updated_at DESC, id ASC;";
+
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+
+            var results = new List<PersistedRun>();
+            using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                var statusStr = reader.GetString(3);
+                if (Enum.TryParse<RunStatus>(statusStr, out var status) && statusSet.Contains(status))
+                {
+                    results.Add(new PersistedRun(
+                        new RunId(reader.GetString(0)),
+                        reader.GetString(1),
+                        reader.GetString(2),
+                        status,
+                        DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                        DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture)));
+                }
+            }
+
+            return results;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask SaveStepAsync(PersistedStep step, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(step);
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        const string sql = """
-            INSERT INTO run_steps (run_id, step_id, status, started_at, finished_at, diagnostic)
-            VALUES (@runId, @stepId, @status, @startedAt, @finishedAt, @diagnostic)
-            ON CONFLICT(run_id, step_id) DO UPDATE SET
-                status = excluded.status,
-                started_at = COALESCE(excluded.started_at, run_steps.started_at),
-                finished_at = COALESCE(excluded.finished_at, run_steps.finished_at),
-                diagnostic = COALESCE(excluded.diagnostic, run_steps.diagnostic);
-            """;
+            const string sql = """
+                INSERT INTO run_steps (run_id, step_id, status, started_at, finished_at, diagnostic)
+                VALUES (@runId, @stepId, @status, @startedAt, @finishedAt, @diagnostic)
+                ON CONFLICT(run_id, step_id) DO UPDATE SET
+                    status = excluded.status,
+                    started_at = COALESCE(excluded.started_at, run_steps.started_at),
+                    finished_at = COALESCE(excluded.finished_at, run_steps.finished_at),
+                    diagnostic = COALESCE(excluded.diagnostic, run_steps.diagnostic);
+                """;
 
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@runId", step.RunId.Value);
-        cmd.Parameters.AddWithValue("@stepId", step.StepId.Value);
-        cmd.Parameters.AddWithValue("@status", step.Status.ToString());
-        cmd.Parameters.AddWithValue("@startedAt", (object?)step.StartedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@finishedAt", (object?)step.FinishedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@diagnostic", step.Diagnostic != null ? (object)SecretMasker.Mask(step.Diagnostic) : DBNull.Value);
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@runId", step.RunId.Value);
+            cmd.Parameters.AddWithValue("@stepId", step.StepId.Value);
+            cmd.Parameters.AddWithValue("@status", step.Status.ToString());
+            cmd.Parameters.AddWithValue("@startedAt", (object?)step.StartedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@finishedAt", (object?)step.FinishedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@diagnostic", step.Diagnostic != null ? (object)SecretMasker.Mask(step.Diagnostic) : DBNull.Value);
 
-        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask<IReadOnlyList<PersistedStep>> GetStepsAsync(RunId runId, CancellationToken cancellationToken = default)
     {
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
-
-        const string sql = "SELECT run_id, step_id, status, started_at, finished_at, diagnostic FROM run_steps WHERE run_id = @runId ORDER BY step_id ASC;";
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@runId", runId.Value);
-
-        var list = new List<PersistedStep>();
-        using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            list.Add(new PersistedStep(
-                new RunId(reader.GetString(0)),
-                new StepId(reader.GetString(1)),
-                Enum.Parse<StepStatus>(reader.GetString(2)),
-                await reader.IsDBNullAsync(3, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
-                await reader.IsDBNullAsync(4, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
-                await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5)));
-        }
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        return list;
+            const string sql = "SELECT run_id, step_id, status, started_at, finished_at, diagnostic FROM run_steps WHERE run_id = @runId ORDER BY step_id ASC;";
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@runId", runId.Value);
+
+            var list = new List<PersistedStep>();
+            using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                list.Add(new PersistedStep(
+                    new RunId(reader.GetString(0)),
+                    new StepId(reader.GetString(1)),
+                    Enum.Parse<StepStatus>(reader.GetString(2)),
+                    await reader.IsDBNullAsync(3, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
+                    await reader.IsDBNullAsync(4, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                    await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5)));
+            }
+
+            return list;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask SaveUnitAsync(PersistedUnit unit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(unit);
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        const string sql = """
-            INSERT INTO run_units (run_id, step_id, unit_key, status, attempt, diagnostic, completed_at)
-            VALUES (@runId, @stepId, @unitKey, @status, @attempt, @diagnostic, @completedAt)
-            ON CONFLICT(run_id, step_id, unit_key) DO UPDATE SET
-                status = excluded.status,
-                attempt = excluded.attempt,
-                diagnostic = excluded.diagnostic,
-                completed_at = excluded.completed_at;
-            """;
+            const string sql = """
+                INSERT INTO run_units (run_id, step_id, unit_key, status, attempt, diagnostic, completed_at)
+                VALUES (@runId, @stepId, @unitKey, @status, @attempt, @diagnostic, @completedAt)
+                ON CONFLICT(run_id, step_id, unit_key) DO UPDATE SET
+                    status = excluded.status,
+                    attempt = excluded.attempt,
+                    diagnostic = excluded.diagnostic,
+                    completed_at = excluded.completed_at;
+                """;
 
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@runId", unit.RunId.Value);
-        cmd.Parameters.AddWithValue("@stepId", unit.StepId.Value);
-        cmd.Parameters.AddWithValue("@unitKey", unit.UnitKey);
-        cmd.Parameters.AddWithValue("@status", unit.Status.ToString());
-        cmd.Parameters.AddWithValue("@attempt", unit.Attempt);
-        cmd.Parameters.AddWithValue("@diagnostic", unit.Diagnostic != null ? (object)SecretMasker.Mask(unit.Diagnostic) : DBNull.Value);
-        cmd.Parameters.AddWithValue("@completedAt", (object?)unit.CompletedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@runId", unit.RunId.Value);
+            cmd.Parameters.AddWithValue("@stepId", unit.StepId.Value);
+            cmd.Parameters.AddWithValue("@unitKey", unit.UnitKey);
+            cmd.Parameters.AddWithValue("@status", unit.Status.ToString());
+            cmd.Parameters.AddWithValue("@attempt", unit.Attempt);
+            cmd.Parameters.AddWithValue("@diagnostic", unit.Diagnostic != null ? (object)SecretMasker.Mask(unit.Diagnostic) : DBNull.Value);
+            cmd.Parameters.AddWithValue("@completedAt", (object?)unit.CompletedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
 
-        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask<IReadOnlyList<PersistedUnit>> GetUnitsAsync(
@@ -273,67 +329,83 @@ public sealed class SqliteRunStateStore : IRunStateStore
         StepId stepId,
         CancellationToken cancellationToken = default)
     {
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
-
-        const string sql = """
-            SELECT run_id, step_id, unit_key, status, attempt, diagnostic, completed_at
-            FROM run_units
-            WHERE run_id = @runId AND step_id = @stepId
-            ORDER BY unit_key ASC;
-            """;
-
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@runId", runId.Value);
-        cmd.Parameters.AddWithValue("@stepId", stepId.Value);
-
-        var list = new List<PersistedUnit>();
-        using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            list.Add(new PersistedUnit(
-                new RunId(reader.GetString(0)),
-                new StepId(reader.GetString(1)),
-                reader.GetString(2),
-                Enum.Parse<WorkStatus>(reader.GetString(3)),
-                reader.GetInt32(4),
-                await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5),
-                await reader.IsDBNullAsync(6, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture)));
-        }
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        return list;
+            const string sql = """
+                SELECT run_id, step_id, unit_key, status, attempt, diagnostic, completed_at
+                FROM run_units
+                WHERE run_id = @runId AND step_id = @stepId
+                ORDER BY unit_key ASC;
+                """;
+
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@runId", runId.Value);
+            cmd.Parameters.AddWithValue("@stepId", stepId.Value);
+
+            var list = new List<PersistedUnit>();
+            using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                list.Add(new PersistedUnit(
+                    new RunId(reader.GetString(0)),
+                    new StepId(reader.GetString(1)),
+                    reader.GetString(2),
+                    Enum.Parse<WorkStatus>(reader.GetString(3)),
+                    reader.GetInt32(4),
+                    await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5),
+                    await reader.IsDBNullAsync(6, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture)));
+            }
+
+            return list;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async ValueTask<IReadOnlyList<PersistedUnit>> GetAllUnitsAsync(RunId runId, CancellationToken cancellationToken = default)
     {
-        await EnsureInitializedAsync(cancellationToken).ConfigureAwait(false);
-
-        const string sql = """
-            SELECT run_id, step_id, unit_key, status, attempt, diagnostic, completed_at
-            FROM run_units
-            WHERE run_id = @runId
-            ORDER BY step_id ASC, unit_key ASC;
-            """;
-
-        using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@runId", runId.Value);
-
-        var list = new List<PersistedUnit>();
-        using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            list.Add(new PersistedUnit(
-                new RunId(reader.GetString(0)),
-                new StepId(reader.GetString(1)),
-                reader.GetString(2),
-                Enum.Parse<WorkStatus>(reader.GetString(3)),
-                reader.GetInt32(4),
-                await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5),
-                await reader.IsDBNullAsync(6, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture)));
-        }
+            await EnsureInitializedUnlockedAsync(cancellationToken).ConfigureAwait(false);
 
-        return list;
+            const string sql = """
+                SELECT run_id, step_id, unit_key, status, attempt, diagnostic, completed_at
+                FROM run_units
+                WHERE run_id = @runId
+                ORDER BY step_id ASC, unit_key ASC;
+                """;
+
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@runId", runId.Value);
+
+            var list = new List<PersistedUnit>();
+            using var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                list.Add(new PersistedUnit(
+                    new RunId(reader.GetString(0)),
+                    new StepId(reader.GetString(1)),
+                    reader.GetString(2),
+                    Enum.Parse<WorkStatus>(reader.GetString(3)),
+                    reader.GetInt32(4),
+                    await reader.IsDBNullAsync(5, cancellationToken).ConfigureAwait(false) ? null : reader.GetString(5),
+                    await reader.IsDBNullAsync(6, cancellationToken).ConfigureAwait(false) ? null : DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture)));
+            }
+
+            return list;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private int _disposed;
@@ -341,17 +413,35 @@ public sealed class SqliteRunStateStore : IRunStateStore
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
-        _connection?.Dispose();
-        _connection = null;
+        _gate.Wait();
+        try
+        {
+            _connection?.Dispose();
+            _connection = null;
+        }
+        finally
+        {
+            _gate.Release();
+            _gate.Dispose();
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
-        if (_connection != null)
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
         {
-            await _connection.DisposeAsync().ConfigureAwait(false);
-            _connection = null;
+            if (_connection != null)
+            {
+                await _connection.DisposeAsync().ConfigureAwait(false);
+                _connection = null;
+            }
+        }
+        finally
+        {
+            _gate.Release();
+            _gate.Dispose();
         }
     }
 

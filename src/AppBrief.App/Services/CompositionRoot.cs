@@ -61,6 +61,8 @@ public static class CompositionRoot
         services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
         services.AddSingleton<IUserNotificationService, WindowsToastNotificationService>();
         services.AddSingleton<AppBrief.Core.Extensions.AnalyzerExtensionHost>();
+        services.AddSingleton(_ => new ModelCatalogStore());
+        services.AddSingleton(provider => new ModelHealthStore(timeProvider: provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<PipelineRunHost>();
         services.AddSingleton<IRunHost>(provider => provider.GetRequiredService<PipelineRunHost>());
 

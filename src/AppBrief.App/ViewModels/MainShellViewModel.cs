@@ -420,7 +420,7 @@ public sealed partial class MainShellViewModel : ObservableObject
     {
         await StartRunAsync(request with
         {
-            SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 },
+            SelectedDocumentIds = new HashSet<int> { 11, 12 },
             SkipExtractionIfFactsExist = true
         }).ConfigureAwait(true);
         SelectedItem = NavItems[3];

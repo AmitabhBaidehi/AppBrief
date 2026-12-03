@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using AppBrief.App.ViewModels;
 
 namespace AppBrief.App;
@@ -18,6 +19,58 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         InitializeComponent();
         DataContext = viewModel;
+        viewModel.UpdateLayoutWidth(Width);
+    }
+
+    private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2 && e.ChangedButton == MouseButton.Left)
+        {
+            ToggleMaximizeRestore();
+            return;
+        }
+
+        if (e.LeftButton == MouseButtonState.Pressed)
+        {
+            DragMove();
+        }
+    }
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        WindowState = WindowState.Minimized;
+    }
+
+    private void OnMaximizeRestoreClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ToggleMaximizeRestore();
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        Close();
+    }
+
+    private void ToggleMaximizeRestore()
+    {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        _ = sender;
+        if (DataContext is MainShellViewModel viewModel)
+        {
+            viewModel.UpdateLayoutWidth(e.NewSize.Width);
+        }
     }
 
     private void OnUserActivity(object sender, RoutedEventArgs e)
@@ -32,42 +85,80 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void OnSettingsBadgeClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        _ = sender; _ = e;
-        if (DataContext is MainShellViewModel viewModel) viewModel.SelectedItem = viewModel.NavItems[^1];
-    }
-
-    private void OnMinimizeWindow(object sender, RoutedEventArgs e)
-    {
         _ = sender;
         _ = e;
-        WindowState = WindowState.Minimized;
+        if (DataContext is MainShellViewModel viewModel)
+        {
+            viewModel.SelectedItem = viewModel.NavItems[^1];
+        }
     }
 
-    private void OnToggleMaximizeWindow(object sender, RoutedEventArgs e)
+    private bool _mascotDragging;
+    private bool _mascotMoved;
+    private Point _mascotDragOrigin;
+    private double _mascotStartX;
+    private double _mascotStartY;
+
+    private void OnMascotDragStart(object sender, MouseButtonEventArgs e)
     {
-        _ = sender;
+        if (sender is not FrameworkElement grip)
+        {
+            return;
+        }
+
+        _mascotDragging = true;
+        _mascotMoved = false;
+        _mascotDragOrigin = e.GetPosition(this);
+        _mascotStartX = MascotOffset.X;
+        _mascotStartY = MascotOffset.Y;
+        grip.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void OnMascotDragMove(object sender, MouseEventArgs e)
+    {
+        if (!_mascotDragging || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var point = e.GetPosition(this);
+        var deltaX = point.X - _mascotDragOrigin.X;
+        var deltaY = point.Y - _mascotDragOrigin.Y;
+        if (Math.Abs(deltaX) > 3 || Math.Abs(deltaY) > 3)
+        {
+            _mascotMoved = true;
+        }
+
+        if (MascotHost.Parent is not FrameworkElement bounds)
+        {
+            return;
+        }
+
+        var maxLeft = Math.Max(0, bounds.ActualWidth - MascotHost.ActualWidth);
+        var maxUp = Math.Max(0, bounds.ActualHeight - MascotHost.ActualHeight);
+        MascotOffset.X = Math.Clamp(_mascotStartX + deltaX, -maxLeft, 0);
+        MascotOffset.Y = Math.Clamp(_mascotStartY + deltaY, -maxUp, 0);
+    }
+
+    private void OnMascotDragEnd(object sender, MouseButtonEventArgs e)
+    {
+        if (!_mascotDragging)
+        {
+            return;
+        }
+
+        _mascotDragging = false;
+        if (sender is FrameworkElement grip)
+        {
+            grip.ReleaseMouseCapture();
+        }
+
+        if (!_mascotMoved && DataContext is MainShellViewModel viewModel)
+        {
+            viewModel.ToggleMascotExpandedCommand.Execute(null);
+        }
+
         _ = e;
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        UpdateMaximizeButton();
-    }
-
-    private void OnCloseWindow(object sender, RoutedEventArgs e)
-    {
-        _ = sender;
-        _ = e;
-        Close();
-    }
-
-    private void OnWindowStateChanged(object? sender, EventArgs e)
-    {
-        _ = sender;
-        _ = e;
-        UpdateMaximizeButton();
-    }
-
-    private void UpdateMaximizeButton()
-    {
-        MaximizeWindowButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
-        MaximizeWindowButton.ToolTip = WindowState == WindowState.Maximized ? "Restore window" : "Maximize window";
     }
 }

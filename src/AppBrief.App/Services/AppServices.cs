@@ -353,6 +353,24 @@ public sealed record UserPreferences(
 {
     /// <summary>Whether the mascot is shown in the application shell.</summary>
     public bool MascotVisible { get; init; } = true;
+
+    /// <summary>Last selected AI provider profile ID.</summary>
+    public string? LastProviderProfileId { get; init; }
+
+    /// <summary>Last selected AI provider model tag.</summary>
+    public string? LastProviderModelTag { get; init; }
+
+    /// <summary>Last selected processing mode (LocalOnly or CloudAllowed).</summary>
+    public string? LastProcessingMode { get; init; }
+
+    /// <summary>Last selected data classification (Confidential or Synthetic).</summary>
+    public string? LastDataClassification { get; init; }
+
+    /// <summary>Whether cloud consent was last accepted.</summary>
+    public bool LastCloudConsentAccepted { get; init; }
+
+    /// <summary>Whether replay-only mode was last enabled.</summary>
+    public bool LastIsReplayOnly { get; init; }
 }
 
 /// <summary>
@@ -384,6 +402,15 @@ public interface IUserPreferencesStore
 
     /// <summary>Stores the mascot visibility preference.</summary>
     UserPreferences SetMascotVisible(bool visible);
+
+    /// <summary>Stores the last selected AI provider and privacy preferences.</summary>
+    UserPreferences SetAiPreferences(
+        string? providerProfileId,
+        string? providerModelTag,
+        string? processingMode,
+        string? dataClassification,
+        bool cloudConsentAccepted,
+        bool isReplayOnly) => Load();
 }
 
 /// <summary>
@@ -473,6 +500,28 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
     public UserPreferences SetMascotVisible(bool visible)
     {
         var updated = Load() with { MascotVisible = visible };
+        Save(updated);
+        return updated;
+    }
+
+    /// <inheritdoc />
+    public UserPreferences SetAiPreferences(
+        string? providerProfileId,
+        string? providerModelTag,
+        string? processingMode,
+        string? dataClassification,
+        bool cloudConsentAccepted,
+        bool isReplayOnly)
+    {
+        var updated = Load() with
+        {
+            LastProviderProfileId = providerProfileId,
+            LastProviderModelTag = providerModelTag,
+            LastProcessingMode = processingMode,
+            LastDataClassification = dataClassification,
+            LastCloudConsentAccepted = cloudConsentAccepted,
+            LastIsReplayOnly = isReplayOnly
+        };
         Save(updated);
         return updated;
     }

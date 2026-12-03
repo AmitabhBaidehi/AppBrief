@@ -33,6 +33,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         { "Statements checked", "Accepted", "Downgraded / rejected", "Bundle hash", "Template version" };
     private static readonly IReadOnlyList<string> TraceabilityHeaders = new[] { "Statement / Fact ID", "Fact ID", "Source location" };
     private static readonly IReadOnlyList<string> MetadataHeaders = new[] { "Field", "Value" };
+    private static readonly IReadOnlyList<string> PieSummaryHeaders = new[] { "Category", "Count" };
     private readonly IFactStore _factStore;
     private readonly string _projectName;
     private readonly string _projectId;
@@ -225,7 +226,7 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         cancellationToken.ThrowIfCancellationRequested();
         if (_diagramArtifacts is not null)
         {
-            var diagramSection = await BuildDiagramsSectionAsync(progress, cancellationToken).ConfigureAwait(false);
+            var diagramSection = await BuildDiagramsSectionAsync(facts, progress, cancellationToken).ConfigureAwait(false);
             if (diagramSection is not null)
             {
                 sections.Add(diagramSection);
@@ -313,58 +314,140 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
             : $" — about {Math.Ceiling(remaining.TotalSeconds)}s left";
     }
 
-    private async Task<DocumentSection?> BuildDiagramsSectionAsync(IRunProgressReporter? progress, CancellationToken cancellationToken)
+    private async Task<DocumentSection?> BuildDiagramsSectionAsync(
+        IReadOnlyList<Fact> facts,
+        IRunProgressReporter? progress,
+        CancellationToken cancellationToken)
     {
         if (_diagramArtifacts is null) return null;
-        var candidates = new List<(string Heading, DiagramGraph Graph)>();
+        var elements = new List<DocumentElement>();
+        var usedHeadings = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        if (DocumentNumber == 10)
+        void AddUniqueHeading(string heading, int level)
         {
-            candidates.Add(("Feature Hierarchy", await Phase2DiagramBuilder.BuildFeatureTreeAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
-            candidates.Add(("Use Case Overview", await Phase2DiagramBuilder.BuildUseCaseDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            var candidate = heading;
+            var n = 2;
+            while (!usedHeadings.Add(candidate))
+            {
+                candidate = $"{heading} ({n++})";
+            }
+            elements.Add(new HeadingElement(candidate, level));
         }
-        else if (DocumentNumber == 11)
+
+        if (DocumentNumber is 10 or 11)
         {
-            candidates.Add(("System Context", await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
-            candidates.Add(("Layered Architecture", await Phase2DiagramBuilder.BuildLayerDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
-            candidates.Add(("Container View", await Phase2DiagramBuilder.BuildContainerViewAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            var candidates = new List<(string Heading, DiagramGraph Graph)>();
+            if (DocumentNumber == 10)
+            {
+                candidates.Add(("Feature Hierarchy", await Phase2DiagramBuilder.BuildFeatureTreeAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+                candidates.Add(("Use Case Overview", await Phase2DiagramBuilder.BuildUseCaseDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            }
+            else
+            {
+                candidates.Add(("System Context", await RecoveryDiagramBuilder.BuildSystemContextAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+                candidates.Add(("Layered Architecture", await Phase2DiagramBuilder.BuildLayerDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+                candidates.Add(("Container View", await Phase2DiagramBuilder.BuildContainerViewAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
+            }
+
+            foreach (var (heading, graph) in candidates)
+            {
+                if (graph.Nodes.Count == 0) continue;
+                progress?.ReportProgress(new RunProgressSnapshot(
+                    DocumentWritingStage.StageName,
+                    _plans.Count,
+                    _plans.Count,
+                    $"{Title}: drawing the {heading} diagram"));
+                try
+                {
+                    var mermaidParts = MermaidDiagramExporter.SplitGraph(graph);
+                    var renderedPages = await RenderWithPageFitSplitAsync(heading, graph, cancellationToken).ConfigureAwait(false);
+                    AddUniqueHeading(heading, 2);
+                    for (var i = 0; i < renderedPages.Count; i++)
+                    {
+                        var (_, artifact, caption) = renderedPages[i];
+                        var mermaidCode = i < mermaidParts.Count
+                            ? MermaidDiagramExporter.ToFlowchart(mermaidParts[i].Graph)
+                            : MermaidDiagramExporter.ToFlowchart(mermaidParts[0].Graph);
+                        var fullCaption = renderedPages.Count > 1 ? $"{caption} (Part {i + 1}/{renderedPages.Count})" : caption;
+                        elements.Add(new DiagramImageElement(artifact, fullCaption, mermaidCode));
+                    }
+                    for (var i = renderedPages.Count; i < mermaidParts.Count; i++)
+                    {
+                        elements.Add(new MermaidDiagramElement(
+                            MermaidDiagramExporter.ToFlowchart(mermaidParts[i].Graph),
+                            mermaidParts[i].PartLabel));
+                    }
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+                {
+                    // Keep producing the document even if an individual diagram fails to render.
+                }
+            }
         }
         else if (DocumentNumber == 12)
         {
-            var classPages = await Phase2DiagramBuilder.BuildClassDiagramPagesAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
-            foreach (var page in classPages)
+            var (classMermaidParts, dtoTable) = await MermaidDiagramExporter.BuildClassOrDtoCatalogueAsync(_factStore, facts, cancellationToken).ConfigureAwait(false);
+            if (classMermaidParts.Count > 0)
             {
-                candidates.Add((page.Title, page));
+                AddUniqueHeading("Class Diagram", 2);
+                foreach (var (caption, mermaidCode) in classMermaidParts)
+                {
+                    elements.Add(new MermaidDiagramElement(mermaidCode, caption));
+                }
+                if (dtoTable is not null)
+                {
+                    elements.Add(dtoTable);
+                }
             }
-            candidates.Add(("Key Call Sequence", await Phase2DiagramBuilder.BuildSequenceDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false)));
-            var flowPages = await Phase2DiagramBuilder.BuildLogicFlowchartPagesAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
-            foreach (var page in flowPages)
+            else if (dtoTable is not null)
             {
-                candidates.Add((page.Title, page));
+                AddUniqueHeading("DTO Catalogue", 2);
+                elements.Add(dtoTable);
+            }
+
+            var seqGraph = await Phase2DiagramBuilder.BuildSequenceDiagramAsync(_factStore, _projectName, cancellationToken).ConfigureAwait(false);
+            if (seqGraph.Nodes.Count > 0)
+            {
+                AddUniqueHeading("Key Call Sequence", 2);
+                foreach (var (partLabel, partGraph) in MermaidDiagramExporter.SplitGraph(seqGraph))
+                {
+                    var caption = partLabel is not null ? $"{seqGraph.Caption} ({partLabel})" : seqGraph.Caption;
+                    elements.Add(new MermaidDiagramElement(MermaidDiagramExporter.ToFlowchart(partGraph, "LR"), caption));
+                }
+            }
+
+            var (logicFlowcharts, rulesTable) = MermaidDiagramExporter.BuildClassLogicFlowchartsAndRules(facts);
+            foreach (var classGroup in logicFlowcharts.GroupBy(f => f.ClassHeading, StringComparer.OrdinalIgnoreCase))
+            {
+                AddUniqueHeading($"Logic Flowchart: {classGroup.Key}", 2);
+                foreach (var item in classGroup)
+                {
+                    elements.Add(new MermaidDiagramElement(item.MermaidCode, item.PartLabel));
+                }
+            }
+
+            if (rulesTable is not null)
+            {
+                AddUniqueHeading("Business rules", 2);
+                elements.Add(rulesTable);
             }
         }
 
-        var elements = new List<DocumentElement>();
-        foreach (var (heading, graph) in candidates)
+        if (DocumentNumber is 11 or 12)
         {
-            if (graph.Nodes.Count == 0) continue;
-            progress?.ReportProgress(new RunProgressSnapshot(
-                DocumentWritingStage.StageName,
-                _plans.Count,
-                _plans.Count,
-                $"{Title}: drawing the {heading} diagram"));
-            try
+            foreach (var (pieTitle, pieMermaid, slices) in MermaidDiagramExporter.BuildPieCharts(facts))
             {
-                var renderedPages = await RenderWithPageFitSplitAsync(heading, graph, cancellationToken).ConfigureAwait(false);
-                foreach (var (pageHeading, artifact, caption) in renderedPages)
-                {
-                    elements.Add(new HeadingElement(pageHeading, 2));
-                    elements.Add(new DiagramImageElement(artifact, caption));
-                }
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
-            {
-                // Keep producing the document even if an individual diagram fails to render.
+                AddUniqueHeading(pieTitle, 2);
+                elements.Add(new MermaidDiagramElement(pieMermaid, pieTitle));
+                elements.Add(new TableElement(
+                    PieSummaryHeaders,
+                    slices.Select(s => new TableRow(new[]
+                    {
+                        new TableCell(s.Label),
+                        new TableCell(s.Value.ToString(CultureInfo.InvariantCulture))
+                    })).ToArray(),
+                    $"{pieTitle} Summary",
+                    DocumentElementConfidence.Confirmed));
             }
         }
 

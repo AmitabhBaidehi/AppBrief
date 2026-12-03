@@ -111,6 +111,13 @@ public static class DocumentModelContractAdapter
                 new { artifact = diagram.Artifact, caption = diagram.Caption },
                 factIds,
                 "Extracted"),
+            MermaidDiagramElement mermaid => CreateBlock(
+                sectionIndex,
+                blockIndex,
+                "Diagram",
+                new { mermaid = mermaid.MermaidCode, caption = mermaid.Caption },
+                factIds,
+                "Extracted"),
             _ => throw new NotSupportedException($"Document element type '{element.GetType().Name}' has no contract mapping.")
         };
     }

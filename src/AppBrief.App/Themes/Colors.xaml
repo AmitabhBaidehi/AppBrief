@@ -36,6 +36,7 @@
     <Color x:Key="RunningChipTextColor">#C2410C</Color>
     <Color x:Key="ErrorFillColor">#FEF2F2</Color>
     <Color x:Key="ErrorColor">#EF4444</Color>
+    <Color x:Key="SuccessAccentColor">#10B981</Color>
     <Color x:Key="SuccessStripColor">#ECFDF5</Color>
     <Color x:Key="SuccessStripBorderColor">#A7F3D0</Color>
     <Color x:Key="ErrorBorderColor">#FECACA</Color>
@@ -78,6 +79,7 @@
     <SolidColorBrush x:Key="ErrorFillBrush" Color="{StaticResource ErrorFillColor}" />
     <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
     <SolidColorBrush x:Key="ErrorBorderBrush" Color="{StaticResource ErrorBorderColor}" />
+    <SolidColorBrush x:Key="SuccessAccentBrush" Color="{StaticResource SuccessAccentColor}" />
     <SolidColorBrush x:Key="SuccessStripBrush" Color="{StaticResource SuccessStripColor}" />
     <SolidColorBrush x:Key="SuccessStripBorderBrush" Color="{StaticResource SuccessStripBorderColor}" />
 

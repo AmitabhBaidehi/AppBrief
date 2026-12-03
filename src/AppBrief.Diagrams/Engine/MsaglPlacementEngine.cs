@@ -243,7 +243,14 @@ public sealed class MsaglPlacementEngine : ILayoutEngine
                 legendX += itemW + 14.0;
             }
             totalH += 25.0;
+            totalW = Math.Max(totalW, legendX + marginX + 60.0);
         }
+
+        var (titleWidth, _) = _measurer.MeasureText(graph.Title, _theme.TitleFontSizePt, true);
+        var (captionWidth, _) = string.IsNullOrWhiteSpace(graph.Caption)
+            ? (0.0, 0.0)
+            : _measurer.MeasureText(graph.Caption, _theme.CaptionFontSizePt, false);
+        totalW = Math.Max(totalW, (Math.Max(titleWidth, captionWidth) * 1.38) + (marginX * 2.0) + 20.0);
 
         return new DiagramScene(
             graph.Title,

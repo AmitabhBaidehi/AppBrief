@@ -33,7 +33,9 @@ public sealed record TableElement(
 
 public sealed record PageBreakElement : DocumentElement;
 
-public sealed record DiagramImageElement(DiagramImageArtifact Artifact, string? Caption = null) : DocumentElement;
+public sealed record DiagramImageElement(DiagramImageArtifact Artifact, string? Caption = null, string? MermaidCode = null) : DocumentElement;
+
+public sealed record MermaidDiagramElement(string MermaidCode, string? Caption = null) : DocumentElement;
 
 public sealed record DocumentSection(
     string Title,

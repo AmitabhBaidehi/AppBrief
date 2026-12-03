@@ -1,5 +1,14 @@
 # Progress Log
 
+## Milestone m36 — Step 1: Markdown-native Mermaid diagrams and hygiene
+- **Changes**:
+  - Added `MermaidDiagramExporter` (`src/AppBrief.Documents/Diagrams/MermaidDiagramExporter.cs`) for Markdown-native `flowchart` (`LR`/`TB`/`TD`), `classDiagram`, and `pie` diagrams, enforcing `[A-Za-z0-9_]` node IDs, escaped labels `<= 60` chars, and `<= 25` nodes per diagram with `Part i/N` splitting.
+  - Updated `MarkdownDocumentWriter` to never emit `<img` or `data:image/...base64`, rendering ```` ```mermaid ```` blocks instead.
+  - Updated `Phase2DiagramBuilder.BuildContainerViewAsync` with container groups (`apps`, `data`, `external`) and `MultiSectionAiDocumentProducer.BuildDiagramsSectionAsync` to emit one heading per diagram, one `flowchart TD` per class (for methods with `>= 3` rules) + `Business rules` table for simpler methods, `classDiagram` or DTO table, and three pie charts.
+  - Added `Phase1MermaidMarkdownTests` (4 unit tests) and updated `PdfAndZipExportTests`.
+- **Verification**:
+  - Release build 0 warnings; focused unit tests (`Phase1MermaidMarkdownTests`, `PdfAndZipExportTests`, `MultiSectionAiDocumentProducerTests`, `Phase2DiagramModelTests`): 19 passed, 0 failed, 0 skipped.
+
 ## Milestone m35 — Step 5: ITM_Tracker scale verification, <7pt auto-split, and validator negative tests
 - **Changes**:
   - Added `RenderWithPageFitSplitAsync` / `SplitGraphToReadableParts` in `MultiSectionAiDocumentProducer` so any diagram whose page-fit scale would drop effective font size below 7pt is split into `(1/N)` parts instead of shrinking below 7pt.

@@ -12,11 +12,14 @@
     <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
 
     <!-- OFL 1.1 fonts are bundled under Assets/Fonts (see assets/fonts/README.md). -->
-    <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="SerifFont">pack://application:,,,/Assets/Fonts/#Source Serif 4, Georgia</FontFamily>
 
     <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
     <controls:WidthToColumnsConverter x:Key="WidthToColumns" />
+    <controls:WidthAtLeastConverter x:Key="WidthAtLeast" />
+    <controls:WidthToKpiColumnsConverter x:Key="WidthToKpis" />
+    <controls:WidthToLayoutVisibilityConverter x:Key="WidthToLayoutVisibility" />
     <controls:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
 
     <!-- Type scale: Inter everywhere, Source Serif 4 reserved for document previews. -->
@@ -52,6 +55,7 @@
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
     <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
@@ -63,6 +67,7 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
     <Style x:Key="StatValueText" TargetType="TextBlock">
@@ -70,6 +75,7 @@
         <Setter Property="FontSize" Value="28" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
     <!-- Labels never split mid-word: no wrapping, ellipsis instead. -->
@@ -86,6 +92,11 @@
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Padding" Value="20" />
         <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="#101828" BlurRadius="8" ShadowDepth="1" Direction="270" Opacity="0.06" />
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Text input -->
@@ -225,7 +236,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="ComboBoxInput" TargetType="ComboBox">
+    <Style x:Key="ComboBoxInput" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Height" Value="38" />
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}" />
@@ -234,72 +245,6 @@
         <Setter Property="FontFamily" Value="{StaticResource InterFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemInput}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ComboBox">
-                    <Grid>
-                        <Border x:Name="Frame"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource ControlCornerRadius}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="30" />
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter
-                                    Margin="{TemplateBinding Padding}"
-                                    VerticalAlignment="Center"
-                                    Content="{TemplateBinding SelectionBoxItem}"
-                                    ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                    ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
-                                <ui:SymbolIcon Grid.Column="1" Symbol="ChevronDown24" FontSize="12"
-                                               Foreground="{StaticResource TextMutedBrush}" />
-                            </Grid>
-                        </Border>
-                        <ToggleButton Focusable="False" ClickMode="Press"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                      Cursor="Hand"
-                                      AutomationProperties.Name="Open list">
-                            <ToggleButton.Template>
-                                <ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="Transparent" />
-                                </ControlTemplate>
-                            </ToggleButton.Template>
-                        </ToggleButton>
-                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
-                               PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
-                               VerticalOffset="4"
-                               IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" PopupAnimation="Fade">
-                            <Border Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    MinWidth="{TemplateBinding ActualWidth}"
-                                    MaxHeight="260"
-                                    Margin="0,4,0,0">
-                                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <ItemsPresenter />
-                                </ScrollViewer>
-                            </Border>
-                        </Popup>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource TextMutedBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                            <Setter TargetName="Frame" Property="BorderThickness" Value="2" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Frame" Property="Background" Value="{StaticResource AppBackgroundBrush}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <Style x:Key="StandardComboBox" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxInput}" />
@@ -470,6 +415,7 @@
                             <Setter TargetName="Frame" Property="Background" Value="{StaticResource AppBackgroundBrush}" />
                             <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
                             <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                            <Setter Property="Opacity" Value="0.45" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -486,13 +432,14 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="10,7" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Frame" Background="Transparent" BorderThickness="0" CornerRadius="{StaticResource ControlCornerRadius}"
+                    <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderThickness="0" CornerRadius="{StaticResource ControlCornerRadius}"
                             Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -514,6 +461,70 @@
     </Style>
 
     <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource GhostButton}" />
+
+    <!-- Recent-location chips: clickable pills that fill a field. -->
+    <Style x:Key="RecentChip" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextLabelBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource InterFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="9,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="13" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="Background" Value="{StaticResource AccentTintBrush}" />
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource AccentTintTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Primary action with a subtle one-pixel lift and shadow on hover. -->
+    <Style x:Key="LiftedPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform Y="0" />
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="-1" />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect Color="#F97316" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.22" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Effect" Value="{x:Null}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 
     <Style x:Key="DangerButton" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
@@ -593,6 +604,7 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{StaticResource NeutralChipTextBrush}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
     <Style x:Key="ChipTextSuccess" TargetType="TextBlock" BasedOn="{StaticResource ChipTextNeutral}">

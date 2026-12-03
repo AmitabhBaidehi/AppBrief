@@ -91,6 +91,28 @@ public class DocumentEnginePhase1Tests
     }
 
     [Test]
+    public async Task MarkdownWriter_KeepsClassifiedStatements()
+    {
+        var date = new DateTimeOffset(2026, 11, 23, 10, 0, 0, TimeSpan.Zero);
+        var meta = new DocumentMetadata("High-Level Design", "AppBrief Test Suite", "DOC-11", "1.0", date);
+        var doc = new DocumentModel(meta, new List<DocumentSection>
+        {
+            new("Architecture overview", new List<DocumentElement>
+            {
+                new ClassifiedParagraphElement("The web project targets .NET Framework 4.8.", "EvidenceBased")
+            })
+        });
+
+        using var ms = new MemoryStream();
+        await MarkdownDocumentWriter.WriteAsync(doc, ms);
+
+        var md = Encoding.UTF8.GetString(ms.ToArray());
+        Assert.That(md, Does.Contain("The web project targets .NET Framework 4.8."),
+            "AI-written statements must survive the Markdown export, not only the DOCX export");
+        Assert.That(md, Does.Contain("EvidenceBased"));
+    }
+
+    [Test]
     public async Task MarkdownWriter_Is100PercentDeterministic()
     {
         var date = new DateTimeOffset(2026, 11, 23, 10, 0, 0, TimeSpan.Zero);

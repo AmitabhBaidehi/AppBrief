@@ -100,7 +100,10 @@ public sealed class D01ThinSliceEndToEndTests
             Assert.That(outcome, Is.Not.Null);
             Assert.That(outcome!.Produced.Select(item => item.DocumentNumber), Is.EqualTo(SelectedD03D05.OrderBy(item => item)));
             Assert.That(outcome.Failed, Is.Empty);
-            Assert.That(provider.Calls, Is.EqualTo(16));
+            var narrativeSectionCount = outcome.Produced.Sum(artifact =>
+                RecoveryAiDocumentPlans.ForDocument(artifact.DocumentNumber).Count(plan => plan.Mode == SectionRenderMode.Narrative));
+            Assert.That(provider.Calls, Is.EqualTo(narrativeSectionCount));
+            Assert.That(narrativeSectionCount, Is.EqualTo(10));
             foreach (var item in provider.PromptTokenEstimates.OrderBy(item => item.SectionId, StringComparer.Ordinal))
                 await TestContext.Out.WriteLineAsync($"{profileId} {item.SectionId}: {item.Tokens}/{tokenBudget} estimated tokens").ConfigureAwait(false);
             Assert.That(provider.PromptTokenEstimates.All(item => item.Tokens <= tokenBudget), Is.True);

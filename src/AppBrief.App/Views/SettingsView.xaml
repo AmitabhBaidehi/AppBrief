@@ -330,10 +330,91 @@
                                       Height="36" Margin="0,4,0,0" SelectionChanged="OnSettingChanged"
                                       PreviewMouseLeftButtonUp="OnModelComboClick"
                                       AutomationProperties.Name="Model" />
-                            <TextBlock Text="Connect to load models, or type a model name to search."
-                                       Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Refresh models" Style="{StaticResource SecondaryButton}" Height="30"
+                                        Command="{Binding Inputs.RefreshModelsCommand}"
+                                        IsEnabled="{Binding Inputs.CanTestProvider}"
+                                        AutomationProperties.Name="Refresh model list" />
+                                <Button Content="Model status" Style="{StaticResource SecondaryButton}" Height="30" Margin="8,0,0,0"
+                                        Command="{Binding Inputs.CheckModelStatusCommand}"
+                                        IsEnabled="{Binding Inputs.CanTestProvider}"
+                                        AutomationProperties.Name="Check model status" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Inputs.ModelsUpdatedText}" Style="{StaticResource HelperText}"
+                                       TextWrapping="Wrap" Margin="0,6,0,0"
+                                       AutomationProperties.Name="Model list freshness" />
+                            <TextBlock Text="{Binding Inputs.FailoverChainText}" Style="{StaticResource HelperText}"
+                                       TextWrapping="Wrap" Margin="0,4,0,0"
+                                       AutomationProperties.Name="Failover order" />
                             <TextBlock Text="Enter a model name" Style="{StaticResource HelperText}" Margin="0,4,0,0"
                                        Visibility="{Binding Inputs.IsModelRequired, Converter={StaticResource BooleanToVisibility}}" />
+
+                            <Border Background="{StaticResource AppBackgroundBrush}" CornerRadius="10" Padding="10"
+                                    Margin="0,8,0,0"
+                                    Visibility="{Binding Inputs.HasModelStatus, Converter={StaticResource BooleanToVisibility}}"
+                                    AutomationProperties.Name="Model status list">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Inputs.ModelStatusSummary}" FontSize="11.5" FontWeight="SemiBold"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                    <ItemsControl ItemsSource="{Binding Inputs.ModelStatusRows}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding ModelId}" FontSize="11.5" FontWeight="SemiBold"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource HelperText}"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" CornerRadius="8" Padding="7,2" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{StaticResource NeutralChipBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource SuccessChipBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsCoolingDown}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource WarningChipBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding Status}" FontSize="10.5" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsCoolingDown}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsRetired}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                    <Button Grid.Column="2" Content="Use" Style="{StaticResource SecondaryButton}" Height="26"
+                                                            Padding="10,0" Margin="8,0,0,0" IsEnabled="{Binding CanUse}"
+                                                            Command="{Binding DataContext.Inputs.UseModelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding ModelId}"
+                                                            AutomationProperties.Name="Use this model" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
 

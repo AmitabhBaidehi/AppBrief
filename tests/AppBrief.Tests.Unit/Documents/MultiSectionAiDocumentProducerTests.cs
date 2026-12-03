@@ -65,6 +65,22 @@ public sealed class MultiSectionAiDocumentProducerTests
     }
 
     [Test]
+    public async Task EvidenceGapStatements_ArePrintedOncePerSection()
+    {
+        var root = NewRoot();
+        await using var store = await CreateStoreAsync(Path.Combine(root, "facts.db"));
+        await SaveFactsAsync(store);
+        var provider = new GapStatementProvider();
+        var producer = CreateProducer(11, store, root, provider);
+        var path = (await producer.ProduceAsync(Path.Combine(root, "gap"), CancellationToken.None))[0];
+
+        var text = ReadDocxText(path);
+        var occurrences = text.Split("Not found in analysed inputs").Length - 1;
+        Assert.That(occurrences, Is.EqualTo(RecoveryAiDocumentPlans.ForDocument(11).Count),
+            "A section whose model statements only say evidence is missing prints that line once, not once per statement");
+    }
+
+    [Test]
     public async Task ProviderFailure_FallsBackOnlyForTheFailingSection()
     {
         var root = NewRoot();
@@ -112,7 +128,7 @@ public sealed class MultiSectionAiDocumentProducerTests
         Assert.That(Directory.Exists(output) && Directory.GetFiles(output, "*.docx").Length > 0, Is.False);
     }
 
-    private static MultiSectionAiDocumentProducer CreateProducer(int number, SqliteFactStore store, string root, SectionProvider provider) =>
+    private static MultiSectionAiDocumentProducer CreateProducer(int number, SqliteFactStore store, string root, ITextGenerationProvider provider) =>
         new(number, store, "Synthetic", "project-test", root, Runtime(provider));
 
     private static string NewRoot()
@@ -150,7 +166,7 @@ public sealed class MultiSectionAiDocumentProducerTests
         }
     }
 
-    private static ProviderRuntime Runtime(SectionProvider provider) => new(provider,
+    private static ProviderRuntime Runtime(ITextGenerationProvider provider) => new(provider,
         new ProviderStatus(ProcessingMode.LocalOnly, DataClassification.Synthetic, "mock", "section-mock", 4000));
 
     private static string ReadDocxText(string path)
@@ -162,6 +178,24 @@ public sealed class MultiSectionAiDocumentProducerTests
     private sealed class NoopProgressReporter : IRunProgressReporter
     {
         public void ReportProgress(RunProgressSnapshot snapshot) => _ = snapshot;
+    }
+
+    private sealed class GapStatementProvider : ITextGenerationProvider
+    {
+        public ProviderCapabilities GetCapabilities() => new(false, true, true, 8000, 1400, "mock", "section-mock");
+
+        public Task<GenerationResult> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var marker = "Bundle: ";
+            using var json = System.Text.Json.JsonDocument.Parse(request.Prompt[(request.Prompt.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]);
+            var bundleId = json.RootElement.GetProperty("bundleId").GetString()!;
+            var statements = Enumerable.Range(1, 3)
+                .Select(index => new AISectionStatement($"ST-{index}", "Not found in analysed inputs", "Unknown", Array.Empty<string>(), Array.Empty<string>(), 0.4, false))
+                .ToList();
+            var output = new AISectionOutput(bundleId, request.SectionId, request.SectionId, statements, Array.Empty<string>(), Array.Empty<string>());
+            return Task.FromResult(new GenerationResult(true, ContractJsonSerializer.Serialize(output), null, null, 10, 10, TimeSpan.FromSeconds(1), "mock", "section-mock"));
+        }
     }
 
     private sealed class SectionProvider(string? fakeSection = null, string? failedSection = null, CancellationTokenSource? cancelAfterCall = null) : ITextGenerationProvider

@@ -55,6 +55,13 @@ public static class MarkdownDocumentWriter
                         await writer.WriteLineAsync().ConfigureAwait(false);
                         break;
 
+                    case ClassifiedParagraphElement classified:
+                        // Classified paragraphs do not derive from ParagraphElement; without this case every
+                        // AI-written statement was silently dropped from the Markdown export.
+                        await writer.WriteLineAsync($"**[{EscapeMarkdown(classified.Classification)}]** {EscapeMarkdown(classified.Text)}").ConfigureAwait(false);
+                        await writer.WriteLineAsync().ConfigureAwait(false);
+                        break;
+
                     case ParagraphElement p:
                         var labelText = FormatConfidence(p.Confidence);
                         if (!string.IsNullOrEmpty(labelText))
@@ -118,9 +125,30 @@ public static class MarkdownDocumentWriter
                         if (!string.IsNullOrWhiteSpace(image.Caption))
                         {
                             await writer.WriteLineAsync($"*{EscapeMarkdown(image.Caption)}*").ConfigureAwait(false);
+                            await writer.WriteLineAsync().ConfigureAwait(false);
                         }
-                        var imageData = Convert.ToBase64String(Encoding.UTF8.GetBytes(image.Artifact.Svg));
-                        await writer.WriteLineAsync($"<img alt=\"{EscapeHtml(image.Artifact.AltText)}\" src=\"data:image/svg+xml;base64,{imageData}\" />").ConfigureAwait(false);
+                        if (!string.IsNullOrWhiteSpace(image.MermaidCode))
+                        {
+                            await writer.WriteLineAsync("```mermaid").ConfigureAwait(false);
+                            await writer.WriteLineAsync(image.MermaidCode.TrimEnd()).ConfigureAwait(false);
+                            await writer.WriteLineAsync("```").ConfigureAwait(false);
+                        }
+                        else
+                        {
+                            await writer.WriteLineAsync($"> Diagram: {EscapeMarkdown(image.Artifact.AltText)}").ConfigureAwait(false);
+                        }
+                        await writer.WriteLineAsync().ConfigureAwait(false);
+                        break;
+
+                    case MermaidDiagramElement mermaid:
+                        if (!string.IsNullOrWhiteSpace(mermaid.Caption))
+                        {
+                            await writer.WriteLineAsync($"*{EscapeMarkdown(mermaid.Caption)}*").ConfigureAwait(false);
+                            await writer.WriteLineAsync().ConfigureAwait(false);
+                        }
+                        await writer.WriteLineAsync("```mermaid").ConfigureAwait(false);
+                        await writer.WriteLineAsync(mermaid.MermaidCode.TrimEnd()).ConfigureAwait(false);
+                        await writer.WriteLineAsync("```").ConfigureAwait(false);
                         await writer.WriteLineAsync().ConfigureAwait(false);
                         break;
                 }

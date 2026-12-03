@@ -3,223 +3,330 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:AppBrief.App.ViewModels"
+             xmlns:controls="clr-namespace:AppBrief.App.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              d:DataContext="{d:DesignInstance Type=vm:AnalysisPlanViewModel}"
              mc:Ignorable="d"
              FontFamily="{StaticResource InterFont}"
              AutomationProperties.Name="Analysis plan screen">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
-        <StackPanel MaxWidth="1200" Margin="0,2,0,0">
+    <UserControl.Resources>
+        <Style x:Key="PlanField" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style x:Key="PlanFilter" TargetType="RadioButton" BasedOn="{StaticResource SegmentedControl}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="9,5" />
+        </Style>
+        <Style x:Key="PlanStatusText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource NeutralChipTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsReady}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding NeedsInput}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
 
-            <Border Style="{StaticResource CardStyle}">
-                <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyText}" AutomationProperties.Name="Plan summary" />
-            </Border>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="What was found" Style="{StaticResource CardTitleText}" Margin="0,0,0,14" />
-                    <ItemsControl ItemsSource="{Binding Stats}" AutomationProperties.Name="Summary of inputs">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="4" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:PlanStatItem}">
-                                <Border Background="{StaticResource AppBackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
-                                        BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,10,0">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Value}" Style="{StaticResource StatValueText}" />
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource StatLabelText}" Margin="0,2,0,0" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+            <StackPanel MaxWidth="1200" Margin="0,2,0,0">
 
-            <!-- Documents -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="{Binding DocumentsTitle}" Style="{StaticResource CardTitleText}" Margin="0,0,0,12" />
-
-                    <Grid Margin="0,0,0,4">
+                <!-- Readiness banner -->
+                <Border CornerRadius="10" BorderThickness="1" Padding="14,12" Margin="0,0,0,12">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource WarningChipBrush}" />
+                            <Setter Property="BorderBrush" Value="{StaticResource AttentionBorderBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasUsableInput}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource SuccessChipBrush}" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource SuccessStripBorderBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="88" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="130" />
-                            <ColumnDefinition Width="160" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Include / #" Style="{StaticResource LabelText}" />
-                        <TextBlock Grid.Column="1" Text="Document" Style="{StaticResource LabelText}" />
-                        <TextBlock Grid.Column="2" Text="Pack" Style="{StaticResource LabelText}" />
-                        <TextBlock Grid.Column="3" Text="Built from" Style="{StaticResource LabelText}" />
-                        <TextBlock Grid.Column="4" Text="Status" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
-                    </Grid>
-
-                    <ItemsControl ItemsSource="{Binding Documents}" AutomationProperties.Name="Planned documents">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:PlanDocumentRow}">
-                                <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,9">
-                                    <Grid x:Name="Row">
-                                        <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="88" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="130" />
-                                            <ColumnDefinition Width="160" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                      IsEnabled="{Binding IsSelectable}"
-                                                      AutomationProperties.Name="{Binding SelectionLabel}"
-                                                      ToolTip="Only documents supported by the current inputs can be selected." />
-                                            <TextBlock Text="{Binding Number}" Style="{StaticResource HelperText}" VerticalAlignment="Center" Margin="6,0,0,0" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                                            <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" />
-                                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0"
-                                                        Visibility="{Binding UsesSupplied, Converter={StaticResource BooleanToVisibility}}">
-                                                <Border Style="{StaticResource ChipInfo}">
-                                                    <TextBlock Text="Uses your documents - later" Style="{StaticResource ChipTextInfo}" />
-                                                </Border>
-                                            </StackPanel>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="2" Text="{Binding Pack}" Style="{StaticResource HelperText}"
-                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <TextBlock Grid.Column="3" Text="{Binding BuiltFrom}" Style="{StaticResource HelperText}"
-                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" />
-
-                                        <Border Grid.Column="4" x:Name="StatusChip" Style="{StaticResource ChipNeutral}" Margin="12,0,0,0">
-                                            <TextBlock x:Name="StatusText" Text="{Binding Status}" Style="{StaticResource ChipTextNeutral}" />
-                                        </Border>
-                                    </Grid>
-                                </Border>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding WillBeProduced}" Value="True">
-                                        <Setter TargetName="StatusChip" Property="Style" Value="{StaticResource ChipSuccess}" />
-                                        <Setter TargetName="StatusText" Property="Style" Value="{StaticResource ChipTextSuccess}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding NeedsInput}" Value="True">
-                                        <Setter TargetName="StatusChip" Property="Style" Value="{StaticResource ChipWarning}" />
-                                        <Setter TargetName="StatusText" Property="Style" Value="{StaticResource ChipTextWarning}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsLater}" Value="True">
-                                        <Setter TargetName="Row" Property="Opacity" Value="0.65" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <!-- Diagrams -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="Diagrams" Style="{StaticResource CardTitleText}" Margin="0,0,0,12" />
-
-                    <ItemsControl ItemsSource="{Binding Diagrams}" AutomationProperties.Name="Planned diagrams">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:PlanDiagramRow}">
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
-                                    <Border Grid.Column="1" Style="{StaticResource ChipNeutral}">
-                                        <TextBlock Text="{Binding Status}" Style="{StaticResource ChipTextNeutral}" />
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <TextBlock Text="{Binding DiagramsNote}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
-                </StackPanel>
-            </Border>
-
-            <!-- Ready to run -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <TextBlock Text="Ready to run" Style="{StaticResource CardTitleText}" Margin="0,0,0,12" />
-
-                    <ItemsControl ItemsSource="{Binding Checklist}" AutomationProperties.Name="Readiness checklist">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:PlanChecklistItem}">
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <ui:SymbolIcon x:Name="CheckIcon" Symbol="Circle24" FontSize="13" Margin="0,0,8,0"
-                                                   VerticalAlignment="Top" Foreground="{StaticResource TextMutedBrush}" />
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource BodyText}" />
-                                        <TextBlock Text="{Binding Hint}" Style="{StaticResource HelperText}" Margin="0,2,0,0"
-                                                   Visibility="{Binding IsDone, Converter={StaticResource InverseBooleanToVisibility}}" />
-                                    </StackPanel>
-                                    <Border Grid.Column="2" x:Name="CheckChip" Style="{StaticResource ChipNeutral}">
-                                        <TextBlock x:Name="CheckText" Text="To do" Style="{StaticResource ChipTextNeutral}" />
-                                    </Border>
-                                </Grid>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsDone}" Value="True">
-                                        <Setter TargetName="CheckIcon" Property="Symbol" Value="Checkmark24" />
-                                        <Setter TargetName="CheckIcon" Property="Foreground" Value="{StaticResource SuccessChipTextBrush}" />
-                                        <Setter TargetName="CheckChip" Property="Style" Value="{StaticResource ChipSuccess}" />
-                                        <Setter TargetName="CheckText" Property="Style" Value="{StaticResource ChipTextSuccess}" />
-                                        <Setter TargetName="CheckText" Property="Text" Value="Done" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <Border Style="{StaticResource InlineMessage}" Margin="0,8,0,0"
-                            Visibility="{Binding HasSuppliedNote, Converter={StaticResource BooleanToVisibility}}">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="Info24" FontSize="13" Foreground="{StaticResource InfoChipTextBrush}"
-                                           Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding SuppliedNote}" Style="{StaticResource HelperText}" />
+                        <ui:SymbolIcon Symbol="ErrorCircle24" FontSize="16" Margin="0,1,10,0" VerticalAlignment="Top"
+                                       Foreground="{StaticResource WarningTextBrush}"
+                                       Visibility="{Binding HasUsableInput, Converter={StaticResource InverseBooleanToVisibility}}" />
+                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="16" Margin="0,1,10,0" VerticalAlignment="Top"
+                                       Foreground="{StaticResource SuccessChipTextBrush}"
+                                       Visibility="{Binding HasUsableInput, Converter={StaticResource BooleanToVisibility}}" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding ReadinessTitle}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextBrush}" AutomationProperties.Name="Readiness" />
+                            <TextBlock Text="{Binding ReadinessMessage}" Style="{StaticResource HelperText}" Margin="0,2,0,0" />
                         </StackPanel>
-                    </Border>
+                        <Button Grid.Column="2" Content="← Back to Inputs" Style="{StaticResource SecondaryButton}"
+                                Height="30" Padding="12,0" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding BackToInputsCommand}"
+                                Visibility="{Binding HasUsableInput, Converter={StaticResource InverseBooleanToVisibility}}"
+                                AutomationProperties.Name="Back to Inputs" />
+                    </Grid>
+                </Border>
 
-                    <Border Style="{StaticResource InlineMessage}" Margin="0,12,0,0"
-                            Visibility="{Binding HasIssues, Converter={StaticResource BooleanToVisibility}}">
-                        <ItemsControl ItemsSource="{Binding Issues}" AutomationProperties.Name="What is still needed">
+                <!-- What was found -->
+                <TextBlock Text="What was found" Style="{StaticResource CardTitleText}" Margin="2,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Stats}" Margin="0,0,0,4">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthToKpis}, FallbackValue=4}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:PlanStatItem}">
+                            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,8,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource AccentTintBrush}"
+                                            VerticalAlignment="Top" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Value}" Style="{StaticResource StatValueText}" FontSize="24" />
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource StatLabelText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Documents plan -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,8,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Documents" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource ChipInfo}" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DocumentSummary}" Style="{StaticResource ChipTextInfo}"
+                                               AutomationProperties.Name="Document summary" />
+                                </Border>
+                            </StackPanel>
+                            <Button Content="Select all ready" Style="{StaticResource SecondaryButton}" Height="30"
+                                    Padding="12,0" HorizontalAlignment="Right"
+                                    Command="{Binding SelectAllReadyCommand}"
+                                    AutomationProperties.Name="Select all ready documents" />
+                        </Grid>
+
+                        <WrapPanel Margin="0,12,0,4">
+                            <TextBox Width="230" Style="{StaticResource PlanField}"
+                                     controls:InputHint.Text="Search documents"
+                                     Text="{Binding DocumentSearch, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Search documents" />
+                            <Border Background="{StaticResource NeutralChipBrush}" CornerRadius="8" Padding="3" Margin="10,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Content="All" GroupName="PlanFilter" Style="{StaticResource PlanFilter}"
+                                                 IsChecked="{Binding IsAllFilter, Mode=TwoWay}" />
+                                    <RadioButton Content="Ready" GroupName="PlanFilter" Style="{StaticResource PlanFilter}"
+                                                 IsChecked="{Binding IsReadyFilter, Mode=TwoWay}" />
+                                    <RadioButton Content="Needs Input" GroupName="PlanFilter" Style="{StaticResource PlanFilter}"
+                                                 IsChecked="{Binding IsNeedsInputFilter, Mode=TwoWay}" />
+                                    <RadioButton Content="Later Release" GroupName="PlanFilter" Style="{StaticResource PlanFilter}"
+                                                 IsChecked="{Binding IsLaterFilter, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+
+                        <!-- Table header (wide) -->
+                        <Grid Margin="0,10,0,4"
+                              Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthToLayoutVisibility}, FallbackValue=Visible}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="38" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="140" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="#" Style="{StaticResource LabelText}" />
+                            <TextBlock Grid.Column="1" Text="Document name" Style="{StaticResource LabelText}" />
+                            <TextBlock Grid.Column="2" Text="Pack" Style="{StaticResource LabelText}" Margin="10,0,0,0" />
+                            <TextBlock Grid.Column="3" Text="Built from" Style="{StaticResource LabelText}" Margin="10,0,0,0" />
+                            <TextBlock Grid.Column="4" Text="Status" Style="{StaticResource LabelText}" Margin="10,0,0,0" />
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding VisibleDocuments}" AutomationProperties.Name="Planned documents">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:ValidationIssue}">
-                                    <TextBlock Text="{Binding Hint}" Style="{StaticResource HelperText}" Margin="0,0,0,4" />
+                                <DataTemplate DataType="{x:Type vm:PlanDocumentRow}">
+                                    <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1"
+                                            Padding="0,8" Cursor="Hand" MouseLeftButtonUp="OnDocumentRowClick">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource AppBackgroundBrush}" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsSelectable}" Value="False">
+                                                        <Setter Property="Opacity" Value="0.72" />
+                                                        <Setter Property="ToolTip" Value="This document has no generator in this release." />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <!-- Wide table row -->
+                                            <Grid>
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthAtLeast}}"
+                                                                         Value="False">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="130" />
+                                                    <ColumnDefinition Width="150" />
+                                                    <ColumnDefinition Width="140" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False"
+                                                              AutomationProperties.Name="{Binding SelectionLabel}" />
+                                                    <TextBlock Text="{Binding Number}" Style="{StaticResource HelperText}"
+                                                               Margin="4,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" />
+                                                    <Border Style="{StaticResource ChipInfo}" HorizontalAlignment="Left" Margin="0,3,0,0"
+                                                            Visibility="{Binding UsesSupplied, Converter={StaticResource BooleanToVisibility}}">
+                                                        <TextBlock Text="Uses your documents · later" FontSize="11" Foreground="{StaticResource InfoChipTextBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <Border Grid.Column="2" Style="{StaticResource ChipNeutral}" VerticalAlignment="Center" Margin="10,0,0,0" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Pack}" FontSize="11" Foreground="{StaticResource TextLabelBrush}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </Border>
+                                                <TextBlock Grid.Column="3" Text="{Binding BuiltFrom}" Style="{StaticResource HelperText}"
+                                                           Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <Border Grid.Column="4" CornerRadius="10" Padding="9,3" Margin="10,0,0,0"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                        MouseLeftButtonUp="OnStatusBadgeClick" Cursor="Hand">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource NeutralChipBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsReady}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource SuccessChipBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding NeedsInput}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource WarningChipBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding StatusLabel}" Style="{StaticResource PlanStatusText}" />
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Stacked card row (narrow) -->
+                                            <StackPanel>
+                                                <StackPanel.Style>
+                                                    <Style TargetType="StackPanel">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthAtLeast}}"
+                                                                         Value="False">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Style>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False"
+                                                              VerticalAlignment="Top" Margin="0,2,6,0" />
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" FontWeight="SemiBold"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <WrapPanel Margin="24,6,0,0">
+                                                    <Border Style="{StaticResource ChipNeutral}" Margin="0,0,6,4">
+                                                        <TextBlock Text="{Binding Pack}" FontSize="11" Foreground="{StaticResource TextLabelBrush}" />
+                                                    </Border>
+                                                    <Border CornerRadius="10" Padding="9,3" Margin="0,0,6,4">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{StaticResource NeutralChipBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsReady}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource SuccessChipBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding NeedsInput}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource WarningChipBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding StatusLabel}" Style="{StaticResource PlanStatusText}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding BuiltFrom}" Style="{StaticResource HelperText}" Margin="0,4,0,0" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Sticky action bar -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                Padding="0,12,0,0" Margin="0,4,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectedDocumentCount}" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text=" documents selected" Style="{StaticResource HelperText}" Margin="4,0,10,0" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource ChipNeutral}">
+                        <TextBlock Text="{Binding EstimatedRunTimeText}" Style="{StaticResource ChipTextNeutral}" />
                     </Border>
-
-                    <Grid Margin="0,16,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button Content="Run analysis" Style="{StaticResource PrimaryButton}"
-                                Command="{Binding RunCommand}"
-                                AutomationProperties.Name="Run the analysis" />
-                        <Button Grid.Column="1" Content="Back to inputs" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0"
-                                Command="{Binding BackToInputsCommand}"
-                                AutomationProperties.Name="Back to the inputs screen" />
-                        <TextBlock Grid.Column="2" Text="{Binding RunMessage}" Style="{StaticResource HelperText}"
-                                   Margin="16,0,0,0" VerticalAlignment="Center" />
-                    </Grid>
                 </StackPanel>
-            </Border>
-
-        </StackPanel>
-    </ScrollViewer>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="← Back to Inputs" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding BackToInputsCommand}" Margin="0,0,10,0"
+                            AutomationProperties.Name="Back to Inputs" />
+                    <Button Content="Start Live Run →" Style="{StaticResource LiftedPrimaryButton}"
+                            Command="{Binding RunCommand}"
+                            AutomationProperties.Name="Start the live run" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

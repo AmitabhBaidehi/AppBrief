@@ -177,7 +177,7 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
     {
         new MicroStageRow(1, "Scanning Code"),
         new MicroStageRow(2, "Inspecting Database"),
-        new MicroStageRow(3, "Building Architecture Graph"),
+        new MicroStageRow(3, "Architecture & Diagrams"),
         new MicroStageRow(4, "Generating Documents")
     };
 
@@ -317,6 +317,19 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
 
     [ObservableProperty]
     private string _activeAiModelText = "Deterministic";
+
+    [ObservableProperty]
+    private string _diagramStatusText = string.Empty;
+
+    [ObservableProperty]
+    private bool _isDrawingDiagrams;
+
+    /// <summary>Gets a value indicating whether the diagram step should be shown in the header.</summary>
+    public bool HasDiagramStatus => IsDrawingDiagrams && !string.IsNullOrWhiteSpace(DiagramStatusText);
+
+    partial void OnDiagramStatusTextChanged(string value) => OnPropertyChanged(nameof(HasDiagramStatus));
+
+    partial void OnIsDrawingDiagramsChanged(bool value) => OnPropertyChanged(nameof(HasDiagramStatus));
 
     /// <summary>Gets the number of UI batches applied.</summary>
     public long UiUpdates => Interlocked.Read(ref _uiUpdates);
@@ -658,6 +671,8 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         }
 
         FinishQueue();
+        IsDrawingDiagrams = false;
+        DiagramStatusText = string.Empty;
         UpdateMicroStages();
         OverallProgress = 100;
         ProgressText = "100%";
@@ -692,6 +707,14 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
                 if (parts.Length == 3)
                 {
                     AddLog("AI Router", LiveLogSeverity.Warning, $"{parts[0]}/{parts[1]} failed ({parts[2]}); switching to next available model/provider.");
+                }
+            }
+            else if (msg.StartsWith("SUCCESS:", StringComparison.Ordinal))
+            {
+                var parts = msg["SUCCESS:".Length..].Split('|', 2);
+                if (parts.Length == 2)
+                {
+                    ActiveAiModelText = $"AI: {parts[0]} · {parts[1]} answered";
                 }
             }
             return;
@@ -747,6 +770,27 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             CompletionMessage = row.CurrentItem;
         }
+
+        // Diagrams are drawn inside the document producers as well as in their own stage: name that work
+        // instead of leaving the header on the document title.
+        var diagramStep = string.Equals(snapshot.StageName, DiagramWritingStage.StageName, StringComparison.Ordinal)
+            || (row.CurrentItem?.Contains("diagram", StringComparison.OrdinalIgnoreCase) ?? false);
+        if (diagramStep)
+        {
+            IsDrawingDiagrams = true;
+            DiagramStatusText = string.IsNullOrWhiteSpace(row.CurrentItem) ? "Drawing diagrams" : row.CurrentItem;
+            _mascot.SetState(MascotState.Generating, DiagramStatusText);
+            if (itemChanged)
+            {
+                AddLog("Diagrams", LiveLogSeverity.Info, DiagramStatusText);
+            }
+        }
+        else
+        {
+            IsDrawingDiagrams = false;
+            DiagramStatusText = string.Empty;
+        }
+
         if (itemChanged && string.Equals(snapshot.StageName, DocumentWritingStage.StageName, StringComparison.Ordinal))
         {
             MarkActiveAiQueueRow(snapshot.CurrentItem!);
@@ -825,6 +869,12 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
     {
         foreach (var phase in MicroStages)
         {
+            if (phase.Number == 3 && IsDrawingDiagrams)
+            {
+                phase.State = "Running";
+                continue;
+            }
+
             var matches = Stages.Where(row => phase.Number switch
             {
                 1 => row.Name.Contains("code", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("scan", StringComparison.OrdinalIgnoreCase) || row.Name.Contains("inventory", StringComparison.OrdinalIgnoreCase),
@@ -883,6 +933,8 @@ public sealed partial class LiveRunViewModel : ObservableObject, IRunProgressRep
         {
             phase.State = "Queued";
         }
+        IsDrawingDiagrams = false;
+        DiagramStatusText = string.Empty;
         _rowsByStage.Clear();
         _rowsByStep.Clear();
         _stageProgress.Clear();

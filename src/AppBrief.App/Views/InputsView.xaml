@@ -12,8 +12,8 @@
              AutomationProperties.Name="Inputs screen">
     <UserControl.Resources>
         <Style x:Key="InputCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
-            <Setter Property="Padding" Value="14" />
-            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
         <Style x:Key="InputFieldStyle" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
             <Setter Property="Height" Value="34" />
@@ -31,7 +31,7 @@
             <Setter Property="Padding" Value="8,0" />
         </Style>
         <Style x:Key="InputPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-            <Setter Property="Height" Value="36" />
+            <Setter Property="Height" Value="34" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="14,0" />
         </Style>
@@ -40,122 +40,111 @@
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="12,0" />
         </Style>
-        <Style x:Key="InputStatValueText" TargetType="TextBlock" BasedOn="{StaticResource StatValueText}">
-            <Setter Property="FontSize" Value="22" />
+        <Style x:Key="SuppliedTypeCombo" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxInput}">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="7,0" />
+            <Setter Property="Width" Value="142" />
         </Style>
     </UserControl.Resources>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
             <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch">
 
-                <!-- Project -->
+                <!-- 1. Project -->
                 <Border Style="{StaticResource InputCardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
+                    <StackPanel>
                         <Grid>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Project" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
-                                <Border Style="{StaticResource ChipSuccess}" Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Read-only safe" Style="{StaticResource ChipTextSuccess}" />
-                                </Border>
-                            </StackPanel>
-                            <Button Content="Open existing project…" Style="{StaticResource LinkButton}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Command="{Binding OpenProjectCommand}"
-                                    AutomationProperties.Name="Open an existing project" />
+                            <TextBlock Text="Project" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
                         </Grid>
 
-                        <Grid Grid.Row="1" Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="16" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
+                        <UniformGrid Margin="0,10,0,0"
+                                     Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthToColumns}, ConverterParameter=768, FallbackValue=2}">
+                            <StackPanel Margin="0,0,10,0">
                                 <TextBlock Text="Project name" Style="{StaticResource LabelText}" />
                                 <TextBox Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="Contoso portal"
                                          AutomationProperties.Name="Project name" />
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
+                            <StackPanel Margin="0,0,0,0">
                                 <TextBlock Text="Client or application label (optional)" Style="{StaticResource LabelText}" />
                                 <TextBox Text="{Binding ClientLabel, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="Contoso"
                                          AutomationProperties.Name="Client or application label" />
                             </StackPanel>
-                        </Grid>
+                        </UniformGrid>
 
-                        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                        <StackPanel Margin="0,10,0,0">
                             <TextBlock Text="Where to save the results" Style="{StaticResource LabelText}" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox Text="{Binding WorkspaceFolder, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource InputFieldStyle}"
                                          controls:InputHint.Text="Choose a folder for the results"
                                          AutomationProperties.Name="Where to save the results" />
-                                <ComboBox Grid.Column="1" Width="180" Margin="8,0,0,0"
-                                          ItemsSource="{Binding RecentProjectFolders}"
-                                          SelectedItem="{Binding WorkspaceFolder, Mode=TwoWay}"
-                                          Style="{StaticResource InputComboStyle}"
-                                          Visibility="{Binding HasRecentProjectFolders, Converter={StaticResource BooleanToVisibility}}"
-                                          AutomationProperties.Name="Recent project folders" />
-                                <Button Grid.Column="2" Content="Change" Margin="8,0,0,0"
+                                <Button Grid.Column="1" Margin="8,0,0,0" Width="36" Padding="0"
                                         Style="{StaticResource InputSecondaryButtonStyle}"
                                         Command="{Binding ChangeResultsFolderCommand}"
-                                        AutomationProperties.Name="Change the results folder" />
+                                        ToolTip="Change the results folder"
+                                        AutomationProperties.Name="Change the results folder">
+                                    <ui:SymbolIcon Symbol="FolderOpen16" FontSize="15" />
+                                </Button>
                             </Grid>
                         </StackPanel>
 
-                        <Grid Grid.Row="3" Margin="0,8,0,0">
-                            <Button Content="Create project" Style="{StaticResource InputPrimaryButtonStyle}"
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource InputPrimaryButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{Binding CreateProjectCommand}"
                                     Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}"
-                                    AutomationProperties.Name="Create project" />
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
-                                        Visibility="{Binding HasProject, Converter={StaticResource BooleanToVisibility}}">
-                                <Border Style="{StaticResource ChipReady}">
+                                    AutomationProperties.Name="Create project">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="FolderAdd16" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Create project" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ProjectStatusText}" Style="{StaticResource HelperText}"
+                                           MaxWidth="460" TextAlignment="Right" VerticalAlignment="Center"
+                                           Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}" />
+                                <Border Style="{StaticResource ChipSuccess}"
+                                        Visibility="{Binding HasProject, Converter={StaticResource BooleanToVisibility}}"
+                                        ToolTip="{Binding ProjectStatusText}" AutomationProperties.Name="Project active">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource GreenBrush}" />
-                                        <TextBlock Text="{Binding AutoSaveText}" FontSize="11" FontWeight="SemiBold" />
+                                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource SuccessChipTextBrush}" />
+                                        <TextBlock Text="Project active" Style="{StaticResource ChipTextSuccess}" />
                                     </StackPanel>
                                 </Border>
+                                <TextBlock Text="{Binding AutoSaveText}" Style="{StaticResource HelperText}" Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding HasProject, Converter={StaticResource BooleanToVisibility}}" />
                             </StackPanel>
-                            <TextBlock Text="{Binding ProjectStatusText}" Style="{StaticResource HelperText}"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="420" TextAlignment="Right" />
                         </Grid>
-                    </Grid>
+                    </StackPanel>
                 </Border>
 
-                <!-- Source code and database, side by side when the window is wide -->
+                <!-- 2. Source code and database -->
                 <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthToColumns}, FallbackValue=2}">
 
-                    <Border Style="{StaticResource InputCardStyle}" Margin="0,0,6,10">
+                    <Border Style="{StaticResource InputCardStyle}" Margin="0,0,6,12">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="Source code" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
                                 <Border Style="{StaticResource ChipReady}" HorizontalAlignment="Right"
                                         Visibility="{Binding HasScanResults, Converter={StaticResource BooleanToVisibility}}">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource GreenBrush}" />
-                                        <TextBlock Text="Ready" FontSize="11" FontWeight="SemiBold" />
+                                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource SuccessChipTextBrush}" />
+                                        <TextBlock Text="Ready" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SuccessChipTextBrush}" />
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -178,116 +167,229 @@
                             <TextBlock Text="Read only. Picking a folder starts the scan."
                                        Style="{StaticResource HelperText}" Margin="0,4,0,0" />
 
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button x:Name="RecentSourceButton" Content="Recent folders" Style="{StaticResource LinkButton}"
-                                        HorizontalAlignment="Left"
-                                        Visibility="{Binding HasRecentSourceFolders, Converter={StaticResource BooleanToVisibility}}"
-                                        Click="OnShowRecentSourceFolders"
-                                        AutomationProperties.Name="Recent source folders" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button Content="Cancel" Style="{StaticResource InputSecondaryButtonStyle}"
-                                            Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibility}}"
-                                            Command="{Binding CancelScanCommand}"
-                                            AutomationProperties.Name="Cancel the scan" />
-                                    <Button Content="Rescan" Style="{StaticResource LinkButton}" Margin="12,0,0,0"
-                                            Visibility="{Binding HasScanResults, Converter={StaticResource BooleanToVisibility}}"
-                                            Command="{Binding ScanSourceCommand}"
-                                            AutomationProperties.Name="Scan the source folder again" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Margin="0,10,0,0"
+                                        Visibility="{Binding HasRecentSourceFolders, Converter={StaticResource BooleanToVisibility}}">
+                                <TextBlock Text="Recent folders" Style="{StaticResource LabelText}" Margin="0,0,0,5" />
+                                <ItemsControl ItemsSource="{Binding RecentSourceFolders}" AutomationProperties.Name="Recent source folders">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource RecentChip}" Margin="0,0,6,6" MaxWidth="220"
+                                                    Command="{Binding DataContext.SelectRecentSourceFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="{Binding}"
+                                                    AutomationProperties.Name="{Binding}">
+                                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
 
-                            <ProgressBar Style="{StaticResource SlimProgress}" IsIndeterminate="True" Margin="0,8,0,0"
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                                <Button Content="Cancel" Style="{StaticResource InputSecondaryButtonStyle}"
+                                        Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibility}}"
+                                        Command="{Binding CancelScanCommand}"
+                                        AutomationProperties.Name="Cancel the scan" />
+                                <Button Content="Rescan" Style="{StaticResource LinkButton}" Margin="12,0,0,0"
+                                        Visibility="{Binding HasScanResults, Converter={StaticResource BooleanToVisibility}}"
+                                        Command="{Binding ScanSourceCommand}"
+                                        AutomationProperties.Name="Scan the source folder again" />
+                            </StackPanel>
+
+                            <ProgressBar Height="4" IsIndeterminate="True" Margin="0,8,0,0"
+                                         Foreground="{StaticResource AccentBrush}" Background="{StaticResource NeutralChipBrush}"
+                                         BorderThickness="0"
                                          Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibility}}"
                                          AutomationProperties.Name="Scan in progress" />
 
-                            <TextBlock Text="{Binding ScanStatusText}" Style="{StaticResource HelperText}" Margin="0,10,0,0"
-                                       AutomationProperties.Name="Scan status" />
-
-                            <UniformGrid Columns="2" Margin="0,8,0,0"
-                                         Visibility="{Binding HasScanResults, Converter={StaticResource BooleanToVisibility}}">
-                                <StackPanel Margin="0,0,0,12">
-                                    <TextBlock Text="{Binding ProjectsCount}" Style="{StaticResource InputStatValueText}" />
-                                    <TextBlock Text="Projects" Style="{StaticResource StatLabelText}" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,0,12">
-                                    <TextBlock Text="{Binding FilesCount, StringFormat=N0}" Style="{StaticResource InputStatValueText}" />
-                                    <TextBlock Text="Files" Style="{StaticResource StatLabelText}" />
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding LinesOfCode, StringFormat=N0}" Style="{StaticResource InputStatValueText}" />
-                                    <TextBlock Text="Lines of code" Style="{StaticResource StatLabelText}" />
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding TargetFrameworks}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="Target frameworks" Style="{StaticResource StatLabelText}" />
-                                </StackPanel>
-                            </UniformGrid>
-
-                            <Popup x:Name="RecentSourcePopup" StaysOpen="False" Placement="Bottom"
-                                   PlacementTarget="{Binding ElementName=RecentSourceButton}" VerticalOffset="4"
-                                   AllowsTransparency="True">
-                                <Border Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource BorderBrush}"
-                                        BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="4"
-                                        MinWidth="280" MaxWidth="480" MaxHeight="220">
-                                    <ListBox x:Name="RecentSourceList" ItemsSource="{Binding RecentSourceFolders}"
-                                             Background="Transparent" BorderThickness="0"
-                                             SelectionChanged="OnRecentSourceSelected"
-                                             AutomationProperties.Name="Recent source folders list" />
-                                </Border>
-                            </Popup>
+                            <!-- Live feedback strip: status, then files / LOC / frameworks. -->
+                            <Border Margin="0,10,0,0" Padding="10,8" CornerRadius="8" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource AppBackgroundBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasScanResults}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource SuccessChipBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource SuccessStripBorderBrush}" />
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.35" To="1" Duration="0:0:0.25" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Top" Margin="0,5,8,0">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource TextMutedBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasScanResults}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource SuccessAccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Grid.Column="1" Text="{Binding SourceSummaryText}" Style="{StaticResource HelperText}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" AutomationProperties.Name="Source scan summary" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource InputCardStyle}" Margin="6,0,0,10">
+                    <Border Style="{StaticResource InputCardStyle}" Margin="6,0,0,12">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="Database" Style="{StaticResource CardTitleText}" VerticalAlignment="Center" />
-                                <Border Style="{StaticResource ChipReady}" HorizontalAlignment="Right"
-                                        Visibility="{Binding ConnectionSucceeded, Converter={StaticResource BooleanToVisibility}}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource GreenBrush}" />
-                                        <TextBlock Text="Connected" FontSize="11" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Border>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Border Style="{StaticResource ChipReady}"
+                                            Visibility="{Binding ConnectionSucceeded, Converter={StaticResource BooleanToVisibility}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="Checkmark24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource SuccessChipTextBrush}" />
+                                            <TextBlock Text="Connected" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SuccessChipTextBrush}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource ChipError}"
+                                            Visibility="{Binding ConnectionFailed, Converter={StaticResource BooleanToVisibility}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="ErrorCircle24" FontSize="10" Margin="0,0,4,0" Foreground="{StaticResource ErrorBrush}" />
+                                            <TextBlock Text="Failed" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
 
                             <TextBlock Text="Server" Style="{StaticResource LabelText}" Margin="0,8,0,4" />
-                            <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource InputFieldStyle}"
-                                     controls:InputHint.Text="e.g. sql01\SQLEXPRESS"
-                                     AutomationProperties.Name="SQL Server name" />
-
-                            <Grid Margin="0,8,0,0">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Button Content="Recent servers" Style="{StaticResource LinkButton}"
-                                        HorizontalAlignment="Left"
-                                        Visibility="{Binding HasRecentServers, Converter={StaticResource BooleanToVisibility}}"
-                                        Click="OnShowRecentServers"
-                                        AutomationProperties.Name="Recent servers" />
-                                <Button Grid.Column="1" Content="Test connection" Style="{StaticResource InputPrimaryButtonStyle}"
+                                <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource InputFieldStyle}"
+                                         controls:InputHint.Text="e.g. sql01\SQLEXPRESS"
+                                         AutomationProperties.Name="SQL Server name" />
+                                <Button Grid.Column="1" Margin="8,0,0,0" Width="36" Padding="0" Style="{StaticResource InputPrimaryButtonStyle}"
                                         Command="{Binding TestConnectionCommand}"
-                                        AutomationProperties.Name="Test the database connection" />
+                                        ToolTip="Test the database connection"
+                                        AutomationProperties.Name="Test the database connection">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Grid Width="12" Height="12" VerticalAlignment="Center">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsTestingConnection}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <DataTrigger.EnterActions>
+                                                                <BeginStoryboard x:Name="ConnectionSpinner">
+                                                                    <Storyboard RepeatBehavior="Forever">
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                                         From="0" To="360" Duration="0:0:0.8" />
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </DataTrigger.EnterActions>
+                                                            <DataTrigger.ExitActions>
+                                                                <StopStoryboard BeginStoryboardName="ConnectionSpinner" />
+                                                            </DataTrigger.ExitActions>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Grid.RenderTransform>
+                                                <RotateTransform Angle="0" />
+                                            </Grid.RenderTransform>
+                                            <Ellipse Stroke="{StaticResource TextMutedBrush}" StrokeThickness="2"
+                                                     StrokeDashArray="2 2" />
+                                        </Grid>
+                                        <ui:SymbolIcon Symbol="ArrowSync16" FontSize="15" VerticalAlignment="Center">
+                                            <ui:SymbolIcon.Style>
+                                                <Style TargetType="ui:SymbolIcon">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsTestingConnection}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:SymbolIcon.Style>
+                                        </ui:SymbolIcon>
+                                    </StackPanel>
+                                </Button>
                             </Grid>
 
-                            <WrapPanel Margin="0,12,0,0">
-                                <RadioButton Content="Windows authentication" GroupName="AuthMode"
-                                             IsChecked="{Binding IsWindowsAuth, Mode=TwoWay}"
-                                             FontSize="12" Margin="0,0,16,8"
-                                             AutomationProperties.Name="Windows authentication" />
-                                <RadioButton Content="SQL Server authentication" GroupName="AuthMode"
-                                             IsChecked="{Binding IsSqlAuth, Mode=TwoWay}"
-                                             FontSize="12" Margin="0,0,0,8"
-                                             AutomationProperties.Name="SQL Server authentication" />
-                            </WrapPanel>
+                            <StackPanel Margin="0,8,0,0"
+                                        Visibility="{Binding HasRecentServers, Converter={StaticResource BooleanToVisibility}}">
+                                <TextBlock Text="Recent servers" Style="{StaticResource LabelText}" Margin="0,0,0,5" />
+                                <ItemsControl ItemsSource="{Binding RecentServers}" AutomationProperties.Name="Recent servers">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource RecentChip}" Margin="0,0,6,6" MaxWidth="200"
+                                                    Command="{Binding DataContext.SelectRecentServerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="{Binding}"
+                                                    AutomationProperties.Name="{Binding}">
+                                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
 
-                            <Grid Margin="0,12,0,0" Visibility="{Binding IsSqlAuth, Converter={StaticResource BooleanToVisibility}}">
+                            <!-- Segmented authentication choice -->
+                            <Border Background="{StaticResource NeutralChipBrush}" CornerRadius="8" Padding="3" Margin="0,10,0,0">
+                                <UniformGrid Columns="2">
+                                    <RadioButton Content="Windows authentication" GroupName="AuthMode"
+                                                 Style="{StaticResource SegmentedControl}" FontSize="11" Padding="8,6"
+                                                 IsChecked="{Binding IsWindowsAuth, Mode=TwoWay}"
+                                                 AutomationProperties.Name="Windows authentication" />
+                                    <RadioButton Content="SQL Server authentication" GroupName="AuthMode"
+                                                 Style="{StaticResource SegmentedControl}" FontSize="11" Padding="8,6"
+                                                 IsChecked="{Binding IsSqlAuth, Mode=TwoWay}"
+                                                 AutomationProperties.Name="SQL Server authentication" />
+                                </UniformGrid>
+                            </Border>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Setter Property="Opacity" Value="1" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSqlAuth}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.35" To="1" Duration="0:0:0.2" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="12" />
@@ -316,23 +418,23 @@
                             <TextBlock Text="Turn this on for servers with a self-signed certificate."
                                        Style="{StaticResource HelperText}" Margin="26,4,0,0" />
 
-                            <Border Style="{StaticResource InlineMessage}" Margin="0,12,0,0"
+                            <Border Style="{StaticResource InlineMessageSuccess}" Margin="0,10,0,0"
                                     Visibility="{Binding ConnectionSucceeded, Converter={StaticResource BooleanToVisibility}}">
                                 <StackPanel Orientation="Horizontal">
-                                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="14" Foreground="{StaticResource GreenBrush}" Margin="0,0,8,0" />
+                                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="13" Foreground="{StaticResource SuccessChipTextBrush}" Margin="0,0,8,0" />
                                     <TextBlock Text="{Binding ConnectionStatusText}" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Style="{StaticResource InlineMessageError}" Margin="0,12,0,0"
+                            <Border Style="{StaticResource InlineMessageError}" Margin="0,10,0,0"
                                     Visibility="{Binding ConnectionFailed, Converter={StaticResource BooleanToVisibility}}">
                                 <StackPanel Orientation="Horizontal">
-                                    <ui:SymbolIcon Symbol="ErrorCircle24" FontSize="14" Foreground="{StaticResource ErrorBrush}" Margin="0,0,8,0" />
+                                    <ui:SymbolIcon Symbol="ErrorCircle24" FontSize="13" Foreground="{StaticResource ErrorBrush}" Margin="0,0,8,0" />
                                     <TextBlock Text="{Binding ConnectionStatusText}" Style="{StaticResource HelperText}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
 
-                            <StackPanel Margin="0,12,0,0"
+                            <StackPanel Margin="0,10,0,0"
                                         Visibility="{Binding ConnectionSucceeded, Converter={StaticResource BooleanToVisibility}}">
                                 <TextBlock Text="Database to analyse" Style="{StaticResource LabelText}" />
                                 <ComboBox ItemsSource="{Binding Databases}"
@@ -344,138 +446,98 @@
                     </Border>
                 </UniformGrid>
 
-                <!-- Supplied documents -->
+                <!-- 3. Existing documents -->
                 <Border Style="{StaticResource InputCardStyle}" Padding="0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Expander Grid.Column="0" IsExpanded="True">
-                            <Expander.Header>
-                                <Grid Margin="10,2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Existing documents (optional)" Style="{StaticResource CardTitleText}"
-                                               VerticalAlignment="Center" />
-                                    <Border Grid.Column="1" Style="{StaticResource ChipInfo}" Margin="8,0"
-                                            AutomationProperties.Name="Document count">
-                                        <TextBlock Text="{Binding SuppliedCountText}" Style="{StaticResource ChipTextInfo}" />
-                                    </Border>
-                                </Grid>
-                            </Expander.Header>
-                        <StackPanel Margin="14,4,14,14">
-
-                        <Border Style="{StaticResource InlineMessage}" Margin="0,12,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{StaticResource InfoChipTextBrush}"
-                                               Margin="0,0,8,0" VerticalAlignment="Top" />
-                                <TextBlock Text="Files are saved with the project for reference."
-                                           Style="{StaticResource HelperText}" VerticalAlignment="Center" />
+                    <Expander IsExpanded="False" AutomationProperties.Name="Existing documents">
+                        <Expander.Header>
+                            <StackPanel Orientation="Horizontal" Margin="6,2,0,2">
+                                <TextBlock Text="Existing documents (optional)" Style="{StaticResource CardTitleText}"
+                                           VerticalAlignment="Center" />
+                                <Border Style="{StaticResource ChipInfo}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                        AutomationProperties.Name="Document count">
+                                    <TextBlock Text="{Binding SuppliedCountText}" Style="{StaticResource ChipTextInfo}" />
+                                </Border>
+                                <Button Style="{StaticResource InputSecondaryButtonStyle}"
+                                        Height="28" Padding="10,0" Margin="10,0,0,0"
+                                        Command="{Binding AddSuppliedDocumentsCommand}"
+                                        ToolTip="Add existing documents to the active project (create or open a project first)"
+                                        ToolTipService.ShowOnDisabled="True"
+                                        AutomationProperties.Name="Add files to the project">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="DocumentAdd16" FontSize="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Add files" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
-                        </Border>
+                        </Expander.Header>
+                        <StackPanel Margin="14,6,14,14">
+                            <TextBlock Text="{Binding SuppliedTypesText}" Style="{StaticResource HelperText}" Margin="0,0,0,6" />
 
-                        <Grid Margin="0,8,0,0" AllowDrop="{Binding HasProject}" Drop="OnSuppliedDrop" DragOver="OnSuppliedDragOver"
-                              AutomationProperties.Name="Drop documents here">
-                            <Rectangle RadiusX="8" RadiusY="8" Stroke="{StaticResource ControlBorderBrush}"
-                                       StrokeThickness="1" StrokeDashArray="4 3" Fill="{StaticResource AppBackgroundBrush}" />
-                            <StackPanel Margin="12,10" HorizontalAlignment="Center">
-                                <TextBlock Text="Drag test cases, user manuals, requirement documents or flow diagrams here"
-                                           Style="{StaticResource BodyText}" HorizontalAlignment="Center" TextAlignment="Center" />
-                                <TextBlock Text="Create or open a project before adding files."
-                                           Style="{StaticResource HelperText}" Margin="0,6,0,0"
-                                           Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}" />
-                            </StackPanel>
-                        </Grid>
+                            <Grid x:Name="SuppliedDropZone" MinHeight="78"
+                                  AllowDrop="{Binding HasProject}"
+                                  DragOver="OnSuppliedDragOver" DragEnter="OnSuppliedDragEnter"
+                                  DragLeave="OnSuppliedDragLeave" Drop="OnSuppliedDrop"
+                                  AutomationProperties.Name="Drop documents here">
+                                <Rectangle x:Name="SuppliedDropOutline" RadiusX="10" RadiusY="10" IsHitTestVisible="False"
+                                           Stroke="{StaticResource ControlBorderBrush}" StrokeThickness="1" StrokeDashArray="4 3"
+                                           Fill="{StaticResource AppBackgroundBrush}" />
+                                <StackPanel Margin="12,12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            IsHitTestVisible="False">
+                                    <TextBlock Text="Drag files here, or use Add files" Style="{StaticResource BodyText}"
+                                               HorizontalAlignment="Center" TextAlignment="Center" />
+                                    <TextBlock Text="md, txt, docx, xlsx, pptx, pdf, vsdx, png, jpg"
+                                               Style="{StaticResource HelperText}" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Create or open a project before adding files."
+                                               Style="{StaticResource HelperText}" Margin="0,4,0,0"
+                                               Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}" />
+                                </StackPanel>
+                            </Grid>
 
-                        <TextBlock Text="{Binding SuppliedTypesText}" Style="{StaticResource HelperText}" Margin="0,8,0,0" />
-                        <TextBlock Text="{Binding SuppliedStatusText}" Style="{StaticResource HelperText}" Margin="0,6,0,0"
-                                   AutomationProperties.Name="Supplied documents status" />
-                        <TextBlock Text="Files selected for analysis" Style="{StaticResource LabelText}" Margin="0,10,0,0" />
-                        <ItemsControl ItemsSource="{Binding InputFiles}" AutomationProperties.Name="Input file status list">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:InputAssetStatusRow}">
-                                    <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Asset.FileName}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Style="{StaticResource HelperText}" TextWrapping="Wrap">
-                                                <Run Text="{Binding Type, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ParseStatus, Mode=OneWay}" />
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding Asset.ContentHash}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Message}" Style="{StaticResource HelperText}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            <TextBlock Text="{Binding SuppliedStatusText}" Style="{StaticResource HelperText}" Margin="0,8,0,0"
+                                       AutomationProperties.Name="Supplied documents status" />
 
-                        <Grid Margin="0,14,0,0"
-                              Visibility="{Binding HasSuppliedDocuments, Converter={StaticResource BooleanToVisibility}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="140" />
-                                <ColumnDefinition Width="56" />
-                                <ColumnDefinition Width="62" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="File" Style="{StaticResource LabelText}" />
-                            <TextBlock Grid.Column="1" Text="Type" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
-                            <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
-                            <TextBlock Grid.Column="3" Text="Status" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
-                            <TextBlock Grid.Column="4" Text="Remove" Style="{StaticResource LabelText}" Margin="12,0,0,0" />
-                        </Grid>
-
-                        <ItemsControl ItemsSource="{Binding SuppliedDocuments}" Margin="0,4,0,0"
-                                      AutomationProperties.Name="Supplied documents">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:SuppliedDocumentItem}">
-                                    <Border BorderBrush="{StaticResource RowDividerBrush}" BorderThickness="0,0,0,1" Padding="0,8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="170" />
-                                                <ColumnDefinition Width="70" />
-                                                <ColumnDefinition Width="80" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding FileName}" Style="{StaticResource BodyText}"
-                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <ComboBox Grid.Column="1" Margin="8,0,0,0" Height="32" FontSize="12"
-                                      Style="{StaticResource InputComboStyle}"
-                                                      ItemsSource="{Binding DataContext.SuppliedTypeOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                      DisplayMemberPath="Label" SelectedValuePath="Value"
-                                                      SelectedValue="{Binding Type, Mode=OneWay}"
-                                                      SelectionChanged="OnSuppliedTypeChanged"
-                                                      AutomationProperties.Name="Document type" />
-                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource HelperText}"
-                                                       Margin="12,0,0,0" VerticalAlignment="Center" />
-                                            <Border Grid.Column="3" Style="{StaticResource ChipSuccess}" Margin="12,0,0,0">
-                                                <TextBlock Text="Saved" Style="{StaticResource ChipTextSuccess}" />
-                                            </Border>
-                                            <Button Grid.Column="4" Content="Remove" Style="{StaticResource DangerButton}"
-                                                    Height="30" Margin="12,0,0,0"
-                                                    Command="{Binding DataContext.RemoveSuppliedDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    AutomationProperties.Name="Remove this document" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                        </Expander>
-                        <StackPanel Grid.Column="1" Margin="0,10,14,0" VerticalAlignment="Top">
-                            <Button Content="Add files" Style="{StaticResource InputSecondaryButtonStyle}"
-                                    Command="{Binding AddSuppliedDocumentsCommand}"
-                                    ToolTip="Create or open a project before adding documents."
-                                    AutomationProperties.Name="Add files to the project" />
-                            <TextBlock Text="Create or open a project first." Style="{StaticResource HelperText}"
-                                       Margin="0,5,0,0" TextWrapping="Wrap" MaxWidth="150"
-                                       Visibility="{Binding HasProject, Converter={StaticResource InverseBooleanToVisibility}}" />
+                            <ItemsControl ItemsSource="{Binding SuppliedDocuments}" Margin="0,10,0,0"
+                                          Visibility="{Binding HasSuppliedDocuments, Converter={StaticResource BooleanToVisibility}}"
+                                          AutomationProperties.Name="Supplied documents">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:SuppliedDocumentItem}">
+                                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                                BorderThickness="1" CornerRadius="10" Padding="8,6" Margin="0,0,8,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Width="13" Height="15" Margin="0,0,7,0" Stretch="Uniform"
+                                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.2" StrokeLineJoin="Round"
+                                                      Data="M 2,1 L 9,1 L 13,5 L 13,15 L 2,15 Z M 9,1 L 9,5 L 13,5" />
+                                                <TextBlock Text="{Binding FileName}" Style="{StaticResource BodyText}"
+                                                           FontSize="12" FontWeight="SemiBold" MaxWidth="170"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                           ToolTip="{Binding FileName}" />
+                                                <ComboBox Margin="8,0,0,0" Style="{StaticResource SuppliedTypeCombo}"
+                                                          ItemsSource="{Binding DataContext.SuppliedTypeOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                          DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                          SelectedValue="{Binding Type, Mode=OneWay}"
+                                                          SelectionChanged="OnSuppliedTypeChanged"
+                                                          AutomationProperties.Name="Document type" />
+                                                <TextBlock Text="{Binding SizeText}" Style="{StaticResource HelperText}"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                <Button Content="×" Width="22" Height="22" Margin="6,0,0,0" Padding="0" FontSize="14"
+                                                        Background="Transparent" BorderThickness="0"
+                                                        Foreground="{StaticResource TextMutedBrush}"
+                                                        Command="{Binding DataContext.RemoveSuppliedDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Remove this document"
+                                                        AutomationProperties.Name="Remove this document" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-                    </Grid>
+                    </Expander>
                 </Border>
 
                 <!-- Findings -->
@@ -495,25 +557,5 @@
 
             </StackPanel>
         </ScrollViewer>
-
-        <!-- Footer -->
-        <Border Grid.Row="1" Background="{StaticResource PaperBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
-                Padding="0,12,0,0" Margin="0,4,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
-                    <TextBlock Text="{Binding FooterHint}" Style="{StaticResource HelperText}" VerticalAlignment="Center"
-                               AutomationProperties.Name="What is missing" />
-                </StackPanel>
-                <Button Grid.Column="1" Content="Continue to analysis plan" Style="{StaticResource InputPrimaryButtonStyle}"
-                        Command="{Binding ContinueCommand}"
-                        AutomationProperties.Name="Continue to the analysis plan" />
-            </Grid>
-        </Border>
     </Grid>
 </UserControl>

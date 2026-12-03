@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using AppBrief.App.ViewModels;
 
 namespace AppBrief.App.Views;
@@ -25,17 +26,22 @@ public partial class InputsView : UserControl
         }
     }
 
-    private void OnShowRecentSourceFolders(object sender, RoutedEventArgs e)
+    private void OnSuppliedDragEnter(object sender, DragEventArgs e)
     {
-        RecentSourcePopup.IsOpen = true;
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            return;
+        }
+
+        SuppliedDropOutline.Stroke = (Brush)FindResource("AccentBrush");
+        SuppliedDropOutline.Fill = (Brush)FindResource("AccentTintBrush");
+        e.Handled = true;
     }
 
-    private void OnShowRecentServers(object sender, RoutedEventArgs e)
+    private void OnSuppliedDragLeave(object sender, DragEventArgs e)
     {
-        if (DataContext is InputsViewModel viewModel && viewModel.HasRecentServers)
-        {
-            viewModel.Server = viewModel.RecentServers[0];
-        }
+        ResetSuppliedDropZone();
+        e.Handled = true;
     }
 
     private void OnSuppliedDragOver(object sender, DragEventArgs e)
@@ -47,6 +53,7 @@ public partial class InputsView : UserControl
     private async void OnSuppliedDrop(object sender, DragEventArgs e)
     {
         e.Handled = true;
+        ResetSuppliedDropZone();
 
         if (DataContext is not InputsViewModel viewModel || !e.Data.GetDataPresent(DataFormats.FileDrop))
         {
@@ -68,17 +75,9 @@ public partial class InputsView : UserControl
         }
     }
 
-    private void OnRecentSourceSelected(object sender, SelectionChangedEventArgs e)
+    private void ResetSuppliedDropZone()
     {
-        if (sender is ListBox list && list.SelectedItem is string path)
-        {
-            RecentSourcePopup.IsOpen = false;
-            list.SelectedItem = null;
-
-            if (DataContext is InputsViewModel viewModel)
-            {
-                viewModel.SourceRoot = path;
-            }
-        }
+        SuppliedDropOutline.Stroke = (Brush)FindResource("ControlBorderBrush");
+        SuppliedDropOutline.Fill = (Brush)FindResource("AppBackgroundBrush");
     }
 }

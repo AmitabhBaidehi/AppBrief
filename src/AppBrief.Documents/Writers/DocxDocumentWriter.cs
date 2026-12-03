@@ -105,6 +105,10 @@ public static class DocxDocumentWriter
                         }
                         body.AppendChild(CreateImageParagraph(mainPart, image, drawingId++));
                         break;
+
+                    case MermaidDiagramElement:
+                        // Mermaid diagrams are Markdown-native; DOCX uses tables or rasterized architecture diagrams.
+                        break;
                 }
             }
         }

@@ -25,7 +25,8 @@ public sealed record WorkspaceProjectFile(
     bool AiReplayOnly = false,
     string? DatabaseServer = null,
     string? DatabaseName = null,
-    string? DatabaseAuthMode = null);
+    string? DatabaseAuthMode = null,
+    bool DatabaseTrustServerCertificate = false);
 
 /// <summary>
 /// Resolved paths within an initialized or opened workspace folder layout (SRS Section 12).

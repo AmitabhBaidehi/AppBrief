@@ -10,6 +10,10 @@ public sealed class AiProviderRouterTests
     private static readonly string[] DefaultP2Order = { "p2" };
     private static readonly string[] DefaultMockOrder = { "mock" };
     private static readonly string[] OverviewRouteOrder = { "p1", "p2" };
+    private static readonly string[] MapRouteOrder = { "p1", "p2" };
+    private static readonly string[] LocalModelCandidates = { "local-model" };
+    private static readonly string[] CloudModelCandidates = { "cloud-model" };
+    private static readonly string[] ExpectedMapModels = { "local-model", "cloud-model" };
 
     private sealed class StubProvider(string id, Func<GenerationRequest, GenerationResult> handler) : ITextGenerationProvider
     {
@@ -44,6 +48,52 @@ public sealed class AiProviderRouterTests
         Assert.That(telemetry.FailoverCount, Is.EqualTo(1));
         Assert.That(telemetry.TotalInputTokens, Is.EqualTo(30));
         Assert.That(telemetry.TotalOutputTokens, Is.EqualTo(15));
+    }
+
+    [Test]
+    public async Task RouteAsync_NeverSendsOneProvidersModelTagToAnotherProvider()
+    {
+        var seenModels = new List<string>();
+        var providers = new Dictionary<string, ITextGenerationProvider>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["p1"] = new StubProvider("p1", req =>
+            {
+                lock (seenModels)
+                {
+                    seenModels.Add(req.ModelTag ?? "<none>");
+                }
+
+                return new GenerationResult(false, null, "RATE_LIMIT", "429", 10, 0, TimeSpan.FromMilliseconds(5), "p1", "local-model");
+            }),
+            ["p2"] = new StubProvider("p2", req =>
+            {
+                lock (seenModels)
+                {
+                    seenModels.Add(req.ModelTag ?? "<none>");
+                }
+
+                return new GenerationResult(true, "{\"ok\":true}", null, null, 20, 15, TimeSpan.FromMilliseconds(10), "p2", "cloud-model");
+            }),
+        };
+        var candidateModels = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["p1"] = LocalModelCandidates,
+            ["p2"] = CloudModelCandidates,
+        };
+        var router = new AiProviderRouter(
+            providers,
+            MapRouteOrder,
+            candidateModelsByProvider: candidateModels);
+        var req = new GenerationRequest("proj", "b1", "s1", "prompt", MaxOutputTokens: 512, JsonSchemaName: null, ModelTag: "cloud-model");
+
+        var routed = await router.RouteAsync(req, "ChunkMap", CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(routed.Result.Success, Is.True);
+            Assert.That(seenModels, Is.EqualTo(ExpectedMapModels),
+                "A local provider must be asked for its own model, not the document's cloud model tag");
+        });
     }
 
     [Test]

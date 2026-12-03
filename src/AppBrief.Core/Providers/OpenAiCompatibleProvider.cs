@@ -80,9 +80,24 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
                 return attemptResult with { Elapsed = _timeProvider.GetElapsedTime(started) };
             }
 
+            if (IsTruncatedFinishReason(attemptResult.FinishReason))
+            {
+                return new GenerationResult(
+                    false,
+                    null,
+                    "RESPONSE_TRUNCATED",
+                    $"The provider output was truncated at the token limit (finish_reason={attemptResult.FinishReason}).",
+                    attemptResult.InputTokens,
+                    attemptResult.OutputTokens,
+                    _timeProvider.GetElapsedTime(started),
+                    _profile.Id,
+                    attemptResult.ModelTag,
+                    attemptResult.FinishReason);
+            }
+
             if (validationRetried)
             {
-                return Failure("SCHEMA_INVALID", "The provider returned output that does not satisfy the requested schema.", model,
+                return Failure("SCHEMA_INVALID", $"The provider returned output that does not satisfy the requested schema: {string.Join("; ", validationErrors.Take(3))}", model,
                     attemptResult.InputTokens, attemptResult.OutputTokens, _timeProvider.GetElapsedTime(started));
             }
 
@@ -220,10 +235,16 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
                 return Failure("INVALID_RESPONSE", "Provider response did not contain a text completion.", providerName, requestedModel);
             }
 
+            var finishReason = choices[0].TryGetProperty("finish_reason", out var finishElement) && finishElement.ValueKind == JsonValueKind.String
+                ? finishElement.GetString()
+                : null;
+
             var outputJson = ExtractJsonPayload(rawText);
             if (string.IsNullOrWhiteSpace(outputJson))
             {
-                return Failure("EMPTY_RESPONSE", "Provider returned an empty completion.", providerName, requestedModel);
+                return IsTruncatedFinishReason(finishReason)
+                    ? new GenerationResult(false, null, "RESPONSE_TRUNCATED", $"Provider output was truncated at the token limit (finish_reason={finishReason}).", null, null, null, providerName, requestedModel, finishReason)
+                    : Failure("EMPTY_RESPONSE", "Provider returned an empty completion.", providerName, requestedModel);
             }
 
             var usage = root.TryGetProperty("usage", out var usageElement) ? usageElement : default;
@@ -232,9 +253,6 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
             var model = root.TryGetProperty("model", out var modelElement) && modelElement.ValueKind == JsonValueKind.String
                 ? modelElement.GetString() ?? requestedModel
                 : requestedModel;
-            var finishReason = choices[0].TryGetProperty("finish_reason", out var finishElement) && finishElement.ValueKind == JsonValueKind.String
-                ? finishElement.GetString()
-                : null;
             return new GenerationResult(true, outputJson, null, null, inputTokens, outputTokens, null, providerName, model, finishReason);
         }
         catch (JsonException)
@@ -357,6 +375,10 @@ public sealed class OpenAiCompatibleProvider : ITextGenerationProvider
 
         return trimmed;
     }
+
+    private static bool IsTruncatedFinishReason(string? finishReason) =>
+        string.Equals(finishReason, "length", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(finishReason, "max_tokens", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsTransient(HttpStatusCode statusCode) =>
         statusCode == HttpStatusCode.TooManyRequests || (int)statusCode >= 500;

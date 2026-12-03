@@ -39,6 +39,19 @@ public sealed record ProviderModelOption(string Id, string Details, string Displ
     public static ProviderModelOption Create(string id, string details) => new(id, details, string.IsNullOrWhiteSpace(details) ? id : $"{id}  ·  {details}");
 }
 
+/// <summary>One row of the live model status list: what the provider currently says about a model.</summary>
+public sealed record ModelStatusRow(string ModelId, string Status, string Detail, bool CanUse)
+{
+    /// <summary>Gets a value indicating whether the model can be used right now.</summary>
+    public bool IsAvailable => Status == "Available";
+
+    /// <summary>Gets a value indicating whether the model is in a cooldown window.</summary>
+    public bool IsCoolingDown => Status == "Cooling down";
+
+    /// <summary>Gets a value indicating whether the model is retired or no longer offered.</summary>
+    public bool IsRetired => Status is "Retired" or "Not offered";
+}
+
 /// <summary>
 /// One supplied-document row (FR-INP-06).
 /// </summary>
@@ -84,6 +97,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private readonly IFilePicker _filePicker;
     private readonly ISecureSecretStore? _secureSecretStore;
     private readonly UserProviderProfilesStore _userProfilesStore;
+    private readonly ModelCatalogStore _modelCatalogStore;
+    private readonly ModelHealthStore _modelHealthStore;
     private UserProviderSettings _userProfileSettings = new(Array.Empty<ProviderProfile>(), Array.Empty<string>());
     private readonly HashSet<string> _builtInProfileIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _profileModelTags = new(StringComparer.OrdinalIgnoreCase);
@@ -94,6 +109,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _scanCancellation;
     private object? _activeScan;
     private ITimer? _saveTimer;
+    private ITimer? _modelRefreshTimer;
     private bool _savePending;
     private readonly Dictionary<string, InputAsset> _latestAssets = new(StringComparer.OrdinalIgnoreCase);
     private bool _loadingAiSettings;
@@ -194,13 +210,12 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             SelectedProviderEndpointUrl = profile.BaseUrl.AbsoluteUri.TrimEnd('/');
             _loadingAiSettings = false;
         }
-        AvailableModels.Clear(); AvailableModelOptions.Clear();
-        SeedDefaultModelRecommendations(profile);
+        LoadCachedModels(profile);
         AiSettingsMessage = string.Empty; ProviderConnectionSucceeded = false;
         ApiKeyInput = profile is { IsCloud: true } && _secureSecretStore?.TryGet($"ai/{profile.Id}", out var savedKey) == true && !string.IsNullOrWhiteSpace(savedKey)
             ? savedKey
             : string.Empty;
-        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(CanShowConnectionTest)); OnPropertyChanged(nameof(ProviderBadge)); SaveAiSettings();
+        OnPropertyChanged(nameof(SelectedProviderProfile)); OnPropertyChanged(nameof(KeyStatus)); OnPropertyChanged(nameof(IsCloudProfile)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(CanTestProvider)); OnPropertyChanged(nameof(CanShowConnectionTest)); OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(FailoverChainText)); SaveAiSettings();
     }
 
     [ObservableProperty]
@@ -235,7 +250,14 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             }
         }
 
-        OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(IsModelRequired)); RefreshValidation(); SaveAiSettings();
+        var normalized = ModelCatalogRules.NormalizeModelId(ProviderProfileId, value);
+        if (!string.Equals(normalized, value, StringComparison.Ordinal))
+        {
+            ProviderModelTag = normalized;
+            return;
+        }
+
+        OnPropertyChanged(nameof(ProviderBadge)); OnPropertyChanged(nameof(IsModelRequired)); OnPropertyChanged(nameof(FailoverChainText)); RefreshValidation(); SaveAiSettings();
         if (!_loadingAiSettings && !string.IsNullOrWhiteSpace(ProviderProfileId))
         {
             _profileModelTags[ProviderProfileId] = value;
@@ -350,6 +372,7 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
             new Dictionary<string, string>(_profileModelTags, StringComparer.OrdinalIgnoreCase));
         _userProfilesStore.Save(_userProfileSettings);
         OnPropertyChanged(nameof(SelectableProviderProfiles));
+        OnPropertyChanged(nameof(FailoverChainText));
     }
 
     partial void OnSelectedSettingsProfileChanged(ProviderProfile? value)
@@ -472,8 +495,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
                     return;
                 }
             }
-            AvailableModels.Clear(); AvailableModelOptions.Clear();
-            foreach (var model in DecorateAndOrderModels(profile, models)) { AvailableModels.Add(model.Id); AvailableModelOptions.Add(model); }
+            ApplyModelCatalog(profile, models);
+            if (models.Length > 0)
+            {
+                _modelCatalogStore.Save(
+                    profile.Id,
+                    models.Select(model => new CachedModelOption(model.Id, model.Details)),
+                    _timeProvider.GetUtcNow());
+                OnPropertyChanged(nameof(ModelsUpdatedText));
+            }
             if (!string.IsNullOrWhiteSpace(enteredKey) && profile.IsCloud && _secureSecretStore is not null)
             {
                 try
@@ -532,107 +562,319 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
 
     private static string? GetString(JsonElement item, string property) => item.TryGetProperty(property, out var element) && element.ValueKind == JsonValueKind.String ? element.GetString() : null;
 
-    private void SeedDefaultModelRecommendations(ProviderProfile? profile)
+    private void ApplyModelCatalog(ProviderProfile profile, IEnumerable<ProviderModelOption> models)
     {
+        AvailableModels.Clear();
+        AvailableModelOptions.Clear();
+
+        // Normalize and drop non-chat endpoints before anything is shown, cached or saved: Gemini
+        // lists ids as "models/..." and mixes in image, speech, research and agent models.
+        var chatModels = models
+            .Where(model => !string.IsNullOrWhiteSpace(model.Id))
+            .Select(model => ProviderModelOption.Create(ModelCatalogRules.NormalizeModelId(profile.Id, model.Id), model.Details))
+            .DistinctBy(model => model.Id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        foreach (var model in DecorateAndOrderModels(profile, chatModels))
+        {
+            AvailableModels.Add(model.Id);
+            AvailableModelOptions.Add(model);
+        }
+
+        // A junk model chosen before this filter existed must not stay selected and be sent to the provider.
+        var currentTag = ModelCatalogRules.NormalizeModelId(profile.Id, ProviderModelTag);
+        if (currentTag.Length > 0
+            && AvailableModels.Count > 0
+            && !AvailableModels.Contains(currentTag, StringComparer.OrdinalIgnoreCase)
+            && (ModelCatalogRules.IsUtilityModel(currentTag) || ModelCatalogRules.IsKnownRetired(profile.Id, currentTag)))
+        {
+            ProviderModelTag = AvailableModels[0];
+        }
+
+        OnPropertyChanged(nameof(ModelsUpdatedText));
+    }
+
+    private void LoadCachedModels(ProviderProfile? profile)
+    {
+        ModelStatusRows.Clear();
+        HasModelStatus = false;
+        ModelStatusSummary = string.Empty;
+        if (profile is null)
+        {
+            AvailableModels.Clear();
+            AvailableModelOptions.Clear();
+            return;
+        }
+
+        var snapshot = _modelCatalogStore.Load(profile.Id);
+        ApplyModelCatalog(
+            profile,
+            snapshot?.Models.Select(model => ProviderModelOption.Create(model.Id, model.Details)) ?? Enumerable.Empty<ProviderModelOption>());
+    }
+
+    private static IReadOnlyList<ProviderModelOption> DecorateAndOrderModels(ProviderProfile profile, IEnumerable<ProviderModelOption> models)
+    {
+        var availability = ModelCatalogRules.AvailabilityLabel(profile.Id, !profile.IsCloud);
+        return models
+            .Where(model => !ModelCatalogRules.IsUtilityModel(model.Id))
+            .Where(model => !ModelCatalogRules.IsKnownRetired(profile.Id, model.Id))
+            .Where(model => ModelCatalogRules.IsFreeModel(profile.Id, model.Id))
+            .Select(model =>
+            {
+                var details = string.IsNullOrWhiteSpace(model.Details) ? availability : $"{availability} · {model.Details}";
+                return ProviderModelOption.Create(model.Id, details);
+            })
+            .OrderBy(model => model.Id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>Fetches the provider's current model list on demand.</summary>
+    [RelayCommand]
+    private async Task RefreshModelsAsync(CancellationToken cancellationToken)
+    {
+        if (!CanTestProvider)
+        {
+            if (SelectedProviderProfile?.IsCloud == true)
+            {
+                AiSettingsMessage = CloudGateReason;
+            }
+            return;
+        }
+
+        await TestProviderConnectionAsync(cancellationToken);
+        OnPropertyChanged(nameof(ModelsUpdatedText));
+        if (HasModelStatus && SelectedProviderProfile is { } profile)
+        {
+            BuildModelStatus(profile);
+        }
+    }
+
+    private void RefreshModelsIfStale()
+    {
+        var profile = SelectedProviderProfile;
+        if (profile is null || !CanTestProvider)
+        {
+            return;
+        }
+
+        if (_modelCatalogStore.IsStale(profile.Id, _timeProvider.GetUtcNow()))
+        {
+            _ = TestProviderConnectionAsync(CancellationToken.None);
+        }
+    }
+
+    private void OnModelRefreshTimer()
+    {
+        var app = System.Windows.Application.Current;
+        if (app is null)
+        {
+            RefreshModelsIfStale();
+            return;
+        }
+
+        app.Dispatcher.InvokeAsync(RefreshModelsIfStale);
+    }
+
+    /// <summary>Gets the line that says when the shown model list was fetched from the provider.</summary>
+    public string ModelsUpdatedText
+    {
+        get
+        {
+            var snapshot = SelectedProviderProfile is { } profile ? _modelCatalogStore.Load(profile.Id) : null;
+            return snapshot is null
+                ? "No live model list yet. Refresh to load the models this key can actually use."
+                : $"Model list from the provider at {snapshot.RefreshedAtUtc.ToLocalTime():HH:mm} · {AvailableModelOptions.Count} usable chat models · refreshes every hour.";
+        }
+    }
+
+    /// <summary>
+    /// Gets the provider/model order a run falls back to when the selected model fails, using the
+    /// same plan as the run itself.
+    /// </summary>
+    public string FailoverChainText
+    {
+        get
+        {
+            var profile = SelectedProviderProfile;
+            if (profile is null)
+            {
+                return string.Empty;
+            }
+
+            var primaryModel = ModelCatalogRules.NormalizeModelId(
+                profile.Id,
+                string.IsNullOrWhiteSpace(ProviderModelTag) ? profile.ModelId : ProviderModelTag);
+            var chain = new List<string> { $"{profile.Id} · {(primaryModel.Length == 0 ? "default model" : primaryModel)}" };
+            var disabledBuiltIns = ProviderProfiles
+                .Where(item => _builtInProfileIds.Contains(item.Id) && !item.Enabled)
+                .Select(item => item.Id)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var alternative in ProviderFailoverPlan.Order(profile, ProviderProfiles, disabledBuiltIns, _profileModelTags))
+            {
+                if (alternative.IsCloud && (!CanUseCloud || !HasProviderKey(alternative.Id)))
+                {
+                    continue;
+                }
+
+                chain.Add($"{alternative.Id} · {alternative.ModelId}");
+            }
+
+            return chain.Count == 1
+                ? "Failover: none. If this model fails, the run stops and reports the provider error."
+                : $"Failover order: {string.Join(" → ", chain)}";
+        }
+    }
+
+    private bool HasProviderKey(string providerId)
+    {
+        if (_secureSecretStore?.TryGet($"ai/{providerId}", out var saved) == true && !string.IsNullOrWhiteSpace(saved))
+        {
+            return true;
+        }
+
+        var envVar = ProviderProfiles
+            .FirstOrDefault(item => item.Id.Equals(providerId, StringComparison.OrdinalIgnoreCase))?.ApiKeyEnvVar;
+        return string.IsNullOrWhiteSpace(envVar) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(envVar));
+    }
+
+    [ObservableProperty] private bool _isCheckingModelStatus;
+    [ObservableProperty] private bool _hasModelStatus;
+    [ObservableProperty] private string _modelStatusSummary = string.Empty;
+
+    /// <summary>Gets the per-model availability, cooldown and retirement status.</summary>
+    public ObservableCollection<ModelStatusRow> ModelStatusRows { get; } = new();
+
+    /// <summary>Refreshes the provider's model list and shows the real status of every model it knows.</summary>
+    [RelayCommand]
+    private async Task CheckModelStatusAsync(CancellationToken cancellationToken)
+    {
+        if (IsCheckingModelStatus)
+        {
+            return;
+        }
+
+        var profile = SelectedProviderProfile;
         if (profile is null)
         {
             return;
         }
 
-        foreach (var model in GetRecommendedModelsForProvider(profile))
+        IsCheckingModelStatus = true;
+        try
         {
-            AvailableModels.Add(model.Id);
-            AvailableModelOptions.Add(model);
+            if (CanTestProvider)
+            {
+                await TestProviderConnectionAsync(cancellationToken);
+            }
+            else if (profile.IsCloud)
+            {
+                ModelStatusSummary = CloudGateReason;
+                return;
+            }
+
+            BuildModelStatus(profile);
+        }
+        finally
+        {
+            IsCheckingModelStatus = false;
         }
     }
 
-    private static IReadOnlyList<ProviderModelOption> GetRecommendedModelsForProvider(ProviderProfile profile)
+    /// <summary>Selects a model shown in the status list.</summary>
+    [RelayCommand]
+    private void UseModel(string? modelId)
     {
-        var id = profile.Id.ToUpperInvariant();
-        if (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase) || id == "OLLAMA")
+        if (!string.IsNullOrWhiteSpace(modelId))
         {
-            return new[]
-            {
-                ProviderModelOption.Create("qwen2.5-coder:14b", "★ Recommended for docs & diagrams · Offline"),
-                ProviderModelOption.Create("qwen2.5:14b", "★ Recommended for docs & diagrams · Offline"),
-                ProviderModelOption.Create("llama3.1:8b", "★ Recommended for docs & diagrams · Offline"),
-                ProviderModelOption.Create("deepseek-r1:14b", "★ Best for architecture reasoning · Offline"),
-                ProviderModelOption.Create("mistral:7b", "Fast offline summary · Offline")
-            };
+            ProviderModelTag = modelId;
         }
-
-        return id switch
-        {
-            "GEMINI" => new[]
-            {
-                ProviderModelOption.Create("models/gemini-3.1-pro-preview", "★ Best for detailed docs & diagrams"),
-                ProviderModelOption.Create("models/gemini-3-flash-preview", "★ Recommended fast docs & diagrams"),
-                ProviderModelOption.Create("models/gemini-2.5-pro", "Legacy Pro")
-            },
-            "OPENAI" => new[]
-            {
-                ProviderModelOption.Create("gpt-4o", "★ Best for detailed docs & diagrams"),
-                ProviderModelOption.Create("gpt-4.1", "★ Recommended structured docs & diagrams"),
-                ProviderModelOption.Create("gpt-4.1-mini", "Fast cost-effective docs")
-            },
-            "GROQ" => new[]
-            {
-                ProviderModelOption.Create("llama-3.3-70b-versatile", "★ Best for docs & diagrams"),
-                ProviderModelOption.Create("qwen-2.5-32b", "★ Recommended structured docs & diagrams"),
-                ProviderModelOption.Create("deepseek-r1-distill-llama-70b", "Architecture reasoning")
-            },
-            _ => string.IsNullOrWhiteSpace(profile.ModelId)
-                ? Array.Empty<ProviderModelOption>()
-                : new[] { ProviderModelOption.Create(profile.ModelId, "★ Default profile model") }
-        };
     }
 
-    private static IReadOnlyList<ProviderModelOption> DecorateAndOrderModels(ProviderProfile profile, IEnumerable<ProviderModelOption> models)
+    private void BuildModelStatus(ProviderProfile profile)
     {
-        var recommended = GetRecommendedModelsForProvider(profile)
-            .Select(m => m.Id)
-            .ToArray();
-
-        return models
-            .Select(m =>
+        ModelStatusRows.Clear();
+        var now = _timeProvider.GetUtcNow();
+        var live = AvailableModelOptions.Select(model => model.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var health = new Dictionary<string, ModelHealthEntry>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in _modelHealthStore.Snapshot(profile.Id))
+        {
+            var id = ModelCatalogRules.NormalizeModelId(profile.Id, entry.ModelTag);
+            if (id.Length > 0 && !ModelCatalogRules.IsUtilityModel(id))
             {
-                var isBest = IsRecommendedModel(profile, m.Id, recommended);
-                if (!isBest)
-                {
-                    return (Order: 1, Option: m);
-                }
-
-                var tag = "★ Best for docs & diagrams";
-                var details = string.IsNullOrWhiteSpace(m.Details) ? tag : $"{tag} · {m.Details}";
-                return (Order: 0, Option: ProviderModelOption.Create(m.Id, details));
-            })
-            .OrderBy(item => item.Order)
-            .ThenBy(item => item.Option.Id, StringComparer.OrdinalIgnoreCase)
-            .Select(item => item.Option)
-            .ToArray();
-    }
-
-    private static bool IsRecommendedModel(ProviderProfile profile, string modelId, IReadOnlyList<string> curatedIds)
-    {
-        if (curatedIds.Any(id => string.Equals(id, modelId, StringComparison.OrdinalIgnoreCase)))
-        {
-            return true;
+                health[id] = entry;
+            }
         }
 
-        if (profile.Kind.Equals("ollama", StringComparison.OrdinalIgnoreCase))
+        var selected = ModelCatalogRules.NormalizeModelId(profile.Id, ProviderModelTag);
+        var known = live
+            .Concat(health.Keys)
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (selected.Length > 0 && !known.Contains(selected, StringComparer.OrdinalIgnoreCase))
         {
-            return modelId.StartsWith("qwen2.5", StringComparison.OrdinalIgnoreCase)
-                || modelId.StartsWith("llama3.1", StringComparison.OrdinalIgnoreCase)
-                || modelId.StartsWith("llama3.2", StringComparison.OrdinalIgnoreCase)
-                || modelId.StartsWith("deepseek-r1", StringComparison.OrdinalIgnoreCase);
+            known.Add(selected);
         }
 
-        return modelId.Contains("gemini-3", StringComparison.OrdinalIgnoreCase)
-            || modelId.Contains("gemini-2.5", StringComparison.OrdinalIgnoreCase)
-            || modelId.StartsWith("gpt-4o", StringComparison.OrdinalIgnoreCase)
-            || modelId.StartsWith("gpt-4.1", StringComparison.OrdinalIgnoreCase)
-            || modelId.Contains("llama-3.3-70b", StringComparison.OrdinalIgnoreCase);
+        var availability = ModelCatalogRules.AvailabilityLabel(profile.Id, !profile.IsCloud);
+        var ordered = new List<(int Order, ModelStatusRow Row)>();
+        foreach (var id in known)
+        {
+            health.TryGetValue(id, out var entry);
+            var lastError = entry is { LastErrorCode.Length: > 0 } && entry.LastFailureUtc is { } failedAt
+                ? $"last error {entry.LastErrorCode} at {failedAt.ToLocalTime():HH:mm}"
+                : null;
+            if (entry?.CooldownUntilUtc is { } until && until > now)
+            {
+                ordered.Add((1, new ModelStatusRow(id, "Cooling down", $"{entry.LastErrorCode ?? "error"} · usable in {DescribeRemaining(until - now)}", true)));
+                continue;
+            }
+
+            if (!live.Contains(id))
+            {
+                // A model that just worked stays usable even if a stale failure entry says otherwise;
+                // only an id the provider has stopped listing is called retired.
+                var removed = entry?.Retired == true || ModelCatalogRules.IsKnownRetired(profile.Id, id);
+                var reason = lastError is null
+                    ? "It is not in the provider's current model list."
+                    : $"The provider no longer offers it ({lastError}).";
+                ordered.Add(removed
+                    ? (3, new ModelStatusRow(id, "Retired", reason, false))
+                    : (2, new ModelStatusRow(id, "Not offered", reason, false)));
+                continue;
+            }
+
+            var detail = $"{availability} · listed by the provider";
+            if (lastError is not null)
+            {
+                detail += $" · {lastError}";
+            }
+
+            if (entry?.LastSuccessUtc is { } succeededAt)
+            {
+                detail += $" · last success {succeededAt.ToLocalTime():HH:mm}";
+            }
+
+            ordered.Add((0, new ModelStatusRow(id, "Available", detail, true)));
+        }
+
+        foreach (var item in ordered.OrderBy(item => item.Order).ThenBy(item => item.Row.ModelId, StringComparer.OrdinalIgnoreCase))
+        {
+            ModelStatusRows.Add(item.Row);
+        }
+
+        HasModelStatus = ModelStatusRows.Count > 0;
+        var available = ModelStatusRows.Count(row => row.IsAvailable);
+        var cooling = ModelStatusRows.Count(row => row.IsCoolingDown);
+        var retired = ModelStatusRows.Count(row => row.IsRetired);
+        ModelStatusSummary = ModelStatusRows.Count == 0
+            ? "No models were reported by this provider."
+            : $"{available} available · {cooling} cooling down · {retired} retired or not offered";
     }
+
+    private static string DescribeRemaining(TimeSpan remaining) => remaining.TotalMinutes >= 1
+        ? $"{(int)remaining.TotalMinutes}m {remaining.Seconds}s"
+        : $"{Math.Max(1, Math.Ceiling(remaining.TotalSeconds))}s";
 
     partial void OnSelectedModelChanged(string? value) { if (!string.IsNullOrWhiteSpace(value)) ProviderModelTag = value; }
     partial void OnApiKeyInputChanged(string value) { if (value.Length == 0) OnPropertyChanged(nameof(ApiKeyInput)); }
@@ -644,12 +886,32 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanTestProvider));
         OnPropertyChanged(nameof(CanShowConnectionTest));
         OnPropertyChanged(nameof(SelectableProviderProfiles));
+        OnPropertyChanged(nameof(FailoverChainText));
     }
 
     public void LoadProviderModels()
     {
-        if (CanTestProvider) _ = TestProviderConnectionAsync(CancellationToken.None);
-        else if (SelectedProviderProfile?.IsCloud == true) AiSettingsMessage = CloudGateReason;
+        var profile = SelectedProviderProfile;
+        if (profile is null)
+        {
+            return;
+        }
+
+        if (profile.IsCloud && !CanTestProvider)
+        {
+            AiSettingsMessage = CloudGateReason;
+            return;
+        }
+
+        LoadCachedModels(profile);
+        if (AvailableModelOptions.Count == 0 && CanTestProvider)
+        {
+            _ = TestProviderConnectionAsync(CancellationToken.None);
+        }
+        else
+        {
+            RefreshModelsIfStale();
+        }
     }
 
     [ObservableProperty]
@@ -749,7 +1011,9 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         IFilePicker? filePicker = null,
         ISecureSecretStore? secureSecretStore = null,
         HttpClient? aiSettingsHttpClient = null,
-        UserProviderProfilesStore? userProviderProfilesStore = null)
+        UserProviderProfilesStore? userProviderProfilesStore = null,
+        ModelCatalogStore? modelCatalogStore = null,
+        ModelHealthStore? modelHealthStore = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
@@ -762,6 +1026,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _secureSecretStore = secureSecretStore;
         _aiSettingsHttpClient = aiSettingsHttpClient ?? new HttpClient();
         _userProfilesStore = userProviderProfilesStore ?? new UserProviderProfilesStore();
+        _modelCatalogStore = modelCatalogStore ?? new ModelCatalogStore();
+        _modelHealthStore = modelHealthStore ?? new ModelHealthStore();
 
         var providerPath = Path.Combine(AppContext.BaseDirectory, ProviderProfileCatalog.DefaultFileName);
         if (File.Exists(providerPath))
@@ -841,10 +1107,15 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         }
         if (AvailableModelOptions.Count == 0)
         {
-            SeedDefaultModelRecommendations(SelectedProviderProfile);
+            LoadCachedModels(SelectedProviderProfile);
         }
         _loadingAiSettings = false;
         RefreshCloudOptions();
+        _modelRefreshTimer = _timeProvider.CreateTimer(
+            _ => OnModelRefreshTimer(),
+            null,
+            ModelCatalogStore.RefreshInterval,
+            ModelCatalogStore.RefreshInterval);
 
         RecentProjectFolders.CollectionChanged += OnRecentProjectFolderChanged;
         RecentSourceFolders.CollectionChanged += OnRecentSourceChanged;
@@ -1615,6 +1886,8 @@ public sealed partial class InputsViewModel : ObservableObject, IDisposable
         _scanCancellation = null;
         _saveTimer?.Dispose();
         _saveTimer = null;
+        _modelRefreshTimer?.Dispose();
+        _modelRefreshTimer = null;
     }
 
     partial void OnProjectNameChanged(string value)

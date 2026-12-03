@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using AppBrief.Contracts.Generation;
+using AppBrief.Core.Security;
 
 namespace AppBrief.Core.Providers;
 
@@ -87,7 +88,11 @@ public sealed class OllamaProvider : ITextGenerationProvider
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return Failed($"HTTP_{(int)response.StatusCode}", $"Ollama request failed with HTTP {(int)response.StatusCode}.", model, started);
+                    var detail = await ReadErrorDetailAsync(response, attemptCts.Token).ConfigureAwait(false);
+                    var description = string.IsNullOrEmpty(detail)
+                        ? $"Ollama request failed with HTTP {(int)response.StatusCode}."
+                        : $"Ollama request failed with HTTP {(int)response.StatusCode}: {detail}";
+                    return Failed($"HTTP_{(int)response.StatusCode}", description, model, started);
                 }
 
                 await using var stream = await response.Content.ReadAsStreamAsync(attemptCts.Token).ConfigureAwait(false);
@@ -98,10 +103,26 @@ public sealed class OllamaProvider : ITextGenerationProvider
                     return Failed("INVALID_RESPONSE", "Ollama response did not contain generated text.", model, started);
                 }
 
+                var inputTokens = GetOptionalInt(root, "prompt_eval_count");
+                var outputTokens = GetOptionalInt(root, "eval_count");
+                var finishReason = root.TryGetProperty("done_reason", out var doneReason) && doneReason.ValueKind == JsonValueKind.String
+                    ? doneReason.GetString()
+                    : null;
+
                 var outputJson = content.GetString();
                 if (string.IsNullOrWhiteSpace(outputJson))
                 {
-                    return Failed("EMPTY_RESPONSE", "Ollama returned an empty completion.", model, started);
+                    return string.Equals(finishReason, "length", StringComparison.OrdinalIgnoreCase)
+                        ? new GenerationResult(false, null, "RESPONSE_TRUNCATED", "Ollama output was truncated at the token limit (done_reason=length).", inputTokens, outputTokens, _timeProvider.GetElapsedTime(started), _profile.Id, model, finishReason)
+                        : Failed("EMPTY_RESPONSE", "Ollama returned an empty completion.", model, started);
+                }
+
+                if (string.Equals(finishReason, "length", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (request.JsonSchemaName is null || ProviderSchemaValidation.GetErrors(request, outputJson).Count > 0)
+                    {
+                        return new GenerationResult(false, null, "RESPONSE_TRUNCATED", "Ollama output was truncated at the token limit (done_reason=length).", inputTokens, outputTokens, _timeProvider.GetElapsedTime(started), _profile.Id, model, finishReason);
+                    }
                 }
 
                 if (request.JsonSchemaName is not null)
@@ -115,15 +136,12 @@ public sealed class OllamaProvider : ITextGenerationProvider
                             continue;
                         }
 
-                        return Failed("SCHEMA_INVALID", "Ollama returned output that does not satisfy the requested schema.", model, started);
+                        return new GenerationResult(false, null, "SCHEMA_INVALID", $"Ollama returned output that does not satisfy the requested schema: {string.Join("; ", validationErrors.Take(3))}", inputTokens, outputTokens, _timeProvider.GetElapsedTime(started), _profile.Id, model, finishReason);
                     }
                 }
 
-                var finishReason = root.TryGetProperty("done_reason", out var doneReason) && doneReason.ValueKind == JsonValueKind.String
-                    ? doneReason.GetString()
-                    : null;
                 return new GenerationResult(true, outputJson, null, null,
-                    GetOptionalInt(root, "prompt_eval_count"), GetOptionalInt(root, "eval_count"),
+                    inputTokens, outputTokens,
                     _timeProvider.GetElapsedTime(started), _profile.Id, model, finishReason);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && transientRetries == 0)
@@ -168,4 +186,28 @@ public sealed class OllamaProvider : ITextGenerationProvider
 
     private static int? GetOptionalInt(JsonElement root, string property) =>
         root.TryGetProperty(property, out var element) && element.TryGetInt32(out var value) ? value : null;
+
+    private static async Task<string> ReadErrorDetailAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                return string.Empty;
+            }
+
+            var detail = body.Trim();
+            if (detail.Length > 300)
+            {
+                detail = detail[..300] + "…";
+            }
+
+            return SecretMasker.Mask(detail);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException)
+        {
+            return string.Empty;
+        }
+    }
 }

@@ -181,6 +181,7 @@ public sealed class AiProviderRouter : ITextGenerationProvider
             if (res.Success)
             {
                 Interlocked.Increment(ref _succeededRequests);
+                _statusCallback?.Invoke($"SUCCESS:{providerId}|{displayModel}");
                 return new RoutedGenerationResult(res, attempts);
             }
 
@@ -268,20 +269,25 @@ public sealed class AiProviderRouter : ITextGenerationProvider
                 continue;
             }
 
+            var configuredModels = _candidateModelsByProvider.TryGetValue(providerId, out var configured)
+                ? configured.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim()).ToArray()
+                : Array.Empty<string>();
+
             var providerModels = new List<string>();
-            if (i == 0 && !string.IsNullOrWhiteSpace(requestedModelTag))
+            var requested = requestedModelTag?.Trim();
+            if (!string.IsNullOrWhiteSpace(requested)
+                && (configuredModels.Length == 0 || configuredModels.Contains(requested, StringComparer.OrdinalIgnoreCase)))
             {
-                providerModels.Add(requestedModelTag.Trim());
+                // Only hand a model name to a provider that actually serves it: sending the document model
+                // (for example a Gemini tag) to a local Ollama route fails on every first attempt.
+                providerModels.Add(requested);
             }
 
-            if (_candidateModelsByProvider.TryGetValue(providerId, out var configured))
-            {
-                providerModels.AddRange(configured.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim()));
-            }
+            providerModels.AddRange(configuredModels);
 
             if (providerModels.Count == 0)
             {
-                providerModels.Add(requestedModelTag?.Trim() ?? string.Empty);
+                providerModels.Add(string.Empty);
             }
 
             foreach (var model in providerModels)
@@ -314,7 +320,7 @@ public sealed class AiProviderRouter : ITextGenerationProvider
             return;
         }
 
-        if (IsRequestTooLarge(result))
+        if (errorCode == "RESPONSE_TRUNCATED" || IsRequestTooLarge(result))
         {
             _cooldownUntilUtc[CooldownKey(providerId, modelTag)] = now.AddSeconds(15);
             return;

@@ -107,6 +107,12 @@ public static class Phase2DiagramBuilder
 
         var nodes = new List<DiagramNode>();
         var edges = new List<DiagramEdge>();
+        var groups = new List<DiagramGroup>
+        {
+            new("apps", "Application Containers", DiagramLayer.BusinessAndServices),
+            new("data", "Data Stores", DiagramLayer.Data),
+            new("external", "External Services & Integrations", DiagramLayer.Integration)
+        };
         var containerNodes = new Dictionary<string, DiagramNode>(StringComparer.OrdinalIgnoreCase);
         var edgeCounts = new Dictionary<(EntityId Source, EntityId Target, string Kind), int>();
 
@@ -114,7 +120,7 @@ public static class Phase2DiagramBuilder
         foreach (var p in appProjects)
         {
             var layer = InferProjectLayerName(p.Name) == "Presentation" ? DiagramLayer.Presentation : DiagramLayer.BusinessAndServices;
-            var node = new DiagramNode(p.Id, p.Name, layer);
+            var node = new DiagramNode(p.Id, p.Name, layer, "apps");
             nodes.Add(node);
             containerNodes[$"proj:{p.Name}"] = node;
         }
@@ -123,14 +129,14 @@ public static class Phase2DiagramBuilder
         var rootAppId = primaryApp?.Id ?? EntityIdGenerator.Compute(EntityType.Project, $"container:{projectName}");
         if (primaryApp is null)
         {
-            nodes.Add(new DiagramNode(rootAppId, projectName, DiagramLayer.BusinessAndServices));
+            nodes.Add(new DiagramNode(rootAppId, projectName, DiagramLayer.BusinessAndServices, "apps"));
         }
 
-        DiagramNode GetOrCreateContainer(string key, string label, DiagramLayer layer)
+        DiagramNode GetOrCreateContainer(string key, string label, DiagramLayer layer, string groupId)
         {
             if (containerNodes.TryGetValue(key, out var existing)) return existing;
             var id = EntityIdGenerator.Compute(EntityType.Integration, $"container:{key}");
-            var created = new DiagramNode(id, label, layer);
+            var created = new DiagramNode(id, label, layer, groupId);
             containerNodes[key] = created;
             nodes.Add(created);
             return created;
@@ -147,7 +153,7 @@ public static class Phase2DiagramBuilder
         if (tables.Count > 0 || sqlCalls > 0)
         {
             var dbLabel = tables.Count > 0 ? $"SQL Database ({tables.Count} tables)" : "SQL Database";
-            var dbNode = GetOrCreateContainer("sqldb", dbLabel, DiagramLayer.Data);
+            var dbNode = GetOrCreateContainer("sqldb", dbLabel, DiagramLayer.Data, "data");
             var sourceNode = appProjects.FirstOrDefault(p => IsWebProject(p.Name)) ?? primaryApp;
             var srcId = sourceNode?.Id ?? rootAppId;
             edgeCounts[(srcId, dbNode.Id, "SQL")] = sqlCalls > 0 ? sqlCalls : 1;
@@ -162,7 +168,7 @@ public static class Phase2DiagramBuilder
             }
 
             var (containerKey, containerLabel, kind) = ClassifyExternalContainer(ext.Name);
-            var targetNode = GetOrCreateContainer(containerKey, containerLabel, DiagramLayer.Integration);
+            var targetNode = GetOrCreateContainer(containerKey, containerLabel, DiagramLayer.Integration, "external");
             var srcProj = ResolveSourceProject(ext, appProjects) ?? primaryApp;
             RecordEdge(srcProj?.Id ?? rootAppId, targetNode.Id, kind);
         }
@@ -172,7 +178,7 @@ public static class Phase2DiagramBuilder
             var svcGroups = services.GroupBy(s => ExtractServiceContainerName(s.Name), StringComparer.OrdinalIgnoreCase);
             foreach (var grp in svcGroups)
             {
-                var svcNode = GetOrCreateContainer($"svc:{grp.Key}", grp.Key, DiagramLayer.Integration);
+                var svcNode = GetOrCreateContainer($"svc:{grp.Key}", grp.Key, DiagramLayer.Integration, "external");
                 edgeCounts[(rootAppId, svcNode.Id, "service")] = grp.Count();
             }
         }
@@ -183,7 +189,15 @@ public static class Phase2DiagramBuilder
             edges.Add(new DiagramEdge(src, dst, label));
         }
 
-        return Graph($"{projectName} — Container View", "Applications, services, databases, and external containers.", DiagramDirection.LeftToRight, nodes, edges);
+        return new DiagramGraph(
+            $"{projectName} — Container View",
+            "Applications, services, databases, and external containers.",
+            "Applications, services, databases, and external containers.",
+            nodes,
+            edges,
+            groups,
+            DiagramDirection.LeftToRight,
+            LayoutMode.Layered);
     }
 
     public static async Task<DiagramGraph> BuildDeploymentViewAsync(IFactStore factStore, string projectName, CancellationToken ct = default)
@@ -563,6 +577,8 @@ public static class Phase2DiagramBuilder
         list.Sort((a, b) => string.Compare(a.NaturalKey, b.NaturalKey, StringComparison.Ordinal));
         return list;
     }
+
+    public static string InferTypeLayerName(Fact typeFact) => InferLayerName(typeFact);
 
     private static string InferLayerName(Fact typeFact)
     {

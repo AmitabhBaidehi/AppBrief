@@ -290,6 +290,14 @@ public sealed partial class DocumentsViewModel : ObservableObject
         _inputs = inputs ?? throw new ArgumentNullException(nameof(inputs));
         _previewSource = previewSource ?? new WorkspaceDocumentPreviewSource();
         _exportService = exportService;
+        // HLD (DOC-11) and LLD (DOC-12) are the default deliverable; other documents are opt-in.
+        foreach (var entry in DeliverableCatalog.Documents)
+        {
+            if (entry.Id is not (11 or 12))
+            {
+                _excludedDocumentIds.Add(entry.Id);
+            }
+        }
         Refresh();
     }
 
@@ -379,7 +387,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         ProjectOverviewResult = "Generating AI documents…";
         ProjectOverviewRequested?.Invoke(this, new RunRequestedEventArgs(request with
         {
-            SelectedDocumentIds = new HashSet<int> { 16, 10, 11, 12 },
+            SelectedDocumentIds = new HashSet<int> { 11, 12 },
             SkipExtractionIfFactsExist = true
         }));
     }
@@ -393,7 +401,7 @@ public sealed partial class DocumentsViewModel : ObservableObject
         }
         var produced = ReadProducedFiles(_inputs.WorkspaceFolder);
         var outcomes = new List<string>();
-        foreach (var entry in new[] { (16, "D01"), (10, "D03"), (11, "D04"), (12, "D05") })
+        foreach (var entry in new[] { (11, "D04"), (12, "D05") })
         {
             var path = produced.GetValueOrDefault(entry.Item1)?.FirstOrDefault(File.Exists);
             if (path is null) { outcomes.Add(entry.Item2 + ": not generated"); continue; }
