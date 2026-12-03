@@ -1,5 +1,14 @@
 # Progress Log
 
+## Milestone m37 — Step 1: D04 section blueprint model, 25-row body cap, and scanner/fact-read filters
+- **Changes**:
+  - Added `FactReadFilter` (`src/AppBrief.Documents/Stages/FactReadFilter.cs`) to filter `\obj\`, `\bin\`, `PackageTmp`, bare-variable `FileSystem` facts, and blank-identifier facts, and deduplicate `(Type, Name, File)` with call-site counts.
+  - Updated `CodeExtractorOptions.ExcludedDirectories` (`PackageTmp`) and `L2CodePatternsExtractor` (drop bare-variable `FileSystem` targets at scan time).
+  - Added `HldSectionBlueprint` and `HldBuildContext` (`src/AppBrief.Documents/Stages/HldBlueprint.cs`) with 25-row / 4-column body table capping, appendix overflow tables, and CSV/JSON overflow export.
+  - Added `Phase1HldFrameworkTests` (2 unit tests).
+- **Verification**:
+  - Release build 0 warnings; `Phase1HldFrameworkTests`: 2 passed, 0 failed, 0 skipped.
+
 ## Milestone m36 — Step 4: Scale verification on ITM_Tracker and Release fast suite
 - **Changes**:
   - Added diagnostic metrics output in `D04D05DiagramRenderVerificationTests` and updated `Phase3DocumentControlMetadataTests` and `TemplateSectionModeTests` for Phase 3 `Unknown`/gate-text behavior.

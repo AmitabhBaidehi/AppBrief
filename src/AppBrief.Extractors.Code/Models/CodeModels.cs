@@ -12,6 +12,7 @@ public sealed class CodeExtractorOptions
     {
         "bin",
         "obj",
+        "PackageTmp",
         ".git",
         "packages",
         "node_modules",

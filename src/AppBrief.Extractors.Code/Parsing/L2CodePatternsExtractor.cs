@@ -250,13 +250,30 @@ public static class L2CodePatternsExtractor
         }
         else if (exprText.StartsWith("File.", StringComparison.Ordinal) || exprText.StartsWith("Directory.", StringComparison.Ordinal))
         {
-            var target = inv.ArgumentList.Arguments.FirstOrDefault()?.ToString() ?? exprText;
-            integrations.Add(new DiscoveredExternalIntegration("FileSystem", SecretMasker.Mask(target), typeName, memberName, relPath, line));
+            var target = inv.ArgumentList.Arguments.FirstOrDefault()?.ToString() ?? string.Empty;
+            if (!IsBareVariableIdentifier(target))
+            {
+                integrations.Add(new DiscoveredExternalIntegration("FileSystem", SecretMasker.Mask(target), typeName, memberName, relPath, line));
+            }
         }
         else if (exprText.EndsWith(".SendMailAsync", StringComparison.Ordinal) || exprText.EndsWith(".Send", StringComparison.Ordinal) && exprText.Contains("smtp", StringComparison.OrdinalIgnoreCase))
         {
             integrations.Add(new DiscoveredExternalIntegration("Mail", SecretMasker.Mask(exprText), typeName, memberName, relPath, line));
         }
+    }
+
+    private static bool IsBareVariableIdentifier(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return true;
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith('"')
+            || trimmed.Contains('/', StringComparison.Ordinal)
+            || trimmed.Contains('\\', StringComparison.Ordinal)
+            || trimmed.Contains('.', StringComparison.Ordinal))
+        {
+            return false;
+        }
+        return trimmed.All(c => char.IsLetterOrDigit(c) || c == '_');
     }
 
     private static string? DescribeGuardOutcome(StatementSyntax stmt)
