@@ -1,5 +1,16 @@
 # Progress Log
 
+## Milestone m36 — Step 2: DOCX/PDF page budgets, fixed table fit, and landscape wide tables
+- **Changes**:
+  - Added `DocumentPageBudgets` (`D04MaxPdfPages = 40`, `D05MaxPdfPages = 80`, `PortraitContentWidthInches = 6.45`, `LandscapeContentWidthInches = 9.40`, `MaxTableCellChars = 120`, `MaxMarkdownTableColumns = 4`, `MaxMarkdownTableRowChars = 300`) plus proportional column width and relative location helpers.
+  - Updated `DocxDocumentWriter` with fixed table layout, explicit `GridColumn`/`TableCellWidth` in DXA, 120-char cell truncation, and landscape section breaks for tables with `> 4` columns.
+  - Updated `PdfDocumentWriter` with landscape routing for `> 4` column tables, explicit proportional column widths (`<= 6.45in` portrait, `<= 9.40in` landscape), 120-char truncation, and soft-wrap opportunities for long identifiers.
+  - Updated `MarkdownDocumentWriter` to cap tables at 4 columns and 300 chars per row, and removed `Fact ID` columns from `HldDeterministicSectionsBuilder` body tables.
+  - Added `Phase2TableFitAndBudgetTests` and hard page-budget/table-width assertions in `D04D05DiagramRenderVerificationTests`.
+- **Verification**:
+  - `Phase2TableFitAndBudgetTests` + `Phase3DocumentControlMetadataTests`: 5 passed, 0 failed.
+  - `D04D05DiagramRenderVerificationTests` on `E:\Projects\ITM_Tracker` (8,506 facts): D04 = 32 PDF pages (budget <= 40), 44,720 B MD; D05 = 53 PDF pages (budget <= 80), 237,897 B MD; all tables `<= 6.45in` portrait / `<= 9.40in` landscape.
+
 ## Milestone m36 — Step 1: Markdown-native Mermaid diagrams and hygiene
 - **Changes**:
   - Added `MermaidDiagramExporter` (`src/AppBrief.Documents/Diagrams/MermaidDiagramExporter.cs`) for Markdown-native `flowchart` (`LR`/`TB`/`TD`), `classDiagram`, and `pie` diagrams, enforcing `[A-Za-z0-9_]` node IDs, escaped labels `<= 60` chars, and `<= 25` nodes per diagram with `Part i/N` splitting.

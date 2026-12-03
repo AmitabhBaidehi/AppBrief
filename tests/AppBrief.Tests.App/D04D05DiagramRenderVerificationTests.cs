@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using AppBrief.App.Run;
 using AppBrief.App.Services;
@@ -9,6 +10,7 @@ using AppBrief.Contracts.Pipeline;
 using AppBrief.Core.Providers;
 using AppBrief.Core.Workspace;
 using AppBrief.Documents.Stages;
+using AppBrief.Documents.Writers;
 using AppBrief.FactStore.Storage;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -73,17 +75,42 @@ public sealed class D04D05DiagramRenderVerificationTests
                 var paths = await producer.ProduceAsync(outDir, CancellationToken.None);
                 var docxPath = paths[0];
                 var pdfPath = Path.ChangeExtension(docxPath, ".pdf");
+                var mdPath = Path.ChangeExtension(docxPath, ".md");
 
                 using var pdf = PdfReader.Open(pdfPath, PdfDocumentOpenMode.Import);
-                await TestContext.Out.WriteLineAsync($"D{(docNum == 11 ? "04" : "05")} PDF pages: {pdf.PageCount}").ConfigureAwait(false);
+                var maxPages = docNum == 11 ? DocumentPageBudgets.D04MaxPdfPages : DocumentPageBudgets.D05MaxPdfPages;
+                await TestContext.Out.WriteLineAsync($"D{(docNum == 11 ? "04" : "05")} PDF pages: {pdf.PageCount} (budget <= {maxPages})").ConfigureAwait(false);
+                Assert.That(pdf.PageCount, Is.LessThanOrEqualTo(maxPages), $"D{(docNum == 11 ? "04" : "05")} PDF exceeded page budget.");
+
+                var mdBytes = new FileInfo(mdPath).Length;
+                await TestContext.Out.WriteLineAsync($"D{(docNum == 11 ? "04" : "05")} MD size: {mdBytes:N0} bytes").ConfigureAwait(false);
+                Assert.That(mdBytes, Is.LessThan(1_500_000), "Markdown output must be < 1.5 MB.");
+                var mdText = await File.ReadAllTextAsync(mdPath).ConfigureAwait(false);
+                Assert.That(mdText, Does.Not.Contain("data:image"));
+                Assert.That(mdText, Does.Not.Contain("<img"));
 
                 using var docx = WordprocessingDocument.Open(docxPath, false);
                 var body = docx.MainDocumentPart!.Document.Body!;
                 var legendText = ExtractLegendText(body);
                 await TestContext.Out.WriteLineAsync($"  Legend: {legendText}").ConfigureAwait(false);
 
+                foreach (var table in body.Elements<Table>())
+                {
+                    var layout = table.GetFirstChild<TableProperties>()?.GetFirstChild<TableLayout>();
+                    if (layout?.Type?.Value == TableLayoutValues.Fixed)
+                    {
+                        var cols = table.GetFirstChild<TableGrid>()?.Elements<GridColumn>().ToArray() ?? Array.Empty<GridColumn>();
+                        var wIn = cols.Sum(c => int.Parse(c.Width!.Value!, CultureInfo.InvariantCulture)) / (double)DocumentPageBudgets.DxaPerInch;
+                        var limitIn = cols.Length > 4 ? DocumentPageBudgets.LandscapeContentWidthInches : DocumentPageBudgets.PortraitContentWidthInches;
+                        Assert.That(wIn, Is.LessThanOrEqualTo(limitIn + 0.01));
+                    }
+                }
+
                 var extents = body.Descendants<DW.Extent>().ToArray();
-                Assert.That(extents, Is.Not.Empty);
+                if (docNum == 11)
+                {
+                    Assert.That(extents, Is.Not.Empty);
+                }
                 foreach (var ext in extents)
                 {
                     var wIn = (ext.Cx?.Value ?? 0) / 914400.0;

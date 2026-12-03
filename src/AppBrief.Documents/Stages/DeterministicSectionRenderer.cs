@@ -82,15 +82,6 @@ public static class DeterministicSectionRenderer
         return new DocumentSection(plan.Title, elements, ordered.Select(fact => fact.Id.Value).ToArray());
     }
 
-    private static string DescribeLocation(Fact fact)
-    {
-        if (!string.IsNullOrWhiteSpace(fact.Location.FilePath))
-        {
-            return fact.Location.LineNumber is int line and > 0
-                ? string.Format(CultureInfo.InvariantCulture, "{0}:{1}", fact.Location.FilePath, line)
-                : fact.Location.FilePath;
-        }
-
-        return fact.Location.DatabaseObject ?? fact.Location.DocumentLocation ?? "Not recorded";
-    }
+    private static string DescribeLocation(Fact fact) =>
+        Writers.DocumentPageBudgets.FormatRelativeLocation(fact);
 }

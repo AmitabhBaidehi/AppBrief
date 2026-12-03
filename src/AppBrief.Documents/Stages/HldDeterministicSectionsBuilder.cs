@@ -13,8 +13,8 @@ public static class HldDeterministicSectionsBuilder
 {
     private const string MissingText = "Not found in analysed inputs.";
     private static readonly string[] ModuleHeaders = ["Module / Namespace", "Folder", "Items", "Sample source"];
-    private static readonly string[] RolePermissionHeaders = ["Role / Permission / Service", "Kind", "Location", "Fact ID"];
-    private static readonly string[] ActorHeaders = ["Actor", "Kind", "Source", "Fact ID"];
+    private static readonly string[] RolePermissionHeaders = ["Role / Permission / Service", "Kind", "Location"];
+    private static readonly string[] ActorHeaders = ["Actor", "Kind", "Source"];
 
     /// <summary>Builds the three deterministic HLD sections from the supplied facts.</summary>
     public static IReadOnlyList<DocumentSection> Build(IReadOnlyList<Fact> facts)
@@ -95,8 +95,7 @@ public static class HldDeterministicSectionsBuilder
             {
                 new TableCell(SecretMasker.Mask(m.Name)),
                 new TableCell(m.Type.ToString()),
-                new TableCell(FormatLocation(m)),
-                new TableCell(m.Id.Value)
+                new TableCell(FormatLocation(m))
             }))
             .ToArray();
 
@@ -136,8 +135,7 @@ public static class HldDeterministicSectionsBuilder
                 {
                     new TableCell(SecretMasker.Mask(first.Name)),
                     new TableCell("Role / Actor"),
-                    new TableCell(FormatLocation(first)),
-                    new TableCell(first.Id.Value)
+                    new TableCell(FormatLocation(first))
                 });
             })
             .ToArray();
@@ -174,14 +172,6 @@ public static class HldDeterministicSectionsBuilder
         return lastSlash > 0 ? normalized[..lastSlash] : ".";
     }
 
-    private static string FormatLocation(Fact fact)
-    {
-        if (!string.IsNullOrWhiteSpace(fact.Location.FilePath))
-        {
-            return fact.Location.LineNumber is int ln and > 0
-                ? string.Format(CultureInfo.InvariantCulture, "{0}:{1}", fact.Location.FilePath, ln)
-                : fact.Location.FilePath;
-        }
-        return fact.Location.DatabaseObject ?? fact.Location.DocumentLocation ?? "Not recorded";
-    }
+    private static string FormatLocation(Fact fact) =>
+        Writers.DocumentPageBudgets.FormatRelativeLocation(fact);
 }

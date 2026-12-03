@@ -82,16 +82,25 @@ public static class DocxDocumentWriter
                         break;
 
                     case TableElement tbl:
+                        var useLandscape = tbl.Headers.Count > DocumentPageBudgets.MaxMarkdownTableColumns;
+                        if (useLandscape)
+                        {
+                            body.AppendChild(new Paragraph(new ParagraphProperties(CreateSectionProperties(headerPartId, footerPartId, isLandscape: false))));
+                        }
                         if (!string.IsNullOrWhiteSpace(tbl.Caption))
                         {
                             body.AppendChild(CreateCaption(tbl.Caption, tbl.Confidence));
                         }
                         if (tbl.Headers.Count > 0)
                         {
-                            body.AppendChild(CreateTable(tbl));
+                            body.AppendChild(CreateTable(tbl, useLandscape));
                         }
                         // Add spacing after table
                         body.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "120" })));
+                        if (useLandscape)
+                        {
+                            body.AppendChild(new Paragraph(new ParagraphProperties(CreateSectionProperties(headerPartId, footerPartId, isLandscape: true))));
+                        }
                         break;
 
                     case PageBreakElement:
@@ -114,9 +123,34 @@ public static class DocxDocumentWriter
         }
 
         // Section Properties (Links Header & Footer, Page Setup, Margin)
+        body.AppendChild(CreateSectionProperties(headerPartId, footerPartId, isLandscape: false));
+
+        mainPart.Document.Save();
+    }
+
+    private static SectionProperties CreateSectionProperties(string headerPartId, string footerPartId, bool isLandscape)
+    {
         var sectPr = new SectionProperties();
         sectPr.AppendChild(new HeaderReference { Type = HeaderFooterValues.Default, Id = headerPartId });
         sectPr.AppendChild(new FooterReference { Type = HeaderFooterValues.Default, Id = footerPartId });
+        if (isLandscape)
+        {
+            sectPr.AppendChild(new PageSize
+            {
+                Width = 15840,
+                Height = 12240,
+                Orient = PageOrientationValues.Landscape
+            });
+        }
+        else
+        {
+            sectPr.AppendChild(new PageSize
+            {
+                Width = 12240,
+                Height = 15840,
+                Orient = PageOrientationValues.Portrait
+            });
+        }
         sectPr.AppendChild(new PageMargin
         {
             Top = 1440,
@@ -126,9 +160,7 @@ public static class DocxDocumentWriter
             Header = 720,
             Footer = 720
         });
-        body.AppendChild(sectPr);
-
-        mainPart.Document.Save();
+        return sectPr;
     }
 
     private static void BuildCoverPage(Body body, DocumentMetadata meta)
@@ -458,15 +490,23 @@ public static class DocxDocumentWriter
         return (naturalWidthIn * scale, naturalHeightIn * scale);
     }
 
-    private static Table CreateTable(TableElement tbl)
+    private static Table CreateTable(TableElement tbl, bool isLandscape = false)
     {
+        var totalWidthDxa = (int)Math.Round(
+            (isLandscape ? DocumentPageBudgets.LandscapeContentWidthInches : DocumentPageBudgets.PortraitContentWidthInches)
+            * DocumentPageBudgets.DxaPerInch);
+        var colWidths = DocumentPageBudgets.ComputeColumnWidths(
+            tbl.Headers,
+            tbl.Rows.Select(r => r.Cells.Select(c => DocumentPageBudgets.TruncateCell(c.Text)).ToArray()),
+            totalWidthDxa);
+
         var table = new Table();
-        table.AppendChild(CreateTableProperties());
+        table.AppendChild(CreateTableProperties(totalWidthDxa));
 
         var grid = new TableGrid();
         for (int i = 0; i < tbl.Headers.Count; i++)
         {
-            grid.AppendChild(new GridColumn());
+            grid.AppendChild(new GridColumn { Width = colWidths[i].ToString(CultureInfo.InvariantCulture) });
         }
         table.AppendChild(grid);
 
@@ -482,10 +522,11 @@ public static class DocxDocumentWriter
 
             var cell = new W.TableCell(
                 new TableCellProperties(
+                    new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = colWidths[i].ToString(CultureInfo.InvariantCulture) },
                     new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = PrimaryColorHex }),
                 new Paragraph(
                     new ParagraphProperties(new SpacingBetweenLines { Before = "60", After = "60" }),
-                    new Run(headerRunPr, new Text(tbl.Headers[i]))));
+                    new Run(headerRunPr, new Text(DocumentPageBudgets.TruncateCell(tbl.Headers[i])))));
             headerRow.AppendChild(cell);
         }
         table.AppendChild(headerRow);
@@ -500,7 +541,8 @@ public static class DocxDocumentWriter
             var row = new W.TableRow(new TableRowProperties(new CantSplit()));
             for (int c = 0; c < tbl.Headers.Count; c++)
             {
-                var val = c < rowData.Cells.Count ? rowData.Cells[c].Text : string.Empty;
+                var rawVal = c < rowData.Cells.Count ? rowData.Cells[c].Text : string.Empty;
+                var val = DocumentPageBudgets.TruncateCell(rawVal);
 
                 var cellRunPr = new RunProperties();
                 cellRunPr.AppendChild(new RunFonts { Ascii = FontFamily, HighAnsi = FontFamily });
@@ -509,6 +551,7 @@ public static class DocxDocumentWriter
 
                 var cell = new W.TableCell(
                     new TableCellProperties(
+                        new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = colWidths[c].ToString(CultureInfo.InvariantCulture) },
                         new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = fill }),
                     new Paragraph(
                         new ParagraphProperties(new SpacingBetweenLines { Before = "40", After = "40" }),
@@ -521,10 +564,10 @@ public static class DocxDocumentWriter
         return table;
     }
 
-    private static TableProperties CreateTableProperties()
+    private static TableProperties CreateTableProperties(int totalWidthDxa = 9288)
     {
         return new TableProperties(
-            new TableWidth { Type = TableWidthUnitValues.Pct, Width = "5000" },
+            new TableWidth { Type = TableWidthUnitValues.Dxa, Width = totalWidthDxa.ToString(CultureInfo.InvariantCulture) },
             new TableBorders(
                 new TopBorder { Val = BorderValues.Single, Size = 4, Color = BorderColorHex },
                 new LeftBorder { Val = BorderValues.None },
@@ -532,6 +575,7 @@ public static class DocxDocumentWriter
                 new RightBorder { Val = BorderValues.None },
                 new InsideHorizontalBorder { Val = BorderValues.Single, Size = 2, Color = BorderColorHex },
                 new InsideVerticalBorder { Val = BorderValues.None }),
+            new TableLayout { Type = TableLayoutValues.Fixed },
             new TableCellMarginDefault(
                 new TopMargin { Width = "80", Type = TableWidthUnitValues.Dxa },
                 new LeftMargin { Width = "120", Type = TableWidthUnitValues.Dxa },

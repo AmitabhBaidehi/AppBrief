@@ -88,15 +88,16 @@ public static class MarkdownDocumentWriter
 
                         if (tbl.Headers.Count > 0)
                         {
+                            var colCount = Math.Min(tbl.Headers.Count, DocumentPageBudgets.MaxMarkdownTableColumns);
                             await writer.WriteAsync("| ").ConfigureAwait(false);
-                            for (int i = 0; i < tbl.Headers.Count; i++)
+                            for (int i = 0; i < colCount; i++)
                             {
-                                await writer.WriteAsync($"{EscapeTableCell(tbl.Headers[i])} | ").ConfigureAwait(false);
+                                await writer.WriteAsync($"{EscapeTableCell(DocumentPageBudgets.TruncateCell(tbl.Headers[i]))} | ").ConfigureAwait(false);
                             }
                             await writer.WriteLineAsync().ConfigureAwait(false);
 
                             await writer.WriteAsync("| ").ConfigureAwait(false);
-                            for (int i = 0; i < tbl.Headers.Count; i++)
+                            for (int i = 0; i < colCount; i++)
                             {
                                 await writer.WriteAsync(":--- | ").ConfigureAwait(false);
                             }
@@ -104,13 +105,8 @@ public static class MarkdownDocumentWriter
 
                             foreach (var row in tbl.Rows)
                             {
-                                await writer.WriteAsync("| ").ConfigureAwait(false);
-                                for (int i = 0; i < tbl.Headers.Count; i++)
-                                {
-                                    var cellText = i < row.Cells.Count ? row.Cells[i].Text : string.Empty;
-                                    await writer.WriteAsync($"{EscapeTableCell(cellText)} | ").ConfigureAwait(false);
-                                }
-                                await writer.WriteLineAsync().ConfigureAwait(false);
+                                var line = BuildBoundedMarkdownRow(row, colCount);
+                                await writer.WriteLineAsync(line).ConfigureAwait(false);
                             }
                             await writer.WriteLineAsync().ConfigureAwait(false);
                         }
@@ -169,6 +165,27 @@ public static class MarkdownDocumentWriter
             .Replace("\"", "&quot;", StringComparison.Ordinal)
             .Replace("<", "&lt;", StringComparison.Ordinal)
             .Replace(">", "&gt;", StringComparison.Ordinal);
+
+    private static string BuildBoundedMarkdownRow(TableRow row, int colCount)
+    {
+        var overhead = 2 + colCount * 3; // "| " + " | " per col
+        var maxCellBudget = Math.Max(16, (DocumentPageBudgets.MaxMarkdownTableRowChars - overhead) / Math.Max(1, colCount));
+        var perCellCap = Math.Min(DocumentPageBudgets.MaxTableCellChars, maxCellBudget);
+
+        var sb = new StringBuilder("| ");
+        for (int i = 0; i < colCount; i++)
+        {
+            var raw = i < row.Cells.Count ? row.Cells[i].Text : string.Empty;
+            var cell = EscapeTableCell(DocumentPageBudgets.TruncateCell(raw, perCellCap));
+            sb.Append(cell).Append(" | ");
+        }
+        var line = sb.ToString().TrimEnd();
+        if (line.Length > DocumentPageBudgets.MaxMarkdownTableRowChars)
+        {
+            line = line[..(DocumentPageBudgets.MaxMarkdownTableRowChars - 2)] + " |";
+        }
+        return line;
+    }
 
     public static string EscapeTableCell(string text)
     {

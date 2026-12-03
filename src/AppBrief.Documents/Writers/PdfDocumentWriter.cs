@@ -91,6 +91,12 @@ public static class PdfDocumentWriter
                     RenderElement(currentBody, element, temporaryImages);
                     currentBody = AddContentSection(doc, model, pageSize, Orientation.Portrait);
                 }
+                else if (element is TableElement tbl && tbl.Headers.Count > DocumentPageBudgets.MaxMarkdownTableColumns)
+                {
+                    currentBody = AddContentSection(doc, model, pageSize, Orientation.Landscape);
+                    RenderElement(currentBody, element, temporaryImages);
+                    currentBody = AddContentSection(doc, model, pageSize, Orientation.Portrait);
+                }
                 else
                 {
                     RenderElement(currentBody, element, temporaryImages);
@@ -288,12 +294,19 @@ public static class PdfDocumentWriter
         table.Borders.Width = 0.5;
         table.Format.SpaceAfter = 8;
 
-        var usableWidth = Unit.FromCentimeter(17.0);
-        var colWidth = Unit.FromCentimeter(usableWidth.Centimeter / tableModel.Headers.Count);
+        var isLandscape = body.PageSetup.Orientation == Orientation.Landscape;
+        var usableWidthInches = isLandscape
+            ? DocumentPageBudgets.LandscapeContentWidthInches
+            : DocumentPageBudgets.PortraitContentWidthInches;
+        var totalPoints = (int)Math.Round(usableWidthInches * 72.0);
+        var colWidthsPts = DocumentPageBudgets.ComputeColumnWidths(
+            tableModel.Headers,
+            tableModel.Rows.Select(r => r.Cells.Select(c => DocumentPageBudgets.TruncateCell(c.Text)).ToArray()),
+            totalPoints);
 
         for (var i = 0; i < tableModel.Headers.Count; i++)
         {
-            var col = table.AddColumn(colWidth);
+            var col = table.AddColumn(Unit.FromPoint(colWidthsPts[i]));
             col.Format.Alignment = ParagraphAlignment.Left;
         }
 
@@ -306,7 +319,7 @@ public static class PdfDocumentWriter
 
         for (var i = 0; i < tableModel.Headers.Count; i++)
         {
-            headerRow.Cells[i].AddParagraph(tableModel.Headers[i]);
+            headerRow.Cells[i].AddParagraph(DocumentPageBudgets.TruncateCell(tableModel.Headers[i]));
         }
 
         for (var r = 0; r < tableModel.Rows.Count; r++)
@@ -321,8 +334,9 @@ public static class PdfDocumentWriter
             var cells = tableModel.Rows[r].Cells;
             for (var c = 0; c < tableModel.Headers.Count; c++)
             {
-                var text = c < cells.Count ? cells[c].Text : string.Empty;
-                row.Cells[c].AddParagraph(text);
+                var rawText = c < cells.Count ? cells[c].Text : string.Empty;
+                var truncated = DocumentPageBudgets.TruncateCell(rawText);
+                row.Cells[c].AddParagraph(DocumentPageBudgets.InsertSoftWrapOpportunities(truncated));
             }
         }
     }
