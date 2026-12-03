@@ -1,5 +1,9 @@
 # AppBrief Architecture Overview
 
+> **Primary design documents:** [`architecture/HLD-SAD.md`](architecture/HLD-SAD.md) (high-level design and
+> software architecture, end to end) and [`architecture/LLD.md`](architecture/LLD.md) (low-level design, page by
+> page, type by type). This file is the short summary; those two are the handover documents.
+
 ## Project Structure and Layering
 
 AppBrief is organized as a modular, 5-layer pipeline engine running on .NET 10. The core design ensures that extraction, storage, diagramming, document authoring, and UI remain decoupled through pure contracts.

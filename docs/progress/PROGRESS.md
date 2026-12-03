@@ -1,5 +1,14 @@
 # Progress Log
 
+## Milestone m37 — Documentation: end-to-end HLD/SAD and LLD handover pack
+- **Changes**:
+  - Added `docs/architecture/HLD-SAD.md` (20 sections): context, layered architecture, project map and dependency rules, pipeline L0–L4, plan/execution/failure semantics, data architecture and workspace layout, document and diagram architecture, AI grounding/failover, security and privacy, deployment, NFRs, ADR summary, honest gap list, requirement-family traceability, glossary, reading order.
+  - Added `docs/architecture/LLD.md` (18 sections): source map, contracts, Core/Security providers, Fact Store schema and winner selection, pipeline engine internals, both extractor projects, diagram pipeline, document engine, **page-by-page UI spec** (Inputs, Analysis plan, Live run, Documents, Settings, shell chrome), page-to-service map, one-run end-to-end sequence, file formats, error matrix, verification map, change recipes, common mistakes.
+  - Added a pointer to both documents at the top of `docs/architecture.md`.
+- **Evidence**: written from `src/` (Projects, Contracts, FactStore migrations, PipelineEngine, PipelineRunHost, all five view models and views, writers, diagram builders, section plans) and existing docs (`DEVELOPER-GUIDE.md`, `decisions.md`, `HOW-TO-TEST.md`, `PROGRESS.md`).
+- **Not verified**: no code was changed, so no build or test run was performed; the documents record known gaps explicitly (catalogue vs producer mismatch for D6–D9/D13/D14, resume-after-restart not proven end-to-end, parked layout debt).
+- **Status**: Ready for product owner review.
+
 ## Milestone m37 — Step 4: Verification summary
 - **Verification**:
   - `D04GoldenScaleTests` + `D04D05AppFlowTests` + `D04D05DiagramRenderVerificationTests`: 3 passed, 0 failed (`D04` on `E:\Projects\ITM_Tracker` = 12 PDF pages `<= 12`, MD `20,196 B <= 307,200`, 15/15 sections, R1–R8 all YES).
