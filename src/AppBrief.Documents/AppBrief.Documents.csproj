@@ -8,6 +8,9 @@
     <PackageReference Include="PDFsharp-MigraDoc" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="..\..\resources\capability-map.json" Link="resources\capability-map.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="..\..\assets\fonts\Inter-Regular.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.Inter-Regular.ttf" />
     <EmbeddedResource Include="..\..\assets\fonts\Inter-Bold.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.Inter-Bold.ttf" />
     <EmbeddedResource Include="..\..\assets\fonts\SourceSerif4-Regular.ttf" LogicalName="AppBrief.Documents.Assets.Fonts.SourceSerif4-Regular.ttf" />

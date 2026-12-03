@@ -1,5 +1,15 @@
 # Progress Log
 
+## Milestone m37 — Step 2: Curated 15-section HLD blueprint, capability map, and R1-R8 risk catalogue
+- **Changes**:
+  - Added `resources/capability-map.json` (copied to output via `AppBrief.Documents.csproj`).
+  - Added `HldRiskCatalogue` (`src/AppBrief.Documents/Validation/HldRiskCatalogue.cs`) implementing deterministic risk rules R1–R8 plus presentation-SQL and diagnostic-page checks with `Why it matters` and `Recommended action`.
+  - Added `HldBlueprintBuilder` (`src/AppBrief.Documents/Stages/HldBlueprintBuilder.cs`) implementing all 15 curated HLD sections (Executive Summary through Source References) with Mermaid `flowchart`/`sequenceDiagram`/`pie`, DOCX/PDF images only for System Context & Layered Architecture, and 25-row body table caps.
+  - Wired `MultiSectionAiDocumentProducer` (`DocumentNumber == 11`) to `ProduceCuratedHldAsync` + overflow CSV/JSON export.
+  - Added `Phase2HldBlueprintAndRisksTests` (2 unit tests).
+- **Verification**:
+  - Release build 0 warnings; `Phase2HldBlueprintAndRisksTests`: 2 passed, 0 failed, 0 skipped.
+
 ## Milestone m37 — Step 1: D04 section blueprint model, 25-row body cap, and scanner/fact-read filters
 - **Changes**:
   - Added `FactReadFilter` (`src/AppBrief.Documents/Stages/FactReadFilter.cs`) to filter `\obj\`, `\bin\`, `PackageTmp`, bare-variable `FileSystem` facts, and blank-identifier facts, and deduplicate `(Type, Name, File)` with call-site counts.

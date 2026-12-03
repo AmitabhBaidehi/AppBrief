@@ -102,6 +102,12 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
         var facts = await ReadFactsAsync(cancellationToken).ConfigureAwait(false);
+
+        if (DocumentNumber == 11)
+        {
+            return await ProduceCuratedHldAsync(outputDirectory, facts, progress, cancellationToken).ConfigureAwait(false);
+        }
+
         var sectionResults = new SectionRun[_plans.Count];
         var builtSections = new DocumentSection[_plans.Count];
         var cacheDirectory = Path.Combine(_workspaceRoot, "outputs", "ai-cache");
@@ -277,6 +283,88 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
         }
         progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, _plans.Count, _plans.Count, $"{Title}: complete"));
         return new[] { path };
+    }
+
+    private async ValueTask<IReadOnlyList<string>> ProduceCuratedHldAsync(
+        string outputDirectory,
+        IReadOnlyList<Fact> facts,
+        IRunProgressReporter? progress,
+        CancellationToken cancellationToken)
+    {
+        var sourceRoot = ResolveSourceRootFromWorkspace(_workspaceRoot);
+        var (hldSections, hldCtx) = await HldBlueprintBuilder.BuildAsync(
+            _projectName,
+            sourceRoot,
+            facts,
+            _factStore,
+            _diagramArtifacts,
+            cancellationToken).ConfigureAwait(false);
+
+        var now = _timeProvider.GetUtcNow();
+        var displayProjectName = ResolveDisplayProjectName(_projectName, facts);
+        var metadata = new DocumentMetadata(Title, displayProjectName, "D04", "1.0", now, Status: "Draft");
+        var model = new DocumentModel(metadata, hldSections);
+
+        var wire = DocumentModelContractAdapter.ToContract(model, _projectId);
+        var schema = new ContractSchemaValidator().Validate(ContractSchema.DocumentModel, wire);
+        if (!schema.IsValid) throw new InvalidDataException($"{Title} DocumentModel did not satisfy its schema: {string.Join("; ", schema.Errors)}");
+
+        Directory.CreateDirectory(outputDirectory);
+        var fileName = DocumentFileNaming.GenerateFileName(_projectName, Title, model.Metadata.CreatedAtUtc, "1.0", "docx");
+        var path = Path.Combine(outputDirectory, fileName);
+        var mdPath = Path.ChangeExtension(path, ".md");
+        var pdfPath = Path.ChangeExtension(path, ".pdf");
+        var tempDocxPath = path + ".tmp";
+        var tempMdPath = mdPath + ".tmp";
+        var tempPdfPath = pdfPath + ".tmp";
+        try
+        {
+            await using (var stream = new FileStream(tempDocxPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                DocxDocumentWriter.Write(model, stream);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(tempDocxPath, path, true);
+
+            await using (var mdStream = new FileStream(tempMdPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                await MarkdownDocumentWriter.WriteAsync(model, mdStream, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(tempMdPath, mdPath, true);
+
+            await using (var pdfStream = new FileStream(tempPdfPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                PdfDocumentWriter.Write(model, pdfStream);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(tempPdfPath, pdfPath, true);
+
+            await hldCtx.ExportOverflowFilesAsync(outputDirectory, Path.GetFileNameWithoutExtension(fileName), cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (File.Exists(tempDocxPath)) File.Delete(tempDocxPath);
+            if (File.Exists(tempMdPath)) File.Delete(tempMdPath);
+            if (File.Exists(tempPdfPath)) File.Delete(tempPdfPath);
+        }
+
+        progress?.ReportProgress(new RunProgressSnapshot(DocumentWritingStage.StageName, 1, 1, $"{Title}: complete"));
+        return new[] { path };
+    }
+
+    private static string? ResolveSourceRootFromWorkspace(string workspaceRoot)
+    {
+        var projectJson = Path.Combine(workspaceRoot, "project.json");
+        if (!File.Exists(projectJson)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(projectJson));
+            if (doc.RootElement.TryGetProperty("InputPaths", out var arr) && arr.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var item in arr.EnumerateArray())
+                {
+                    var p = item.GetString();
+                    if (!string.IsNullOrWhiteSpace(p) && Directory.Exists(p)) return p;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException) { }
+        return null;
     }
 
     private void ReportSectionOutcome(IRunProgressReporter? progress, SectionRun run, int done)
