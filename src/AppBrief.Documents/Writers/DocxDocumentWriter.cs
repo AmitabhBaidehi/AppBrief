@@ -37,6 +37,7 @@ public static class DocxDocumentWriter
 
         // Document language & core styles
         AddStylesPart(mainPart);
+        AddDocumentSettingsPart(mainPart);
 
         // Header and Footer parts
         var visibleDocumentId = RecoveryDeliverableMapping.UserVisibleDocumentId(document.Metadata.DocumentId);
@@ -151,11 +152,14 @@ public static class DocxDocumentWriter
         projRunPr.AppendChild(new Color { Val = SecondaryColorHex });
         projRunPr.AppendChild(new FontSize { Val = "32" }); // 16pt
 
+        var projectLine = meta.ProjectName.StartsWith("Project:", StringComparison.OrdinalIgnoreCase)
+            ? meta.ProjectName
+            : $"Project: {meta.ProjectName}";
         var projPara = new Paragraph(
             new ParagraphProperties(
                 new SpacingBetweenLines { After = "480" },
                 new Justification { Val = JustificationValues.Left }),
-            new Run(projRunPr, new Text($"Project: {meta.ProjectName}")));
+            new Run(projRunPr, new Text(projectLine)));
         body.AppendChild(projPara);
 
         // Spacing before metadata
@@ -203,10 +207,51 @@ public static class DocxDocumentWriter
         table.AppendChild(CreateControlRow("Revision", meta.Revision));
         table.AppendChild(CreateControlRow("Publication Date", meta.CreatedAtUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         table.AppendChild(CreateControlRow("Prepared By", meta.Author));
+        table.AppendChild(CreateControlRow("Reviewer", "To be filled"));
+        table.AppendChild(CreateControlRow("Approver", "To be filled"));
+        table.AppendChild(CreateControlRow("Classification", "To be filled"));
+        table.AppendChild(CreateControlRow("Distribution", "To be filled"));
         table.AppendChild(CreateControlRow("Lifecycle Status", meta.Status));
 
         body.AppendChild(table);
         body.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "240" })));
+
+        body.AppendChild(CreateHeading("Revision History", 2));
+        body.AppendChild(CreateTable(new TableElement(
+            RevisionHistoryHeaders,
+            new[]
+            {
+                new Model.TableRow(new[]
+                {
+                    new Model.TableCell(meta.Revision),
+                    new Model.TableCell(meta.CreatedAtUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+                    new Model.TableCell(meta.Author),
+                    new Model.TableCell("To be filled")
+                })
+            })));
+        body.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "240" })));
+
+        body.AppendChild(CreateHeading("Confidence & Provenance Legend", 2));
+        body.AppendChild(CreateTable(new TableElement(
+            LegendHeaders,
+            new[]
+            {
+                new Model.TableRow(new[] { new Model.TableCell("[CONFIRMED]"), new Model.TableCell("Directly extracted from analysed source code, configuration, or database schema with deterministic provenance.") }),
+                new Model.TableRow(new[] { new Model.TableCell("[EvidenceBased]"), new Model.TableCell("Synthesized from cited Fact Store evidence and verified against the section's evidence bundle.") }),
+                new Model.TableRow(new[] { new Model.TableCell("[Unknown]"), new Model.TableCell("Evidence is missing, incomplete, or could not be verified against the cited bundle; requires human confirmation.") }),
+                new Model.TableRow(new[] { new Model.TableCell("[INFERRED]"), new Model.TableCell("Deterministically inferred from observed patterns or heuristics with source file:line evidence; requires verification.") })
+            })));
+        body.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "240" })));
+    }
+
+    private static readonly string[] RevisionHistoryHeaders = ["Revision", "Date", "Author", "Description"];
+    private static readonly string[] LegendHeaders = ["Tag", "Meaning"];
+
+    private static void AddDocumentSettingsPart(MainDocumentPart mainPart)
+    {
+        var settingsPart = mainPart.AddNewPart<DocumentSettingsPart>();
+        settingsPart.Settings = new Settings(new UpdateFieldsOnOpen { Val = true });
+        settingsPart.Settings.Save();
     }
 
     private static W.TableRow CreateControlRow(string key, string val, bool isHeader = false)

@@ -657,10 +657,59 @@ public sealed class MultiSectionAiDocumentProducer : IDocumentProducer, IProgres
             Cell(run.Generation?.OutputTokens?.ToString(CultureInfo.InvariantCulture) ?? "Not reported"),
             Cell(run.ElapsedSeconds.ToString("F2", CultureInfo.InvariantCulture))
         })).ToArray(), "Validation summary", DocumentElementConfidence.Confirmed));
-        var allSections = new[] { new DocumentSection("Generation information", header) }.Concat(sections).ToArray();
+        var combinedSections = DocumentNumber == 11
+            ? sections.Concat(HldDeterministicSectionsBuilder.Build(facts))
+            : sections;
+        var allSections = combinedSections.Concat(new[] { new DocumentSection("Appendix A: Generation information", header) }).ToArray();
         var documentId = DocumentNumber switch { 10 => "D03", 11 => "D04", 12 => "D05", _ => throw new InvalidOperationException("Unsupported AI document number.") };
-        var metadata = new DocumentMetadata(Title, _projectName, documentId, "1.0", now, Status: "Draft");
+        var displayProjectName = ResolveDisplayProjectName(_projectName, facts);
+        var metadata = new DocumentMetadata(Title, displayProjectName, documentId, "1.0", now, Status: "Draft");
         return new DocumentModel(metadata, allSections);
+    }
+
+    /// <summary>Formats project and detected solution/system name when they differ.</summary>
+    public static string ResolveDisplayProjectName(string projectName, IReadOnlyList<Fact> facts)
+    {
+        var projectNames = facts
+            .Where(f => f.Type == EntityType.Project)
+            .Select(f => f.Name)
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (projectNames.Length == 0)
+        {
+            return projectName;
+        }
+
+        string? detectedSystem = null;
+        if (projectNames.Length == 1)
+        {
+            detectedSystem = projectNames[0];
+        }
+        else
+        {
+            var firstDot = projectNames[0].IndexOf('.', StringComparison.Ordinal);
+            if (firstDot > 0)
+            {
+                var prefix = projectNames[0][..firstDot];
+                if (projectNames.All(n => n.StartsWith(prefix + ".", StringComparison.OrdinalIgnoreCase) || n.Equals(prefix, StringComparison.OrdinalIgnoreCase)))
+                {
+                    detectedSystem = prefix;
+                }
+            }
+            detectedSystem ??= projectNames[0];
+        }
+
+        if (string.IsNullOrWhiteSpace(detectedSystem)
+            || string.Equals(detectedSystem, projectName, StringComparison.OrdinalIgnoreCase)
+            || projectName.Contains(detectedSystem, StringComparison.OrdinalIgnoreCase))
+        {
+            return projectName;
+        }
+
+        return $"Project: {projectName}; detected system: {detectedSystem}";
     }
 
     private EvidenceBundle BuildBundle(IReadOnlyList<Fact> facts, SectionPlan plan, int maxInputTokens) =>

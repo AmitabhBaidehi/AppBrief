@@ -1,5 +1,15 @@
 # Progress Log
 
+## Milestone m35 — Step 3: Document control, legend, ToC updateFields, appendix, and HLD sections
+- **Changes**:
+  - Moved "Generation information" to `Appendix A: Generation information` at the end of `MultiSectionAiDocumentProducer`.
+  - Updated `DocxDocumentWriter` Document Control with Reviewer, Approver, Classification, Distribution (`To be filled`), Revision History table, and Confidence & Provenance Legend (`[CONFIRMED]`, `[EvidenceBased]`, `[Unknown]`, `[INFERRED]`).
+  - Added `DocumentSettingsPart` with `w:updateFields val="true"` (`UpdateFieldsOnOpen`) in `DocxDocumentWriter`.
+  - Added `ResolveDisplayProjectName` to display `"Project: X; detected system: Y"` when project name differs from detected system name.
+  - Added `HldDeterministicSectionsBuilder` for data-driven HLD sections (modules by namespace/folder, roles/permissions summary, actors table; `"Not found in analysed inputs."` when missing).
+  - Added 3 unit tests in `Phase3DocumentControlMetadataTests`.
+- **Verification**: Release build 0 warnings; `Phase3DocumentControlMetadataTests` + `MultiSectionAiDocumentProducerTests`: 10 passed, 0 failed, 0 skipped.
+
 ## Milestone m35 — Step 2: Diagram page-fit, splitting, and model accuracy
 - **Changes**:
   - Added `DocxDocumentWriter.ComputeFittedSizeInches` (max 6.45in x 8.5in) and updated both `DocxDocumentWriter` and `PdfDocumentWriter` to clamp diagram dimensions to the printable page box.
