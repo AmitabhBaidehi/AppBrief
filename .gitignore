@@ -47,3 +47,32 @@ artifacts/
 # Compressed documentation bundles
 /docs.zip
 /docs/recovery-pack.zip
+
+## Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.log
+logs/
+
+## Secrets, certificates & local config overrides
+.env
+.env.*
+appsettings.*.local.json
+*.pfx
+*.snk
+*.key
+*.pem
+
+## Large AI model files
+*.gguf
+*.bin
+*.safetensors
+*.onnx
+
+## Agent / IDE scratch state
+.freebuff/
+.cloud-attachments/
+APPBRIEF_EXECUTION_STATE.md
