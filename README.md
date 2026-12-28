@@ -107,7 +107,7 @@ AppBrief.slnx
 ### Clone & Restore
 
 ```powershell
-git clone <your-repo-url>
+git clone https://github.com/AmitabhBaidehi/AppBrief.git
 cd AppBrief
 dotnet restore AppBrief.slnx
 ```
@@ -200,6 +200,10 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for full details. Key current limitations
 4. Never commit API keys, local `.db`/`.sqlite` files, or client-specific source/output data.
 
 ---
+
+## Suggested GitHub Topics
+
+`dotnet`, `csharp`, `wpf`, `roslyn`, `sql-server`, `sqlite`, `ollama`, `static-analysis`, `documentation-generator`, `architecture-diagrams`, `offline-first`, `legacy-modernization`
 
 ## License
 
